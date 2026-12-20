@@ -152,6 +152,35 @@ def read_prediction_csv(path: Path, bundle):
     return X
 
 
+def check_model_examples(path: Path, target: str, bundle):
+    """Evaluate user-chosen labeled examples with the exported decision rule."""
+    X, expected, _, _ = _read_csv(
+        path, target, expected_columns=bundle["features"],
+        categorical_columns=bundle.get("categorical_columns", ()),
+    )
+    classes = np.asarray([str(label) for label in bundle["model"].classes_])
+    if len(classes) != len(set(classes)) or any(label != label.strip() for label in classes):
+        raise ValueError("saved classes cannot be matched unambiguously to CSV labels")
+    unknown = np.flatnonzero(~np.isin(expected, classes))
+    if len(unknown):
+        raise ValueError(
+            f"example record {int(unknown[0]) + 1}: expected label is not a saved model class"
+        )
+    predicted = np.asarray([str(label) for label in predict_bundle(bundle, X)])
+    wrong = np.flatnonzero(predicted != expected)
+    return {
+        "examples": len(expected),
+        "matched": len(expected) - len(wrong),
+        "mismatched": len(wrong),
+        "first_mismatch_records": (wrong[:20] + 1).tolist(),
+        "per_class": per_class_scores(expected, predicted, classes),
+        "limits": (
+            "Checks only these examples, using the saved prediction rule. Records are counted "
+            "from 1, excluding the header. Independence and future performance are not verified."
+        ),
+    }
+
+
 def canonical_data(X, y):
     X, first = canonical_rows(X, y)
     return X[first], y[first]

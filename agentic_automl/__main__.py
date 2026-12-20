@@ -8,7 +8,7 @@ from pathlib import Path
 import joblib
 
 from .decision import predict_bundle
-from .core import CATALOG, ESTIMATORS, STRATEGIES, check_csv, from_goal, read_csv_header, read_prediction_csv, run
+from .core import CATALOG, ESTIMATORS, STRATEGIES, check_csv, check_model_examples, from_goal, read_csv_header, read_prediction_csv, run
 
 
 def main():
@@ -48,9 +48,12 @@ def main():
     r.add_argument("--allow-public-data", action="store_true", help="allow the selected pinned catalog snapshot to be downloaded")
     r.add_argument("--search-every-round", action="store_true")
     pr = sub.add_parser("predict", help="predict from a model you generated and trust")
-    pr.add_argument("--model", type=Path, required=True)
-    pr.add_argument("--csv", type=Path, required=True)
-    pr.add_argument("--trust-local-model", action="store_true", required=True)
+    review = sub.add_parser("check-model", help="check a model you own against your own labeled examples")
+    review.add_argument("--target", required=True, help="column containing the expected labels")
+    for parser in (pr, review):
+        parser.add_argument("--model", type=Path, required=True)
+        parser.add_argument("--csv", type=Path, required=True)
+        parser.add_argument("--trust-local-model", action="store_true", required=True)
     a = p.parse_args()
     try:
         if a.command == "catalog":
@@ -64,6 +67,8 @@ def main():
                 result = check_csv(a.csv, "target" if a.target is None else a.target,
                                    group_column=a.group_column, seed=17 if a.seed is None else a.seed,
                                    categorical_columns=a.categorical_column)
+        elif a.command == "check-model":
+            result = check_model_examples(a.csv, a.target, joblib.load(a.model))
         elif a.command == "predict":
             b = joblib.load(a.model)
             X = read_prediction_csv(a.csv, b)

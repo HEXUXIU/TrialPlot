@@ -15,3 +15,18 @@ python -m agentic_automl predict --model runs/parcel-demo/model.joblib --csv exa
 3. Prediction prints two labels, in the same order as the two records in `unlabeled.csv`. The prediction file has the same ordered feature columns without the routing label.
 
 To try your own data, start with a copy of these CSVs and replace the invented measurements and labels. Pick a budget inside the range returned by preflight and a new output folder. Only load models you created and trust: Joblib files can execute code.
+
+## Check a few examples you care about
+
+Add a column with what you think the model should answer. The examples below are
+invented and separate from the tutorial's training CSV. Keep the feature column
+names in the same order. Use your own new examples to avoid simply checking
+whether the model remembers what it saw.
+
+```sh
+python -m agentic_automl check-model --model runs/parcel-demo/model.joblib --csv examples/parcel-routing/review.csv --target expected_route --trust-local-model
+```
+
+This reports counts and the first 20 mismatch record numbers (first data record
+is 1). It checks the actual exported rule without refitting or writing files.
+It can't tell whether your examples were reused or whether they represent future data.

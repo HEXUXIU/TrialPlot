@@ -31,7 +31,7 @@ The digits data ships with scikit-learn; after installation this run works offli
 
 ### Try an example with local CSV files
 
-The [invented parcel-routing example](examples/parcel-routing/README.md) walks through preflight, training, export and prediction. It runs offline after installation and uses no real parcel or customer data.
+The [invented parcel-routing example](examples/parcel-routing/README.md) walks through preflight, training, export and prediction. It runs offline after installation and uses no real parcel or customer data. It also shows how to check the exported model against examples you chose, without training again.
 
 ### Bring your own data
 

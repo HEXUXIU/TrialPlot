@@ -1,0 +1,73 @@
+import hashlib
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+from test_workflow import cli
+
+
+class CheckModelTest(unittest.TestCase):
+    def test_local_review_is_aggregate_and_does_not_change_bundle(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            run = root / "run"
+            example = Path("examples/parcel-routing")
+            p = cli("run", "--goal", "Route invented parcels", "--csv", example / "training.csv",
+                    "--target", "route", "--budget", 16, "--learners", "logistic", "--output", run)
+            self.assertEqual(p.returncode, 0, p.stderr)
+            model = run / "model.joblib"
+
+            def snapshot():
+                return {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in run.iterdir()}
+
+            before = snapshot()
+            p = cli("check-model", "--model", model, "--csv", example / "review.csv",
+                    "--target", "expected_route", "--trust-local-model")
+            self.assertEqual(p.returncode, 0, p.stderr)
+            self.assertEqual(json.loads(p.stdout)["matched"], 2)
+            self.assertNotIn("oversize", p.stdout)
+            self.assertNotIn("standard", p.stdout)
+
+            review = root / "review.csv"
+            review.write_text("length_cm,width_cm,expected\n10,9,oversize\n35,20,oversize\n")
+            args = ("check-model", "--model", model, "--target", "expected", "--csv", review)
+            p = cli(*args)
+            self.assertEqual(p.returncode, 2)
+            self.assertIn("--trust-local-model", p.stderr)
+            p = cli(*args, "--trust-local-model")
+            self.assertEqual(p.returncode, 0, p.stderr)
+            score = json.loads(p.stdout)
+            self.assertEqual(score["first_mismatch_records"], [1])
+            self.assertEqual(score["mismatched"], 1)
+            self.assertTrue(any(c["support"] == 0 and c["recall"] is None for c in score["per_class"]))
+            for content, error in [
+                ("length_cm,width_cm,expected\n10,9,private-unknown\n", "not a saved model class"),
+                ("width_cm,length_cm,expected\n9,10,oversize\n", "match training schema"),
+            ]:
+                review.write_text(content)
+                p = cli(*args, "--trust-local-model")
+                self.assertEqual(p.returncode, 2)
+                self.assertIn(error, p.stderr)
+                self.assertNotIn("private-unknown", p.stderr)
+                self.assertEqual(p.stdout, "")
+            self.assertEqual(before, snapshot())
+
+    def test_category_columns_and_integer_labels_follow_saved_rule(self):
+        from types import SimpleNamespace
+        import numpy as np
+        from agentic_automl.core import check_model_examples
+
+        with tempfile.TemporaryDirectory() as temp:
+            review = Path(temp) / "review.csv"
+            review.write_text("ink,width,expected\nnavy,8,0\nwhite,9,1\n")
+            # Null cutoff predicts no positives; there is no default predictor.
+            bundle = {
+                "features": ["ink", "width"],
+                "categorical_columns": ["ink"],
+                "model": SimpleNamespace(classes_=np.array([0, 1])),
+                "binary_decision": {"positive_class_index": 1, "threshold": None},
+            }
+            score = check_model_examples(review, "expected", bundle)
+            self.assertEqual(score["matched"], 1)
+            self.assertEqual(score["first_mismatch_records"], [2])
