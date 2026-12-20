@@ -56,3 +56,8 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python benchmarks/agentic/local_plannin
 See [recorded JSON](development-ab.json). No dataset rows, weights or
 model binaries are included. The trusted local process gets only the public
 task summary and validation numbers in its prompt; this is not OS isolation.
+
+The regression suite checks that all four planner requests precede any test
+parsing, altered selected artifact bytes prevent testing, and replay choices
+cannot rescue invalid primary choices. Each selected artifact is loaded from
+the same verified byte snapshot; external sandboxing is not implied.

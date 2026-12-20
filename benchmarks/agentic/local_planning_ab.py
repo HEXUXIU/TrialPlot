@@ -9,7 +9,7 @@ import subprocess
 import tempfile
 
 from openml_task3_pilot import (
-    DATA_SHA, SPLIT_SHA, SEED, load_fold, read_partition, sha,
+    DATA_SHA, SPLIT_SHA, SEED, load_committed_models, load_fold, read_partition, sha,
     LogisticRegression, ExtraTreesClassifier, train_test_split, make_pipeline,
     OneHotEncoder, threadpool_limits, balanced_accuracy_score, joblib, np,
 )
@@ -95,15 +95,16 @@ def run(a):
                                                     BRIEFS[arm] + shared)
         # The model prompt contains no outer test rows or labels. No OS
         # isolation is asserted; the trusted local binary sees the usual host.
-        if any(r["choice"] for r in records["primary"].values()):
+        chosen = {r["choice"]: records["validation"][r["choice"]]["sha256"]
+                  for r in records["primary"].values() if r["choice"]}
+        committed = load_committed_models(Path(store), chosen)
+        if committed:
             Xt, yt = read_partition(a.data, test)
         for r in records["primary"].values():
             r["test_balanced_accuracy"] = 0.0
             if r["choice"]:
-                path = Path(store) / (r["choice"] + ".joblib")
-                if sha(path) != records["validation"][r["choice"]]["sha256"]:
-                    raise RuntimeError("committed artifact changed")
-                r["test_balanced_accuracy"] = balanced_accuracy_score(yt, joblib.load(path).predict(Xt))
+                r["test_balanced_accuracy"] = balanced_accuracy_score(
+                    yt, committed[r["choice"]].predict(Xt))
         records["primary_difference"] = (records["primary"]["scaffold"]["test_balanced_accuracy"]
                                          - records["primary"]["bare"]["test_balanced_accuracy"])
     return records

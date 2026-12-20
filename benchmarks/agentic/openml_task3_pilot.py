@@ -2,6 +2,7 @@
 import argparse
 import csv
 import hashlib
+import io
 import json
 from pathlib import Path
 import tempfile
@@ -27,6 +28,18 @@ SEED = 43
 
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def load_committed_models(directory, digests):
+    """Verify all requested artifacts before loading exactly their checked bytes."""
+    blobs = {}
+    for name, expected in digests.items():
+        blob = (directory / (name + ".joblib")).read_bytes()
+        if hashlib.sha256(blob).hexdigest() != expected:
+            raise RuntimeError("committed artifact changed: " + name)
+        blobs[name] = blob
+    # These are artifacts just made by this trusted runner, never user files.
+    return {name: joblib.load(io.BytesIO(blob)) for name, blob in blobs.items()}
 
 
 def arff_rows(path, selected=None):
@@ -95,9 +108,10 @@ def run(data, split):
                              "committed_model_sha256": sha(path)}
         winner = max(results, key=lambda name: results[name]["validation_balanced_accuracy"])
         # No selection or refit after parsing the held-out partition.
+        committed = load_committed_models(
+            Path(tmp), {name: r["committed_model_sha256"] for name, r in results.items()})
         XT, yT = read_partition(data, test)
-        for name in models:
-            final = joblib.load(Path(tmp) / (name + ".joblib"))
+        for name, final in committed.items():
             results[name]["test_balanced_accuracy"] = balanced_accuracy_score(yT, final.predict(XT))
     return dict(task_id=3, repeat=0, fold=FOLD, inner_seed=SEED, fit_rows=len(a), validation_rows=len(b),
                 test_rows=len(test), winner=winner, results=results, seconds_wall=time.monotonic() - started,
