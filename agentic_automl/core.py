@@ -419,13 +419,17 @@ def validate_positive_class(labels, positive_class):
             raise ValueError("--positive-class does not match a target class")
 
 
+def validate_min_balanced_accuracy(min_balanced_accuracy):
+    if min_balanced_accuracy is not None and not 0 <= min_balanced_accuracy <= 1:
+        raise ValueError("--min-balanced-accuracy must be a number between 0 and 1 inclusive")
+
+
 def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, method, names,
         planner="offline", always_fit=False, allow_public_data=False, *, min_balanced_accuracy=None,
         group_column=None, positive_class=None, false_negative_cost=None, categorical_columns=(),
         expected_csv_sha256=None, max_misses=None, max_false_alarms=None):
     validate_decision_options(positive_class, false_negative_cost, max_misses, max_false_alarms)
-    if min_balanced_accuracy is not None and not 0 <= min_balanced_accuracy <= 1:
-        raise ValueError("--min-balanced-accuracy must be a number between 0 and 1 inclusive")
+    validate_min_balanced_accuracy(min_balanced_accuracy)
     if not isinstance(seed, int) or not 0 <= seed < 2**32:
         raise ValueError("seed must be between 0 and 4294967295")
     if method not in STRATEGIES or not names or not set(names) <= set(ESTIMATORS) or len(set(names)) != len(names):

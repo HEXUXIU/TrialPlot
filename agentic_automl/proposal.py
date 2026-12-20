@@ -1,10 +1,12 @@
 """Human-reviewable local CSV proposals; no execution, uploads or file writes."""
-from .core import ESTIMATORS, check_csv, validate_decision_options
+from .core import ESTIMATORS, check_csv, validate_decision_options, validate_min_balanced_accuracy
 
 
 def draft_csv_plan(path, goal, target, output, *, budget=None, seed=17,
                    group_column=None, categorical_columns=(), positive_class=None,
-                   false_negative_cost=None, max_misses=None, max_false_alarms=None):
+                   false_negative_cost=None, max_misses=None, max_false_alarms=None,
+                   min_balanced_accuracy=None):
+    validate_min_balanced_accuracy(min_balanced_accuracy)
     validate_decision_options(positive_class, false_negative_cost, max_misses, max_false_alarms)
     if not goal.strip() or len(goal) > 4096:
         raise ValueError("goal must be 1–4096 characters")
@@ -26,6 +28,18 @@ def draft_csv_plan(path, goal, target, output, *, budget=None, seed=17,
     if group_column is not None:
         args.append(f"--group-column={group_column}")
     args.extend(f"--categorical-column={name}" for name in categorical_columns)
+    acceptance = {}
+    if min_balanced_accuracy is not None:
+        args.append(f"--min-balanced-accuracy={min_balanced_accuracy}")
+        acceptance = {
+            "metric": "balanced_accuracy",
+            "threshold": min_balanced_accuracy,
+            "note": (
+                "Average the fraction correct within each label, giving each label equal weight. "
+                "Check only the held-back examples after training. An unmet goal will not retry "
+                "training or block export."
+            ),
+        }
     decision = {}
     if positive_class is not None:
         args.extend((f"--positive-class={positive_class}", f"--false-negative-cost={false_negative_cost}"))
@@ -49,6 +63,7 @@ def draft_csv_plan(path, goal, target, output, *, budget=None, seed=17,
         "possible_training_label_budget": limits,
         "csv_snapshot_sha256": shape["csv_snapshot_sha256"],
         "run_arguments": args,
+        **({"acceptance": acceptance} if acceptance else {}),
         **({"binary_decision": decision} if decision else {}),
         "next_step": "Review this proposal. Only start the run if it matches what you want to try.",
         "limits": (

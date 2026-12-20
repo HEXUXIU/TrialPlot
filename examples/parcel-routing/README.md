@@ -67,6 +67,15 @@ running. The checksum detects changes, not authorship or consent. Keep the
 draft local if it contains private goals or paths.
 
 
+### Agree on what counts as good enough
+
+If each label matters equally, add `--min-balanced-accuracy 0.8` to the
+draft for an 80% minimum: first find the fraction correct for each label,
+then average those fractions. The draft records the agreement without a
+score. The reviewed run checks it on held-back examples, not examples used
+for choosing the model. Not meeting the goal will not rerun training or
+block export. If one mistake matters more, use the separate limits below.
+
 ### Agree on which mistakes matter before starting
 
 For the fictional parcel table, add

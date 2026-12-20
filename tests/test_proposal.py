@@ -23,6 +23,7 @@ class CSVProposalTest(unittest.TestCase):
             proposal = json.loads(draft.stdout)
             self.assertEqual(proposal["goal"], goal)
             self.assertEqual(proposal["state"], "draft_not_started")
+            self.assertNotIn("acceptance", proposal)
             self.assertEqual(proposal["csv_snapshot_sha256"], digest)
             self.assertEqual(proposal["training_labels"], 18)
             self.assertEqual(proposal["validation_examples"], 7)
@@ -95,10 +96,14 @@ class CSVProposalTest(unittest.TestCase):
                 self.assertEqual(attempt.returncode, 2, attempt.stderr)
                 self.assertIn(message, attempt.stderr)
                 self.assertFalse(output.exists())
-            result = cli(*draft, "--positive-class", "oversize", "--false-negative-cost", "3", *goals)
+            result = cli(*draft, "--positive-class", "oversize", "--false-negative-cost", "3",
+                         "--min-balanced-accuracy", "0.8", *goals)
             self.assertEqual(result.returncode, 0, result.stderr)
             proposal = json.loads(result.stdout)
             self.assertFalse(output.exists())
+            self.assertEqual(proposal["acceptance"]["threshold"], 0.8)
+            self.assertNotIn("value", proposal["acceptance"])
+            self.assertIn("--min-balanced-accuracy=0.8", proposal["run_arguments"])
             decision = proposal["binary_decision"]
             self.assertEqual(decision["label_to_flag"], "oversize")
             self.assertEqual(decision["cost_of_a_miss_in_false_alarms"], 3)
@@ -106,8 +111,24 @@ class CSVProposalTest(unittest.TestCase):
             trained = cli(*proposal["run_arguments"])
             self.assertEqual(trained.returncode, 0, trained.stderr)
             report = json.loads(trained.stdout)
+            self.assertEqual(report["acceptance"]["threshold"], proposal["acceptance"]["threshold"])
+            self.assertEqual(report["acceptance"]["metric"], proposal["acceptance"]["metric"])
+            self.assertEqual(report["acceptance"]["status"],
+                             "met" if report["acceptance"]["value"] >= 0.8 else "unmet")
             checks = report["binary_decision"]["acceptance"]
             self.assertEqual(checks["false_negatives"]["maximum"], goals["maximum_misses"])
             self.assertEqual(checks["false_positives"]["maximum"], goals["maximum_false_alarms"])
             self.assertEqual(proposal["final_test_examples"], report["test"]["size"])
             self.assertTrue((output / "model.joblib").is_file())
+
+    def test_invalid_minimum_is_rejected_before_opening_csv(self):
+        from agentic_automl.proposal import draft_csv_plan
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for threshold in (float("nan"), float("inf"), -0.01, 1.01):
+                with self.subTest(threshold=threshold):
+                    with self.assertRaisesRegex(ValueError, "--min-balanced-accuracy"):
+                        draft_csv_plan(root / "absent.csv", "Route parcels", "route",
+                                       root / "new-run", min_balanced_accuracy=threshold)
+            self.assertEqual(list(root.iterdir()), [])

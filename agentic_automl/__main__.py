@@ -44,9 +44,9 @@ def main():
     r.add_argument("--expected-csv-sha256", help="refuse changed CSV bytes when running a reviewed draft")
     r.add_argument("--goal", required=True)
     r.add_argument("--output", required=True, type=Path)
-    r.add_argument("--min-balanced-accuracy", type=float, metavar="0..1",
-                   help="compare the final held-out score to this minimum; still export if unmet")
     for parser in (draft, r):
+        parser.add_argument("--min-balanced-accuracy", type=float, metavar="0..1",
+                            help="check this minimum on held-back examples; still export if unmet")
         parser.add_argument("--positive-class", help="exact target label for an optional binary decision rule")
         parser.add_argument("--false-negative-cost", type=float, metavar="RATIO",
                        help="cost of missing a positive relative to a false alarm (default predictor if omitted)")
@@ -87,7 +87,8 @@ def main():
                                     seed=a.seed, group_column=a.group_column,
                                     categorical_columns=a.categorical_column, positive_class=a.positive_class,
                                     false_negative_cost=a.false_negative_cost, max_misses=a.max_misses,
-                                    max_false_alarms=a.max_false_alarms)
+                                    max_false_alarms=a.max_false_alarms,
+                                    min_balanced_accuracy=a.min_balanced_accuracy)
         elif a.command == "check-model":
             result = check_model_examples(a.csv, a.target, joblib.load(a.model))
         elif a.command == "predict":
