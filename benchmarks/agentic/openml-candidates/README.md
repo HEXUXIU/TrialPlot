@@ -127,3 +127,33 @@ python benchmarks/agentic/audit_openml_segment.py segment.arff splits.arff statl
 
 See the [pinned aggregate audit](../openml-segment-audit.json). No dataset
 records are included.
+
+## Outside the AMLB inventory: Raisin (in-domain proposal only)
+
+[Çinar, Koklu and Tasdemir, Raisin (2020), UCI, DOI 10.24432/C5660T](https://archive.ics.uci.edu/dataset/850/raisin)
+is CC BY 4.0 and contains seven shape measurements for 900 grains from two
+varieties. [The original paper](https://doi.org/10.30855/gmbd.2020.03.03)
+describes the controlled camera setup. The downloadable table has no source
+batch, farm or session field, so it cannot verify generalization to those
+new sources. Treat it only as a candidate for same-source task testing.
+
+The official UCI CSV and archived ARFF match in all values and in row order.
+All 900 feature vectors are distinct, but the file is sorted by label:
+the first 450 are Kecimen and the rest are Besni. The row number alone
+therefore separates the classes perfectly. Do not pass raw row IDs, file
+position or ordered record names to the planner or learner as features.
+Split indices are for the evaluator only.
+
+The [audit](../uci-raisin-audit.json) records a **proposed**, score-blind
+10-fold partition of these exact bytes, using a fixed hash order within
+each class and 45 test records per class per fold. Training is the
+complement. It is not an OpenML task split or the original paper's run.
+No models were fit; this does not count toward the locked confirmatory
+suite. If this source is adopted later, freeze its role and the comparison
+protocol before fitting and keep the family together across dataset versions.
+
+```sh
+curl -fL https://archive.ics.uci.edu/static/public/850/data.csv -o raisin.csv
+curl -fL https://archive.ics.uci.edu/static/public/850/raisin.zip -o raisin.zip
+python benchmarks/agentic/audit_uci_raisin.py raisin.csv raisin.zip
+```

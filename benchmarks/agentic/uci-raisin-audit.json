@@ -1,0 +1,123 @@
+{
+  "status": "proposed_in_domain_not_confirmatory",
+  "uci_id": 850,
+  "source_row_order_matches": true,
+  "data_sha256": "175ecbc52d351e0e0d9aa00605de09425b3a4826c5db294fabcbc24bcba955ab",
+  "archive_sha256": "5d516c040923fd154ecf85e31b6e1b5a096724fa0e68d588c33fb5a2f0c3e5db",
+  "split_domain": "trialplot-raisin-proposal-v1",
+  "rows": 900,
+  "numeric_features": 7,
+  "distinct_predictor_rows": 900,
+  "ordered_label_runs": [
+    {
+      "label": "Kecimen",
+      "rows": 450
+    },
+    {
+      "label": "Besni",
+      "rows": 450
+    }
+  ],
+  "proposed_folds": [
+    {
+      "fold": 0,
+      "train": 810,
+      "test": 90,
+      "test_class_counts": {
+        "Besni": 45,
+        "Kecimen": 45
+      },
+      "test_index_list_sha256": "61e9730f7eb0871fa1aaf0df08b784e9204e8ea48e2758d910f4c57d1c90b517"
+    },
+    {
+      "fold": 1,
+      "train": 810,
+      "test": 90,
+      "test_class_counts": {
+        "Besni": 45,
+        "Kecimen": 45
+      },
+      "test_index_list_sha256": "c102c07c4e9cda9632f4c115dcfd484bf5d0d71dd60b305260b83aa6b216e678"
+    },
+    {
+      "fold": 2,
+      "train": 810,
+      "test": 90,
+      "test_class_counts": {
+        "Besni": 45,
+        "Kecimen": 45
+      },
+      "test_index_list_sha256": "c4370519e8b7d98207fd03ed4362291f266e8b577a8818c6deaa875331b6d67d"
+    },
+    {
+      "fold": 3,
+      "train": 810,
+      "test": 90,
+      "test_class_counts": {
+        "Besni": 45,
+        "Kecimen": 45
+      },
+      "test_index_list_sha256": "ebd0a89ccdabe5b2b34313198e41e2257c941e37962241b1a38e92eda3f10ce7"
+    },
+    {
+      "fold": 4,
+      "train": 810,
+      "test": 90,
+      "test_class_counts": {
+        "Besni": 45,
+        "Kecimen": 45
+      },
+      "test_index_list_sha256": "74b47e73fdf5164a8ba5dae3ee2cc0160d229585dc3b87036139c3fa92540be6"
+    },
+    {
+      "fold": 5,
+      "train": 810,
+      "test": 90,
+      "test_class_counts": {
+        "Besni": 45,
+        "Kecimen": 45
+      },
+      "test_index_list_sha256": "7e50e1f02d8efab86bda16013446db2e830de5d54b5e9b91f685b877a200ca20"
+    },
+    {
+      "fold": 6,
+      "train": 810,
+      "test": 90,
+      "test_class_counts": {
+        "Besni": 45,
+        "Kecimen": 45
+      },
+      "test_index_list_sha256": "3f572b835acfdbe0f4f26cf32827a94280636b9737a16a23953cc283019887a4"
+    },
+    {
+      "fold": 7,
+      "train": 810,
+      "test": 90,
+      "test_class_counts": {
+        "Besni": 45,
+        "Kecimen": 45
+      },
+      "test_index_list_sha256": "81df659c46e2ce2bc0fd0dbc977fd22a5fe1476416118f75d1a7706ce7dfebfc"
+    },
+    {
+      "fold": 8,
+      "train": 810,
+      "test": 90,
+      "test_class_counts": {
+        "Besni": 45,
+        "Kecimen": 45
+      },
+      "test_index_list_sha256": "7ca9278bda639c7578d2f035cb4728728b1327ef587e51fcd6b4250d97be97ab"
+    },
+    {
+      "fold": 9,
+      "train": 810,
+      "test": 90,
+      "test_class_counts": {
+        "Besni": 45,
+        "Kecimen": 45
+      },
+      "test_index_list_sha256": "fa96809c7fc2468a01ed14216c2703118dc29ee6c1fcca1969207df9e53e7294"
+    }
+  ]
+}
