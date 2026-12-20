@@ -2,12 +2,15 @@
 
 **下一批，哪几条样本最值得标？** TrialPlot 把“随机挑”“挑不确定的”和“挑模型在验证集上容易判错的类别”放到同样的预算下比较。它交付训练好的分类器，也保留切分索引和测试报告，让别人能复查这个决定。
 
-从仓库根目录运行（Python 3.10+）：
+从仓库根目录运行（macOS、Linux 或 WSL，Python 3.10+）：
 
 ```sh
-python -m pip install .
-agentic-automl run --goal "Recognize handwritten digits" --budget 200 --batch-size 50 --output runs/digits
+python3 -m venv .venv
+.venv/bin/python -m pip install .
+.venv/bin/python -m agentic_automl run --goal "Recognize handwritten digits" --budget 200 --batch-size 50 --output runs/digits
 ```
+
+Windows 用户见 [PowerShell 配置](../skills/trialplot-onboarding/SKILL.md#set-up)。克隆和安装通常需联网；不需要注册账号。
 
 打开 `runs/digits/report.json` 看结果；同目录的 `model.joblib` 可用于预测，`split.npz` 保存切分索引。输出目录必须是新的。安装依赖后，此例不需网络或 API Key。
 

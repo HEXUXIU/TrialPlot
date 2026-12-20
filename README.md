@@ -8,14 +8,18 @@
 
 ## First run
 
-Python 3.10+; no GPU, API key or model subscription. From a shell:
+Git and Python 3.10+ with `venv` and `pip`; no GPU, API key or model subscription. Cloning and installation normally require internet. Run from macOS/Linux (or WSL):
 
 ```sh
-git clone https://github.com/HEXUXIU/TrialPlot.git
+git clone --branch sota-week https://github.com/HEXUXIU/TrialPlot.git
 cd TrialPlot
-python -m pip install .
-agentic-automl run --goal "Recognize handwritten digits" --budget 200 --batch-size 50 --output runs/digits
+python3 -m venv .venv
+.venv/bin/python -m pip install .
+.venv/bin/python -m agentic_automl --help
+.venv/bin/python -m agentic_automl run --goal "Recognize handwritten digits" --budget 200 --batch-size 50 --output runs/digits
 ```
+
+For PowerShell and assistant-guided setup, see the [onboarding skill](skills/trialplot-onboarding/SKILL.md). In later examples, either activate your virtual environment or replace `agentic-automl` with `.venv/bin/python -m agentic_automl`.
 
 The digits data ships with scikit-learn; after installation this run works offline. Use a **new** output directory for each trial. Open `runs/digits/report.json` to see the choices and final score. The same directory contains `split.npz` (split indices) and `model.joblib` (fitted model).
 
