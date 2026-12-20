@@ -32,6 +32,7 @@ class Workflow(unittest.TestCase):
             self.assertEqual([r["labels"] for r in report["rounds"]], [30, 60, 90])
             self.assertGreater(report["test"]["accuracy"], .75)
             with np.load(out / "split.npz") as split:
+                self.assertNotIn("canonical_to_csv_record", split.files)
                 _, y = load_digits(return_X_y=True)
                 labels, counts = np.unique(y[split["acquired"]], return_counts=True)
                 baseline = report["held_out_baseline"]
@@ -134,6 +135,8 @@ class Workflow(unittest.TestCase):
             s = cli("run", "--goal", "Classify my local dataset", "--csv", csv_path,
                     "--output", out, "--budget", "50", "--learners", "logistic")
             self.assertEqual(s.returncode, 0, s.stderr)
+            with np.load(out / "split.npz") as split:
+                np.testing.assert_array_equal(split["canonical_to_csv_record"], np.arange(200))
             data = p / "predict.csv"
             data.write_text("x,z\n2,1\n193,1\n")
             self.assertNotEqual(cli("predict", "--model", out / "model.joblib", "--csv", data).returncode, 0)
@@ -202,8 +205,9 @@ class Workflow(unittest.TestCase):
             with data.open("w", newline="") as f:
                 writer = csv.writer(f)
                 writer.writerow(["x", "subject", "target"])
-                writer.writerow([0, groups[0], 0])  # Collapses into the next row in the same group.
-                writer.writerows((i, group, i % 2) for i, group in enumerate(groups))
+                writer.writerow([0, groups[0], "class\n0"])  # Quoted multiline label.
+                original_groups = np.concatenate((groups[:1], groups))
+                writer.writerows((i, group, f"class\n{i % 2}") for i, group in enumerate(groups))
             common = ("--csv", data, "--group-column", "subject", "--seed", 19)
             pre = cli("check-csv", *common)
             self.assertEqual(pre.returncode, 0, pre.stderr)
@@ -230,7 +234,9 @@ class Workflow(unittest.TestCase):
             self.assertEqual(summary, json.loads(renamed.stdout))
             self.assertNotIn("private-group", pre.stdout + proc.stdout)
             with np.load(out / "split.npz") as split:
-                seen = [set(groups[split[k]]) for k in ("acquired", "validation", "test")]
+                mapping = split["canonical_to_csv_record"]
+                np.testing.assert_array_equal(mapping, np.r_[0, np.arange(2, len(original_groups))])
+                seen = [set(original_groups[mapping[split[k]]]) for k in ("acquired", "validation", "test")]
                 self.assertEqual(len(set.union(*seen)), 20)
                 self.assertEqual(sum(map(len, seen)), 20)
             manifest = json.loads((out / "model-manifest.json").read_text())

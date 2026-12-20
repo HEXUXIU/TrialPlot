@@ -125,6 +125,10 @@ def canonical_rows(X, y, groups=None):
 
 
 def prepare_splits(X, y, seed, groups=None):
+    return _prepare_splits(X, y, seed, groups)[:-1]
+
+
+def _prepare_splits(X, y, seed, groups=None):
     X, first = canonical_rows(X, y, groups)
     X, y = X[first], y[first]
     if groups is not None:
@@ -149,7 +153,7 @@ def prepare_splits(X, y, seed, groups=None):
                 for name, rows in (("training_pool", pool), ("validation", val), ("test", test))
             },
         }
-    return X, y, labels, counts, pool, val, test, grouping
+    return X, y, labels, counts, pool, val, test, grouping, first
 
 
 def grouped_split(ids, y, groups, seed, labels):
@@ -265,7 +269,7 @@ def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, metho
     else:
         raise ValueError("invalid data source")
     previous_rows = len(y)
-    X, y, labels, _, pool, val, test, grouping = prepare_splits(X, y, seed, groups)
+    X, y, labels, _, pool, val, test, grouping, first = _prepare_splits(X, y, seed, groups)
     if groups is not None:
         grouping["group_column"] = group_column
     if budget > len(pool):
@@ -325,7 +329,10 @@ def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, metho
             "compatibility": "These versions were observed at training time. Use a matching environment; cross-version and cross-platform loading are not guaranteed.",
         }
         (tmp / "model-manifest.json").write_text(json.dumps(manifest, indent=2)+"\n", encoding="utf-8")
-        np.savez_compressed(tmp / "split.npz", acquired=chosen, validation=val, test=test)
+        split_artifacts = {"acquired": chosen, "validation": val, "test": test}
+        if csv_path is not None:
+            split_artifacts["canonical_to_csv_record"] = first
+        np.savez_compressed(tmp / "split.npz", **split_artifacts)
         test_scores = {
             "size": len(test), "accuracy": float(accuracy_score(y[test], pred)),
             "balanced_accuracy": float(balanced_accuracy_score(y[test], pred)),
