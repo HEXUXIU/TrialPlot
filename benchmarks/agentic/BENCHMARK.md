@@ -110,3 +110,31 @@ balanced-looking run if declared pair orders or strata differ from the
 pre-run v2 file. V1 checks still work but only verify coverage and overall
 balance. Neither registry proves the order actually used by the runner;
 retain independent timestamps and execution logs for that audit.
+
+### Audit row membership separately, in the evaluator
+
+For a new run that uses this audit, the evaluator keeps a private UTF-8
+`trialplot-sealed-row-ledger-v1` JSON file before work begins. Top-level
+fields are `protocol` and `pairs`. Each row in `pairs` contains the four
+registered identity fields (dataset, version, fold, seed as named above)
+and ordered integer-ID lists `train`, `validation`, and `test`. Each ID
+must identify the same source record across partitions; don't re-number
+the subsets independently. Use `row_digest` from `audit_split_rows.py`
+for the three cell digests (compact JSON array plus one LF). Save the
+exact whole-file SHA-256 independently and as
+`sealed_test_registry_digest` in the run manifest.
+
+```sh
+python benchmarks/agentic/audit_split_rows.py completed.json frozen-pairs.json \
+  sealed-rows.json --ledger-sha256 "$INDEPENDENT_PRE_RUN_SHA256"
+```
+
+The audit checks coverage, digest bindings, duplicate IDs, and the three
+pairwise intersections for every planned cell group. Distinct digests
+alone are insufficient: two different row arrays can share examples.
+Keep row lists evaluator-side; the output contains only summary counts and
+does not require giving test membership to either agent. The check is
+limited to listed IDs; it does not establish dataset provenance, complete
+coverage of official source folds, exclusion of duplicates under different
+IDs, or what trainers actually accessed. Older pilots did not use this
+ledger schema; no new benchmark score is reported here.
