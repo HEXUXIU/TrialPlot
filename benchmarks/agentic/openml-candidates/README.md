@@ -92,3 +92,38 @@ python benchmarks/agentic/audit_openml_cnae.py cnae.arff cnae-splits.arff cnae.z
 
 The [aggregate audit](../openml-cnae-audit.json) contains counts and hashes,
 not document-level records.
+
+## Segment: exclude from new-image confirmation
+
+[UCI Statlog (Image Segmentation), DOI 10.24432/C5P01G](https://archive.ics.uci.edu/dataset/147/statlog%2Bimage%2Bsegmentation)
+(CC BY 4.0) describes 3×3 regions from seven outdoor images. All 2,310 rows
+of [OpenML task 146822](https://www.openml.org/t/146822) match this Statlog
+version in order after rounding numerical features to six significant digits
+and translating the published label codes. The OpenML ARFF matches its
+declared MD5, and the verified splits use each row once as a test record.
+
+There are 2,086 distinct predictor vectors. Across all ten official folds,
+414 of 2,310 test records share an exact feature vector with their own
+training partition, including 38, 51 and 36 of 231 in folds 0, 1 and 2.
+The files do not contain source-image IDs, so this is not an exact count of
+image overlap. But there is also a separate **lower bound**: a test record
+can be from an unseen image only if every record of that image is in its one
+test fold. Seven source images can therefore supply unseen-image records to
+at most seven folds. Each fold tests 231 rows, so at least 693 of the 2,310
+test occurrences (30%) share an image with train. The aggregate bound does
+not identify which folds or rows; do not add it to the 414 feature matches.
+
+Exclude the unchanged folds from **new-image** confirmation, even if exact
+vectors were deduplicated. A different benchmark needs recoverable image IDs
+or new independent images, not the class label as a substitute for the
+image ID. No model was trained or scored.
+
+```sh
+curl -fL https://www.openml.org/data/v1/download/18151937/segment.arff -o segment.arff
+curl -fL https://www.openml.org/api_splits/get/146822/Task_146822_splits.arff -o splits.arff
+curl -fL 'https://archive.ics.uci.edu/static/public/147/statlog+image+segmentation.zip' -o statlog.zip
+python benchmarks/agentic/audit_openml_segment.py segment.arff splits.arff statlog.zip
+```
+
+See the [pinned aggregate audit](../openml-segment-audit.json). No dataset
+records are included.

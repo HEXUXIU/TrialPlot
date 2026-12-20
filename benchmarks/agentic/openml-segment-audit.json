@@ -1,0 +1,82 @@
+{
+  "task_id": 146822,
+  "openml_dataset_id": 40984,
+  "version": 3,
+  "rows": 2310,
+  "predictor_columns": 19,
+  "source_rows_match_in_order_at_six_significant_digits": true,
+  "source_images_per_uci_documentation": 7,
+  "source_image_ids_in_payload": false,
+  "min_test_occurrences_sharing_source_image_with_train_across_all_folds": 693,
+  "unique_predictor_rows": 2086,
+  "repeated_predictor_signatures": 222,
+  "rows_with_repeated_predictors": 446,
+  "predictor_signatures_with_conflicting_labels": 0,
+  "folds": [
+    {
+      "fold": 0,
+      "train": 2079,
+      "test": 231,
+      "test_rows_with_identical_training_features": 38
+    },
+    {
+      "fold": 1,
+      "train": 2079,
+      "test": 231,
+      "test_rows_with_identical_training_features": 51
+    },
+    {
+      "fold": 2,
+      "train": 2079,
+      "test": 231,
+      "test_rows_with_identical_training_features": 36
+    },
+    {
+      "fold": 3,
+      "train": 2079,
+      "test": 231,
+      "test_rows_with_identical_training_features": 48
+    },
+    {
+      "fold": 4,
+      "train": 2079,
+      "test": 231,
+      "test_rows_with_identical_training_features": 45
+    },
+    {
+      "fold": 5,
+      "train": 2079,
+      "test": 231,
+      "test_rows_with_identical_training_features": 40
+    },
+    {
+      "fold": 6,
+      "train": 2079,
+      "test": 231,
+      "test_rows_with_identical_training_features": 32
+    },
+    {
+      "fold": 7,
+      "train": 2079,
+      "test": 231,
+      "test_rows_with_identical_training_features": 43
+    },
+    {
+      "fold": 8,
+      "train": 2079,
+      "test": 231,
+      "test_rows_with_identical_training_features": 44
+    },
+    {
+      "fold": 9,
+      "train": 2079,
+      "test": 231,
+      "test_rows_with_identical_training_features": 37
+    }
+  ],
+  "payload_sha256": {
+    "data": "b76c6dd73f9fdbf0cbc9cf76faacd65847bd7dc16a79894cc0a554dbf9210297",
+    "splits": "174dd72f0660820909c3f39d43476b26da8a4cf552bdea9b11538b1b593f5394",
+    "uci_statlog_zip": "41bc174b5a27df2c8644b634cfe52a41d89745432a5a44c9a35848455ce874d7"
+  }
+}
