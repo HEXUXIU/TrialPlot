@@ -19,7 +19,7 @@ The checker makes no network requests. Result with cached official metadata:
 version/target, and official 10-fold procedure. A metadata declaration is not
 verification of downloaded data. All four initial ARFF transfers (datasets 3
 and 40975 and their task split files) timed out after ~18 seconds with zero
-bytes received in this environment, although the JSON APIs worked. A follow-up using the same OpenML paths with the `www.openml.org` host retrieved both files for **development task 3**. The development dataset matched its declared MD5. Its 3,196 records have distinct predictor rows; all 10 official folds had complete, nonoverlapping train/test roles and each row was in test exactly once. No model was run. The other development task is audited below; all eight candidate payloads remain unverified here.
+bytes received in this environment, although the JSON APIs worked. A follow-up using the same OpenML paths with the `www.openml.org` host retrieved both files for **development task 3**. The development dataset matched its declared MD5. Its 3,196 records have distinct predictor rows; all 10 official folds had complete, nonoverlapping train/test roles and each row was in test exactly once. No model was run. The other development task is audited below; the CNAE-9 candidate is audited separately below.
 
 | Development payload | Bytes | SHA-256 |
 | --- | ---: | --- |
@@ -58,3 +58,37 @@ briefs, model and caps as the [chess pilot](../DEV-AB.md). Change only the share
 dataset description and data-dependent validation scores. Hash the models
 before any planner request and check the selected artifact before scoring;
 report other folds only as explicitly separate exploratory runs.
+
+## CNAE-9: hold out of the independent-record suite for now
+
+[CNAE-9, Patrick Ciarelli and Elias Oliveira (2009), DOI 10.24432/C51G7P](https://archive.ics.uci.edu/dataset/233/cnae%2B9)
+is published by UCI under CC BY 4.0. In [OpenML task 9981](https://www.openml.org/t/9981),
+the 1,080 records match the UCI file in order after moving the label from
+the first column to the last. The mirrored ARFF matches the OpenML metadata
+MD5; the three exact payloads are SHA-256 pinned below. Each row ID is
+tested once; no IDs cross train/test inside a fold and all classes occur
+in all partitions.
+
+The recorded predictors tell a different story. There are 1,052 distinct
+vectors. Across all official folds, 51 of the 1,080 test occurrences have
+an exactly equal feature vector in their own training split; that includes
+5, 6 and 5 of the 108 test records in folds 0, 1 and 2 respectively.
+There are no conflicting labels among identical vectors. Frequency vectors
+can coincide for genuinely different documents, so this does not establish
+shared document identity. But these folds cannot measure performance on
+unseen **feature vectors** without an extra safeguard.
+
+Keep the official task recorded, but do not use it unchanged as an
+independent-vector confirmatory task. A grouping/deduplication variant
+would be a separate benchmark, not an official score. No training or
+scoring was performed and this does not add to the 12-dataset gate.
+
+```sh
+curl -fL https://www.openml.org/data/v1/download/1586233/cnae-9.arff -o cnae.arff
+curl -fL https://www.openml.org/api_splits/get/9981/Task_9981_splits.arff -o cnae-splits.arff
+curl -fL 'https://archive.ics.uci.edu/static/public/233/cnae+9.zip' -o cnae.zip
+python benchmarks/agentic/audit_openml_cnae.py cnae.arff cnae-splits.arff cnae.zip
+```
+
+The [aggregate audit](../openml-cnae-audit.json) contains counts and hashes,
+not document-level records.
