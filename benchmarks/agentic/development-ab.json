@@ -1,0 +1,74 @@
+{
+  "validation": {
+    "logistic": {
+      "balanced_accuracy": 0.9647357293868921,
+      "sha256": "e7cf23a0988827eaedbd40c2ce6aabfa5dc59e67f69798d3384efc4ccbc9c2bc"
+    },
+    "extra_trees": {
+      "balanced_accuracy": 0.9910661431591664,
+      "sha256": "40faaa4aa5bc24e2ced8d9e7ef2c601c1d7db6a6fbca00c8c5207e056d5a805a"
+    }
+  },
+  "primary": {
+    "scaffold": {
+      "prompt": "<|im_start|>system\nYou are a tabular ML experiment planner.<|im_end|>\n<|im_start|>user\nTrialPlot decision scaffold: check the validation metric first, compare candidate scores, select the highest score; if tied choose logistic.\nDataset: public chess endgame classification; 36 categorical predictors, two classes; fit rows 2300, validation rows 576. Both learners use identical train-only one-hot preprocessing. Inner validation balanced accuracy: logistic=0.964736, extra_trees=0.991066. Return only a JSON object exactly like {\"learner\":\"logistic\"} or {\"learner\":\"extra_trees\"}. No explanation.<|im_end|>\n<|im_start|>assistant\n",
+      "prompt_sha256": "38e45840203e5f02e5e6d3951a273a78d61d71e530c43321735c4c24bec4987d",
+      "status": "valid",
+      "choice": "extra_trees",
+      "stdout": "{\"learner\":\"extra_trees\"} [end of text]\n\n\n",
+      "returncode": 0,
+      "observed_cap": 40,
+      "prompt_tokens": 141,
+      "eval_runs": 6,
+      "test_balanced_accuracy": 0.9904700403115339
+    },
+    "bare": {
+      "prompt": "<|im_start|>system\nYou are a tabular ML experiment planner.<|im_end|>\n<|im_start|>user\nYou are a competent ML practitioner. Choose the learner most likely to maximize balanced accuracy on unseen examples using the supplied evidence.\nDataset: public chess endgame classification; 36 categorical predictors, two classes; fit rows 2300, validation rows 576. Both learners use identical train-only one-hot preprocessing. Inner validation balanced accuracy: logistic=0.964736, extra_trees=0.991066. Return only a JSON object exactly like {\"learner\":\"logistic\"} or {\"learner\":\"extra_trees\"}. No explanation.<|im_end|>\n<|im_start|>assistant\n",
+      "prompt_sha256": "e64ccd592c272667367089e2ddae4f6fe60ec0c71a416d779d0f5a6eb6d1792c",
+      "status": "valid",
+      "choice": "extra_trees",
+      "stdout": "{\"learner\":\"extra_trees\"} [end of text]\n\n\n",
+      "returncode": 0,
+      "observed_cap": 40,
+      "prompt_tokens": 140,
+      "eval_runs": 6,
+      "test_balanced_accuracy": 0.9904700403115339
+    }
+  },
+  "replay": {
+    "bare": {
+      "prompt": "<|im_start|>system\nYou are a tabular ML experiment planner.<|im_end|>\n<|im_start|>user\nYou are a competent ML practitioner. Choose the learner most likely to maximize balanced accuracy on unseen examples using the supplied evidence.\nDataset: public chess endgame classification; 36 categorical predictors, two classes; fit rows 2300, validation rows 576. Both learners use identical train-only one-hot preprocessing. Inner validation balanced accuracy: logistic=0.964736, extra_trees=0.991066. Return only a JSON object exactly like {\"learner\":\"logistic\"} or {\"learner\":\"extra_trees\"}. No explanation.<|im_end|>\n<|im_start|>assistant\n",
+      "prompt_sha256": "e64ccd592c272667367089e2ddae4f6fe60ec0c71a416d779d0f5a6eb6d1792c",
+      "status": "valid",
+      "choice": "extra_trees",
+      "stdout": "{\"learner\":\"extra_trees\"} [end of text]\n\n\n",
+      "returncode": 0,
+      "observed_cap": 40,
+      "prompt_tokens": 140,
+      "eval_runs": 6
+    },
+    "scaffold": {
+      "prompt": "<|im_start|>system\nYou are a tabular ML experiment planner.<|im_end|>\n<|im_start|>user\nTrialPlot decision scaffold: check the validation metric first, compare candidate scores, select the highest score; if tied choose logistic.\nDataset: public chess endgame classification; 36 categorical predictors, two classes; fit rows 2300, validation rows 576. Both learners use identical train-only one-hot preprocessing. Inner validation balanced accuracy: logistic=0.964736, extra_trees=0.991066. Return only a JSON object exactly like {\"learner\":\"logistic\"} or {\"learner\":\"extra_trees\"}. No explanation.<|im_end|>\n<|im_start|>assistant\n",
+      "prompt_sha256": "38e45840203e5f02e5e6d3951a273a78d61d71e530c43321735c4c24bec4987d",
+      "status": "valid",
+      "choice": "extra_trees",
+      "stdout": "{\"learner\":\"extra_trees\"} [end of text]\n\n\n",
+      "returncode": 0,
+      "observed_cap": 40,
+      "prompt_tokens": 141,
+      "eval_runs": 6
+    }
+  },
+  "generation_cap": 40,
+  "timeout_seconds": 30,
+  "threads": 4,
+  "seed": 43,
+  "temperature": 0,
+  "context": 512,
+  "data_sha256": "b22a8a12bd40648400b000bad0545683b8ecd33ac84f2c265dd5c309c832fd69",
+  "split_sha256": "a0886aee707c3c319627ab4a66be5bf88bb126c4a606dd19a8f67eb96636cd47",
+  "model_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+  "archive_sha256": "651c6e2004520c31a3dd2ef6dd37cf89c5ce434c28249bb85bc88e287000e354",
+  "cli_sha256": "3b6bb9bc57d086af53a81d1a54bd1c1adc63b72a4cdc70811b2f5cf2c3d88a8a",
+  "primary_difference": 0.0
+}

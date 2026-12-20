@@ -1,0 +1,58 @@
+# OpenML task 3 fold 0: bounded local planning A/B (development only)
+
+Before scoring, freeze: official SHA-pinned data and fold; existing inner split seed
+43; LogisticRegression and ExtraTrees exactly as in fixed pilot; candidate
+validation balanced accuracies and split sizes formatted identically in both
+prompts. Only treatment is the decision brief. Both choose one fixed learner
+through a strict JSON response, no generated code, tools, repair, or feedback.
+Scores for this fold were previously used as development evidence; not sealed.
+
+Primary endpoint: scaffold minus bare official fold balanced accuracy, with
+missing or invalid response scored zero in its arm. No timing comparison
+or inference-speed claim; deterministic replay in reversed order only checks
+choice stability. Two fresh model processes per arm (AB then BA), identical model,
+backend, sampling, context, 40 generated-token cap and 30-second deadline.
+Only AB counts for primary endpoint; reversed order is reproducibility.
+Report choices, raw outputs, caps, termination, commits and test score.
+Test partition is parsed only after both arms complete and valid candidates
+are serialized/hash-committed. Candidate selection is closed enum, not agent
+tool use. This cannot establish SOTA, general agent performance, or superiority
+from one nonblind development fold. No externally hosted model.
+
+Place `local_planning_ab.py` beside `openml_task3_pilot.py` from the development
+pilot patch. Run `python local_planning_ab.py --help`. Supply the SHA-verified
+Qwen2.5-0.5B-Instruct Q4_K_M GGUF revision
+9217f5db79a29953eb74d5343926648285ec7e67 and the SHA-verified official CPU
+llama.cpp b13504 archive (digests in code), extracted to a separate local cache.
+The run stores no raw dataset rows or serialized models in the report.
+
+## Recorded outcome
+
+Both primary arms chose ExtraTrees and attained **99.047%** balanced accuracy
+on the same 320 test rows (difference **0.000 percentage points**).
+Reversing the order produced the same choices; repeating the complete run
+produced identical result JSON. The prompt used 141 tokens in the scaffold
+arm and 140 in the bare arm; the backend reported six evaluation runs per
+request. The scaffold specifies a score comparison that a deterministic
+argmax can already perform; this is a check of the evaluation plumbing,
+not evidence that either prompt adds value or that prompt framing never helps.
+
+Reproduce on Linux x86-64 with Python dependencies as listed in the
+[fixed pilot](OPENML-TASK3-PILOT.md). Download the CPU Ubuntu x64 archive from
+[llama.cpp b13504](https://github.com/ggml-org/llama.cpp/releases/tag/b13504)
+and the Q4_K_M file from the
+[pinned official Qwen checkpoint](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/tree/9217f5db79a29953eb74d5343926648285ec7e67).
+Extract the archive into a clean directory and use its own executable and
+bundled libraries. The harness validates the archive, checkpoint and
+executable hashes; it does not authenticate an arbitrary library directory.
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python benchmarks/agentic/local_planning_ab.py \
+  --data kr-vs-kp.arff --split Task_3_splits.arff \
+  --cli llama-b13504/llama-completion --model qwen2.5-0.5b-instruct-q4_k_m.gguf \
+  --archive llama-b13504-bin-ubuntu-x64.tar.gz
+```
+
+See [recorded JSON](development-ab.json). No dataset rows, weights or
+model binaries are included. The trusted local process gets only the public
+task summary and validation numbers in its prompt; this is not OS isolation.
