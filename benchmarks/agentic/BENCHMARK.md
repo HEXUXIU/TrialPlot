@@ -36,9 +36,14 @@ Use zero balanced accuracy and a failure reason for a failed entry. Run:
 python benchmarks/agentic/validate_manifest.py /path/to/completed-manifest.json
 ```
 
-This checks the structure and self-consistency of the submitted records. It
-does not fetch or authenticate artifacts, prove row-level disjointness, replay
-the randomized order, verify enforcement of caps or certify benchmark scores.
+This checks the structure and self-consistency of the submitted records.
+A successful cell cannot report more wall time, peak RSS, input tokens,
+output tokens, or model calls than its cap; failed cells keep the real
+measurements even if over budget and still score zero. Do not clip these
+measurements to the cap. CPU core and GPU limits, aggregated memory across
+processes, and truthful counters require an independent runner audit. The
+validator does not authenticate artifacts, prove row-level disjointness,
+verify enforcement of caps or certify scores.
 
 ### Independently check frozen pair coverage
 

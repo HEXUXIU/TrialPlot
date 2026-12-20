@@ -71,10 +71,13 @@ def validate(data, template, registry=None):
     for arm in ("T", "B"):
         require(digest(prompts.get(arm)), f"arm_prompt_digests.{arm}", "expected SHA-256")
     caps = object_at(data, "caps")
+    valid_caps = {}
     for key in template["caps"]:
         value = caps.get(key)
         valid = number(value) and value > 0 if key == "wall_seconds" else type(value) is int and value >= (0 if key == "gpu" else 1)
         require(valid, f"caps.{key}", "expected positive cap (GPU count can be zero)")
+        if valid:
+            valid_caps[key] = value
     cells = data.get("cells")
     if not isinstance(cells, list) or not cells:
         return errors + ["cells: expected non-empty array"]
@@ -129,6 +132,15 @@ def validate(data, template, registry=None):
         artifact = cell.get("artifact_digest")
         reason = cell.get("failure_reason")
         if status == "ok":
+            for field, cap in (
+                ("wall_seconds", "wall_seconds"), ("max_rss_bytes", "ram_bytes"),
+                ("input_tokens", "input_tokens"), ("output_tokens", "output_tokens"),
+                ("model_calls", "model_calls"),
+            ):
+                value = cell.get(field)
+                if cap in valid_caps and number(value):
+                    check(value <= valid_caps[cap], field,
+                          f"successful run reports more than caps.{cap}")
             check(number(accuracy) and 0 <= accuracy <= 1, "balanced_accuracy", "expected score in [0,1]")
             check(digest(artifact), "artifact_digest", "expected SHA-256 for successful run")
             check(reason is None, "failure_reason", "must be null for successful run")

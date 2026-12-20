@@ -89,6 +89,24 @@ class CliTest(unittest.TestCase):
                                  failure_reason="time limit")
         self.assertEqual(self.call(trial).returncode, 0)
 
+    def test_reported_caps_are_inclusive_and_excess_failures_still_count(self):
+        for field, cap in [
+            ("wall_seconds", "wall_seconds"), ("max_rss_bytes", "ram_bytes"),
+            ("input_tokens", "input_tokens"), ("output_tokens", "output_tokens"),
+            ("model_calls", "model_calls"),
+        ]:
+            with self.subTest(field=field):
+                trial = fixture()
+                trial["cells"][0][field] = trial["caps"][cap]
+                self.assertEqual(self.call(trial).returncode, 0)
+                trial["cells"][0][field] += 1
+                result = self.call(trial)
+                self.assertEqual(result.returncode, 1)
+                self.assertIn(f"cells[0].{field}: successful run reports more than caps.{cap}", result.stderr)
+                trial["cells"][0].update(status="timeout", balanced_accuracy=0, artifact_digest=None,
+                                         failure_reason="resource limit")
+                self.assertEqual(self.call(trial).returncode, 0)
+
     def test_reject_nonfinite_json(self):
         trial = fixture()
         trial["cells"][0]["balanced_accuracy"] = float("nan")
