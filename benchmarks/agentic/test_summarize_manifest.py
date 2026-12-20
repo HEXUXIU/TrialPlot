@@ -6,6 +6,7 @@ import sys
 import tempfile
 import unittest
 
+from audit_split_rows import KEY, PARTS, PROTOCOL, row_digest
 from summarize_manifest import paired_summary
 from test_validate_manifest import fixture
 
@@ -54,6 +55,59 @@ class SummaryTest(unittest.TestCase):
             result = subprocess.run(command, capture_output=True, text=True)
             self.assertEqual(result.returncode, 1)
             self.assertIn("expected exactly T, B, and F", result.stderr)
+
+    def test_scores_only_after_requested_row_audit(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            path, registry, ledger = (root / name for name in ("trial.json", "registry.json", "rows.json"))
+            trial = fixture()
+            pairs = []
+            for a in trial["cells"][::3]:
+                row = 100 * a["outer_fold"] + 92001
+                pair = {key: a[key] for key in KEY}
+                pair.update(train=[row], validation=[row + 1], test=[row + 2])
+                pairs.append(pair)
+            registry.write_text(json.dumps({"protocol": "trialplot-frozen-pair-registry-v1",
+                                            "pairs": [{k: p[k] for k in KEY} for p in pairs]}))
+            trial["dataset_registry_digest"] = hashlib.sha256(registry.read_bytes()).hexdigest()
+
+            def bind():
+                for j, cell in enumerate(trial["cells"]):
+                    for part, field in PARTS.items():
+                        cell[field] = row_digest(pairs[j // 3][part])
+                ledger.write_text(json.dumps({"protocol": PROTOCOL, "pairs": pairs}))
+                pin = hashlib.sha256(ledger.read_bytes()).hexdigest()
+                trial["sealed_test_registry_digest"] = pin
+                path.write_text(json.dumps(trial))
+                return pin
+
+            def run(*args):
+                return subprocess.run([sys.executable, str(HERE / "summarize_manifest.py"),
+                                       str(path), "--registry", str(registry), *args],
+                                      capture_output=True, text=True)
+            pin = bind()
+            legacy = run()
+            self.assertEqual(legacy.returncode, 0, legacy.stderr)
+            legacy_report = json.loads(legacy.stdout)
+            self.assertEqual(legacy_report.pop("validation"), "registry_coverage")
+            checked = run("--ledger", str(ledger), "--ledger-sha256", pin)
+            self.assertEqual(checked.returncode, 0, checked.stderr)
+            audited_report = json.loads(checked.stdout)
+            self.assertEqual(audited_report.pop("validation"), "registry_and_row_membership")
+            self.assertEqual(audited_report.pop("row_audit")["pairs_checked"], 36)
+            self.assertEqual(legacy_report, audited_report)
+            attempts = [
+                (run("--ledger", str(ledger)), "must be supplied together"),
+                (run("--ledger-sha256", pin), "must be supplied together"),
+                (run("--ledger", str(ledger), "--ledger-sha256", "0" * 64), "independent pin"),
+            ]
+            pairs[0]["validation"].extend(pairs[0]["test"])
+            attempts.append((run("--ledger", str(ledger), "--ledger-sha256", bind()), "validation and test overlap"))
+            for failed, why in attempts:
+                self.assertNotEqual(failed.returncode, 0)
+                self.assertEqual(failed.stdout, "")
+                self.assertIn(why, failed.stderr)
+                self.assertNotIn("92003", failed.stderr)
 
 
 if __name__ == "__main__":

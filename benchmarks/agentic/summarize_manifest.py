@@ -6,6 +6,7 @@ from pathlib import Path
 import random
 from statistics import mean
 
+from audit_split_rows import audit
 from validate_manifest import TEMPLATE, parse_json, validate
 
 ARMS = ("T", "B", "F")
@@ -61,20 +62,28 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", type=Path)
     parser.add_argument("--registry", type=Path, required=True, help="evaluator-held frozen pair registry")
+    parser.add_argument("--ledger", type=Path, help="private evaluator row ledger")
+    parser.add_argument("--ledger-sha256", help="independently saved pre-run ledger digest")
     args = parser.parse_args()
+    if (args.ledger is None) != (args.ledger_sha256 is None):
+        parser.error("--ledger and --ledger-sha256 must be supplied together")
+    row_audit = None
     try:
         data = parse_json(args.manifest.read_text(encoding="utf-8"))
         registry = args.registry.read_bytes()
-        errors = validate(data, parse_json(TEMPLATE.read_text(encoding="utf-8")), registry)
+        template = parse_json(TEMPLATE.read_text(encoding="utf-8"))
+        if args.ledger is not None:
+            row_audit = audit(data, template, registry, args.ledger.read_bytes(), args.ledger_sha256)
+        else:
+            errors = validate(data, template, registry)
+            if errors:
+                raise ValueError("\n".join(errors))
+        report = paired_summary(data["cells"])
     except (OSError, ValueError) as exc:
         parser.exit(1, f"{exc}\n")
-    if errors:
-        parser.exit(1, "\n".join(errors) + "\n")
-    try:
-        report = paired_summary(data["cells"])
-    except ValueError as exc:
-        parser.exit(1, f"{exc}\n")
-    report["validation"] = "registry_coverage"
+    report["validation"] = "registry_and_row_membership" if row_audit is not None else "registry_coverage"
+    if row_audit is not None:
+        report["row_audit"] = row_audit
     print(json.dumps(report, indent=2, allow_nan=False))
 
 
