@@ -25,7 +25,7 @@ The digits data ships with scikit-learn; after installation this run works offli
 
 ## How a trial works
 
-1. **Choose data.** Supply a classification goal for a small, known catalog or bring a labeled numeric CSV. The offline goal matcher is deterministic. An optional [Oh My Pi planner](integrations/omp/README.md) can propose a dataset and acquisition policy; it sees the goal and catalog, not the rows or holdout scores.
+1. **Choose data.** Supply a classification goal for a small, known catalog or bring a labeled CSV with numeric or [explicit categorical columns](#explicit-categorical-columns). The offline goal matcher is deterministic. An optional [Oh My Pi planner](integrations/omp/README.md) can propose a dataset and acquisition policy; it sees the goal and catalog, not the rows or holdout scores.
 2. **Spend labels.** The runner compares eligible scikit-learn learners on validation data. From a pre-labeled simulation pool, it requests batches at random, by uncertainty (entropy), or with the **critic**: uncertainty weighted toward classes the current model gets wrong on validation.
 3. **Score once, keep the evidence.** The test split stays out of model and acquisition decisions. The report, split indices and fitted model stay local. The budget covers **training** labels, not the separate validation labels used for selection.
 
@@ -46,6 +46,14 @@ agentic-automl predict --model runs/returns/model.joblib --csv new.csv --trust-l
 The first command checks the format and split sizes, and reports class counts and the training-label budget range without training or writing files. It does not measure how useful the data is for prediction. Set an explicit run budget inside that range; the default of 400 may be too large. Training features must be finite numbers; prediction columns must match the training feature names and order. Only load model files you created and trust: Joblib uses pickle. Reports include your goal text; review before sharing. For CSV runs, `split.npz` includes `canonical_to_csv_record`: index it by an acquired, validation or test index to get the zero-based data record in the original CSV (header excluded, first occurrence kept). These are parsed records, not physical line numbers.
 
 For the one remote catalog entry, UCI Seeds, downloading is opt-in: run `agentic-automl run --goal "Classify wheat kernels" --allow-public-data --budget 100 --output runs/seeds`. The runner checks a pinned checksum. [Dataset and attribution](https://doi.org/10.24432/C5H30K).
+
+### Explicit categorical columns
+
+For a local CSV only, repeat `--categorical-column COLUMN` in full preflight and training for each string-valued feature. Without the option, features still have to be numeric. Target and group columns cannot be categorical features. Category values are case-sensitive and kept as written; blank values error, and no value is imputed.
+
+This mode allows up to four categorical columns, 64 numeric columns and 20,000 records. The encoder learns only from acquired training rows at each fit. It uses at most 16 indicators per column, may combine rare acquired values, and gives a category never seen during fit an all-zero block. A successful prediction for an unseen category is not evidence of reliability for that category.
+
+Prediction uses the saved schema and encoder without refitting. Keep the same feature columns in order and omit target and group. Avoid sharing the trusted local model bundle: it can retain acquired category values.
 
 ### Keep repeated subjects together
 

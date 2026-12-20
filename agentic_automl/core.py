@@ -25,6 +25,7 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
 from threadpoolctl import threadpool_limits
 
+from .categorical import MAX_MIXED_ROWS, categorical_positions, category_first, csv_transformer, typed_row
 from .decision import decision_counts, fit_decision, positive_scores, predict_bundle
 from .sources import acquire_seeds, SEEDS_CITATION
 
@@ -96,7 +97,8 @@ def read_csv(path: Path, target: str, *, training: bool = True):
     return X, y, features
 
 
-def _read_csv(path: Path, target: str, *, training: bool = True, group_column: str | None = None):
+def _read_csv(path: Path, target: str, *, training: bool = True,
+              group_column: str | None = None, categorical_columns=(), expected_columns=None):
     if not path.is_file() or path.stat().st_size > MAX_CSV_BYTES:
         raise ValueError(f"CSV must be a local file of at most {MAX_CSV_BYTES} bytes")
     with path.open(newline="", encoding="utf-8-sig") as f:
@@ -110,18 +112,24 @@ def _read_csv(path: Path, target: str, *, training: bool = True, group_column: s
                 raise ValueError("--group-column must name an existing CSV column distinct from --target")
         group_ix = cols.index(group_column) if group_column is not None else None
         features = [col for i, col in enumerate(cols) if i not in (ix, group_ix)]
+        if expected_columns is not None and features != expected_columns:
+            raise ValueError("prediction columns and order must match training schema")
         if not features or len(features) > 2048:
             raise ValueError("CSV requires 1–2048 numeric feature columns")
+        categorical = categorical_positions(features, categorical_columns)
+        row_limit = MAX_MIXED_ROWS if categorical else MAX_ROWS
         rows, labels, groups = [], [], []
-        for n, row in enumerate(islice(reader, MAX_ROWS + 1), 2):
-            if n > MAX_ROWS + 1 or n * len(cols) > MAX_CELLS:
+        for n, row in enumerate(islice(reader, row_limit + 1), 2):
+            if n > row_limit + 1 or n * len(cols) > MAX_CELLS:
                 raise ValueError("CSV exceeds the bounded sample or cell limit")
             if len(row) != len(cols):
                 raise ValueError(f"row {n}: wrong field count")
+            values = [v for i, v in enumerate(row) if i not in (ix, group_ix)]
             try:
-                rows.append([float(v) for i, v in enumerate(row) if i not in (ix, group_ix)])
+                rows.append(typed_row(values, categorical) if categorical else [float(v) for v in values])
             except ValueError as exc:
-                raise ValueError(f"row {n}: feature values must be finite numbers") from exc
+                message = str(exc) if categorical else "feature values must be finite numbers"
+                raise ValueError(f"row {n}: {message}") from exc
             if ix is not None:
                 label = row[ix].strip()
                 if not label or len(label) > 128:
@@ -132,10 +140,16 @@ def _read_csv(path: Path, target: str, *, training: bool = True, group_column: s
                 if not group or len(group) > 128:
                     raise ValueError(f"row {n}: missing group ID or group ID exceeds 128 characters")
                 groups.append(group)
-    arr = np.asarray(rows, dtype=float)
-    if arr.ndim != 2 or not np.isfinite(arr).all():
+    arr = np.asarray(rows, dtype=object if categorical else float)
+    if arr.ndim != 2 or (not categorical and not np.isfinite(arr).all()):
         raise ValueError("CSV must contain nonempty rows with finite numeric values")
     return arr, np.asarray(labels), features, np.asarray(groups) if group_ix is not None else None
+
+
+def read_prediction_csv(path: Path, bundle):
+    X, _, _, _ = _read_csv(path, "", training=False, expected_columns=bundle["features"],
+                          categorical_columns=bundle.get("categorical_columns", ()))
+    return X
 
 
 def canonical_data(X, y):
@@ -143,8 +157,10 @@ def canonical_data(X, y):
     return X[first], y[first]
 
 
-def canonical_rows(X, y, groups=None):
+def canonical_rows(X, y, groups=None, *, typed=False):
     """Prevent exact duplicate feature rows crossing splits; reject conflicts."""
+    if typed:
+        return X, category_first(X, y, groups)
     X = np.ascontiguousarray(X, dtype="<f8")
     X[X == 0] = 0.0  # signed zero carries no feature information
     _, first, inverse = np.unique(X, axis=0, return_index=True, return_inverse=True)
@@ -161,8 +177,8 @@ def prepare_splits(X, y, seed, groups=None):
     return _prepare_splits(X, y, seed, groups)[:-1]
 
 
-def _prepare_splits(X, y, seed, groups=None):
-    X, first = canonical_rows(X, y, groups)
+def _prepare_splits(X, y, seed, groups=None, *, typed=False):
+    X, first = canonical_rows(X, y, groups, typed=typed)
     X, y = X[first], y[first]
     if groups is not None:
         group_codes = {}
@@ -207,14 +223,18 @@ def grouped_split(ids, y, groups, seed, labels):
     raise ValueError(message)
 
 
-def check_csv(path: Path, target: str, *, group_column=None, seed=17):
+def check_csv(path: Path, target: str, *, group_column=None, seed=17, categorical_columns=()):
     if not 0 <= seed < 2**32:
         raise ValueError("seed must be between 0 and 4294967295")
-    X, y, cols, groups = _read_csv(path, target, group_column=group_column)
+    X, y, cols, groups = _read_csv(path, target, group_column=group_column, categorical_columns=categorical_columns)
     rows = len(y)
-    X, _, labels, counts, pool, val, test, grouping = prepare_splits(X, y, seed, groups)
+    X, _, labels, counts, pool, val, test, grouping, _ = _prepare_splits(
+        X, y, seed, groups, typed=bool(categorical_columns)
+    )
     if groups is not None:
         grouping["group_column"] = group_column
+    if categorical_columns:
+        grouping["categorical_features"] = len(categorical_columns)
     return {
         "rows": rows, "duplicates_removed": rows - len(X), "features": len(cols),
         "classes": len(labels), "class_counts_sorted": sorted(counts.tolist()),
@@ -223,14 +243,20 @@ def check_csv(path: Path, target: str, *, group_column=None, seed=17):
     }
 
 
-def data_hash(X, y, cols):
+def data_hash(X, y, cols, categorical=()):
     h = hashlib.sha256()
     h.update(json.dumps({"shape": X.shape, "features": cols, "labels": y.tolist()}, ensure_ascii=False, separators=(",", ":")).encode())
-    h.update(np.asarray(X, dtype="<f8").tobytes(order="C"))
+    if categorical:
+        h.update(b"\nmixed-csv-v1:")
+        h.update(json.dumps(categorical).encode())
+        for row in X:
+            h.update(json.dumps(row.tolist(), ensure_ascii=False, allow_nan=False).encode())
+    else:
+        h.update(np.asarray(X, dtype="<f8").tobytes(order="C"))
     return h.hexdigest()
 
 
-def fit_candidates(X, y, V, vy, names, seed):
+def fit_candidates(X, y, V, vy, names, seed, categorical=()):
     models = {
         "logistic": lambda: make_pipeline(StandardScaler(), LogisticRegression(max_iter=600)),
         "extra_trees": lambda: ExtraTreesClassifier(n_estimators=80, n_jobs=1, random_state=seed),
@@ -239,7 +265,10 @@ def fit_candidates(X, y, V, vy, names, seed):
     }
     scores, best, winner = {}, None, None
     for name in names:
-        m = models[name]().fit(X, y)
+        m = models[name]()
+        if categorical:
+            m = make_pipeline(csv_transformer(X.shape[1], categorical), m)
+        m.fit(X, y)
         scores[name] = float(balanced_accuracy_score(vy, m.predict(V)))
         if best is None or scores[name] > scores[best]:
             best, winner = name, m
@@ -288,7 +317,7 @@ def per_class_scores(y_true, y_pred, classes):
 
 def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, method, names,
         planner="offline", always_fit=False, allow_public_data=False, *, min_balanced_accuracy=None,
-        group_column=None, positive_class=None, false_negative_cost=None):
+        group_column=None, positive_class=None, false_negative_cost=None, categorical_columns=()):
     if (positive_class is None) != (false_negative_cost is None):
         raise ValueError("--positive-class and --false-negative-cost must be used together")
     if false_negative_cost is not None and not (0 < false_negative_cost < float("inf")):
@@ -303,10 +332,13 @@ def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, metho
         raise ValueError("require 1 <= batch-size <= budget <= 50000")
     if group_column is not None and csv_path is None:
         raise ValueError("--group-column requires --csv")
+    if categorical_columns and csv_path is None:
+        raise ValueError("--categorical-column requires --csv")
     groups = None
     if csv_path:
-        X, y, cols, groups = _read_csv(csv_path, target, group_column=group_column)
-        source = {"type": "local numeric CSV", "target": target}
+        X, y, cols, groups = _read_csv(csv_path, target, group_column=group_column,
+                                       categorical_columns=categorical_columns)
+        source = {"type": "local categorical CSV" if categorical_columns else "local numeric CSV", "target": target}
     elif dataset == "uci_seeds":
         if not allow_public_data:
             raise ValueError("UCI Seeds requires --allow-public-data; no network request was made")
@@ -318,8 +350,11 @@ def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, metho
         source = {"type": "scikit-learn built-in catalog", "key": dataset}
     else:
         raise ValueError("invalid data source")
+    categorical = categorical_positions(cols, categorical_columns)
     previous_rows = len(y)
-    X, y, labels, _, pool, val, test, grouping, first = _prepare_splits(X, y, seed, groups)
+    X, y, labels, _, pool, val, test, grouping, first = _prepare_splits(
+        X, y, seed, groups, typed=bool(categorical)
+    )
     if groups is not None:
         grouping["group_column"] = group_column
     if positive_class is not None:
@@ -349,7 +384,7 @@ def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, metho
         train_names = names
         while True:
             tick = time.monotonic()
-            m, winner, scores = fit_candidates(X[chosen], y[chosen], X[val], y[val], train_names, seed)
+            m, winner, scores = fit_candidates(X[chosen], y[chosen], X[val], y[val], train_names, seed, categorical)
             audit.append({
                 "labels": int(len(chosen)), "selected": winner, "validation_balanced_accuracy": scores,
                 "seconds": time.monotonic()-tick
@@ -362,6 +397,8 @@ def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, metho
             if not always_fit:
                 train_names = (winner,)  # Keep cost bounded after initial comparison.
         bundle = {"model": m, "features": cols, "sklearn_version": sklearn.__version__}
+        if categorical:
+            bundle["categorical_columns"] = [cols[i] for i in categorical]
         if positive_class is not None:
             ix = next(i for i, label in enumerate(m.classes_) if str(label) == positive_class)
             bundle["binary_decision"] = fit_decision(
@@ -391,6 +428,13 @@ def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, metho
         }
         if positive_class is not None:
             manifest["decision_note"] = "Predict uses the saved binary decision rule, not the estimator's default cutoff."
+        if categorical:
+            manifest["categorical_columns"] = bundle["categorical_columns"]
+            manifest["input_note"] = (
+                "Use the listed column order. Supply finite numbers except in categorical columns; "
+                "categorical values must be nonblank. Do not include the target or group column."
+            )
+            manifest["sharing_note"] += " The fitted encoder retains acquired category values."
         (tmp / "model-manifest.json").write_text(json.dumps(manifest, indent=2)+"\n", encoding="utf-8")
         split_artifacts = {"acquired": chosen, "validation": val, "test": test}
         if csv_path is not None:
@@ -427,7 +471,7 @@ def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, metho
         result = {
             "schema": 1, "goal": goal, "planner": planner, "source": source, "rows": len(y),
             "duplicates_removed": previous_rows-len(y), "features": len(cols),
-            "data_sha256": data_hash(X, y, cols), "seed": seed, "strategy": method,
+            "data_sha256": data_hash(X, y, cols, categorical), "seed": seed, "strategy": method,
             "label_budget": budget, "validation_labels": len(val), "batch_size": batch_size, "initial_labeled": initial,
             "selection_metric": "validation balanced accuracy", "rounds": audit,
             "test": test_scores, **grouping,
@@ -457,5 +501,7 @@ def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, metho
                     "and does not establish performance on new data. Do not retune using these test results."
                 ),
             }
+        if categorical:
+            result["categorical_features"] = len(categorical)
         (tmp / "report.json").write_text(json.dumps(result, indent=2, ensure_ascii=False)+"\n", encoding="utf-8")
     return result

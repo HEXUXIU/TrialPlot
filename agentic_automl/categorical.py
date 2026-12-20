@@ -1,0 +1,61 @@
+"""Explicit, bounded categorical support for local CSVs."""
+
+import math
+
+import numpy as np
+from sklearn.compose import ColumnTransformer
+from sklearn.preprocessing import FunctionTransformer, OneHotEncoder
+
+MAX_MIXED_ROWS = 20_000
+
+
+def categorical_positions(features, names):
+    if not names:
+        return ()
+    if len(names) > 4 or len(set(names)) != len(names):
+        raise ValueError("choose at most four distinct --categorical-column values")
+    if not set(names) <= set(features):
+        raise ValueError("categorical columns must be existing features, not target or group columns")
+    if len(features) - len(names) > 64:
+        raise ValueError("categorical CSV allows at most 64 numeric feature columns")
+    return tuple(i for i, name in enumerate(features) if name in names)
+
+
+def typed_row(values, categorical):
+    row = []
+    for i, value in enumerate(values):
+        if i in categorical:
+            if not value.strip() or len(value) > 128 or "\0" in value:
+                raise ValueError("categorical values must be nonblank, NUL-free, and at most 128 characters")
+            row.append(value)
+        else:
+            try:
+                number = float(value)
+            except ValueError:
+                raise ValueError("numeric features must be finite numbers") from None
+            if not math.isfinite(number):
+                raise ValueError("numeric features must be finite numbers")
+            row.append(0.0 if number == 0 else number)
+    return row
+
+
+def category_first(X, y, groups):
+    """Run on raw typed fields, before any learned encoding."""
+    seen = {}
+    for index, values in enumerate(X):
+        row = tuple(values)
+        first = seen.setdefault(row, index)
+        if y[first] != y[index]:
+            raise ValueError("duplicate feature rows have conflicting labels")
+        if groups is not None and groups[first] != groups[index]:
+            raise ValueError("duplicate feature rows span different groups; resolve their group assignments")
+    return np.fromiter(seen.values(), dtype=np.intp, count=len(seen))
+
+
+def csv_transformer(width, categorical):
+    numeric = [i for i in range(width) if i not in categorical]
+    return ColumnTransformer([
+        ("numeric", FunctionTransformer(np.asarray, kw_args={"dtype": "float64"}), numeric),
+        ("categorical", OneHotEncoder(handle_unknown="ignore", max_categories=16,
+                                      sparse_output=False), list(categorical)),
+    ], sparse_threshold=0)

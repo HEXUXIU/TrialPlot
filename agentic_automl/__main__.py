@@ -8,7 +8,7 @@ from pathlib import Path
 import joblib
 
 from .decision import predict_bundle
-from .core import CATALOG, ESTIMATORS, STRATEGIES, check_csv, from_goal, read_csv, read_csv_header, run
+from .core import CATALOG, ESTIMATORS, STRATEGIES, check_csv, from_goal, read_csv_header, read_prediction_csv, run
 
 
 def main():
@@ -29,6 +29,9 @@ def main():
     source.add_argument("--csv", type=Path)
     r.add_argument("--target", default="target")
     r.add_argument("--group-column", help="keep matching CSV group IDs together; requires --csv")
+    for parser in (c, r):
+        parser.add_argument("--categorical-column", action="append", default=[],
+                            help="explicit local CSV category feature (repeat for multiple columns)")
     r.add_argument("--goal", required=True)
     r.add_argument("--output", required=True, type=Path)
     r.add_argument("--min-balanced-accuracy", type=float, metavar="0..1",
@@ -54,17 +57,16 @@ def main():
             result = {n: d for n, (d, _) in CATALOG.items()}
         elif a.command == "check-csv":
             if a.header_only:
-                if any(value is not None for value in (a.target, a.seed, a.group_column)):
-                    raise ValueError("--header-only cannot be combined with --target, --seed, or --group-column")
+                if a.categorical_column or any(value is not None for value in (a.target, a.seed, a.group_column)):
+                    raise ValueError("--header-only cannot be combined with --target, --seed, --group-column, or --categorical-column")
                 result = {"columns": read_csv_header(a.csv)}
             else:
                 result = check_csv(a.csv, "target" if a.target is None else a.target,
-                                   group_column=a.group_column, seed=17 if a.seed is None else a.seed)
+                                   group_column=a.group_column, seed=17 if a.seed is None else a.seed,
+                                   categorical_columns=a.categorical_column)
         elif a.command == "predict":
-            X, _, cols = read_csv(a.csv, "", training=False)
             b = joblib.load(a.model)
-            if cols != b["features"]:
-                raise ValueError("prediction columns and order must match training schema")
+            X = read_prediction_csv(a.csv, b)
             result = {"predictions": predict_bundle(b, X).tolist()}
         else:
             if not a.goal.strip() or len(a.goal) > 4096:
@@ -89,7 +91,7 @@ def main():
                          planner="external validated plan" if a.plan else "offline catalog", always_fit=a.search_every_round,
                          allow_public_data=a.allow_public_data, min_balanced_accuracy=a.min_balanced_accuracy,
                          group_column=a.group_column, positive_class=a.positive_class,
-                         false_negative_cost=a.false_negative_cost)
+                         false_negative_cost=a.false_negative_cost, categorical_columns=a.categorical_column)
     except (OSError, ValueError, csv.Error) as exc:
         p.exit(2, f"error: {exc}\n")
     print(json.dumps(result, indent=2, ensure_ascii=False))

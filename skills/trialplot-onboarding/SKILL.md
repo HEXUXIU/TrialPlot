@@ -1,6 +1,6 @@
 ---
 name: trialplot-onboarding
-description: Help a beginner install and run TrialPlot for the first time, try its local demo, or train a classifier on a labeled numeric CSV. Use when the person has no Python environment or wants practical help interpreting a TrialPlot run.
+description: Help a beginner install and run TrialPlot for the first time, try its local demo, or train a classifier on a labeled local CSV. Use when the person has no Python environment or wants practical help interpreting a TrialPlot run.
 ---
 
 # First successful TrialPlot run
@@ -10,7 +10,7 @@ Lead with what the person can do now and what success looks like. Explain jargon
 ## Choose the shortest path
 
 - If they want to try TrialPlot, use the included handwriting example. Do not ask for an account, API key, GPU, or dataset. If they want to see the CSV workflow before using their own data, use the bundled `examples/parcel-routing/README.md` walkthrough.
-- For their own data, use a labeled CSV with finite numeric feature columns. Inspect only what is necessary: use `check-csv --csv train.csv --header-only` to see the ordered column names before checking any data records. Ask only what is missing and affects the run: what to predict, which column holds the answers, or which mistake matters more. Do not ask for error costs for the demo. For a real two-label trial, use the optional binary rule only after the person identifies the label to flag and confirms how much worse a miss is than a false alarm. Do not imply an arbitrary multiclass cost matrix is supported.
+- For their own data, use a labeled CSV with finite numeric features, or explicitly name up to four categorical features with `--categorical-column`. Do not guess which fields are categories, targets, or groups. Do not infer the model is reliable for unseen category values. Inspect only what is necessary: use `check-csv --csv train.csv --header-only` to see the ordered column names before checking any data records. Ask only what is missing and affects the run: what to predict, which column holds the answers, or which mistake matters more. Do not ask for error costs for the demo. For a real two-label trial, use the optional binary rule only after the person identifies the label to flag and confirms how much worse a miss is than a false alarm. Do not imply an arbitrary multiclass cost matrix is supported.
 - Do not upload data, goals, scores, or models or enable a remote planner or dataset by default. Installation downloads the software and dependencies; the built-in demonstration works offline afterward. Do not install globally, alter system settings, or start a paid service.
 
 ## Set up
