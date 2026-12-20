@@ -112,3 +112,20 @@ with `check-model` (four distinct inputs, two extra copies, one conflicting
 input and five matches). The CLI can now locate conflicting record numbers
 on request; it does not show the two examples side by side. The local-only
 review view is still a design proposal.
+
+## Repeated readings before a trial · phone
+
+![Static phone study: two readings share parcel number 017; the coordinator asks whether they should stay together.](keep-readings-together-mobile.svg)
+
+A repeated number is a reason to ask, not proof of a repeated parcel. If
+confirmed, keep each parcel’s readings together across learning, model
+selection, and final checking. Use the parcel number only to keep records
+together, never as a predictor. If the owner is unsure or the number is
+reused for different parcels, ask what identifies a parcel before proposing
+an independent check. Leaving it for later keeps the unstarted draft;
+confirmation here changes the draft, not permission to train.
+
+The fictional values illustrate the decision. The local CLI can enforce an
+explicit group column; this drawing neither detects the column nor runs a
+split. A working review should show whether enough distinct parcels remain
+and not silently fall back to splitting individual readings.
