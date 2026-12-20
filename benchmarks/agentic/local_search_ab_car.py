@@ -44,6 +44,12 @@ def decode_action(text):
     return None
 
 
+def legal_actions(tested):
+    tried = set(tested)
+    tries = [{"try": recipe} for recipe in RECIPES if recipe not in tried] if len(tried) < FIT_CAP else []
+    return tries + [{"finish": recipe} for recipe in RECIPES if recipe in tried]
+
+
 def search(ask, fit):
     """Give the planner only validation history, never data or the fitted artifact."""
     tested, calls = {}, []
@@ -96,6 +102,8 @@ def run(a):
                    output_cap_per_call=CAP, timeout_per_call_seconds=30, threads=4,
                    context=512, temperature=0, data_sha256=DATA, split_sha256=SPLITS,
                    model_sha256=MODEL, archive_sha256=ARCHIVE, cli_sha256=CLI)
+    if a.current_menu:
+        records["prompt_interface"] = "explicit-current-menu-v1"
     with tempfile.TemporaryDirectory() as tmp, threadpool_limits(limits=1):
         root = Path(tmp)
         for label, order in (("primary", ("scaffold", "bare")), ("replay", ("bare", "scaffold"))):
@@ -108,6 +116,9 @@ def run(a):
                     text = (BRIEFS[arm] + "\n" + shared +
                             "\nTried so far (recipe, validation balanced accuracy): " +
                             json.dumps([(name, round(score, 6)) for name, score in history]))
+                    if a.current_menu:
+                        text += ("\nLegal actions right now. Copy exactly one object from this list: " +
+                                 json.dumps(legal_actions(name for name, _ in history), separators=(",", ":")))
                     with tempfile.TemporaryDirectory() as fresh:
                         return invoke(a.cli.resolve(), a.model.resolve(), fresh, text, decode=decode_action)
 
@@ -140,6 +151,7 @@ def run(a):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--current-menu", action="store_true", help="show legal actions on each turn in both arms")
     for name in ("data", "split", "cli", "model", "archive"):
         parser.add_argument("--" + name, type=Path, required=True)
     print(json.dumps(run(parser.parse_args()), indent=2))

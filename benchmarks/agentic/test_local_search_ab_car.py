@@ -1,7 +1,9 @@
 """Exercise caps and the legal transitions without a model download."""
+import itertools
+import json
 import unittest
 
-from local_search_ab_car import decode_action, search
+from local_search_ab_car import RECIPES, decode_action, legal_actions, search
 
 
 class SequentialSearchTest(unittest.TestCase):
@@ -48,3 +50,14 @@ class SequentialSearchTest(unittest.TestCase):
                 self.assertIsNone(summary["final"])
                 self.assertEqual(summary["status"], "invalid_transition")
                 self.assertEqual(len(recipes), n)
+
+
+    def test_menus_match_transition_rules_at_every_reachable_state(self):
+        for n in range(3):
+            for tried in itertools.permutations(RECIPES, n):
+                actions = legal_actions(tried)
+                self.assertEqual(actions, legal_actions(reversed(tried)))
+                self.assertEqual({a["finish"] for a in actions if "finish" in a}, set(tried))
+                self.assertEqual({a["try"] for a in actions if "try" in a},
+                                 set(RECIPES) - set(tried) if n < 2 else set())
+                self.assertTrue(all(decode_action(json.dumps(a)) == a for a in actions))

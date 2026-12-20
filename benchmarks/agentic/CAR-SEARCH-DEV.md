@@ -47,3 +47,28 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python benchmarks/agentic/local_search_
 
 See the [full run record](car-search-development.json). It contains aggregate
 validation scores, prompts and action transcripts, but no data rows or models.
+
+## Follow-up: show the current legal menu
+
+This is a new development comparison, not a repair of the previous run.
+Add `--current-menu` to the reproduction command. At each call, both arms
+now see the same rule for displaying the actions that remain legal given
+their own previous fits. After two fits the menu allows only a final choice.
+The runner does not constrain decoding, silently replace an invalid reply,
+or change the original briefs, model, dataset, or caps. Longer prompts
+are a cost of this intervention; the output cap is unchanged.
+
+With the menu, both arms completed **two distinct fits**: depth 3
+(42.308% validation balanced accuracy), then depth 8 (94.077%). But in the
+third call both issued another `try`, even though only two `finish` choices
+were offered. Neither arm completed; both failure-inclusive scores are zero,
+and the held-out rows were not parsed. This repeats under BA and in a second
+full run. The primary prompt totals were 677 tokens (scaffold) and 668
+(bare), versus 375 and 371 before adding the menu; the increase includes a
+third call. The original no-menu result still reproduces byte for byte.
+
+[Full menu run](car-search-current-menu.json). This is a failed usability
+probe for a small local model. Current valid actions can be enforced by the
+decoder in a separately recorded experiment, but supplying only legal syntax
+would not establish better model selection or make failures disappear from
+this report.
