@@ -9,6 +9,8 @@ import unittest
 
 import numpy as np
 
+from sklearn.datasets import load_digits
+
 from agentic_automl.core import canonical_data
 
 
@@ -29,6 +31,14 @@ class Workflow(unittest.TestCase):
             self.assertEqual([r["labels"] for r in report["rounds"]], [30, 60, 90])
             self.assertGreater(report["test"]["accuracy"], .75)
             with np.load(out / "split.npz") as split:
+                _, y = load_digits(return_X_y=True)
+                labels, counts = np.unique(y[split["acquired"]], return_counts=True)
+                baseline = report["held_out_baseline"]
+                self.assertAlmostEqual(baseline["accuracy"],
+                                       np.mean(y[split["test"]] == labels[counts.argmax()]))
+                self.assertAlmostEqual(baseline["balanced_accuracy"], .10)
+                self.assertAlmostEqual(baseline["model_minus_baseline"]["balanced_accuracy"],
+                                       report["test"]["balanced_accuracy"] - .10)
                 for a, b in (("acquired", "validation"), ("acquired", "test"), ("validation", "test")):
                     self.assertFalse(np.intersect1d(split[a], split[b]).size)
             self.assertTrue((out / "model.joblib").is_file())
@@ -37,6 +47,34 @@ class Workflow(unittest.TestCase):
             second = cli("run", "--goal", "识别手写数字", "--budget", "90", "--batch-size", "30",
                          "--learners", "extra_trees", "--output", out)
             self.assertIn("already exists", second.stderr)
+
+    def test_held_out_baseline_cautions_when_no_signal(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            x = np.random.default_rng(9).normal(size=240)
+            y = np.where(np.arange(len(x)) % 4 == 0, "PRIVATE_ALPHA", "PRIVATE_ZETA")
+            data = root / "noise.csv"
+            with data.open("w", newline="") as f:
+                writer = csv.writer(f)
+                writer.writerow(["x", "target"])
+                writer.writerows(zip(x, y))
+            out = root / "trial"
+            s = cli("run", "--goal", "A no-signal control", "--csv", data, "--output", out,
+                    "--budget", 2, "--strategy", "random", "--learners", "logistic")
+            self.assertEqual(s.returncode, 0, s.stderr)
+            report = json.loads(s.stdout)
+            baseline = report["held_out_baseline"]
+            with np.load(out / "split.npz") as split:
+                self.assertEqual(sorted(y[split["acquired"]].tolist()), ["PRIVATE_ALPHA", "PRIVATE_ZETA"])
+                held_out = y[split["test"]]
+                self.assertEqual(np.mean(held_out == "PRIVATE_ZETA"), .75)
+                self.assertEqual(baseline["accuracy"], np.mean(held_out == "PRIVATE_ALPHA"))
+            self.assertEqual(baseline["balanced_accuracy"], .5)
+            self.assertLess(baseline["model_minus_baseline"]["balanced_accuracy"], 0)
+            self.assertAlmostEqual(baseline["model_minus_baseline"]["accuracy"],
+                                   report["test"]["accuracy"] - .25)
+            self.assertIn("did not beat", baseline["interpretation"])
+            self.assertNotIn("PRIVATE_", json.dumps(baseline))
 
     def test_local_csv_prediction_uses_exact_schema(self):
         with tempfile.TemporaryDirectory() as td:

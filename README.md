@@ -21,7 +21,7 @@ python3 -m venv .venv
 
 For PowerShell and assistant-guided setup, see the [onboarding skill](skills/trialplot-onboarding/SKILL.md). In later examples, either activate your virtual environment or replace `agentic-automl` with `.venv/bin/python -m agentic_automl`.
 
-The digits data ships with scikit-learn; after installation this run works offline. Use a **new** output directory for each trial. Open `runs/digits/report.json` to see the choices and final score. The same directory contains `split.npz` (split indices), `model.joblib` (fitted model), and `model-manifest.json` (prediction command, ordered input columns and recorded runtime versions). Before sharing, review the manifest for private column names and the report for private goal text. Some fitted models, such as SVMs, can retain training-derived examples; treat the model itself as potentially sensitive.
+The digits data ships with scikit-learn; after installation this run works offline. Use a **new** output directory for each trial. Open `runs/digits/report.json` to see the choices and final score. Its `held_out_baseline` compares the fitted model with always predicting the most common acquired label. Both use the same test rows. A tie or loss in balanced accuracy is a reason not to trust the model’s score alone; a win on one split does not establish usefulness. The same directory contains `split.npz` (split indices), `model.joblib` (fitted model), and `model-manifest.json` (prediction command, ordered input columns and recorded runtime versions). Before sharing, review the manifest for private column names and the report for private goal text. Some fitted models, such as SVMs, can retain training-derived examples; treat the model itself as potentially sensitive.
 
 ## How a trial works
 

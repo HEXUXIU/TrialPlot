@@ -258,17 +258,41 @@ def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, metho
         }
         (tmp / "model-manifest.json").write_text(json.dumps(manifest, indent=2)+"\n", encoding="utf-8")
         np.savez_compressed(tmp / "split.npz", acquired=chosen, validation=val, test=test)
+        test_scores = {
+            "size": len(test), "accuracy": float(accuracy_score(y[test], pred)),
+            "balanced_accuracy": float(balanced_accuracy_score(y[test], pred)),
+            "macro_f1": float(f1_score(y[test], pred, average="macro")),
+        }
+        # Report-only control. np.unique sorts labels; argmax picks the first tie.
+        acquired_labels, acquired_counts = np.unique(y[chosen], return_counts=True)
+        constant_pred = np.full(len(test), acquired_labels[acquired_counts.argmax()], dtype=y.dtype)
+        baseline_acc = float(accuracy_score(y[test], constant_pred))
+        baseline_balanced = float(balanced_accuracy_score(y[test], constant_pred))
+        balanced_gap = test_scores["balanced_accuracy"] - baseline_balanced
+        comparison = {
+            "method": "Always predict the most frequent acquired label (ties use sorted label order).",
+            "accuracy": baseline_acc,
+            "balanced_accuracy": baseline_balanced,
+            "model_minus_baseline": {
+                "accuracy": test_scores["accuracy"] - baseline_acc,
+                "balanced_accuracy": balanced_gap,
+            },
+            "interpretation": (
+                "The fitted model did not beat this simple baseline on balanced accuracy. "
+                "Do not treat this result as evidence that the model is useful."
+                if balanced_gap <= 0 else
+                "The fitted model beat this simple baseline on balanced accuracy on this split. "
+                "This alone does not establish usefulness on new data."
+            ),
+        }
         result = {
             "schema": 1, "goal": goal, "planner": planner, "source": source, "rows": len(y),
             "duplicates_removed": previous_rows-len(y), "features": len(cols),
             "data_sha256": data_hash(X, y, cols), "seed": seed, "strategy": method,
             "label_budget": budget, "validation_labels": len(val), "batch_size": batch_size, "initial_labeled": initial,
             "selection_metric": "validation balanced accuracy", "rounds": audit,
-            "test": {
-                "size": len(test), "accuracy": float(accuracy_score(y[test], pred)),
-                "balanced_accuracy": float(balanced_accuracy_score(y[test], pred)),
-                "macro_f1": float(f1_score(y[test], pred, average="macro")),
-            },
+            "test": test_scores,
+            "held_out_baseline": comparison,
             "versions": {"sklearn": sklearn.__version__, "numpy": np.__version__},
             "limits": "Class-aware initial seed; subsequent labels are revealed from an existing finite pool. Training-label budget excludes separate validation labels; test is unavailable to search and acquisition.",
             "seconds": time.monotonic()-start,
