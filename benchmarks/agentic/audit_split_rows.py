@@ -1,5 +1,6 @@
 """Evaluator-only row membership audit for a completed manifest."""
 import argparse
+from collections import defaultdict
 import hashlib
 from itertools import combinations
 import json
@@ -36,6 +37,8 @@ def audit(manifest, template, registry, raw, expected):
         raise ValueError("expected v1 row ledger and pairs array")
     cells = {tuple(c[k] for k in KEY): c for c in manifest["cells"]}
     seen = set()
+    seen_folds = set()
+    outer_test_rows = defaultdict(set)
     for index, pair in enumerate(ledger["pairs"]):
         where = f"ledger.pairs[{index}]"
         if not isinstance(pair, dict) or set(pair) != set(KEY) | PARTS.keys():
@@ -59,9 +62,20 @@ def audit(manifest, template, registry, raw, expected):
         for left, right in combinations(PARTS, 2):
             if not sets[left].isdisjoint(sets[right]):
                 raise ValueError(f"{where}: {left} and {right} overlap")
+        dataset, version, fold, _ = key
+        fold_key = (dataset, version, fold)
+        # The manifest and digest checks above keep a fold's test list
+        # unchanged across seeds; check distinct folds once per dataset.
+        if fold_key not in seen_folds:
+            rows = outer_test_rows[(dataset, version)]
+            if not rows.isdisjoint(sets["test"]):
+                raise ValueError(f"{where}: test records overlap distinct outer folds")
+            rows.update(sets["test"])
+            seen_folds.add(fold_key)
     if seen != cells.keys():
         raise ValueError("row ledger is missing registered pairs")
-    return {"pairs_checked": len(seen), "row_memberships_disjoint": True}
+    return {"pairs_checked": len(seen), "row_memberships_disjoint": True,
+            "outer_test_folds_checked": len(seen_folds), "outer_test_rows_disjoint": True}
 
 
 def main():

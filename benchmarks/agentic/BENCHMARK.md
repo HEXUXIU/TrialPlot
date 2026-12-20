@@ -135,8 +135,11 @@ python benchmarks/agentic/audit_split_rows.py completed.json frozen-pairs.json \
 ```
 
 The audit checks coverage, digest bindings, duplicate IDs, and the three
-pairwise intersections for every planned cell group. Distinct digests
-alone are insufficient: two different row arrays can share examples.
+pairwise intersections for every planned cell group. It also rejects
+shared test IDs across distinct outer folds of the same dataset/version,
+even when the test lists have different digests. The same outer fold is
+allowed to use the same test list for multiple seeds. A row can still be
+in one fold's test list and another fold's training data, as in ordinary CV.
 Keep row lists evaluator-side; the output contains only summary counts and
 does not require giving test membership to either agent. The check is
 limited to listed IDs; it does not establish dataset provenance, complete

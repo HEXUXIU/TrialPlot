@@ -44,7 +44,31 @@ class SplitAuditTest(unittest.TestCase):
         return audit(self.manifest, self.template, self.registry, raw, pin)
 
     def test_audits_all_pairs(self):
-        self.assertEqual(self.check(*self.bind()), {"pairs_checked": 36, "row_memberships_disjoint": True})
+        self.pairs[1]["train"].append(self.pairs[0]["test"][0])
+        self.assertEqual(self.check(*self.bind()), {
+            "pairs_checked": 36, "row_memberships_disjoint": True,
+            "outer_test_folds_checked": 36, "outer_test_rows_disjoint": True,
+        })
+
+    def test_distinct_outer_test_folds_cannot_repeat_a_record(self):
+        # Test digests differ, and each fold has no internal overlap.
+        self.pairs[0]["test"] = [3, 50000]
+        self.pairs[1]["test"] = [103, 50000]
+        raw, pin = self.bind()
+        self.assertEqual(validate(self.manifest, self.template, self.registry), [])
+        with self.assertRaisesRegex(ValueError, r"ledger\.pairs\[1\]: test records overlap distinct outer folds") as err:
+            self.check(raw, pin)
+        self.assertNotIn("50000", str(err.exception))
+
+    def test_same_test_fold_can_repeat_with_another_seed(self):
+        self.pairs.append(dict(self.pairs[0], seed=99, train=[901, 902]))
+        self.manifest["cells"].extend(dict(cell, seed=99) for cell in self.manifest["cells"][:3])
+        self.registry = self.encode({"protocol": "trialplot-frozen-pair-registry-v1",
+                                     "pairs": [{k: p[k] for k in KEY} for p in self.pairs]})
+        self.manifest["dataset_registry_digest"] = self.pin(self.registry)
+        audited = self.check(*self.bind())
+        self.assertEqual(audited["pairs_checked"], 37)
+        self.assertEqual(audited["outer_test_folds_checked"], 36)
 
     def test_different_matching_digests_can_still_hide_shared_records(self):
         for part in ("train", "validation"):
