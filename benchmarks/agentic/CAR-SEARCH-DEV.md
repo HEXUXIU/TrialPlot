@@ -1,0 +1,49 @@
+# Car Evaluation: bounded sequential search, development only
+
+This extension tests a more relevant capability than choosing between
+precomputed scores. The same CPU Qwen checkpoint and settings as the
+[fixed-menu pilot](DEV-AB.md) may request a real fit, see its validation
+balanced accuracy, request a second fit, then commit one tried recipe.
+Use the [audited Car artifacts](openml-candidates/README.md#second-development-dataset-car-evaluation),
+repeat 0/fold 0 and inner stratified 20% seed 43. Compare the two briefs
+in the script while holding the information, action menu, model, and caps
+fixed. No read of the outer test examples in the fitting or planning stages.
+Use at most 2 fits and 3 calls, with 40 output tokens and a 30-second timeout per
+inference. No automatic repair. An invalid/missing choice scores zero.
+Score only AB as primary; run BA to check replay without scoring it.
+This is an exploratory, previously examined fold, not a confirmatory run.
+
+The planner may only request an existing recipe by name; it cannot run code
+or use paths. The trusted local inference binary is not isolated by OS
+permissions. This is a small validation-feedback experiment, not full agentic
+AutoML. No network or model service is needed after downloading pinned files.
+
+## Outcome: neither arm completed
+
+The scaffold tried ExtraTrees, saw 93.086% validation balanced accuracy,
+then asked to try ExtraTrees again. The bare arm tried the depth-8 tree,
+saw 94.077% on validation, and also repeated its request. Those second
+requests were illegal transitions, so each arm stopped after two model
+calls and one fit; neither committed a model. Reversing execution order
+reproduced the same behavior. Both primary scores are zero **by the
+failure-inclusive rule**, not measured test accuracy: the test features and
+labels were not parsed. No claim about which candidate generalizes better
+follows from the validation numbers.
+
+A useful next development probe is to expose an explicit menu of legal
+actions at every turn (same state interface for both arms). That can reduce
+protocol failures but does not by itself establish better reasoning. This
+result was recorded without prompt repair or dropping failed attempts.
+
+To reproduce with the artifact paths documented above and in the
+[local runtime setup](DEV-AB.md):
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python benchmarks/agentic/local_search_ab_car.py \
+  --data car.arff --split splits.arff \
+  --cli llama-b13504/llama-completion --model qwen2.5-0.5b-instruct-q4_k_m.gguf \
+  --archive llama-b13504-bin-ubuntu-x64.tar.gz
+```
+
+See the [full run record](car-search-development.json). It contains aggregate
+validation scores, prompts and action transcripts, but no data rows or models.

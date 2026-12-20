@@ -26,7 +26,13 @@ BRIEFS = {
 }
 
 
-def invoke(cli, model, cwd, content):
+def decode_learner(text):
+    if re.fullmatch(r'\s*\{\s*"learner"\s*:\s*"(logistic|extra_trees)"\s*\}\s*', text):
+        return json.loads(text)["learner"]
+    return None
+
+
+def invoke(cli, model, cwd, content, *, decode=decode_learner):
     prompt = ("<|im_start|>system\nYou are a tabular ML experiment planner.<|im_end|>\n"
               "<|im_start|>user\n" + content + "<|im_end|>\n<|im_start|>assistant\n")
     args = [str(cli), "--model", str(model), "--threads", "4", "--threads-batch", "4",
@@ -49,8 +55,8 @@ def invoke(cli, model, cwd, content):
     else:
         # Remove only the llama-completion transport marker, never model text.
         s = p.stdout.strip().removesuffix(" [end of text]").strip()
-        if re.fullmatch(r'\s*\{\s*"learner"\s*:\s*"(logistic|extra_trees)"\s*\}\s*', s):
-            choice = json.loads(s)["learner"]
+        choice = decode(s)
+        if choice is not None:
             status = "valid"
     return dict(result, status=status, choice=choice, stdout=p.stdout, returncode=p.returncode,
                 observed_cap=int(gen[1]) if gen else None,
