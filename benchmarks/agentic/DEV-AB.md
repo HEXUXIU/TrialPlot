@@ -61,3 +61,29 @@ The regression suite checks that all four planner requests precede any test
 parsing, altered selected artifact bytes prevent testing, and replay choices
 cannot rescue invalid primary choices. Each selected artifact is loaded from
 the same verified byte snapshot; external sandboxing is not implied.
+
+## Second development task: Car Evaluation
+
+Using the [predeclared Car extension and pinned official split](openml-candidates/README.md#second-development-dataset-car-evaluation),
+replace the two chess inputs with the Car files and add `--task car`:
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python benchmarks/agentic/local_planning_ab.py \
+  --task car --data car.arff --split splits.arff \
+  --cli llama-b13504/llama-completion --model qwen2.5-0.5b-instruct-q4_k_m.gguf \
+  --archive llama-b13504-bin-ubuntu-x64.tar.gz
+```
+
+Fold 0 has 1,244 fitting, 311 inner validation and 173 held-out records.
+Validation balanced accuracy was 77.80% for logistic and 93.09% for
+ExtraTrees. Both prompts picked ExtraTrees, including reversed-order replay:
+**93.66%** held-out balanced accuracy for each primary arm, a difference
+of **0.00 percentage points**. The prompts used 138 and 137 tokens and the
+backend reported six evaluation runs per request. Both arms agreed with
+choosing the higher validation score directly; running a model did not add
+value to this specific fixed-menu decision.
+
+Two full Car runs matched [the result JSON](development-ab-car.json)
+byte for byte, and rerunning chess preserved its original result.
+These two development tasks do not establish out-of-domain performance,
+multi-step planning quality, or a leaderboard result.

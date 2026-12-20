@@ -1,6 +1,7 @@
 """One-fold development selection harness: identical LLM, two briefs."""
 import argparse
 import hashlib
+from functools import partial
 import json
 import os
 from pathlib import Path
@@ -8,6 +9,7 @@ import re
 import subprocess
 import tempfile
 
+from audit_openml_car import DATA as CAR_DATA, SPLITS as CAR_SPLITS
 from openml_task3_pilot import (
     DATA_SHA, SPLIT_SHA, SEED, load_committed_models, load_fold, read_partition, sha,
     LogisticRegression, ExtraTreesClassifier, train_test_split, make_pipeline,
@@ -57,19 +59,31 @@ def invoke(cli, model, cwd, content):
 
 
 def run(a):
-    for path, expect in [(a.data, DATA_SHA), (a.split, SPLIT_SHA),
+    task = getattr(a, "task", "chess")
+    if task == "car":
+        data_pin, split_pin = CAR_DATA, CAR_SPLITS
+        split_fold = partial(load_fold, expected_rows=1728)
+        read_rows = partial(read_partition, expected_columns=7)
+        description = "public Car Evaluation classification; six categorical predictors, four classes"
+    elif task == "chess":
+        data_pin, split_pin = DATA_SHA, SPLIT_SHA
+        split_fold, read_rows = load_fold, read_partition
+        description = "public chess endgame classification; 36 categorical predictors, two classes"
+    else:
+        raise ValueError("unknown development task")
+    for path, expect in [(a.data, data_pin), (a.split, split_pin),
                          (a.model, MODEL), (a.archive, ARCHIVE), (a.cli, CLI)]:
         if sha(path) != expect:
             raise SystemExit("SHA-256 mismatch: " + path.name)
-    train, test = load_fold(a.split)
-    X, y = read_partition(a.data, train)
+    train, test = split_fold(a.split)
+    X, y = read_rows(a.data, train)
     fit, val = train_test_split(np.arange(len(y)), test_size=.2, stratify=y, random_state=SEED)
     candidates = {"logistic": LogisticRegression(max_iter=600, random_state=SEED),
                   "extra_trees": ExtraTreesClassifier(n_estimators=80, n_jobs=1, random_state=SEED)}
     records = {"validation": {}, "primary": {}, "replay": {},
                "generation_cap": CAP, "timeout_seconds": 30, "threads": 4,
                "seed": 43, "temperature": 0, "context": 512,
-               "data_sha256": DATA_SHA, "split_sha256": SPLIT_SHA,
+               "data_sha256": data_pin, "split_sha256": split_pin,
                "model_sha256": MODEL, "archive_sha256": ARCHIVE, "cli_sha256": sha(a.cli)}
     with tempfile.TemporaryDirectory() as store, threadpool_limits(limits=1):
         for name, est in candidates.items():
@@ -80,8 +94,7 @@ def run(a):
             records["validation"][name] = {
                 "balanced_accuracy": balanced_accuracy_score(y[val], pipeline.predict(X[val])),
                 "sha256": sha(path)}
-        shared = (f"\nDataset: public chess endgame classification; 36 categorical predictors, "
-                  f"two classes; fit rows {len(fit)}, validation rows {len(val)}. "
+        shared = (f"\nDataset: {description}; fit rows {len(fit)}, validation rows {len(val)}. "
                   "Both learners use identical train-only one-hot preprocessing. "
                   "Inner validation balanced accuracy: " +
                   ", ".join(f"{n}={x['balanced_accuracy']:.6f}" for n, x in records["validation"].items()) +
@@ -99,7 +112,7 @@ def run(a):
                   for r in records["primary"].values() if r["choice"]}
         committed = load_committed_models(Path(store), chosen)
         if committed:
-            Xt, yt = read_partition(a.data, test)
+            Xt, yt = read_rows(a.data, test)
         for r in records["primary"].values():
             r["test_balanced_accuracy"] = 0.0
             if r["choice"]:
@@ -112,6 +125,7 @@ def run(a):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--task", choices=("chess", "car"), default="chess")
     for name in ("data", "split", "cli", "model", "archive"):
         parser.add_argument("--" + name, type=Path, required=True)
     print(json.dumps(run(parser.parse_args()), indent=2))

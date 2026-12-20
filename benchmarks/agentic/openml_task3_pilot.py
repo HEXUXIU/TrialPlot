@@ -61,7 +61,7 @@ def arff_rows(path, selected=None):
         raise ValueError("missing ARFF data section")
 
 
-def load_fold(split):
+def load_fold(split, *, expected_rows=ROWS):
     train, test = set(), set()
     for _, (partition, rowid, repeat, fold) in arff_rows(split):
         if (int(repeat), int(fold)) != (0, FOLD):
@@ -71,17 +71,17 @@ def load_fold(split):
         if rowid in target:
             raise ValueError("duplicate row in official partition")
         target.add(rowid)
-    if train & test or train | test != set(range(ROWS)) or not train or not test:
+    if train & test or train | test != set(range(expected_rows)) or not train or not test:
         raise ValueError("invalid official train/test partition")
     return train, test
 
 
-def read_partition(data, ids):
+def read_partition(data, ids, *, expected_columns=37):
     rows = list(arff_rows(data, ids))
     if {i for i, _ in rows} != ids:
         raise ValueError("dataset does not cover all requested row IDs")
     matrix = np.asarray([row for _, row in rows])
-    if matrix.shape != (len(ids), 37):
+    if matrix.shape != (len(ids), expected_columns):
         raise ValueError("unexpected predictor/target count")
     return matrix[:, :-1], matrix[:, -1]
 
