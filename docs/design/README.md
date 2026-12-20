@@ -71,3 +71,16 @@ successful result nor a rerun is promised. Starting, changing the plan and
 walking away are distinct choices. The drawing assumes a local runtime
 already available, not permission to provision one or send data elsewhere.
 It is a design still with no active controls.
+
+## No training setup yet · desktop
+
+![First-visit desktop study: discuss an example now, or check the local machine with no installation.](setup-or-sketch.svg)
+
+An unchecked setup must not block the first conversation. The discussion
+agent asks for one example in the person's own words, with no file. The
+coordinator owns the separate setup path: first get explicit permission
+for a read-only local check; if there is no connected computer, offer
+instructions rather than implying one was checked. Show the requested
+changes before any installation. No remote runner, container, hardware
+provisioning, local check, or discussion interface is implemented by the
+drawing.
