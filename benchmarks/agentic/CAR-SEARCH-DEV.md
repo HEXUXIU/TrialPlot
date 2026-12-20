@@ -72,3 +72,28 @@ probe for a small local model. Current valid actions can be enforced by the
 decoder in a separately recorded experiment, but supplying only legal syntax
 would not establish better model selection or make failures disappear from
 this report.
+
+## Follow-up: constrain decoding to the current legal actions
+
+Add both `--current-menu --constrain-actions` to the reproduction command.
+This separate development condition passes the exact current action set as
+a llama.cpp grammar in both arms. It does not rank those actions, change
+the prompts, retry failed generation, or remove the runner's transition
+checks. Any failed arm remains in the report.
+
+Both arms completed and tested the same two recipes as before, in the same
+order. At the final decision the scaffold picked depth 8 (94.077% validation;
+**96.609% held-out** balanced accuracy). The bare planner picked depth 3
+(42.308% validation; **41.110% held-out**). Reversing arm order reproduced
+the selected recipes; two full invocations produced identical JSON. Each
+primary arm used two fits, three calls, and 18 backend evaluation runs;
+prompt totals remained 677 and 668. The evaluation-run counter is not a
+billing token count.
+
+The grammar fixed the illegal action in this pilot. It did not fix the bare
+planner's selection, and a simple highest-validation-score rule picks the
+same fitted artifact as the scaffold without a learned final-choice call.
+This comparison is on one previously inspected fold with one small planner.
+It does not show that the scaffold finds better candidates, generalizes to
+other tasks, or beats competent AutoML. Neither earlier failed run is
+replaced. [Full constrained run](car-search-constrained.json).

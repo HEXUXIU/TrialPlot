@@ -1,9 +1,10 @@
 """Exercise caps and the legal transitions without a model download."""
 import itertools
 import json
+import re
 import unittest
 
-from local_search_ab_car import RECIPES, decode_action, legal_actions, search
+from local_search_ab_car import RECIPES, action_grammar, decode_action, legal_actions, search
 
 
 class SequentialSearchTest(unittest.TestCase):
@@ -61,3 +62,14 @@ class SequentialSearchTest(unittest.TestCase):
                 self.assertEqual({a["try"] for a in actions if "try" in a},
                                  set(RECIPES) - set(tried) if n < 2 else set())
                 self.assertTrue(all(decode_action(json.dumps(a)) == a for a in actions))
+
+
+    def test_grammar_contains_exactly_the_current_legal_actions(self):
+        for n in range(3):
+            for tried in itertools.combinations(RECIPES, n):
+                grammar = action_grammar(tried)
+                prefix = "root ::= "
+                self.assertTrue(grammar.startswith(prefix))
+                fragments = grammar[len(prefix):].split(" | ")
+                self.assertTrue(all(re.fullmatch(r'"(?:[^"\\]|\\.)*"', f) for f in fragments))
+                self.assertEqual([json.loads(json.loads(f)) for f in fragments], legal_actions(tried))

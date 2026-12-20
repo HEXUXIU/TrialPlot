@@ -50,6 +50,11 @@ def legal_actions(tested):
     return tries + [{"finish": recipe} for recipe in RECIPES if recipe in tried]
 
 
+def action_grammar(tested):
+    terminals = (json.dumps(json.dumps(a, separators=(",", ":"))) for a in legal_actions(tested))
+    return "root ::= " + " | ".join(terminals)
+
+
 def search(ask, fit):
     """Give the planner only validation history, never data or the fitted artifact."""
     tested, calls = {}, []
@@ -104,6 +109,8 @@ def run(a):
                    model_sha256=MODEL, archive_sha256=ARCHIVE, cli_sha256=CLI)
     if a.current_menu:
         records["prompt_interface"] = "explicit-current-menu-v1"
+    if a.constrain_actions:
+        records["decoding_interface"] = "legal-action-gbnf-v1"
     with tempfile.TemporaryDirectory() as tmp, threadpool_limits(limits=1):
         root = Path(tmp)
         for label, order in (("primary", ("scaffold", "bare")), ("replay", ("bare", "scaffold"))):
@@ -119,8 +126,10 @@ def run(a):
                     if a.current_menu:
                         text += ("\nLegal actions right now. Copy exactly one object from this list: " +
                                  json.dumps(legal_actions(name for name, _ in history), separators=(",", ":")))
+                    grammar = action_grammar(name for name, _ in history) if a.constrain_actions else None
                     with tempfile.TemporaryDirectory() as fresh:
-                        return invoke(a.cli.resolve(), a.model.resolve(), fresh, text, decode=decode_action)
+                        return invoke(a.cli.resolve(), a.model.resolve(), fresh, text, decode=decode_action,
+                                      grammar=grammar)
 
                 def fit(name):
                     model = make_pipeline(OneHotEncoder(handle_unknown="ignore"), constructors[name]())
@@ -152,6 +161,10 @@ def run(a):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--current-menu", action="store_true", help="show legal actions on each turn in both arms")
+    parser.add_argument("--constrain-actions", action="store_true", help="constrain decoding to current legal actions")
     for name in ("data", "split", "cli", "model", "archive"):
         parser.add_argument("--" + name, type=Path, required=True)
-    print(json.dumps(run(parser.parse_args()), indent=2))
+    options = parser.parse_args()
+    if options.constrain_actions and not options.current_menu:
+        parser.error("--constrain-actions requires --current-menu")
+    print(json.dumps(run(options), indent=2))

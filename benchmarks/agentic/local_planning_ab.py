@@ -32,12 +32,14 @@ def decode_learner(text):
     return None
 
 
-def invoke(cli, model, cwd, content, *, decode=decode_learner):
+def invoke(cli, model, cwd, content, *, decode=decode_learner, grammar=None):
     prompt = ("<|im_start|>system\nYou are a tabular ML experiment planner.<|im_end|>\n"
               "<|im_start|>user\n" + content + "<|im_end|>\n<|im_start|>assistant\n")
     args = [str(cli), "--model", str(model), "--threads", "4", "--threads-batch", "4",
             "--ctx-size", "512", "--seed", "43", "--temp", "0", "--n-predict", str(CAP),
             "--no-conversation", "--no-display-prompt", "--simple-io", "--prompt", prompt]
+    if grammar is not None:
+        args.extend(("--grammar", grammar))
     result = {"prompt": prompt, "prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest()}
     env = {"PATH": os.defpath, "HOME": cwd, "LD_LIBRARY_PATH": str(cli.parent), "LC_ALL": "C"}
     try:
