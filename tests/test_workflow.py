@@ -56,6 +56,43 @@ class Workflow(unittest.TestCase):
             data.write_text("z,x\n2,1\n193,1\n")
             self.assertIn("must match", cli("predict", "--model", out / "model.joblib", "--csv", data, "--trust-local-model").stderr)
 
+    def test_csv_preflight_matches_training_and_reports_no_raw_labels(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            data = root / "data.csv"
+            with data.open("w", newline="") as f:
+                writer = csv.writer(f)
+                writer.writerow(["x", "category"])
+                writer.writerows([(i, "secret-A" if i < 10 else "secret-B") for i in range(23)])
+                writer.writerow([1, "secret-A"])
+            checked = cli("check-csv", "--csv", data, "--target", "category")
+            self.assertEqual(checked.returncode, 0, checked.stderr)
+            summary = json.loads(checked.stdout)
+            self.assertNotIn("secret", checked.stdout)
+            self.assertEqual(list(root.iterdir()), [data])
+            self.assertEqual(summary["rows"], 24)
+            self.assertEqual(summary["duplicates_removed"], 1)
+            self.assertEqual(summary["class_counts_sorted"], [10, 13])
+            self.assertEqual(summary["training_label_budget"], {"min": 2, "max": 13})
+            out = root / "run"
+            run = cli("run", "--goal", "Test", "--csv", data, "--target", "category",
+                      "--budget", summary["training_pool"], "--learners", "logistic", "--output", out)
+            self.assertEqual(run.returncode, 0, run.stderr)
+            cases = [
+                ("x,label\n1,a\n", "target column not present"),
+                ("x,category\nsecret,a\n", "feature values must be finite numbers"),
+                ("x,category\n1,a\n1,b\n", "conflicting labels"),
+                ("x,category\n1,a\n2,b\n", "at least 8 unique samples"),
+                ("x,category\n1," + "a" * 132000 + "\n", "field larger than field limit"),
+            ]
+            for contents, expected in cases:
+                with self.subTest(expected=expected):
+                    data.write_text(contents)
+                    failed = cli("check-csv", "--csv", data, "--target", "category")
+                    self.assertEqual(failed.returncode, 2)
+                    self.assertIn(expected, failed.stderr)
+                    self.assertEqual(failed.stdout, "")
+
     def test_external_plan_cannot_add_paths_or_launch_programs(self):
         with tempfile.TemporaryDirectory() as td:
             plan = Path(td) / "plan.json"

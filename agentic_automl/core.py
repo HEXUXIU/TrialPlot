@@ -100,6 +100,29 @@ def canonical_data(X, y):
     return X[first], y[first]
 
 
+def prepare_splits(X, y, seed):
+    X, y = canonical_data(X, y)
+    labels, counts = np.unique(y, return_counts=True)
+    if not 2 <= len(labels) <= MAX_CLASSES or int(counts.min()) < 8:
+        raise ValueError("classification requires 2–32 classes with at least 8 unique samples each")
+    ids = np.arange(len(y))
+    pt, test = train_test_split(ids, test_size=.2, stratify=y, random_state=seed)
+    pool, val = train_test_split(pt, test_size=.25, stratify=y[pt], random_state=seed)
+    return X, y, labels, counts, pool, val, test
+
+
+def check_csv(path: Path, target: str):
+    X, y, cols = read_csv(path, target)
+    rows = len(y)
+    X, _, labels, counts, pool, val, test = prepare_splits(X, y, seed=17)
+    return {
+        "rows": rows, "duplicates_removed": rows - len(X), "features": len(cols),
+        "classes": len(labels), "class_counts_sorted": sorted(counts.tolist()),
+        "training_pool": len(pool), "validation_rows": len(val), "test_rows": len(test),
+        "training_label_budget": {"min": len(labels), "max": len(pool)},
+    }
+
+
 def data_hash(X, y, cols):
     h = hashlib.sha256()
     h.update(json.dumps({"shape": X.shape, "features": cols, "labels": y.tolist()}, ensure_ascii=False, separators=(",", ":")).encode())
@@ -174,13 +197,7 @@ def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, metho
     else:
         raise ValueError("invalid data source")
     previous_rows = len(y)
-    X, y = canonical_data(X, y)
-    labels, counts = np.unique(y, return_counts=True)
-    if not 2 <= len(labels) <= MAX_CLASSES or int(counts.min()) < 8:
-        raise ValueError("classification requires 2–32 classes with at least 8 unique samples each")
-    ids = np.arange(len(y))
-    pt, test = train_test_split(ids, test_size=.2, stratify=y, random_state=seed)
-    pool, val = train_test_split(pt, test_size=.25, stratify=y[pt], random_state=seed)
+    X, y, labels, _, pool, val, test = prepare_splits(X, y, seed)
     if budget > len(pool):
         raise ValueError(f"budget {budget} exceeds training pool {len(pool)}; validation and test are reserved")
     # Class-aware initial seed assumes labels available for a small initial pool.

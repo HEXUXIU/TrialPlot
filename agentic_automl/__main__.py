@@ -1,18 +1,24 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 from pathlib import Path
 
 import joblib
 
-from .core import CATALOG, ESTIMATORS, STRATEGIES, from_goal, read_csv, run
+from .core import CATALOG, ESTIMATORS, STRATEGIES, check_csv, from_goal, read_csv, run
 
 
 def main():
     p = argparse.ArgumentParser(prog="agentic-automl")
     sub = p.add_subparsers(dest="command", required=True)
     sub.add_parser("catalog", help="list registered benchmark datasets")
+    c = sub.add_parser("check-csv", help="validate a local training CSV without fitting",
+                       description="Check data and split sizes before training. Pass an explicit --budget "
+                                   "to run; the default of 400 may exceed this file's training pool.")
+    c.add_argument("--csv", type=Path, required=True)
+    c.add_argument("--target", default="target")
     r = sub.add_parser("run", help="run a bounded experiment")
     source = r.add_mutually_exclusive_group()
     source.add_argument("--dataset", choices=CATALOG)
@@ -36,6 +42,8 @@ def main():
     try:
         if a.command == "catalog":
             result = {n: d for n, (d, _) in CATALOG.items()}
+        elif a.command == "check-csv":
+            result = check_csv(a.csv, a.target)
         elif a.command == "predict":
             X, _, cols = read_csv(a.csv, "", training=False)
             b = joblib.load(a.model)
@@ -64,7 +72,7 @@ def main():
                          a.strategy or plan.get("strategy", "critic"), tuple(a.learners.split(",")),
                          planner="external validated plan" if a.plan else "offline catalog", always_fit=a.search_every_round,
                          allow_public_data=a.allow_public_data)
-    except (OSError, ValueError) as exc:
+    except (OSError, ValueError, csv.Error) as exc:
         p.exit(2, f"error: {exc}\n")
     print(json.dumps(result, indent=2, ensure_ascii=False))
 

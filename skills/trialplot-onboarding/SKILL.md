@@ -42,9 +42,11 @@ If Python or venv is missing, report the specific blocker. Do not install system
 
 ## Own CSV and results
 
-Use the same local venv executable; use a fresh output directory for each attempt. Choose a budget that fits the training pool after validation and test splits.
+Use the same local venv executable. Check the CSV before training; this reads local data without fitting or writing outputs. Use the returned budget range and a fresh output directory. Passing the check does not mean the available data can answer the person's question.
 
 ```sh
+.venv/bin/python -m agentic_automl check-csv --csv train.csv --target category
+# Use 100 only if it falls inside the reported range.
 .venv/bin/python -m agentic_automl run --goal "Classify returned items" --csv train.csv --target category --budget 100 --output runs/first-returns
 ```
 

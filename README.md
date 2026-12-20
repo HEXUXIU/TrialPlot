@@ -32,11 +32,12 @@ The digits data ships with scikit-learn; after installation this run works offli
 ### Bring your own data
 
 ```sh
+agentic-automl check-csv --csv train.csv --target category
 agentic-automl run --goal "Classify returned items" --csv train.csv --target category --budget 100 --output runs/returns
 agentic-automl predict --model runs/returns/model.joblib --csv new.csv --trust-local-model
 ```
 
-Training features must be finite numbers; prediction columns must match the training feature names and order. Choose a budget that fits the training pool *after* the validation and test splits. Only load model files you created and trust: Joblib uses pickle. Reports include your goal text; review before sharing.
+The first command checks the format and split sizes, and reports class counts and the training-label budget range without training or writing files. It does not measure how useful the data is for prediction. Set an explicit run budget inside that range; the default of 400 may be too large. Training features must be finite numbers; prediction columns must match the training feature names and order. Only load model files you created and trust: Joblib uses pickle. Reports include your goal text; review before sharing.
 
 For the one remote catalog entry, UCI Seeds, downloading is opt-in: run `agentic-automl run --goal "Classify wheat kernels" --allow-public-data --budget 100 --output runs/seeds`. The runner checks a pinned checksum. [Dataset and attribution](https://doi.org/10.24432/C5H30K).
 
