@@ -20,3 +20,12 @@ The draft was inspected at 2×. Representative foreground/background contrast ra
 The review starts with the person's own goal. It compares one prediction to the recorded outcome and says plainly why one hit cannot tell us how often the model misses damage or flags an ordinary return. This draft does not stand in for a representative evaluation; a working screen would need to show goal-specific mistakes across all relevant held-out examples, including failures.
 
 The coordinator offers a local bundle only after confirmation, with no upload or deployment. This story uses fictional return notes to demonstrate the interaction, not a supported input format or shipped export flow. The present CLI trains on numeric CSV features.
+
+
+## Decision review · desktop
+
+![Static decision review: one rule misses fewer faulty samples and another retests fewer sound samples. Neither meets both limits.](decision-tradeoff.svg)
+
+The same model scores 100 fictional samples; only the rule for flagging them changes. Each shown rule meets one of the owner’s limits, but neither meets both. That does not rule out a better approach. No decision is made by default, and there is no alert or deadline.
+
+This screen shows a **draft decision on validation examples**, not final model performance. Other rules can be explored on validation data. Once an owner confirms the plan, a separate, unseen batch checks the chosen rule and both error counts; that final result must not be used to adjust the rule in the same trial. No live decision control is implemented here.

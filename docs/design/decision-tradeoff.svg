@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" role="img" aria-labelledby="t d">
+<title id="t">TrialPlot — two defensible rules, one decision left open</title><desc id="d">Two operating rules for the same model on 100 synthetic lab samples. A misses seven of twenty faults and retests four of eighty sound samples. B misses two faults and retests thirty-two sound samples. Neither satisfies both owner limits. No rule has been selected.</desc>
+<defs><pattern id="paper" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".45" fill="#645447" opacity=".09"/></pattern></defs>
+<rect width="1200" height="760" fill="#f5efe3"/><rect width="1200" height="760" fill="url(#paper)"/>
+<g font-family="DejaVu Sans,sans-serif" fill="#30291f">
+<text x="64" y="51" font-family="DejaVu Serif,serif" font-size="26" fill="#263e30">TrialPlot</text>
+<text x="1136" y="49" text-anchor="end" font-size="11" fill="#645447" letter-spacing="1.65">DESIGN PROPOSAL / SYNTHETIC DATA</text>
+<path d="M64 72H1136" stroke="#cabcaa"/>
+<text x="64" y="109" font-size="12" fill="#645447" letter-spacing="1.6">THE RESEARCH ROOM / DECISION REVIEW</text>
+<text x="64" y="159" font-family="DejaVu Serif,serif" font-size="38" fill="#263e30">What are we willing to retest?</text>
+<text x="64" y="197" font-size="16" fill="#645447">Your limits: “Miss no more than 2 faults. Retest no more than 4 sound samples.”</text>
+<rect x="64" y="224" width="1072" height="52" rx="13" fill="#efe8dc" stroke="#d9cbb7"/>
+<text x="84" y="256" font-size="12" fill="#335846" letter-spacing="1">ON THE TABLE</text>
+<text x="255" y="256" font-size="14">✓ Check both rules</text>
+<text x="565" y="256" font-size="14">● Review the tradeoff</text>
+<text x="1111" y="256" text-anchor="end" font-size="13" fill="#645447">No rule selected</text>
+<rect x="64" y="302" width="1072" height="260" rx="16" fill="#fffaf0" stroke="#d9cbb7"/>
+<text x="89" y="335" font-size="12" letter-spacing="1.1" fill="#335846">SAME MODEL · SAME 100 PRACTICE SAMPLES</text>
+<text x="89" y="361" font-size="14" fill="#645447">20 faulty, 80 sound. Only the rule for flagging a sample changes.</text>
+<path d="M602 385V536" stroke="#d9cbb7"/>
+<g font-family="DejaVu Serif,serif" font-size="22" fill="#263e30">
+<text x="89" y="411">Rule A / Fewer retests</text><text x="627" y="411">Rule B / Fewer missed faults</text>
+</g>
+<path d="M89 425H577M627 425H1111" stroke="#d9cbb7"/>
+<text x="89" y="455" font-size="15">Faults missed</text><text x="577" y="455" text-anchor="end" font-size="15" font-weight="bold">7 of 20</text>
+<text x="89" y="486" font-size="15">Sound samples retested</text><text x="577" y="486" text-anchor="end" font-size="15" font-weight="bold">4 of 80</text>
+<text x="627" y="455" font-size="15">Faults missed</text><text x="1111" y="455" text-anchor="end" font-size="15" font-weight="bold">2 of 20</text>
+<text x="627" y="486" font-size="15">Sound samples retested</text><text x="1111" y="486" text-anchor="end" font-size="15" font-weight="bold">32 of 80</text>
+<text x="89" y="531" font-size="13" fill="#645447">Meets your retest limit, not your missed-fault limit.</text>
+<text x="627" y="531" font-size="13" fill="#645447">Meets your missed-fault limit, not your retest limit.</text>
+<rect x="64" y="588" width="1072" height="112" rx="16" fill="#e7ede1" stroke="#c6cdb9"/>
+<text x="89" y="621" font-size="12" letter-spacing="1" fill="#335846">FROM YOUR COORDINATOR</text>
+<text x="89" y="649" font-size="15">Both are reasonable for different priorities, but neither tested rule meets both of your limits.</text>
+<text x="89" y="675" font-size="14" fill="#645447">I’ve left the choice open. We can keep both limits and try another rule before the final check.</text>
+<text x="64" y="730" font-size="11" fill="#645447" letter-spacing="1">STATIC MOCKUP · NO LIVE RESULTS OR ACTIONS</text>
+</g></svg>
