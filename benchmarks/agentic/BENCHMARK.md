@@ -74,3 +74,7 @@ not one submitted alongside results. The registry does not validate splits at
 row level, enforce budgets, authenticate scores, or prove absence of leakage.
 
 Use the [paired summary](SUMMARY.md) after registry validation to compute the primary result and its interval. The summary is not a substitute for the resource and artifact audits.
+
+### Data inventory
+
+See the [OpenML screening inventory](openml-candidates/README.md) for the pinned pilot and candidate metadata. This is not the independently retained frozen registry and must not be used as confirmatory evidence.

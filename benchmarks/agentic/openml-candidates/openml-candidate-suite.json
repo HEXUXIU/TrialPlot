@@ -1,0 +1,141 @@
+{
+  "suite_id": 218,
+  "status": "screened-candidates-not-eligible-or-frozen",
+  "proposed_outer_folds": [
+    0,
+    1,
+    2
+  ],
+  "tasks": [
+    {
+      "task_id": 146821,
+      "dataset_id": 40975,
+      "version": 3,
+      "name": "car",
+      "target": "class",
+      "family": "vehicle-evaluation",
+      "role": "dev",
+      "declared_license": "Public",
+      "data_url": "https://openml.org/data/v1/download/18116966/car.arff",
+      "data_md5": "baf70f94f550c2ba489422bb742c54ae",
+      "splits_url": "https://openml.org/api_splits/get/146821/Task_146821_splits.arff"
+    },
+    {
+      "task_id": 3,
+      "dataset_id": 3,
+      "version": 1,
+      "name": "kr-vs-kp",
+      "target": "class",
+      "family": "chess",
+      "role": "dev",
+      "declared_license": "Public",
+      "data_url": "https://openml.org/data/v1/download/3/kr-vs-kp.arff",
+      "data_md5": "ad6eb32b7492524d4382a40e23cdbb8e",
+      "splits_url": "https://openml.org/api_splits/get/3/Task_3_splits.arff"
+    },
+    {
+      "task_id": 53,
+      "dataset_id": 54,
+      "version": 1,
+      "name": "vehicle",
+      "target": "Class",
+      "family": "vehicle-silhouettes",
+      "role": "candidate",
+      "declared_license": "Public",
+      "data_url": "https://openml.org/data/v1/download/54/vehicle.arff",
+      "data_md5": "fbba18157b188f309d772f9ca4e578f5",
+      "splits_url": "https://openml.org/api_splits/get/53/Task_53_splits.arff"
+    },
+    {
+      "task_id": 3917,
+      "dataset_id": 1067,
+      "version": 1,
+      "name": "kc1",
+      "target": "defects",
+      "family": "software-defects",
+      "role": "candidate",
+      "declared_license": "Public",
+      "data_url": "https://openml.org/data/v1/download/53950/kc1.arff",
+      "data_md5": "bcc004464934075ecaf54d84e45c427a",
+      "splits_url": "https://openml.org/api_splits/get/3917/Task_3917_splits.arff"
+    },
+    {
+      "task_id": 9981,
+      "dataset_id": 1468,
+      "version": 1,
+      "name": "cnae-9",
+      "target": "Class",
+      "family": "document-topics",
+      "role": "candidate",
+      "declared_license": "Public",
+      "data_url": "https://openml.org/data/v1/download/1586233/cnae-9.arff",
+      "data_md5": "76e93d20cebbeb462d01358a94a464e2",
+      "splits_url": "https://openml.org/api_splits/get/9981/Task_9981_splits.arff"
+    },
+    {
+      "task_id": 146195,
+      "dataset_id": 40668,
+      "version": 2,
+      "name": "connect-4",
+      "target": "class",
+      "family": "connect-four",
+      "role": "candidate",
+      "declared_license": "public",
+      "data_url": "https://openml.org/data/v1/download/4965243/connect-4.arff",
+      "data_md5": "1e84a44f5994bc14039544917cca265e",
+      "splits_url": "https://openml.org/api_splits/get/146195/Task_146195_splits.arff"
+    },
+    {
+      "task_id": 146212,
+      "dataset_id": 40685,
+      "version": 1,
+      "name": "shuttle",
+      "target": "class",
+      "family": "space-shuttle",
+      "role": "candidate",
+      "declared_license": "public",
+      "data_url": "https://openml.org/data/v1/download/4965262/shuttle.arff",
+      "data_md5": "898301c06eebd6e4bbb893bf65d0ae92",
+      "splits_url": "https://openml.org/api_splits/get/146212/Task_146212_splits.arff"
+    },
+    {
+      "task_id": 146822,
+      "dataset_id": 40984,
+      "version": 3,
+      "name": "segment",
+      "target": "class",
+      "family": "image-segments",
+      "role": "candidate",
+      "declared_license": "Public",
+      "data_url": "https://openml.org/data/v1/download/18151937/segment.arff",
+      "data_md5": "dc39e654f66a5a4007012e74ef3f1435",
+      "splits_url": "https://openml.org/api_splits/get/146822/Task_146822_splits.arff"
+    },
+    {
+      "task_id": 168335,
+      "dataset_id": 41150,
+      "version": 1,
+      "name": "MiniBooNE",
+      "target": "signal",
+      "family": "particle-physics",
+      "role": "candidate",
+      "declared_license": "CC0",
+      "data_url": "https://openml.org/data/v1/download/19335523/MiniBooNE.arff",
+      "data_md5": "400fbfb8eaea0c1165ecedbafd517b98",
+      "splits_url": "https://openml.org/api_splits/get/168335/Task_168335_splits.arff"
+    },
+    {
+      "task_id": 168868,
+      "dataset_id": 41138,
+      "version": 1,
+      "name": "APSFailure",
+      "target": "class",
+      "family": "truck-sensor-faults",
+      "role": "candidate",
+      "declared_license": "CC0",
+      "data_url": "https://openml.org/data/v1/download/19335511/APSFailure.arff",
+      "data_md5": "14a8649c09f8f46961a7ba1ca92daf7b",
+      "splits_url": "https://openml.org/api_splits/get/168868/Task_168868_splits.arff"
+    }
+  ]
+}
