@@ -72,3 +72,5 @@ can miss an omitted whole pair. Digest comparison alone cannot prove when the
 registry was created: use the evaluator's independently retained pre-run copy,
 not one submitted alongside results. The registry does not validate splits at
 row level, enforce budgets, authenticate scores, or prove absence of leakage.
+
+Use the [paired summary](SUMMARY.md) after registry validation to compute the primary result and its interval. The summary is not a substitute for the resource and artifact audits.

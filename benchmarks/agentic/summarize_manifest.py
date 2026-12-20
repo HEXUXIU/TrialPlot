@@ -1,0 +1,82 @@
+"""Report paired dataset-level balanced accuracy from a completed manifest."""
+import argparse
+from collections import defaultdict
+import json
+from pathlib import Path
+import random
+from statistics import mean
+
+from validate_manifest import TEMPLATE, parse_json, validate
+
+ARMS = ("T", "B", "F")
+DRAWS = 10000
+SEED = 88441
+MAX_DATASETS = 256
+
+
+def paired_summary(cells):
+    """Reduce validated cells: seeds within folds, folds within datasets."""
+    scores = defaultdict(lambda: defaultdict(lambda: defaultdict(list)))
+    observed = defaultdict(lambda: defaultdict(lambda: defaultdict(list)))
+    counts = {arm: {"ok": 0, "failed": 0} for arm in ARMS}
+    for cell in cells:
+        key = cell["dataset_id"], cell["dataset_version"]
+        arm, fold = cell["arm"], cell["outer_fold"]
+        ok = cell["status"] == "ok"
+        counts[arm]["ok" if ok else "failed"] += 1
+        value = cell["balanced_accuracy"] if ok else 0
+        scores[key][fold][arm].append(value)
+        if ok:
+            observed[key][fold][arm].append(value)
+
+    def reduce(folds, arm):
+        values = [mean(by_arm[arm]) for _, by_arm in sorted(folds.items()) if by_arm.get(arm)]
+        return mean(values) if values else None
+
+    rows = []
+    for key in sorted(scores, key=repr):
+        by_arm = {arm: reduce(scores[key], arm) for arm in ARMS}
+        rows.append({"dataset_id": key[0], "dataset_version": key[1], "scores": by_arm,
+                     "success_only": {arm: reduce(observed[key], arm) for arm in ARMS},
+                     "delta_T_B": by_arm["T"] - by_arm["B"]})
+
+    deltas = [row["delta_T_B"] for row in rows]
+    if len(deltas) > MAX_DATASETS:
+        raise ValueError(f"bootstrap supports at most {MAX_DATASETS} datasets")
+    rng = random.Random(SEED)
+    draws = sorted(mean(rng.choices(deltas, k=len(deltas))) for _ in range(DRAWS))
+
+    def percentile(p):
+        pos = (len(draws) - 1) * p
+        i = int(pos)
+        return draws[i] + (pos - i) * (draws[i + 1] - draws[i])
+
+    return {"datasets": rows, "macro_scores": {arm: mean(r["scores"][arm] for r in rows) for arm in ARMS},
+            "macro_delta_T_B": mean(deltas), "bootstrap": {"seed": SEED, "draws": DRAWS,
+                                                           "interval_95": [percentile(.025), percentile(.975)]},
+            "counts": counts}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("manifest", type=Path)
+    parser.add_argument("--registry", type=Path, required=True, help="evaluator-held frozen pair registry")
+    args = parser.parse_args()
+    try:
+        data = parse_json(args.manifest.read_text(encoding="utf-8"))
+        registry = args.registry.read_bytes()
+        errors = validate(data, parse_json(TEMPLATE.read_text(encoding="utf-8")), registry)
+    except (OSError, ValueError) as exc:
+        parser.exit(1, f"{exc}\n")
+    if errors:
+        parser.exit(1, "\n".join(errors) + "\n")
+    try:
+        report = paired_summary(data["cells"])
+    except ValueError as exc:
+        parser.exit(1, f"{exc}\n")
+    report["validation"] = "registry_coverage"
+    print(json.dumps(report, indent=2, allow_nan=False))
+
+
+if __name__ == "__main__":
+    main()
