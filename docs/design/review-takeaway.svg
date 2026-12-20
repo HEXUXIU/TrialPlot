@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" role="img" aria-labelledby="title desc">
+<title id="title">TrialPlot — review and take the model with you</title>
+<desc id="desc">Desktop design proposal using synthetic data. A held-out example illustrates one correct prediction but cannot establish model quality. The user decides whether to export a local review bundle.</desc>
+<defs><pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".5" fill="#645447" opacity=".09"/></pattern></defs>
+<rect width="1200" height="760" fill="#f5efe3"/><rect width="1200" height="760" fill="url(#dots)"/>
+<g font-family="DejaVu Sans, sans-serif" fill="#30291f">
+<text x="64" y="53" font-family="DejaVu Serif, serif" font-size="25" fill="#263e30">TrialPlot</text>
+<text x="1136" y="50" text-anchor="end" font-size="11" letter-spacing="1.6" fill="#645447">DESIGN PROPOSAL / SYNTHETIC DATA</text>
+<path d="M64 73H1136" stroke="#cabcaa"/>
+<text x="64" y="108" font-size="12" letter-spacing="1.6" fill="#645447">THE RESEARCH ROOM / MODEL REVIEW</text>
+<text x="64" y="159" font-family="DejaVu Serif, serif" font-size="42" fill="#263e30">Look it over. Take it with you.</text>
+<text x="64" y="198" font-size="17" fill="#645447">Your goal: “Help me spot damaged returns without flagging every odd note.”</text>
+<rect x="64" y="224" width="1072" height="52" rx="13" fill="#efe8dc" stroke="#d9cbb7"/>
+<text x="84" y="255" font-size="13" fill="#335846">ON THE TABLE</text>
+<text x="256" y="255" font-size="14">✓ First model trained</text>
+<text x="522" y="255" font-size="14">● Review fresh examples</text>
+<text x="865" y="255" font-size="14">○ Save a local copy</text>
+<rect x="64" y="302" width="653" height="364" rx="18" fill="#fffaf0" stroke="#d9cbb7"/>
+<text x="88" y="338" font-size="12" letter-spacing="1.4" fill="#335846">ONE EXAMPLE THE MODEL DIDN’T TRAIN ON</text>
+<text x="88" y="387" font-family="DejaVu Serif, serif" font-size="25">“Seal broken; contents scratched.”</text>
+<rect x="88" y="411" width="605" height="78" rx="10" fill="#e7ede1"/>
+<text x="103" y="440" font-size="14">Model prediction</text><text x="674" y="440" text-anchor="end" font-size="14" fill="#263e30">Damage</text>
+<text x="103" y="470" font-size="14">Recorded outcome</text><text x="674" y="470" text-anchor="end" font-size="14" fill="#263e30">Damage</text>
+<path d="M88 518H693" stroke="#d9cbb7"/>
+<text x="88" y="551" font-size="15" font-weight="bold">What this tells us</text>
+<text x="88" y="580" font-size="14" fill="#645447"><tspan x="88">The model got this example right. That doesn’t tell us how often</tspan><tspan x="88" dy="23">it misses damage or how often it flags a harmless note.</tspan></text>
+<rect x="741" y="302" width="395" height="364" rx="18" fill="#e7ede1" stroke="#c6cdb9"/>
+<text x="766" y="338" font-size="12" letter-spacing="1.4" fill="#335846">FROM YOUR COORDINATOR</text>
+<text x="766" y="380" font-family="DejaVu Serif, serif" font-size="24" fill="#263e30">Keep a copy for later</text>
+<text x="766" y="418" font-size="14"><tspan x="766">Save the model, its run settings,</tspan><tspan x="766" dy="22">and this review note in one folder.</tspan></text>
+<text x="766" y="482" font-size="13" fill="#645447"><tspan x="766">The original CSV stays put.</tspan><tspan x="766" dy="22">Nothing is uploaded or deployed.</tspan></text>
+<rect x="766" y="530" width="345" height="48" rx="12" fill="#335846"/>
+<text x="938.5" y="560" text-anchor="middle" font-size="15" fill="#fffaf0">Save a local copy</text>
+<text x="766" y="620" font-size="13" fill="#645447">Your coordinator saves it after you confirm.</text>
+<path d="M64 700H1136" stroke="#cabcaa"/>
+<text x="64" y="727" font-size="12" fill="#645447">STATIC MOCKUP · NO LIVE RESULTS</text>
+<text x="1136" y="727" text-anchor="end" font-size="12" fill="#645447">REVIEW, THEN DECIDE</text>
+</g></svg>
