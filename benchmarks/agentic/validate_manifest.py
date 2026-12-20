@@ -159,31 +159,46 @@ def validate(data, template, registry=None):
     for stratum, orders in strata.items():
         require(abs(orders["T-B"] - orders["B-T"]) <= 1, f"stratum {stratum}", "pair order is not counterbalanced")
     if registry is not None:
-        expected = registry_pairs(registry, data.get("dataset_registry_digest"), errors)
+        expected, planned = registry_spec(registry, data.get("dataset_registry_digest"), errors,
+                                          order_seed=data.get("order_seed"))
         if expected is not None:
             for key in sorted(expected - pairs.keys(), key=repr):
                 errors.append(f"registry: missing pair {key}")
             for key in sorted(pairs.keys() - expected, key=repr):
                 errors.append(f"registry: unexpected pair {key}")
+        if planned is not None:
+            for key, assignment in planned.items():
+                for arm, (stratum, order, _) in pairs.get(key, {}).items():
+                    require((stratum, order) == assignment, f"registry pair {key} arm {arm}",
+                            "stratum or execution order differs from frozen schedule")
     return errors
 
 
-def registry_pairs(raw, declared_digest, errors):
+def registry_spec(raw, declared_digest, errors, *, order_seed=None):
     if not digest(declared_digest) or hashlib.sha256(raw).hexdigest() != declared_digest.lower().removeprefix("sha256:"):
         errors.append("registry: file SHA-256 does not match dataset_registry_digest")
-        return None
+        return None, None
     registry = parse_json(raw.decode("utf-8"))
-    if (not isinstance(registry, dict) or set(registry) != {"protocol", "pairs"}
-            or registry["protocol"] != "trialplot-frozen-pair-registry-v1"
-            or not isinstance(registry["pairs"], list) or not registry["pairs"]):
-        errors.append("registry: expected v1 protocol and a non-empty pairs array")
-        return None
+    protocol = registry.get("protocol") if isinstance(registry, dict) else None
+    version2 = protocol == "trialplot-frozen-pair-registry-v2"
+    top = {"protocol", "pairs", "order_seed"} if version2 else {"protocol", "pairs"}
+    if (protocol not in ("trialplot-frozen-pair-registry-v1", "trialplot-frozen-pair-registry-v2")
+            or set(registry) != top or not isinstance(registry["pairs"], list) or not registry["pairs"]):
+        errors.append("registry: expected v1 or v2 protocol and a non-empty pairs array")
+        return None, None
+    if version2 and (type(registry["order_seed"]) is not int or registry["order_seed"] < 0
+                     or type(order_seed) is not int or registry["order_seed"] != order_seed):
+        errors.append("registry: manifest order_seed must match the frozen nonnegative integer seed")
+        return None, None
     fields = ("dataset_id", "dataset_version", "outer_fold", "seed")
+    required = (*fields, "stratum") if version2 else fields
     expected = set()
+    groups = collections.defaultdict(list)
+    dataset_strata = {}
     for index, row in enumerate(registry["pairs"]):
         where = f"registry.pairs[{index}]"
-        if not isinstance(row, dict) or set(row) != set(fields):
-            errors.append(f"{where}: expected fields {', '.join(fields)}")
+        if not isinstance(row, dict) or set(row) != set(required):
+            errors.append(f"{where}: expected fields {', '.join(required)}")
             continue
         ds, version, fold, seed = key = tuple(row[field] for field in fields)
         if not (identity(ds) and identity(version) and type(fold) is int and fold >= 0
@@ -192,8 +207,36 @@ def registry_pairs(raw, declared_digest, errors):
             continue
         if key in expected:
             errors.append(f"{where}: duplicate registry pair {key}")
+            continue
         expected.add(key)
-    return expected
+        if version2:
+            stratum = row["stratum"]
+            if not filled(stratum) or stratum != stratum.strip():
+                errors.append(f"{where}: expected a concrete stratum without surrounding whitespace")
+                continue
+            if dataset_strata.setdefault(ds, stratum) != stratum:
+                errors.append(f"{where}: dataset changes strata across pairs")
+            groups[stratum].append(key)
+
+    if not version2:
+        return expected, None
+    return expected, {
+        key: (stratum, order)
+        for stratum, keys in sorted(groups.items())
+        for key, order in stratum_schedule(keys, stratum, order_seed)
+    }
+
+
+def stratum_schedule(keys, stratum, seed):
+    """Benchmark order only: seeded stable permutation, then alternate arms."""
+    def ticket(domain, key):
+        raw = json.dumps([domain, seed, stratum, key], ensure_ascii=True,
+                         separators=(",", ":")).encode("ascii")
+        return hashlib.sha256(raw).digest(), raw
+
+    first = ticket("trialplot-order-start-v1", None)[0][0] & 1
+    for i, key in enumerate(sorted(keys, key=lambda k: ticket("trialplot-order-sort-v1", k))):
+        yield key, ("T-B", "B-T")[(first + i) % 2]
 
 
 def parse_json(text):

@@ -78,3 +78,35 @@ Use the [paired summary](SUMMARY.md) after registry validation to compute the pr
 ### Data inventory
 
 See the [OpenML screening inventory](openml-candidates/README.md) for the pinned pilot and candidate metadata. This is not the independently retained frozen registry and must not be used as confirmatory evidence.
+
+### Freeze the arm execution order as well as coverage
+
+Use a v2 registry for new confirmation work. It adds one top-level integer
+`order_seed` (matching the manifest) and one `stratum` per pair. All pairs
+of a dataset belong to the same stratum. Freeze the strata, folds and seed
+before running: choosing a different seed once you see results defeats the
+purpose.
+
+```json
+{
+  "protocol": "trialplot-frozen-pair-registry-v2",
+  "order_seed": 53,
+  "pairs": [
+    {"dataset_id": 31, "dataset_version": 1, "outer_fold": 0, "seed": 73, "stratum": "small-binary"}
+  ]
+}
+```
+
+```sh
+python benchmarks/agentic/show_frozen_order.py frozen-v2.json
+python benchmarks/agentic/validate_manifest.py completed.json --registry frozen-v2.json
+```
+
+The scheduler orders each stratum's pairs by a stable seed-derived ticket,
+then alternates which arm goes first. The first arm also depends on the seed
+and stratum. Reordering the registry array doesn't change the assignments
+(it does still change the pinned file hash). The validator rejects even a
+balanced-looking run if declared pair orders or strata differ from the
+pre-run v2 file. V1 checks still work but only verify coverage and overall
+balance. Neither registry proves the order actually used by the runner;
+retain independent timestamps and execution logs for that audit.
