@@ -1,0 +1,10 @@
+providers:
+  fixture:
+    baseUrl: http://127.0.0.1:18473/v1
+    api: openai-completions
+    apiKey: fixture-no-secret
+    models:
+      - id: fixture-model
+        name: "Loopback fixture (not an LLM)"
+        contextWindow: 32768
+        maxTokens: 128

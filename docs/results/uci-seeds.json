@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "goal": "classify wheat seed varieties from public data",
+  "planner": "offline catalog",
+  "source": {
+    "type": "pinned public catalog snapshot",
+    "key": "uci_seeds",
+    "url": "https://archive.ics.uci.edu/ml/machine-learning-databases/00236/seeds_dataset.txt",
+    "raw_sha256": "1f3f83c0d8485ae9148061389d19628607e3f5660e3d6f40ec9102fb398bb12f",
+    "license": "CC BY 4.0",
+    "citation": "Charytanowicz et al. (2010), doi:10.24432/C5H30K"
+  },
+  "rows": 210,
+  "duplicates_removed": 0,
+  "features": 7,
+  "data_sha256": "b305c46eed6a8e9970186b21027857543a6f868b76fd707b45cca8b3655609b4",
+  "seed": 17,
+  "strategy": "critic",
+  "label_budget": 100,
+  "validation_labels": 42,
+  "batch_size": 50,
+  "initial_labeled": 50,
+  "selection_metric": "validation balanced accuracy",
+  "rounds": [
+    {
+      "labels": 50,
+      "selected": "logistic",
+      "validation_balanced_accuracy": {
+        "logistic": 0.9285714285714285,
+        "extra_trees": 0.8571428571428571,
+        "rbf_svm": 0.8809523809523809,
+        "hist_gradient": 0.8571428571428571
+      },
+      "seconds": 0.08838033999995787
+    },
+    {
+      "labels": 100,
+      "selected": "logistic",
+      "validation_balanced_accuracy": {
+        "logistic": 0.9523809523809524
+      },
+      "seconds": 0.004644155000050887
+    }
+  ],
+  "test": {
+    "size": 42,
+    "accuracy": 0.9285714285714286,
+    "balanced_accuracy": 0.9285714285714285,
+    "macro_f1": 0.9284802043422733
+  },
+  "versions": {
+    "sklearn": "1.8.0",
+    "numpy": "2.3.5"
+  },
+  "limits": "Class-aware initial seed; subsequent labels are revealed from an existing finite pool. Training-label budget excludes separate validation labels; test is unavailable to search and acquisition.",
+  "seconds": 0.11559282799998982
+}

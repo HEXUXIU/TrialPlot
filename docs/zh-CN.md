@@ -1,0 +1,16 @@
+# TrialPlot｜试田
+
+**下一批，哪几条样本最值得标？** TrialPlot 把“随机挑”“挑不确定的”和“挑模型在验证集上容易判错的类别”放到同样的预算下比较。它交付训练好的分类器，也保留切分索引和测试报告，让别人能复查这个决定。
+
+从仓库根目录运行（Python 3.10+）：
+
+```sh
+python -m pip install .
+agentic-automl run --goal "Recognize handwritten digits" --budget 200 --batch-size 50 --output runs/digits
+```
+
+打开 `runs/digits/report.json` 看结果；同目录的 `model.joblib` 可用于预测，`split.npz` 保存切分索引。输出目录必须是新的。安装依赖后，此例不需网络或 API Key。
+
+**结果不是“主动挑数据总是赢”。** 在同一 ExtraTrees 学习器、同样切分的 5 个配对种子上，digits 的平均平衡准确率从随机的 93.52% 升到 critic 的 94.60%；wine 则是随机 98.97%，高于 critic 的 98.49%。digits 花了 200 个训练标签，另用了 360 个验证标签；wine 是 75 + 36。这些是已有标签池上的模拟，不是从零采集标注，更不是全领域 SOTA。
+
+[全部 30 次运行](../benchmarks/active-learning/CLI-BENCHMARK.md) · [自带 CSV 和预测指令](../README.md#bring-your-own-data) · [设计与下一步](product-positioning.md)

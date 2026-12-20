@@ -1,0 +1,240 @@
+"""Acquire labels from a bounded oracle, select on validation, then lock and test."""
+from __future__ import annotations
+
+import csv
+import hashlib
+import json
+from contextlib import contextmanager
+from itertools import islice
+from pathlib import Path
+import tempfile
+import time
+
+import joblib
+import numpy as np
+import sklearn
+from sklearn.datasets import load_breast_cancer, load_digits, load_wine
+from sklearn.ensemble import ExtraTreesClassifier, HistGradientBoostingClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, balanced_accuracy_score, confusion_matrix, f1_score
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
+from threadpoolctl import threadpool_limits
+
+from .sources import acquire_seeds, SEEDS_CITATION
+
+CATALOG = {
+    "uci_seeds": ("Wheat seed varieties from seven kernel measurements (UCI Seeds; opt-in network)", None),
+    "digits": ("Handwritten digits, 8×8 grayscale images", load_digits),
+    "wine": ("Wine cultivar from laboratory measurements", load_wine),
+    "breast_cancer": ("Wisconsin breast cancer classification research dataset", load_breast_cancer),
+}
+STRATEGIES = ("entropy", "critic", "random")
+ESTIMATORS = ("logistic", "extra_trees", "rbf_svm", "hist_gradient")
+MAX_CELLS = 5_000_000
+MAX_ROWS = 50_000
+MAX_CSV_BYTES = 25_000_000
+MAX_CLASSES = 32
+
+
+def from_goal(goal: str) -> dict:
+    """Small deterministic catalog router; it does not pretend to be an LLM."""
+    q = goal.casefold()
+    keywords = {
+        "uci_seeds": ("wheat", "kernel measurements", "小麦", "小麥"),
+        "digits": ("digit", "mnist", "手写数字", "手寫數字", "数字识别"),
+        "wine": ("wine", "葡萄酒", "红酒"),
+        "breast_cancer": ("breast cancer", "wisconsin", "乳腺", "乳癌"),
+    }
+    found = [name for name, words in keywords.items() if any(word in q for word in words)]
+    if len(found) != 1:
+        raise ValueError("goal does not uniquely identify a catalog dataset; supply --dataset or --csv")
+    return {"dataset": found[0], "strategy": "critic"}
+
+
+def read_csv(path: Path, target: str, *, training: bool = True):
+    if not path.is_file() or path.stat().st_size > MAX_CSV_BYTES:
+        raise ValueError(f"CSV must be a local file of at most {MAX_CSV_BYTES} bytes")
+    with path.open(newline="", encoding="utf-8-sig") as f:
+        reader = csv.reader(f)
+        cols = next(reader, None)
+        if not cols or any(not col.strip() for col in cols) or len(set(cols)) != len(cols):
+            raise ValueError("CSV requires nonempty unique column names")
+        if training and target not in cols:
+            raise ValueError(f"target column not present: {target}")
+        ix = cols.index(target) if training else None
+        features = [col for i, col in enumerate(cols) if i != ix]
+        if not features or len(features) > 2048:
+            raise ValueError("CSV requires 1–2048 numeric feature columns")
+        rows, labels = [], []
+        for n, row in enumerate(islice(reader, MAX_ROWS + 1), 2):
+            if n > MAX_ROWS + 1 or n * len(cols) > MAX_CELLS:
+                raise ValueError("CSV exceeds the bounded sample or cell limit")
+            if len(row) != len(cols):
+                raise ValueError(f"row {n}: wrong field count")
+            try:
+                rows.append([float(v) for i, v in enumerate(row) if i != ix])
+            except ValueError as exc:
+                raise ValueError(f"row {n}: feature values must be finite numbers") from exc
+            if ix is not None:
+                label = row[ix].strip()
+                if not label or len(label) > 128:
+                    raise ValueError(f"row {n}: missing label or label exceeds 128 characters")
+                labels.append(label)
+    arr = np.asarray(rows, dtype=float)
+    if arr.ndim != 2 or not np.isfinite(arr).all():
+        raise ValueError("CSV must contain nonempty rows with finite numeric values")
+    return arr, np.asarray(labels), features
+
+
+def canonical_data(X, y):
+    """Prevent exact duplicate feature rows crossing splits; reject conflicts."""
+    X = np.ascontiguousarray(X, dtype="<f8")
+    X[X == 0] = 0.0  # signed zero carries no feature information
+    _, first, inverse = np.unique(X, axis=0, return_index=True, return_inverse=True)
+    if np.any(y != y[first[inverse]]):
+        raise ValueError("duplicate feature rows have conflicting labels")
+    first.sort()
+    return X[first], y[first]
+
+
+def data_hash(X, y, cols):
+    h = hashlib.sha256()
+    h.update(json.dumps({"shape": X.shape, "features": cols, "labels": y.tolist()}, ensure_ascii=False, separators=(",", ":")).encode())
+    h.update(np.asarray(X, dtype="<f8").tobytes(order="C"))
+    return h.hexdigest()
+
+
+def fit_candidates(X, y, V, vy, names, seed):
+    models = {
+        "logistic": lambda: make_pipeline(StandardScaler(), LogisticRegression(max_iter=600)),
+        "extra_trees": lambda: ExtraTreesClassifier(n_estimators=80, n_jobs=1, random_state=seed),
+        "rbf_svm": lambda: make_pipeline(StandardScaler(), SVC(C=10.0, probability=True, random_state=seed)),
+        "hist_gradient": lambda: HistGradientBoostingClassifier(max_iter=90, random_state=seed),
+    }
+    scores, best, winner = {}, None, None
+    for name in names:
+        m = models[name]().fit(X, y)
+        scores[name] = float(balanced_accuracy_score(vy, m.predict(V)))
+        if best is None or scores[name] > scores[best]:
+            best, winner = name, m
+    return winner, best, scores
+
+
+def query(model, U, V, vy, method, size, rng):
+    if method == "random":
+        return rng.choice(len(U), size=size, replace=False)
+    p = model.predict_proba(U)
+    scores = -(p * np.log(np.maximum(p, 1e-15))).sum(axis=1)
+    if method == "critic":
+        vpred = model.predict(V)
+        cm = confusion_matrix(vy, vpred, labels=model.classes_)
+        # Beta(1,1) shrinkage avoids overreacting to one rare validation error.
+        error = (cm.sum(axis=1) - cm.diagonal() + 1) / (cm.sum(axis=1) + 2)
+        scores *= 1.0 + p @ error
+    return np.argsort(-scores, kind="stable")[:size]
+
+
+@contextmanager
+def new_run(output: Path):
+    if output.exists() or output.is_symlink():
+        raise ValueError("output directory already exists")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".automl-", dir=output.parent) as td:
+        path = Path(td) / "bundle"
+        path.mkdir(mode=0o700)
+        yield path
+        if output.exists() or output.is_symlink():
+            raise ValueError("output directory appeared during training")
+        path.rename(output)
+
+
+def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, method, names,
+        planner="offline", always_fit=False, allow_public_data=False):
+    if not isinstance(seed, int) or not 0 <= seed < 2**32:
+        raise ValueError("seed must be between 0 and 4294967295")
+    if method not in STRATEGIES or not names or not set(names) <= set(ESTIMATORS) or len(set(names)) != len(names):
+        raise ValueError("unknown or duplicated strategy/learner")
+    if not (1 <= budget <= MAX_ROWS and 1 <= batch_size <= budget):
+        raise ValueError("require 1 <= batch-size <= budget <= 50000")
+    if csv_path:
+        X, y, cols = read_csv(csv_path, target)
+        source = {"type": "local numeric CSV", "target": target}
+    elif dataset == "uci_seeds":
+        if not allow_public_data:
+            raise ValueError("UCI Seeds requires --allow-public-data; no network request was made")
+        X, y, cols = acquire_seeds()
+        source = SEEDS_CITATION
+    elif dataset in CATALOG:
+        d = CATALOG[dataset][1]()
+        X, y, cols = d.data, d.target, [str(c) for c in d.feature_names]
+        source = {"type": "scikit-learn built-in catalog", "key": dataset}
+    else:
+        raise ValueError("invalid data source")
+    previous_rows = len(y)
+    X, y = canonical_data(X, y)
+    labels, counts = np.unique(y, return_counts=True)
+    if not 2 <= len(labels) <= MAX_CLASSES or int(counts.min()) < 8:
+        raise ValueError("classification requires 2–32 classes with at least 8 unique samples each")
+    ids = np.arange(len(y))
+    pt, test = train_test_split(ids, test_size=.2, stratify=y, random_state=seed)
+    pool, val = train_test_split(pt, test_size=.25, stratify=y[pt], random_state=seed)
+    if budget > len(pool):
+        raise ValueError(f"budget {budget} exceeds training pool {len(pool)}; validation and test are reserved")
+    # Class-aware initial seed assumes labels available for a small initial pool.
+    # Subsequent active acquisition receives features, not unseen labels.
+    rng = np.random.default_rng(seed)
+    if budget < len(labels):
+        raise ValueError(f"budget must be at least the number of classes ({len(labels)})")
+    initial = min(100, max(len(labels), min(budget, batch_size)))
+    chosen = np.asarray([rng.choice(pool[y[pool] == c]) for c in labels])
+    remaining = np.setdiff1d(pool, chosen, assume_unique=True)
+    if initial > len(chosen):
+        chosen = np.concatenate([chosen, rng.choice(remaining, size=initial-len(chosen), replace=False)])
+        remaining = np.setdiff1d(pool, chosen, assume_unique=True)
+    rounds_count = 1 + (budget-initial+batch_size-1) // batch_size
+    if rounds_count > 32:
+        raise ValueError("at most 32 rounds are supported; use a larger batch size")
+    audit = []
+    start = time.monotonic()
+    with new_run(output) as tmp, threadpool_limits(limits=1):
+        train_names = names
+        while True:
+            tick = time.monotonic()
+            m, winner, scores = fit_candidates(X[chosen], y[chosen], X[val], y[val], train_names, seed)
+            audit.append({
+                "labels": int(len(chosen)), "selected": winner, "validation_balanced_accuracy": scores,
+                "seconds": time.monotonic()-tick
+            })
+            if len(chosen) == budget:
+                break
+            take = query(m, X[remaining], X[val], y[val], method, min(batch_size, budget-len(chosen)), rng)
+            chosen = np.concatenate([chosen, remaining[take]])
+            remaining = np.delete(remaining, take)
+            if not always_fit:
+                train_names = (winner,)  # Keep cost bounded after initial comparison.
+        joblib.dump({"model": m, "features": cols, "sklearn_version": sklearn.__version__}, tmp / "model.joblib")
+        pred = m.predict(X[test])
+        reloaded = joblib.load(tmp / "model.joblib")
+        if not np.array_equal(pred, reloaded["model"].predict(X[test])):
+            raise RuntimeError("serialization round trip changed predictions")
+        np.savez_compressed(tmp / "split.npz", acquired=chosen, validation=val, test=test)
+        result = {
+            "schema": 1, "goal": goal, "planner": planner, "source": source, "rows": len(y),
+            "duplicates_removed": previous_rows-len(y), "features": len(cols),
+            "data_sha256": data_hash(X, y, cols), "seed": seed, "strategy": method,
+            "label_budget": budget, "validation_labels": len(val), "batch_size": batch_size, "initial_labeled": initial,
+            "selection_metric": "validation balanced accuracy", "rounds": audit,
+            "test": {
+                "size": len(test), "accuracy": float(accuracy_score(y[test], pred)),
+                "balanced_accuracy": float(balanced_accuracy_score(y[test], pred)),
+                "macro_f1": float(f1_score(y[test], pred, average="macro")),
+            },
+            "versions": {"sklearn": sklearn.__version__, "numpy": np.__version__},
+            "limits": "Class-aware initial seed; subsequent labels are revealed from an existing finite pool. Training-label budget excludes separate validation labels; test is unavailable to search and acquisition.",
+            "seconds": time.monotonic()-start,
+        }
+        (tmp / "report.json").write_text(json.dumps(result, indent=2, ensure_ascii=False)+"\n", encoding="utf-8")
+    return result

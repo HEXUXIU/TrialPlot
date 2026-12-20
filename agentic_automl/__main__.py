@@ -1,0 +1,73 @@
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+import joblib
+
+from .core import CATALOG, ESTIMATORS, STRATEGIES, from_goal, read_csv, run
+
+
+def main():
+    p = argparse.ArgumentParser(prog="agentic-automl")
+    sub = p.add_subparsers(dest="command", required=True)
+    sub.add_parser("catalog", help="list registered benchmark datasets")
+    r = sub.add_parser("run", help="run a bounded experiment")
+    source = r.add_mutually_exclusive_group()
+    source.add_argument("--dataset", choices=CATALOG)
+    source.add_argument("--csv", type=Path)
+    r.add_argument("--target", default="target")
+    r.add_argument("--goal", required=True)
+    r.add_argument("--output", required=True, type=Path)
+    r.add_argument("--budget", type=int, default=None)
+    r.add_argument("--batch-size", type=int, default=None)
+    r.add_argument("--seed", type=int, default=17)
+    r.add_argument("--strategy", choices=STRATEGIES)
+    r.add_argument("--learners", default=",".join(ESTIMATORS))
+    r.add_argument("--plan", type=Path, help="validated JSON recommendation from an external planner")
+    r.add_argument("--allow-public-data", action="store_true", help="allow the selected pinned catalog snapshot to be downloaded")
+    r.add_argument("--search-every-round", action="store_true")
+    pr = sub.add_parser("predict", help="predict from a model you generated and trust")
+    pr.add_argument("--model", type=Path, required=True)
+    pr.add_argument("--csv", type=Path, required=True)
+    pr.add_argument("--trust-local-model", action="store_true", required=True)
+    a = p.parse_args()
+    try:
+        if a.command == "catalog":
+            result = {n: d for n, (d, _) in CATALOG.items()}
+        elif a.command == "predict":
+            X, _, cols = read_csv(a.csv, "", training=False)
+            b = joblib.load(a.model)
+            if cols != b["features"]:
+                raise ValueError("prediction columns and order must match training schema")
+            result = {"predictions": b["model"].predict(X).tolist()}
+        else:
+            if not a.goal.strip() or len(a.goal) > 4096:
+                raise ValueError("goal must be 1–4096 characters")
+            if a.plan:
+                if a.plan.stat().st_size > 4096:
+                    raise ValueError("plan exceeds 4096 bytes")
+                plan = json.loads(a.plan.read_text(encoding="utf-8"))
+                if not isinstance(plan, dict) or set(plan) != {"dataset", "strategy"}:
+                    raise ValueError("plan must contain exactly dataset and strategy")
+                if not isinstance(plan["dataset"], str) or plan["dataset"] not in CATALOG or plan["strategy"] not in STRATEGIES:
+                    raise ValueError("invalid catalog dataset or strategy in plan")
+            elif not (a.dataset or a.csv):
+                plan = from_goal(a.goal)
+            else:
+                plan = {}
+            dataset = a.dataset or plan.get("dataset")
+            budget = a.budget if a.budget is not None else {"wine": 90, "uci_seeds": 100, "breast_cancer": 200}.get(dataset, 400)
+            batch = a.batch_size if a.batch_size is not None else min(50, budget)
+            result = run(a.goal, dataset, a.csv, a.target, a.output, budget, batch, a.seed,
+                         a.strategy or plan.get("strategy", "critic"), tuple(a.learners.split(",")),
+                         planner="external validated plan" if a.plan else "offline catalog", always_fit=a.search_every_round,
+                         allow_public_data=a.allow_public_data)
+    except (OSError, ValueError) as exc:
+        p.exit(2, f"error: {exc}\n")
+    print(json.dumps(result, indent=2, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()

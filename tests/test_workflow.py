@@ -1,0 +1,90 @@
+import csv
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+import numpy as np
+
+from agentic_automl.core import canonical_data
+
+
+def cli(*args):
+    return subprocess.run([sys.executable, "-m", "agentic_automl", *map(str, args)],
+                          text=True, capture_output=True, timeout=30)
+
+
+class Workflow(unittest.TestCase):
+    def test_goal_catalog_to_export_and_prediction(self):
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td) / "run"
+            proc = cli("run", "--goal", "识别手写数字", "--budget", "90", "--batch-size", "30",
+                       "--learners", "extra_trees", "--output", out)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            report = json.loads(proc.stdout)
+            self.assertEqual(report["source"]["key"], "digits")
+            self.assertEqual([r["labels"] for r in report["rounds"]], [30, 60, 90])
+            self.assertGreater(report["test"]["accuracy"], .75)
+            with np.load(out / "split.npz") as split:
+                for a, b in (("acquired", "validation"), ("acquired", "test"), ("validation", "test")):
+                    self.assertFalse(np.intersect1d(split[a], split[b]).size)
+            self.assertTrue((out / "model.joblib").is_file())
+            self.assertEqual(report, json.loads((out / "report.json").read_text()))
+            second = cli("run", "--goal", "识别手写数字", "--budget", "90", "--batch-size", "30",
+                         "--learners", "extra_trees", "--output", out)
+            self.assertIn("already exists", second.stderr)
+
+    def test_local_csv_prediction_uses_exact_schema(self):
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td)
+            csv_path = p / "data.csv"
+            with csv_path.open("w") as f:
+                writer = csv.writer(f)
+                writer.writerow(["x", "z", "target"])
+                writer.writerows([(i, i%7, "small" if i < 100 else "large") for i in range(200)])
+            out = p / "run"
+            s = cli("run", "--goal", "Classify my local dataset", "--csv", csv_path,
+                    "--output", out, "--budget", "50", "--learners", "logistic")
+            self.assertEqual(s.returncode, 0, s.stderr)
+            data = p / "predict.csv"
+            data.write_text("x,z\n2,1\n193,1\n")
+            self.assertNotEqual(cli("predict", "--model", out / "model.joblib", "--csv", data).returncode, 0)
+            pred = cli("predict", "--model", out / "model.joblib", "--csv", data, "--trust-local-model")
+            self.assertEqual(json.loads(pred.stdout)["predictions"], ["small", "large"])
+            data.write_text("z,x\n2,1\n193,1\n")
+            self.assertIn("must match", cli("predict", "--model", out / "model.joblib", "--csv", data, "--trust-local-model").stderr)
+
+    def test_external_plan_cannot_add_paths_or_launch_programs(self):
+        with tempfile.TemporaryDirectory() as td:
+            plan = Path(td) / "plan.json"
+            plan.write_text('{"dataset":"digits","strategy":"entropy","exec":"not allowed"}')
+            out = Path(td) / "never-created"
+            s = cli("run", "--goal", "test", "--plan", plan, "--output", out)
+            self.assertEqual(s.returncode, 2)
+            self.assertFalse(out.exists())
+
+    def test_duplicate_conflicts_rejected(self):
+        X = np.array([[0., 3.], [-0., 3.], [9., 4.]])
+        dedup, y = canonical_data(X.copy(), np.array(["a", "a", "b"]))
+        self.assertEqual(len(dedup), 2)
+        self.assertEqual(y.tolist(), ["a", "b"])
+        with self.assertRaisesRegex(ValueError, "conflicting"):
+            canonical_data(X.copy(), np.array(["a", "b", "b"]))
+
+    def test_public_catalog_is_opt_in(self):
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td) / "run"
+            s = cli("run", "--goal", "classify wheat", "--output", out)
+            self.assertEqual(s.returncode, 2)
+            self.assertIn("no network request was made", s.stderr)
+            self.assertFalse(out.exists())
+
+    def test_budget_above_pool_fails_before_writing(self):
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td) / "run"
+            s = cli("run", "--goal", "wine classifier", "--output", out, "--budget", "200")
+            self.assertEqual(s.returncode, 2)
+            self.assertIn("exceeds training pool", s.stderr)
+            self.assertFalse(out.exists())

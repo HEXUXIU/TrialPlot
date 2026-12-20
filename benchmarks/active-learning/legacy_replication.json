@@ -1,0 +1,265 @@
+{
+  "budgets": [
+    100,
+    200,
+    400,
+    800
+  ],
+  "mean_accuracy": {
+    "random": [
+      0.8877777777777777,
+      0.9194444444444445,
+      0.9544444444444444,
+      0.9722222222222221
+    ],
+    "uncertainty": [
+      0.8877777777777777,
+      0.9366666666666668,
+      0.9755555555555556,
+      0.9833333333333334
+    ]
+  },
+  "runs": [
+    {
+      "seed": 42,
+      "strategy": "random",
+      "history": [
+        {
+          "labels": 100,
+          "accuracy": 0.8833333333333333
+        },
+        {
+          "labels": 200,
+          "accuracy": 0.9055555555555556
+        },
+        {
+          "labels": 400,
+          "accuracy": 0.9444444444444444
+        },
+        {
+          "labels": 800,
+          "accuracy": 0.9666666666666667
+        }
+      ],
+      "seconds": 0.6403028280000171,
+      "data_sha256": "f6d9e39f37dc45d327f6db33428ee58970ccceabb2535a5c179de35886b70443"
+    },
+    {
+      "seed": 42,
+      "strategy": "uncertainty",
+      "history": [
+        {
+          "labels": 100,
+          "accuracy": 0.8833333333333333
+        },
+        {
+          "labels": 200,
+          "accuracy": 0.9333333333333333
+        },
+        {
+          "labels": 400,
+          "accuracy": 0.975
+        },
+        {
+          "labels": 800,
+          "accuracy": 0.9861111111111112
+        }
+      ],
+      "seconds": 0.7327344959999209,
+      "data_sha256": "f6d9e39f37dc45d327f6db33428ee58970ccceabb2535a5c179de35886b70443"
+    },
+    {
+      "seed": 43,
+      "strategy": "random",
+      "history": [
+        {
+          "labels": 100,
+          "accuracy": 0.8861111111111111
+        },
+        {
+          "labels": 200,
+          "accuracy": 0.9444444444444444
+        },
+        {
+          "labels": 400,
+          "accuracy": 0.9638888888888889
+        },
+        {
+          "labels": 800,
+          "accuracy": 0.9777777777777777
+        }
+      ],
+      "seconds": 0.6329129470000225,
+      "data_sha256": "f6d9e39f37dc45d327f6db33428ee58970ccceabb2535a5c179de35886b70443"
+    },
+    {
+      "seed": 43,
+      "strategy": "uncertainty",
+      "history": [
+        {
+          "labels": 100,
+          "accuracy": 0.8861111111111111
+        },
+        {
+          "labels": 200,
+          "accuracy": 0.95
+        },
+        {
+          "labels": 400,
+          "accuracy": 0.9888888888888889
+        },
+        {
+          "labels": 800,
+          "accuracy": 0.9888888888888889
+        }
+      ],
+      "seconds": 0.7472580950000065,
+      "data_sha256": "f6d9e39f37dc45d327f6db33428ee58970ccceabb2535a5c179de35886b70443"
+    },
+    {
+      "seed": 44,
+      "strategy": "random",
+      "history": [
+        {
+          "labels": 100,
+          "accuracy": 0.9055555555555556
+        },
+        {
+          "labels": 200,
+          "accuracy": 0.9083333333333333
+        },
+        {
+          "labels": 400,
+          "accuracy": 0.9611111111111111
+        },
+        {
+          "labels": 800,
+          "accuracy": 0.9805555555555555
+        }
+      ],
+      "seconds": 0.49591947999999775,
+      "data_sha256": "f6d9e39f37dc45d327f6db33428ee58970ccceabb2535a5c179de35886b70443"
+    },
+    {
+      "seed": 44,
+      "strategy": "uncertainty",
+      "history": [
+        {
+          "labels": 100,
+          "accuracy": 0.9055555555555556
+        },
+        {
+          "labels": 200,
+          "accuracy": 0.9138888888888889
+        },
+        {
+          "labels": 400,
+          "accuracy": 0.9722222222222222
+        },
+        {
+          "labels": 800,
+          "accuracy": 0.9805555555555555
+        }
+      ],
+      "seconds": 0.6494022420000647,
+      "data_sha256": "f6d9e39f37dc45d327f6db33428ee58970ccceabb2535a5c179de35886b70443"
+    },
+    {
+      "seed": 45,
+      "strategy": "random",
+      "history": [
+        {
+          "labels": 100,
+          "accuracy": 0.8777777777777778
+        },
+        {
+          "labels": 200,
+          "accuracy": 0.9166666666666666
+        },
+        {
+          "labels": 400,
+          "accuracy": 0.9527777777777777
+        },
+        {
+          "labels": 800,
+          "accuracy": 0.9694444444444444
+        }
+      ],
+      "seconds": 0.5603014540000686,
+      "data_sha256": "f6d9e39f37dc45d327f6db33428ee58970ccceabb2535a5c179de35886b70443"
+    },
+    {
+      "seed": 45,
+      "strategy": "uncertainty",
+      "history": [
+        {
+          "labels": 100,
+          "accuracy": 0.8777777777777778
+        },
+        {
+          "labels": 200,
+          "accuracy": 0.9416666666666667
+        },
+        {
+          "labels": 400,
+          "accuracy": 0.9805555555555555
+        },
+        {
+          "labels": 800,
+          "accuracy": 0.9861111111111112
+        }
+      ],
+      "seconds": 0.591324697999994,
+      "data_sha256": "f6d9e39f37dc45d327f6db33428ee58970ccceabb2535a5c179de35886b70443"
+    },
+    {
+      "seed": 46,
+      "strategy": "random",
+      "history": [
+        {
+          "labels": 100,
+          "accuracy": 0.8861111111111111
+        },
+        {
+          "labels": 200,
+          "accuracy": 0.9222222222222223
+        },
+        {
+          "labels": 400,
+          "accuracy": 0.95
+        },
+        {
+          "labels": 800,
+          "accuracy": 0.9666666666666667
+        }
+      ],
+      "seconds": 0.647434192999981,
+      "data_sha256": "f6d9e39f37dc45d327f6db33428ee58970ccceabb2535a5c179de35886b70443"
+    },
+    {
+      "seed": 46,
+      "strategy": "uncertainty",
+      "history": [
+        {
+          "labels": 100,
+          "accuracy": 0.8861111111111111
+        },
+        {
+          "labels": 200,
+          "accuracy": 0.9444444444444444
+        },
+        {
+          "labels": 400,
+          "accuracy": 0.9611111111111111
+        },
+        {
+          "labels": 800,
+          "accuracy": 0.975
+        }
+      ],
+      "seconds": 0.8576238769999236,
+      "data_sha256": "f6d9e39f37dc45d327f6db33428ee58970ccceabb2535a5c179de35886b70443"
+    }
+  ],
+  "protocol": "Fixed budgets and seeds; holdout scores logged only, never used for acquisition. Bundled labeled pool simulates an annotation oracle."
+}

@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+*.joblib
+*.npz
+node_modules/
+runs/
+dist/
+build/
+integrations/omp/plan.json
+.env
+.env.*
