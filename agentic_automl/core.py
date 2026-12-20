@@ -177,7 +177,9 @@ def new_run(output: Path):
 
 
 def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, method, names,
-        planner="offline", always_fit=False, allow_public_data=False):
+        planner="offline", always_fit=False, allow_public_data=False, *, min_balanced_accuracy=None):
+    if min_balanced_accuracy is not None and not 0 <= min_balanced_accuracy <= 1:
+        raise ValueError("--min-balanced-accuracy must be a number between 0 and 1 inclusive")
     if not isinstance(seed, int) or not 0 <= seed < 2**32:
         raise ValueError("seed must be between 0 and 4294967295")
     if method not in STRATEGIES or not names or not set(names) <= set(ESTIMATORS) or len(set(names)) != len(names):
@@ -297,5 +299,15 @@ def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, metho
             "limits": "Class-aware initial seed; subsequent labels are revealed from an existing finite pool. Training-label budget excludes separate validation labels; test is unavailable to search and acquisition.",
             "seconds": time.monotonic()-start,
         }
+        if min_balanced_accuracy is not None:
+            measured = test_scores["balanced_accuracy"]
+            result["acceptance"] = {
+                "metric": "balanced_accuracy", "threshold": min_balanced_accuracy,
+                "value": measured, "status": "met" if measured >= min_balanced_accuracy else "unmet",
+                "limits": (
+                    "Only checks the final held-out split. It does not affect model or label selection "
+                    "and does not establish performance on new data. Do not retune using these test results."
+                ),
+            }
         (tmp / "report.json").write_text(json.dumps(result, indent=2, ensure_ascii=False)+"\n", encoding="utf-8")
     return result

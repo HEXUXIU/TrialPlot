@@ -41,6 +41,10 @@ The first command checks the format and split sizes, and reports class counts an
 
 For the one remote catalog entry, UCI Seeds, downloading is opt-in: run `agentic-automl run --goal "Classify wheat kernels" --allow-public-data --budget 100 --output runs/seeds`. The runner checks a pinned checksum. [Dataset and attribution](https://doi.org/10.24432/C5H30K).
 
+## Set a minimum score
+
+For a new trial, you can add `--min-balanced-accuracy 0.90` to `run` to check whether the held-out balanced accuracy reaches 90%. Set the threshold before running. The report shows `acceptance.status` as `met` or `unmet` (equality counts as met). Both outcomes export the bundle and exit successfully if the run itself succeeded. Without the option, the report makes no acceptance claim. The check never changes training or retries; use a fresh independent test set if you revise the model after viewing this result.
+
 ## What the controls say
 
 Mean held-out **balanced accuracy**, fixed ExtraTrees learner, five paired seeds per dataset. Every policy saw the same split and initial labeled rows at each seed.

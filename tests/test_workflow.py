@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 
+import joblib
 import numpy as np
 
 from sklearn.datasets import load_digits
@@ -75,6 +76,51 @@ class Workflow(unittest.TestCase):
                                    report["test"]["accuracy"] - .25)
             self.assertIn("did not beat", baseline["interpretation"])
             self.assertNotIn("PRIVATE_", json.dumps(baseline))
+
+    def test_acceptance_does_not_change_training_or_exports(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            common = ("run", "--dataset", "digits", "--goal", "digits", "--budget", 60,
+                      "--batch-size", 30, "--learners", "logistic")
+            reports = {}
+            for name, threshold in (("unset", None), ("equal", "measured"), ("unmet", 1.0), ("zero", 0.0)):
+                if threshold == "measured":
+                    threshold = reports["unset"]["test"]["balanced_accuracy"]
+                flags = () if threshold is None else ("--min-balanced-accuracy", threshold)
+                proc = cli(*common, "--output", root / name, *flags)
+                self.assertEqual(proc.returncode, 0, proc.stderr)
+                reports[name] = json.loads(proc.stdout)
+            reference = reports["unset"]
+            self.assertNotIn("acceptance", reference)
+            X, _ = load_digits(return_X_y=True)
+            reference_pred = joblib.load(root / "unset" / "model.joblib")["model"].predict(X)
+            for name in ("equal", "unmet", "zero"):
+                report = reports[name]
+                self.assertEqual(report["test"], reference["test"])
+                self.assertEqual([{k: v for k, v in r.items() if k != "seconds"} for r in report["rounds"]],
+                                 [{k: v for k, v in r.items() if k != "seconds"} for r in reference["rounds"]])
+                with np.load(root / "unset" / "split.npz") as a, np.load(root / name / "split.npz") as b:
+                    for key in ("acquired", "validation", "test"):
+                        np.testing.assert_array_equal(a[key], b[key])
+                actual_pred = joblib.load(root / name / "model.joblib")["model"].predict(X)
+                np.testing.assert_array_equal(actual_pred, reference_pred)
+                acceptance = report["acceptance"]
+                self.assertEqual(acceptance["status"], "unmet" if name == "unmet" else "met")
+                self.assertEqual(acceptance["value"], reference["test"]["balanced_accuracy"])
+                self.assertEqual(acceptance["threshold"], {
+                    "equal": acceptance["value"], "unmet": 1.0, "zero": 0.0
+                }[name])
+
+    def test_invalid_acceptance_rejected_before_creating_output(self):
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td) / "new-parent" / "run"
+            for value in ("nan", "inf", "-inf", "-0.1", "1.1"):
+                with self.subTest(value=value):
+                    proc = cli("run", "--dataset", "digits", "--goal", "digits", "--output", out,
+                               f"--min-balanced-accuracy={value}")
+                    self.assertEqual(proc.returncode, 2)
+                    self.assertIn("between 0 and 1 inclusive", proc.stderr)
+                    self.assertFalse(out.parent.exists())
 
     def test_local_csv_prediction_uses_exact_schema(self):
         with tempfile.TemporaryDirectory() as td:

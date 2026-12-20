@@ -26,6 +26,8 @@ def main():
     r.add_argument("--target", default="target")
     r.add_argument("--goal", required=True)
     r.add_argument("--output", required=True, type=Path)
+    r.add_argument("--min-balanced-accuracy", type=float, metavar="0..1",
+                   help="compare the final held-out score to this minimum; still export if unmet")
     r.add_argument("--budget", type=int, default=None)
     r.add_argument("--batch-size", type=int, default=None)
     r.add_argument("--seed", type=int, default=17)
@@ -71,7 +73,7 @@ def main():
             result = run(a.goal, dataset, a.csv, a.target, a.output, budget, batch, a.seed,
                          a.strategy or plan.get("strategy", "critic"), tuple(a.learners.split(",")),
                          planner="external validated plan" if a.plan else "offline catalog", always_fit=a.search_every_round,
-                         allow_public_data=a.allow_public_data)
+                         allow_public_data=a.allow_public_data, min_balanced_accuracy=a.min_balanced_accuracy)
     except (OSError, ValueError, csv.Error) as exc:
         p.exit(2, f"error: {exc}\n")
     print(json.dumps(result, indent=2, ensure_ascii=False))
