@@ -14,6 +14,8 @@ Windows 用户见 [PowerShell 配置](../skills/trialplot-onboarding/SKILL.md#se
 
 打开 `runs/digits/report.json` 看结果；同目录的 `model.joblib` 可用于预测，`split.npz` 保存切分索引；`model-manifest.json` 记录预测命令、输入列的顺序和实际使用的软件版本。分享前，请检查列名和报告里的目标描述。输出目录必须是新的。安装依赖后，此例不需网络或 API Key。
 
+不确定答案在哪一列？先运行 `.venv/bin/python -m agentic_automl check-csv --csv train.csv --header-only`，只在本地查看有效表头的列名和顺序，不读取数据记录。列名也可能敏感。
+
 带自己的 CSV 时，先运行 `.venv/bin/python -m agentic_automl check-csv --csv train.csv --target category`。把 `category` 换成你要预测的列名。检查不会训练或写文件，会给出可用的训练标签预算范围；通过检查不代表数据一定能回答你的问题。
 
 报告中的 `held_out_baseline` 把模型和「总猜训练样本里最常见的答案」放到同一批未见样本上比较。两者打平或模型更差时，高准确率也不能说明模型有用；单次胜出也不够。

@@ -1,4 +1,5 @@
 import csv
+import io
 import json
 import shlex
 from pathlib import Path
@@ -6,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import joblib
 import numpy as np
@@ -13,7 +15,7 @@ import numpy as np
 from sklearn.datasets import load_digits
 from sklearn.metrics import balanced_accuracy_score
 
-from agentic_automl.core import canonical_data, per_class_scores
+from agentic_automl.core import canonical_data, read_csv_header, per_class_scores
 
 
 def cli(*args):
@@ -288,6 +290,42 @@ class Workflow(unittest.TestCase):
             self.assertEqual(json.loads(pred.stdout)["predictions"], ["small", "large"])
             data.write_text("z,x\n2,1\n193,1\n")
             self.assertIn("must match", cli("predict", "--model", out / "model.joblib", "--csv", data, "--trust-local-model").stderr)
+
+    def test_csv_header_only_reads_no_data_records(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            data = root / "input.csv"
+            header = '\ufeff"x,1","multi\r\nline",outcome'.encode("utf-8")
+            data.write_bytes(header + b"\r\n\xffprivate body")
+            proc = cli("check-csv", "--header-only", "--csv", data)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertEqual(json.loads(proc.stdout), {"columns": ["x,1", "multi\r\nline", "outcome"]})
+            self.assertEqual(list(root.iterdir()), [data])
+
+            for ending in (b"\n", b"\r", b"\r\n"):
+                class TrackingStream(io.BytesIO):
+                    def close(self):
+                        self.final_position = self.tell()
+                        super().close()
+                stream = TrackingStream(header + ending + b"private")
+                with patch.object(Path, "open", return_value=stream):
+                    self.assertEqual(read_csv_header(data), ["x,1", "multi\r\nline", "outcome"])
+                self.assertEqual(stream.final_position, len(header) + 1)
+
+    def test_csv_header_only_refuses_invalid_headers_and_split_flags(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "input.csv"
+            for contents in ("", "x,x", 'x,"unterminated', "x,   ", '"x"broken,y'):
+                with self.subTest(contents=contents):
+                    path.write_text(contents)
+                    proc = cli("check-csv", "--header-only", "--csv", path)
+                    self.assertEqual(proc.returncode, 2, proc.stderr)
+                    self.assertIn("CSV", proc.stderr)
+                    self.assertEqual(proc.stdout, "")
+            for flags in (("--target", "target"), ("--seed", "17"), ("--group-column", "subject")):
+                proc = cli("check-csv", "--header-only", "--csv", path, *flags)
+                self.assertEqual(proc.returncode, 2, proc.stderr)
+                self.assertIn("--header-only cannot be combined", proc.stderr)
 
     def test_csv_preflight_matches_training_and_reports_no_raw_labels(self):
         with tempfile.TemporaryDirectory() as td:

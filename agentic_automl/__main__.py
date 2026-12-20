@@ -8,7 +8,7 @@ from pathlib import Path
 import joblib
 
 from .decision import predict_bundle
-from .core import CATALOG, ESTIMATORS, STRATEGIES, check_csv, from_goal, read_csv, run
+from .core import CATALOG, ESTIMATORS, STRATEGIES, check_csv, from_goal, read_csv, read_csv_header, run
 
 
 def main():
@@ -19,8 +19,9 @@ def main():
                        description="Check data and split sizes before training. Pass an explicit --budget "
                                    "to run; the default of 400 may exceed this file's training pool.")
     c.add_argument("--csv", type=Path, required=True)
-    c.add_argument("--target", default="target")
-    c.add_argument("--seed", type=int, default=17)
+    c.add_argument("--header-only", action="store_true", help="show only the ordered local CSV header")
+    c.add_argument("--target", help="label column for full checks (default: target)")
+    c.add_argument("--seed", type=int, help="split seed for full checks (default: 17)")
     c.add_argument("--group-column", help="keep matching CSV group IDs together; exclude this column from features")
     r = sub.add_parser("run", help="run a bounded experiment")
     source = r.add_mutually_exclusive_group()
@@ -52,7 +53,13 @@ def main():
         if a.command == "catalog":
             result = {n: d for n, (d, _) in CATALOG.items()}
         elif a.command == "check-csv":
-            result = check_csv(a.csv, a.target, group_column=a.group_column, seed=a.seed)
+            if a.header_only:
+                if any(value is not None for value in (a.target, a.seed, a.group_column)):
+                    raise ValueError("--header-only cannot be combined with --target, --seed, or --group-column")
+                result = {"columns": read_csv_header(a.csv)}
+            else:
+                result = check_csv(a.csv, "target" if a.target is None else a.target,
+                                   group_column=a.group_column, seed=17 if a.seed is None else a.seed)
         elif a.command == "predict":
             X, _, cols = read_csv(a.csv, "", training=False)
             b = joblib.load(a.model)

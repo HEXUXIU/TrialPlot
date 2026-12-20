@@ -35,6 +35,8 @@ The [invented parcel-routing example](examples/parcel-routing/README.md) walks t
 
 ### Bring your own data
 
+Not sure which column contains the answers? Run `agentic-automl check-csv --header-only --csv train.csv` to list the column names in a valid header without reading the data records. It stops at a 64 KiB header limit. It runs locally; check the names before sharing them. It does not choose your target or tell you whether the data is suitable for training. Use full preflight with your chosen target next.
+
 ```sh
 agentic-automl check-csv --csv train.csv --target category
 agentic-automl run --goal "Classify returned items" --csv train.csv --target category --budget 100 --output runs/returns
