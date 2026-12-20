@@ -84,3 +84,15 @@ instructions rather than implying one was checked. Show the requested
 changes before any installation. No remote runner, container, hardware
 provisioning, local check, or discussion interface is implemented by the
 drawing.
+
+## A second idea while work is running · desktop
+
+![A running parcel-size trial stays on the board beside an unapproved draft about parcel damage.](idea-beside-running-trial.svg)
+
+The new question gets its own draft and can be discussed without changing
+the running trial. The coordinator keeps the old scope, local-only choice,
+and unseen evaluation intact. Before a separate damage trial can start,
+agree on its example labels, a separate unseen check, and permission to run.
+Neither the old final batch nor its scores become tuning material for the
+new trial. There is no restart, automatic run, or interruption. This is a
+fictional drawing, not a working board.
