@@ -22,3 +22,5 @@ Give participants one task card, not a walkthrough. Recruit across domain resear
 - **Calm interface:** progress, next step and saved ideas live on one board with one accountable lead, not in task tabs or worker messages. Routine completions are silent. Check the desktop and narrow phone drafts: find what is running, whether a decision is needed, and where to leave a thought. Use text labels rather than color alone; check readable contrast and ensure no sideways scrolling or chopped actions. In an implemented build, repeat with a keyboard and enlarged text, including focus order and visible focus. Do not count a static drawing as an accessibility or usability test.
 
 Ask after the session: “What would you do next, and why?” A participant should be able to answer from what they saw without being taught a term for it. Report the scorecard next to, not in place of, the [technical benchmark protocol](../benchmarks/agentic/BENCHMARK.md).
+
+See the [mobile first-session design draft](design/README.md) for one example of a quiet decision on the project board.

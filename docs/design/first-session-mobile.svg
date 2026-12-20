@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 780" width="360" height="780" role="img" aria-labelledby="title desc">
+<title id="title">TrialPlot — the first five minutes</title>
+<desc id="desc">Proposed narrow phone design. A demo file has 480 rows but only 18 labels. The user makes one decision before a local shortlist can be prepared; an idea is saved for later.</desc>
+<defs><pattern id="p" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".45" fill="#645447" opacity=".095"/></pattern></defs>
+<rect width="360" height="780" rx="18" fill="#f5efe3"/><rect width="360" height="780" rx="18" fill="url(#p)"/>
+<g font-family="DejaVu Sans, sans-serif" fill="#30291f">
+<text x="20" y="42" font-family="DejaVu Serif, serif" font-size="22" fill="#263e30">TrialPlot</text>
+<text x="340" y="40" text-anchor="end" font-size="10" letter-spacing="1" fill="#645447">DEMO · LOCAL</text>
+<path d="M20 57H340" stroke="#cabcaa"/>
+<text x="20" y="83" font-size="10" letter-spacing="1.7" fill="#645447">THE RESEARCH ROOM</text>
+<text x="20" y="119" font-family="DejaVu Serif, serif" font-size="25" fill="#263e30">A little more to learn.</text>
+<text x="20" y="143" font-size="13" fill="#645447">Demo file · Quality checks</text>
+<g fill="#789273" stroke="#f5efe3"><path d="M306 128l10 5-10 5-10-5Z"/><path d="M316 133l10 5-10 5-10-5Z"/><path fill="#b67c57" d="M326 128l10 5-10 5-10-5Z"/><path d="M316 123l10 5-10 5-10-5Z"/></g>
+<rect x="20" y="163" width="320" height="141" rx="15" fill="#fffaf0" stroke="#d9cbb7"/>
+<text x="34" y="187" font-size="11" letter-spacing=".8" fill="#335846">ON THE TABLE</text>
+<circle cx="39" cy="212" r="3" fill="#335846"/><text x="50" y="216" font-size="12">Read the file</text><text x="326" y="216" font-size="11" fill="#335846" text-anchor="end">Done</text>
+<path d="M34 226H326" stroke="#e8decf"/>
+<circle cx="39" cy="242" r="3" fill="#b67c57"/><text x="50" y="246" font-size="12">Review label coverage</text><text x="326" y="246" font-size="11" fill="#645447" text-anchor="end">In progress</text>
+<path d="M34 256H326" stroke="#e8decf"/>
+<circle cx="39" cy="272" r="3" fill="none" stroke="#645447"/><text x="50" y="276" font-size="12">Choose what to label next</text><text x="326" y="276" font-size="11" fill="#645447" text-anchor="end">Up next</text>
+<rect x="20" y="323" width="320" height="286" rx="15" fill="#e7ede1" stroke="#c6cdb9"/>
+<text x="34" y="350" font-size="11" letter-spacing=".8" fill="#335846">FROM YOUR COORDINATOR</text>
+<text x="34" y="380" font-family="DejaVu Serif, serif" font-size="17" fill="#263e30">What should we look for?</text>
+<text x="34" y="404" font-size="12" fill="#30291f"><tspan x="34">Of 480 rows, only 18 have labels.</tspan><tspan x="34" dy="20">Two of those are marked unusual.</tspan><tspan x="34" dy="20">Too few to tell which strategy works better.</tspan></text>
+<path d="M34 457H326" stroke="#c6cdb9"/>
+<text x="34" y="479" font-size="12">Suggested first pass: look for missed cases.</text>
+<rect x="34" y="495" width="292" height="44" rx="11" fill="#335846"/>
+<text x="180" y="523" text-anchor="middle" font-size="13" fill="#fffaf0">Confirm local shortlist</text>
+<text x="34" y="560" font-size="11" fill="#645447"><tspan x="34">Reads this file only. No uploads or edits.</tspan><tspan x="34" dy="18">Nothing runs until you confirm.</tspan></text>
+<rect x="20" y="627" width="320" height="113" rx="15" fill="#f2e5d9" stroke="#d9cbb7"/>
+<text x="34" y="655" font-size="11" letter-spacing=".8" fill="#645447">A NOTE FOR NEXT TIME</text>
+<text x="34" y="684" font-family="DejaVu Serif, serif" font-size="14">“Check whether the older rows differ.”</text>
+<text x="34" y="709" font-size="11" fill="#645447">Saved for later. It won’t interrupt this run.</text>
+<text x="20" y="762" font-size="9" letter-spacing=".8" fill="#645447">DESIGN PROPOSAL · SAMPLE DATA</text>
+</g></svg>
