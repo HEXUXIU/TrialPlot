@@ -471,6 +471,44 @@ class Workflow(unittest.TestCase):
             self.assertEqual(non_csv.returncode, 2, non_csv.stderr)
             self.assertIn("--group-column requires --csv", non_csv.stderr)
 
+    def test_group_shortfall_explains_why_without_showing_names(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            data, out = root / "examples.csv", root / "not-started"
+            with data.open("w", newline="") as f:
+                writer = csv.writer(f)
+                writer.writerow(["x", "sample", "target"])
+                writer.writerows((i, f"private-id-{i % 6}",
+                                  "secret-rare" if i % 6 < 2 else "secret-common")
+                                 for i in range(48))
+            common = ("--csv", data, "--group-column", "sample")
+            for command in ("check-csv", "draft-csv", "run"):
+                with self.subTest(command=command):
+                    extra = () if command == "check-csv" else (
+                        "--goal", "demo", "--output", out)
+                    proc = cli(command, *common, *extra)
+                    self.assertEqual(proc.returncode, 2, proc.stderr)
+                    self.assertIn("found 6 distinct groups", proc.stderr)
+                    self.assertIn("appears in 2 distinct groups", proc.stderr)
+                    self.assertIn("at least 5 groups overall and 3 per answer", proc.stderr)
+                    self.assertNotIn("private-id", proc.stderr)
+                    self.assertNotIn("secret-", proc.stderr)
+                    self.assertEqual(proc.stdout, "")
+                    self.assertFalse(out.exists())
+
+    def test_group_search_failure_is_not_reported_as_count_shortfall(self):
+        from itertools import combinations
+        from agentic_automl.core import prepare_splits
+
+        # Every triple of physical samples shares an answer. Every such triple
+        # would have to span all three parts, which would separate every pair.
+        membership = [(group, answer) for answer, triple in enumerate(combinations(range(6), 3))
+                      for group in triple for _ in range(3)]
+        groups, labels = np.asarray(membership).T
+        x = np.arange(len(groups), dtype=float).reshape(-1, 1)
+        with self.assertRaisesRegex(ValueError, r"found 6 distinct groups;.*appears in 3 distinct groups.*search did not find"):
+            prepare_splits(x, labels, 17, groups)
+
     def test_external_plan_cannot_add_paths_or_launch_programs(self):
         with tempfile.TemporaryDirectory() as td:
             plan = Path(td) / "plan.json"

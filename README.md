@@ -93,7 +93,7 @@ On digits, the critic gained 1.08 percentage points over random, but only 0.07 o
 
 ## Scope
 
-The runner deduplicates exact feature rows. It splits by row unless you pass `--group-column`; use grouped splitting for repeated measurements from the same person, specimen, device or batch. [Synthetic leakage check](benchmarks/active-learning/GROUP-SPLIT-CONTROL.md).
+The runner deduplicates exact feature rows. It splits by row unless you pass `--group-column`; use grouped splitting for repeated measurements from the same person, specimen, device or batch. If there are too few groups, the error gives counts without printing group IDs or answer names. Passing the minimum counts does not guarantee a split can be found; TrialPlot does not fall back to splitting a group. [Synthetic leakage check](benchmarks/active-learning/GROUP-SPLIT-CONTROL.md).
 
 This MVP studies **pool-based tabular classification**, not arbitrary web collection or general autonomous ML. Its OMP integration was tested through an SDK session and a deterministic loopback provider, **not** a hosted LLM quality comparison. Label decisions are simulated on already annotated data; the class-covered starting pool is not a blind cold start. No leaderboard or SOTA claim.
 

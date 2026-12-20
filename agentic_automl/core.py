@@ -295,10 +295,15 @@ def _prepare_splits(X, y, seed, groups=None, *, typed=False):
 
 
 def grouped_split(ids, y, groups, seed, labels):
-    message = ("could not split complete groups with every class in training, validation, and test; "
-               "provide more independently labeled groups per class or choose an appropriate group column")
-    if len(np.unique(groups)) < 5 or any(len(np.unique(groups[y == label])) < 3 for label in labels):
-        raise ValueError(message)
+    n_groups = int(np.unique(groups).size)
+    fewest = min(int(np.unique(groups[y == label]).size) for label in labels)
+    observed = (f"found {n_groups} distinct groups; the least represented answer "
+                f"appears in {fewest} distinct groups")
+    if n_groups < 5 or fewest < 3:
+        raise ValueError(f"could not split complete groups: {observed}. "
+                         "This split needs at least 5 groups overall and 3 per answer. "
+                         "Check that the group column identifies the same sample across rows, "
+                         "or add examples from more groups.")
     outer = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=seed)
     for pt, test in outer.split(ids, y, groups):
         if len(np.unique(y[test])) != len(labels) or len(np.unique(groups[pt])) < 4:
@@ -309,7 +314,10 @@ def grouped_split(ids, y, groups, seed, labels):
         for p, v in inner.split(pt, y[pt], groups[pt]):
             if len(np.unique(y[pt[p]])) == len(labels) == len(np.unique(y[pt[v]])):
                 return pt[p], pt[v], test
-    raise ValueError(message)
+    raise ValueError(f"could not split complete groups: {observed}. "
+                     "The split search did not find a way to keep groups together "
+                     "and include every answer in all three parts. "
+                     "Check the group column or add examples from more groups.")
 
 
 def check_csv(path: Path, target: str, *, group_column=None, seed=17, categorical_columns=(),
