@@ -19,7 +19,7 @@ The checker makes no network requests. Result with cached official metadata:
 version/target, and official 10-fold procedure. A metadata declaration is not
 verification of downloaded data. All four initial ARFF transfers (datasets 3
 and 40975 and their task split files) timed out after ~18 seconds with zero
-bytes received in this environment, although the JSON APIs worked. A follow-up using the same OpenML paths with the `www.openml.org` host retrieved both files for **development task 3**. The development dataset matched its declared MD5. Its 3,196 records have distinct predictor rows; all 10 official folds had complete, nonoverlapping train/test roles and each row was in test exactly once. No model was run. The other development task and all eight candidate payloads remain unverified here.
+bytes received in this environment, although the JSON APIs worked. A follow-up using the same OpenML paths with the `www.openml.org` host retrieved both files for **development task 3**. The development dataset matched its declared MD5. Its 3,196 records have distinct predictor rows; all 10 official folds had complete, nonoverlapping train/test roles and each row was in test exactly once. No model was run. The other development task is audited below; all eight candidate payloads remain unverified here.
 
 | Development payload | Bytes | SHA-256 |
 | --- | ---: | --- |
@@ -29,3 +29,32 @@ bytes received in this environment, although the JSON APIs worked. A follow-up u
 The `rowid` field is zero-based for this exact file and split pair. Do not infer license clearance, eligibility or row order for another representation from these checks.
 
 [First development-fold smoke test](../OPENML-TASK3-PILOT.md): run two fixed controls and replay scoring without touching the confirmatory candidates.
+
+## Second development dataset: Car Evaluation
+
+Marko Bohanec (1988), [Car Evaluation](https://doi.org/10.24432/C5JP48),
+[UCI Machine Learning Repository, CC BY 4.0](https://archive.ics.uci.edu/dataset/19/car%2Bevaluation).
+OpenML [task 146821](https://www.openml.org/t/146821) uses a representation
+whose 1,728 rows, including all labels, match the source order exactly.
+There are 1,728 distinct feature vectors, the full categorical grid. Each row
+appears once in test across the ten official folds; all train/test role sets
+are complete and disjoint, and all four classes are present in every partition.
+A complete grid contains closely related cases: row separation does not establish
+performance on a new data source or out-of-grid cases.
+
+```sh
+curl -fL https://www.openml.org/data/v1/download/18116966/car.arff -o car.arff
+curl -fL https://www.openml.org/api_splits/get/146821/Task_146821_splits.arff -o splits.arff
+curl -fL 'https://archive.ics.uci.edu/static/public/19/car+evaluation.zip' -o uci.zip
+python benchmarks/agentic/audit_openml_car.py car.arff splits.arff uci.zip
+```
+
+See [aggregate audit](../openml-car-audit.json) for sizes of each role and pinned
+hashes. No raw files are redistributed. This is a **development data audit**, not
+a model run; it does not add a confirmatory dataset or establish a ranking.
+Before trying the local planning pilot here, reuse official repeat 0/fold 0,
+inner stratified 20% seed 43, the same two fixed one-hot learners, and the same
+briefs, model and caps as the [chess pilot](../DEV-AB.md). Change only the shared
+dataset description and data-dependent validation scores. Hash the models
+before any planner request and check the selected artifact before scoring;
+report other folds only as explicitly separate exploratory runs.

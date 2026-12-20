@@ -1,0 +1,70 @@
+{
+  "task_id": 146821,
+  "openml_dataset_id": 40975,
+  "source_rows_match_in_order": true,
+  "rows": 1728,
+  "unique_predictor_rows": 1728,
+  "class_counts": {
+    "acc": 384,
+    "good": 69,
+    "unacc": 1210,
+    "vgood": 65
+  },
+  "folds": [
+    {
+      "fold": 0,
+      "train": 1555,
+      "test": 173
+    },
+    {
+      "fold": 1,
+      "train": 1555,
+      "test": 173
+    },
+    {
+      "fold": 2,
+      "train": 1555,
+      "test": 173
+    },
+    {
+      "fold": 3,
+      "train": 1555,
+      "test": 173
+    },
+    {
+      "fold": 4,
+      "train": 1555,
+      "test": 173
+    },
+    {
+      "fold": 5,
+      "train": 1555,
+      "test": 173
+    },
+    {
+      "fold": 6,
+      "train": 1555,
+      "test": 173
+    },
+    {
+      "fold": 7,
+      "train": 1555,
+      "test": 173
+    },
+    {
+      "fold": 8,
+      "train": 1556,
+      "test": 172
+    },
+    {
+      "fold": 9,
+      "train": 1556,
+      "test": 172
+    }
+  ],
+  "payload_sha256": {
+    "data": "0a9d54851efdfd38878c900ca46d959e911d3ef118ab7999c4eae8ff62eb2ba4",
+    "splits": "297b7ed30c9e95336611fa6f30b0edefa2caba6636aff19d865c6477d234e007",
+    "uci_zip": "1559d51dcf327f4f8c71b711ceed7fd95a382fc8d8e1998667f4f23b82860403"
+  }
+}
