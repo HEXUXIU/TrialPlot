@@ -65,6 +65,8 @@ def main():
     pr = sub.add_parser("predict", help="predict from a model you generated and trust")
     review = sub.add_parser("check-model", help="check a model you own against your own labeled examples")
     review.add_argument("--target", required=True, help="column containing the expected labels")
+    review.add_argument("--locate-conflicts", action="store_true",
+                        help="show up to 20 pairs of record numbers with equal inputs and different answers")
     for parser in (pr, review):
         parser.add_argument("--model", type=Path, required=True)
         parser.add_argument("--csv", type=Path, required=True)
@@ -90,7 +92,8 @@ def main():
                                     max_false_alarms=a.max_false_alarms,
                                     min_balanced_accuracy=a.min_balanced_accuracy)
         elif a.command == "check-model":
-            result = check_model_examples(a.csv, a.target, joblib.load(a.model))
+            result = check_model_examples(a.csv, a.target, joblib.load(a.model),
+                                          locate_conflicts=a.locate_conflicts)
         elif a.command == "predict":
             b = joblib.load(a.model)
             X = read_prediction_csv(a.csv, b)

@@ -184,7 +184,7 @@ def read_prediction_csv(path: Path, bundle):
     return X
 
 
-def check_model_examples(path: Path, target: str, bundle):
+def check_model_examples(path: Path, target: str, bundle, *, locate_conflicts=False):
     """Evaluate user-chosen labeled examples with the exported decision rule."""
     X, expected, _, _ = _read_csv(
         path, target, expected_columns=bundle["features"],
@@ -200,22 +200,27 @@ def check_model_examples(path: Path, target: str, bundle):
         )
     # Count distinct parsed inputs, not raw spellings: 1.0 and 1, or -0 and 0,
     # are the same numbers. Keep every example in the score and original order.
-    first_labels = {}
+    first_records = {}
     conflicts = set()
+    pairs = []
     typed = X.dtype == object
-    for row, label in zip(X, expected):
+    for i, (row, label) in enumerate(zip(X, expected)):
         # Bytes keep wide numeric rows compact. Adding positive zero only
         # changes the representation of negative zero among finite inputs.
         key = tuple(row) if typed else (row + 0.0).tobytes()
-        if first_labels.setdefault(key, label) != label:
+        first = first_records.setdefault(key, i)
+        if expected[first] != label and key not in conflicts:
             conflicts.add(key)
+            if locate_conflicts and len(pairs) < 20:
+                pairs.append([first + 1, i + 1])
     predicted = np.asarray([str(label) for label in predict_bundle(bundle, X)])
     wrong = np.flatnonzero(predicted != expected)
     return {
         "examples": len(expected),
-        "distinct_inputs": len(first_labels),
-        "repeated_input_records": len(expected) - len(first_labels),
+        "distinct_inputs": len(first_records),
+        "repeated_input_records": len(expected) - len(first_records),
         "inputs_with_conflicting_expectations": len(conflicts),
+        **({"first_conflicting_record_pairs": pairs} if locate_conflicts else {}),
         "matched": len(expected) - len(wrong),
         "mismatched": len(wrong),
         "first_mismatch_records": (wrong[:20] + 1).tolist(),

@@ -109,6 +109,6 @@ there is no notification or deadline.
 
 The aggregate counts were checked locally on six invented parcel records
 with `check-model` (four distinct inputs, two extra copies, one conflicting
-input and five matches). The CLI returns aggregate counts and limited
-mismatch indices, not the two examples side by side. Showing that pair here
-is a proposal for a local-only review view, not a shipped feature.
+input and five matches). The CLI can now locate conflicting record numbers
+on request; it does not show the two examples side by side. The local-only
+review view is still a design proposal.

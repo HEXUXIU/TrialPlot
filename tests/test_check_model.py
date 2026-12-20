@@ -45,6 +45,15 @@ class CheckModelTest(unittest.TestCase):
             self.assertEqual(score["first_mismatch_records"], [1])
             self.assertEqual(score["mismatched"], 1)
             self.assertTrue(any(c["support"] == 0 and c["recall"] is None for c in score["per_class"]))
+            review.write_text("length_cm,width_cm,expected\n10,9,standard\n35,20,oversize\n10.0,9,oversize\n")
+            off = cli(*args, "--trust-local-model")
+            on = cli(*args, "--trust-local-model", "--locate-conflicts")
+            self.assertEqual(off.returncode, 0, off.stderr)
+            self.assertEqual(on.returncode, 0, on.stderr)
+            details = json.loads(on.stdout)
+            self.assertEqual(details.pop("first_conflicting_record_pairs"), [[1, 3]])
+            self.assertEqual(details, json.loads(off.stdout))
+            self.assertNotIn("oversize", on.stdout)
             for content, error in [
                 ("length_cm,width_cm,expected\n10,9,private-unknown\n", "not a saved model class"),
                 ("width_cm,length_cm,expected\n9,10,oversize\n", "match training schema"),
@@ -75,7 +84,8 @@ class CheckModelTest(unittest.TestCase):
                 "model": SimpleNamespace(classes_=np.array([0, 1])),
                 "binary_decision": {"positive_class_index": 1, "threshold": None},
             }
-            score = check_model_examples(review, "expected", bundle)
+            score = check_model_examples(review, "expected", bundle, locate_conflicts=True)
+            self.assertEqual(score["first_conflicting_record_pairs"], [[1, 3]])
             self.assertEqual(score["matched"], 1)
             self.assertEqual(score["first_mismatch_records"], [2, 3, 4, 5])
             self.assertEqual(score["distinct_inputs"], 2)
@@ -101,3 +111,24 @@ class CheckModelTest(unittest.TestCase):
             self.assertEqual(score["repeated_input_records"], 1)
             self.assertEqual(score["inputs_with_conflicting_expectations"], 1)
             self.assertEqual(score["first_mismatch_records"], [2])
+
+    def test_conflict_locations_are_capped_logical_record_numbers(self):
+        from types import SimpleNamespace
+        import numpy as np
+        from agentic_automl.core import check_model_examples
+
+        with tempfile.TemporaryDirectory() as temp:
+            review = Path(temp) / "review.csv"
+            first = [f'"private\ntext",{i},0' for i in range(25)]
+            other = [f'"private\ntext",{i},1' for i in range(25)]
+            review.write_text("ink,width,expected\n" + "\n".join(first + other + other) + "\n")
+            bundle = {
+                "features": ["ink", "width"],
+                "categorical_columns": ["ink"],
+                "model": SimpleNamespace(classes_=np.array([0, 1])),
+                "binary_decision": {"positive_class_index": 1, "threshold": None},
+            }
+            result = check_model_examples(review, "expected", bundle, locate_conflicts=True)
+            self.assertEqual(result["first_conflicting_record_pairs"], [[i, i + 25] for i in range(1, 21)])
+            self.assertEqual(result["inputs_with_conflicting_expectations"], 25)
+            self.assertNotIn("private", repr(result))

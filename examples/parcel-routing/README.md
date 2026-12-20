@@ -41,7 +41,11 @@ It also counts distinct inputs, extra copies of an input, and distinct inputs wi
 conflicting expected labels. Repeated examples still count in the score; if the
 same input has two expected answers, check the labels or look for a missing
 measurement that would distinguish them. This does not compare the examples to
-the training data or establish future performance.
+the training data or establish future performance. Add `--locate-conflicts`
+to find up to 20 conflicting pairs in your own file: each pair is the first
+record for those measurements and the first record that disagrees with it.
+Only record numbers are shown, not measurements or labels. These numbers
+exclude the header and count a quoted multi-line record once.
 
 ## Review a proposal before starting
 
