@@ -61,10 +61,10 @@ def arff_rows(path, selected=None):
         raise ValueError("missing ARFF data section")
 
 
-def load_fold(split, *, expected_rows=ROWS):
+def load_fold(split, *, expected_rows=ROWS, fold_id=FOLD):
     train, test = set(), set()
     for _, (partition, rowid, repeat, fold) in arff_rows(split):
-        if (int(repeat), int(fold)) != (0, FOLD):
+        if (int(repeat), int(fold)) != (0, fold_id):
             continue
         target = {"TRAIN": train, "TEST": test}[partition]
         rowid = int(rowid)

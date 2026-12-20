@@ -81,6 +81,15 @@ def search(ask, fit):
     return dict(status=status, final=None, fits=tested, calls=calls)
 
 
+def recipe_factories():
+    return {
+        "linear": lambda: LogisticRegression(max_iter=600, random_state=SEED),
+        "tree3": lambda: DecisionTreeClassifier(max_depth=3, random_state=SEED),
+        "tree8": lambda: DecisionTreeClassifier(max_depth=8, random_state=SEED),
+        "forest": lambda: ExtraTreesClassifier(n_estimators=80, n_jobs=1, random_state=SEED),
+    }
+
+
 def run(a):
     for path, expected in ((a.data, DATA), (a.split, SPLITS), (a.model, MODEL),
                            (a.archive, ARCHIVE), (a.cli, CLI)):
@@ -89,12 +98,7 @@ def run(a):
     outer_train, outer_test = load_fold(a.split, expected_rows=1728)
     X, y = read_partition(a.data, outer_train, expected_columns=7)
     train, val = train_test_split(np.arange(len(y)), test_size=.2, stratify=y, random_state=SEED)
-    constructors = {
-        "linear": lambda: LogisticRegression(max_iter=600, random_state=SEED),
-        "tree3": lambda: DecisionTreeClassifier(max_depth=3, random_state=SEED),
-        "tree8": lambda: DecisionTreeClassifier(max_depth=8, random_state=SEED),
-        "forest": lambda: ExtraTreesClassifier(n_estimators=80, n_jobs=1, random_state=SEED),
-    }
+    constructors = recipe_factories()
     shared = (
         f"Public Car Evaluation: six categorical predictors, four classes. "
         f"Fit rows {len(train)}, validation rows {len(val)}. Shared train-only one-hot encoder. "

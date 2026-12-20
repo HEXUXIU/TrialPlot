@@ -97,3 +97,35 @@ This comparison is on one previously inspected fold with one small planner.
 It does not show that the scaffold finds better candidates, generalizes to
 other tasks, or beats competent AutoML. Neither earlier failed run is
 replaced. [Full constrained run](car-search-constrained.json).
+
+## Deterministic two-fit control
+
+The previous pilot exposed a simple comparator: fix depth 3 and depth 8,
+fit both on the same training examples, then pick the higher validation
+score. Use repeat 0, folds 0–2 and the same inner seed, limits, recipes,
+and preprocessing. Break a validation tie in favor of depth 3. Commit one
+winner per fold before parsing any held-out labels. This control uses no
+language model. Its recipe pair was chosen **after** inspecting the earlier
+development pilot, so this is not a blind estimate or the strong F
+benchmark baseline.
+
+| Outer fold | Held-out balanced accuracy |
+| --- | ---: |
+| 0 | 96.61% |
+| 1 | 89.53% |
+| 2 | 85.28% |
+| Mean | 90.47% |
+
+Depth 8 won on validation in all three folds. In the sole common fold the
+fixed control exported the **same model bytes** and achieved the same score
+as the scaffold, with two fits and zero language-model calls instead of
+three. Folds 1 and 2 do not have matched agent results. Neither the average
+nor the fold-0 comparison is evidence of a stronger search agent, and
+the results should not be compared to a public leaderboard.
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python benchmarks/agentic/fixed_car_pair.py car.arff splits.arff
+```
+
+Two fresh runs reproduced the [result JSON](car-fixed-pair.json) exactly in
+the recorded package versions.
