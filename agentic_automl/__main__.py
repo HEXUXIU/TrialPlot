@@ -46,13 +46,14 @@ def main():
     r.add_argument("--output", required=True, type=Path)
     r.add_argument("--min-balanced-accuracy", type=float, metavar="0..1",
                    help="compare the final held-out score to this minimum; still export if unmet")
-    r.add_argument("--positive-class", help="exact target label for an optional binary decision rule")
-    r.add_argument("--false-negative-cost", type=float, metavar="RATIO",
-                   help="cost of missing a positive relative to a false alarm (default predictor if omitted)")
-    r.add_argument("--max-misses", type=int, metavar="COUNT",
-                   help="check this maximum missed positives on the held-out batch")
-    r.add_argument("--max-false-alarms", type=int, metavar="COUNT",
-                   help="check this maximum false alarms on the held-out batch")
+    for parser in (draft, r):
+        parser.add_argument("--positive-class", help="exact target label for an optional binary decision rule")
+        parser.add_argument("--false-negative-cost", type=float, metavar="RATIO",
+                       help="cost of missing a positive relative to a false alarm (default predictor if omitted)")
+        parser.add_argument("--max-misses", type=int, metavar="COUNT",
+                       help="check this maximum missed positives on the held-out batch")
+        parser.add_argument("--max-false-alarms", type=int, metavar="COUNT",
+                       help="check this maximum false alarms on the held-out batch")
     r.add_argument("--budget", type=int, default=None)
     r.add_argument("--batch-size", type=int, default=None)
     r.add_argument("--seed", type=int, default=17)
@@ -84,7 +85,9 @@ def main():
         elif a.command == "draft-csv":
             result = draft_csv_plan(a.csv, a.goal, a.target, a.output, budget=a.budget,
                                     seed=a.seed, group_column=a.group_column,
-                                    categorical_columns=a.categorical_column)
+                                    categorical_columns=a.categorical_column, positive_class=a.positive_class,
+                                    false_negative_cost=a.false_negative_cost, max_misses=a.max_misses,
+                                    max_false_alarms=a.max_false_alarms)
         elif a.command == "check-model":
             result = check_model_examples(a.csv, a.target, joblib.load(a.model))
         elif a.command == "predict":

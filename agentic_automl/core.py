@@ -266,7 +266,7 @@ def grouped_split(ids, y, groups, seed, labels):
 
 
 def check_csv(path: Path, target: str, *, group_column=None, seed=17, categorical_columns=(),
-              pin_snapshot=False):
+              pin_snapshot=False, positive_class=None):
     if not 0 <= seed < 2**32:
         raise ValueError("seed must be between 0 and 4294967295")
     snapshot, digest = _csv_snapshot(path) if pin_snapshot else (None, None)
@@ -276,6 +276,7 @@ def check_csv(path: Path, target: str, *, group_column=None, seed=17, categorica
     X, _, labels, counts, pool, val, test, grouping, _ = _prepare_splits(
         X, y, seed, groups, typed=bool(categorical_columns)
     )
+    validate_positive_class(labels, positive_class)
     if groups is not None:
         grouping["group_column"] = group_column
     if categorical_columns:
@@ -362,10 +363,7 @@ def per_class_scores(y_true, y_pred, classes):
     return rows
 
 
-def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, method, names,
-        planner="offline", always_fit=False, allow_public_data=False, *, min_balanced_accuracy=None,
-        group_column=None, positive_class=None, false_negative_cost=None, categorical_columns=(),
-        expected_csv_sha256=None, max_misses=None, max_false_alarms=None):
+def validate_decision_options(positive_class, false_negative_cost, max_misses, max_false_alarms):
     error_limits = (max_misses, max_false_alarms)
     if any(value is not None for value in error_limits):
         if any(value is None for value in error_limits):
@@ -378,6 +376,21 @@ def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, metho
         raise ValueError("--positive-class and --false-negative-cost must be used together")
     if false_negative_cost is not None and not (0 < false_negative_cost < float("inf")):
         raise ValueError("--false-negative-cost must be finite and greater than zero")
+
+
+def validate_positive_class(labels, positive_class):
+    if positive_class is not None:
+        if len(labels) != 2:
+            raise ValueError("binary decision rule requires exactly two target classes")
+        if all(str(label) != positive_class for label in labels):
+            raise ValueError("--positive-class does not match a target class")
+
+
+def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, method, names,
+        planner="offline", always_fit=False, allow_public_data=False, *, min_balanced_accuracy=None,
+        group_column=None, positive_class=None, false_negative_cost=None, categorical_columns=(),
+        expected_csv_sha256=None, max_misses=None, max_false_alarms=None):
+    validate_decision_options(positive_class, false_negative_cost, max_misses, max_false_alarms)
     if min_balanced_accuracy is not None and not 0 <= min_balanced_accuracy <= 1:
         raise ValueError("--min-balanced-accuracy must be a number between 0 and 1 inclusive")
     if not isinstance(seed, int) or not 0 <= seed < 2**32:
@@ -425,11 +438,7 @@ def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, metho
     )
     if groups is not None:
         grouping["group_column"] = group_column
-    if positive_class is not None:
-        if len(labels) != 2:
-            raise ValueError("binary decision rule requires exactly two target classes")
-        if all(str(label) != positive_class for label in labels):
-            raise ValueError("--positive-class does not match a target class")
+    validate_positive_class(labels, positive_class)
     if budget > len(pool):
         raise ValueError(f"budget {budget} exceeds training pool {len(pool)}; validation and test are reserved")
     # Class-aware initial seed assumes labels available for a small initial pool.

@@ -77,3 +77,37 @@ class CSVProposalTest(unittest.TestCase):
             self.assertEqual(snapshot.call_count, 1)
             self.assertEqual(report["rows"], 32)
             self.assertEqual(report["source"]["csv_snapshot_sha256"], digest)
+
+    def test_draft_carries_reviewed_binary_goals_to_the_final_report(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "trial"
+            data = Path("examples/parcel-routing/training.csv")
+            draft = ("draft-csv", "--csv", data, "--goal", "Flag parcels needing special handling",
+                     "--target", "route", "--output", output)
+            goals = ("--max-misses", "0", "--max-false-alarms", "2")
+            for opts, message in [
+                (goals, "error-count goals require"),
+                (("--positive-class", "unknown", "--false-negative-cost", "3") + goals, "does not match"),
+                (("--positive-class", "oversize", "--false-negative-cost", "3", "--max-misses", "0"),
+                 "must be used together"),
+            ]:
+                attempt = cli(*draft, *opts)
+                self.assertEqual(attempt.returncode, 2, attempt.stderr)
+                self.assertIn(message, attempt.stderr)
+                self.assertFalse(output.exists())
+            result = cli(*draft, "--positive-class", "oversize", "--false-negative-cost", "3", *goals)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            proposal = json.loads(result.stdout)
+            self.assertFalse(output.exists())
+            decision = proposal["binary_decision"]
+            self.assertEqual(decision["label_to_flag"], "oversize")
+            self.assertEqual(decision["cost_of_a_miss_in_false_alarms"], 3)
+            goals = decision["final_batch_goals"]
+            trained = cli(*proposal["run_arguments"])
+            self.assertEqual(trained.returncode, 0, trained.stderr)
+            report = json.loads(trained.stdout)
+            checks = report["binary_decision"]["acceptance"]
+            self.assertEqual(checks["false_negatives"]["maximum"], goals["maximum_misses"])
+            self.assertEqual(checks["false_positives"]["maximum"], goals["maximum_false_alarms"])
+            self.assertEqual(proposal["final_test_examples"], report["test"]["size"])
+            self.assertTrue((output / "model.joblib").is_file())

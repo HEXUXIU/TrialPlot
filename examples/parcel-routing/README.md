@@ -53,3 +53,15 @@ The draft's run arguments include the exact bytes' checksum. If the file
 changes (even just its line endings), make a fresh draft and review it before
 running. The checksum detects changes, not authorship or consent. Keep the
 draft local if it contains private goals or paths.
+
+
+### Agree on which mistakes matter before starting
+
+For the fictional parcel table, add
+`--positive-class oversize --false-negative-cost 3 --max-misses 0 --max-false-alarms 2`
+to the draft command. This prioritizes catching oversized parcels and records
+two separate limits for the final batch. The draft shows the agreement and
+starts nothing. If it looks right, its `run_arguments` carry those choices to
+the run. The report checks the limits after training; an unmet limit does
+not trigger another try. The draft includes the selected label and file
+paths, so review it before sharing.

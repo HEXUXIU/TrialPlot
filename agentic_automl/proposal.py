@@ -1,15 +1,17 @@
 """Human-reviewable local CSV proposals; no execution, uploads or file writes."""
-from .core import ESTIMATORS, check_csv
+from .core import ESTIMATORS, check_csv, validate_decision_options
 
 
 def draft_csv_plan(path, goal, target, output, *, budget=None, seed=17,
-                   group_column=None, categorical_columns=()):
+                   group_column=None, categorical_columns=(), positive_class=None,
+                   false_negative_cost=None, max_misses=None, max_false_alarms=None):
+    validate_decision_options(positive_class, false_negative_cost, max_misses, max_false_alarms)
     if not goal.strip() or len(goal) > 4096:
         raise ValueError("goal must be 1–4096 characters")
     if output.exists() or output.is_symlink():
         raise ValueError("choose a new output directory; existing paths are not overwritten")
     shape = check_csv(path, target, seed=seed, group_column=group_column,
-                      categorical_columns=categorical_columns, pin_snapshot=True)
+                      categorical_columns=categorical_columns, pin_snapshot=True, positive_class=positive_class)
     limits = shape["training_label_budget"]
     if budget is None:
         budget = min(limits["max"], max(100, limits["min"]))
@@ -24,6 +26,20 @@ def draft_csv_plan(path, goal, target, output, *, budget=None, seed=17,
     if group_column is not None:
         args.append(f"--group-column={group_column}")
     args.extend(f"--categorical-column={name}" for name in categorical_columns)
+    decision = {}
+    if positive_class is not None:
+        args.extend((f"--positive-class={positive_class}", f"--false-negative-cost={false_negative_cost}"))
+        decision = {
+            "label_to_flag": positive_class,
+            "cost_of_a_miss_in_false_alarms": false_negative_cost,
+        }
+        if max_misses is not None:
+            args.extend((f"--max-misses={max_misses}", f"--max-false-alarms={max_false_alarms}"))
+            decision["final_batch_goals"] = {
+                "maximum_misses": max_misses,
+                "maximum_false_alarms": max_false_alarms,
+                "note": "Check both limits after training. Missing either limit will not trigger a rerun.",
+            }
     return {
         "state": "draft_not_started",
         "goal": goal,
@@ -33,11 +49,12 @@ def draft_csv_plan(path, goal, target, output, *, budget=None, seed=17,
         "possible_training_label_budget": limits,
         "csv_snapshot_sha256": shape["csv_snapshot_sha256"],
         "run_arguments": args,
+        **({"binary_decision": decision} if decision else {}),
         "next_step": "Review this proposal. Only start the run if it matches what you want to try.",
         "limits": (
             "Uses existing labels to compare models, not new labels or newly acquired data. "
             "The supplied run arguments refuse a changed CSV. This draft runs nothing "
             "and cannot tell whether your idea will work."
         ),
-        "sharing_note": "This local draft contains your goal, file paths and column names. Review before sharing.",
+        "sharing_note": "This local draft contains your goal, file paths, column names, and any label you chose to flag. Review before sharing.",
     }
