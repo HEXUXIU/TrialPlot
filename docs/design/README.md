@@ -35,3 +35,15 @@ The coordinator offers a local bundle only after confirmation, with no upload or
 The same model scores 100 fictional samples; only the rule for flagging them changes. Each shown rule meets one of the owner’s limits, but neither meets both. That does not rule out a better approach. No decision is made by default, and there is no alert or deadline.
 
 This screen shows a **draft decision on validation examples**, not final model performance. Other rules can be explored on validation data. Once an owner confirms the plan, a separate, unseen batch checks the chosen rule and both error counts; that final result must not be used to adjust the rule in the same trial. No live decision control is implemented here.
+
+## Research table · desktop
+
+![The fictional parcel-routing board keeps settled work, the coordinator’s current check, and a later idea on one surface.](research-board.svg)
+
+The board groups cards by what a person can do with them, not by which agent is
+working. The coordinator says explicitly that no response is needed now. The
+owner’s example check replaces progress percentages with the concrete next
+result: which answers matched. A question about parcel shape remains in the
+idea column without restarting the agreed work. This is a still, not a live
+coordinator or notification system; the underlying example check is available
+from the [local parcel tutorial](../../examples/parcel-routing/README.md).
