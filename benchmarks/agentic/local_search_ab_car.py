@@ -1,4 +1,4 @@
-"""Development-only, same-model two-fit search on OpenML Car fold 0."""
+"""Development-only, same-model two-fit search on one official OpenML Car fold."""
 import argparse
 import json
 import math
@@ -95,7 +95,7 @@ def run(a):
                            (a.archive, ARCHIVE), (a.cli, CLI)):
         if sha(path) != expected:
             raise SystemExit("SHA-256 mismatch: " + path.name)
-    outer_train, outer_test = load_fold(a.split, expected_rows=1728)
+    outer_train, outer_test = load_fold(a.split, expected_rows=1728, fold_id=a.fold)
     X, y = read_partition(a.data, outer_train, expected_columns=7)
     train, val = train_test_split(np.arange(len(y)), test_size=.2, stratify=y, random_state=SEED)
     constructors = recipe_factories()
@@ -106,7 +106,7 @@ def run(a):
         'Return exactly one JSON object: {"try":"recipe"} to fit a new recipe, or '
         '{"finish":"recipe"} to select a recipe already tried. No explanation.'
     )
-    records = dict(task_id=146821, fold=0, seed=SEED, fit_cap=FIT_CAP, call_cap=CALL_CAP,
+    records = dict(task_id=146821, fold=a.fold, seed=SEED, fit_cap=FIT_CAP, call_cap=CALL_CAP,
                    fit_rows=len(train), validation_rows=len(val), outer_test_rows=len(outer_test),
                    output_cap_per_call=CAP, timeout_per_call_seconds=30, threads=4,
                    context=512, temperature=0, data_sha256=DATA, split_sha256=SPLITS,
@@ -164,6 +164,7 @@ def run(a):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--fold", type=int, choices=range(10), default=0, help="official outer fold, repeat 0")
     parser.add_argument("--current-menu", action="store_true", help="show legal actions on each turn in both arms")
     parser.add_argument("--constrain-actions", action="store_true", help="constrain decoding to current legal actions")
     for name in ("data", "split", "cli", "model", "archive"):

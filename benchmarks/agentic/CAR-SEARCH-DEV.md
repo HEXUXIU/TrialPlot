@@ -129,3 +129,35 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python benchmarks/agentic/fixed_car_pai
 
 Two fresh runs reproduced the [result JSON](car-fixed-pair.json) exactly in
 the recorded package versions.
+
+## The same comparison on all three development folds
+
+To close the comparison gap, run the existing constrained protocol on
+folds 1 and 2 using `--current-menu --constrain-actions --fold 1` and
+`--current-menu --constrain-actions --fold 2`. The default remains fold 0.
+Keep the original briefs, model, recipes, inference limits, seed, and
+AB/BA replay. No fold's score is fed to another fold's planner.
+The fixed control is the one reported above; no new recipes were selected.
+
+| Outer fold | Scaffold | Bare planner | Fixed rule, no planner |
+| --- | ---: | ---: | ---: |
+| 0 | 96.61% | 41.11% | 96.61% |
+| 1 | 89.53% | 41.32% | 89.53% |
+| 2 | 85.28% | 40.06% | 85.28% |
+| Mean | 90.47% | 40.83% | 90.47% |
+
+All six primary agent runs completed and fit the same two candidates in the
+same order. Each scaffold run then chose depth 8; each bare run chose depth
+3. The scaffold produced **exactly the same selected artifact bytes as the
+fixed rule on all three folds**. It spent 9 planner calls across its three
+primary runs, versus none for the fixed rule; the bare planner also spent 9.
+The scaffold's lead over the bare planner is entirely the final choice on
+this task, not better candidate discovery. The simple rule is the more
+efficient choice here, where validation defines the selection objective.
+
+These are folds of **one** known development dataset and the task is
+bounded choice, not full AutoML. The recipe pair was derived from the
+earlier pilot. The three folds are not independent datasets and do not
+support a general superiority claim. See the raw records for
+[fold 1](car-search-constrained-fold1.json) and
+[fold 2](car-search-constrained-fold2.json).

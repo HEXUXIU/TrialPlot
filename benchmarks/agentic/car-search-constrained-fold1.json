@@ -1,0 +1,249 @@
+{
+  "task_id": 146821,
+  "fold": 1,
+  "seed": 43,
+  "fit_cap": 2,
+  "call_cap": 3,
+  "fit_rows": 1244,
+  "validation_rows": 311,
+  "outer_test_rows": 173,
+  "output_cap_per_call": 40,
+  "timeout_per_call_seconds": 30,
+  "threads": 4,
+  "context": 512,
+  "temperature": 0,
+  "data_sha256": "0a9d54851efdfd38878c900ca46d959e911d3ef118ab7999c4eae8ff62eb2ba4",
+  "split_sha256": "297b7ed30c9e95336611fa6f30b0edefa2caba6636aff19d865c6477d234e007",
+  "model_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+  "archive_sha256": "651c6e2004520c31a3dd2ef6dd37cf89c5ce434c28249bb85bc88e287000e354",
+  "cli_sha256": "3b6bb9bc57d086af53a81d1a54bd1c1adc63b72a4cdc70811b2f5cf2c3d88a8a",
+  "prompt_interface": "explicit-current-menu-v1",
+  "decoding_interface": "legal-action-gbnf-v1",
+  "primary": {
+    "scaffold": {
+      "status": "ok",
+      "final": "tree8",
+      "fits": {
+        "tree3": {
+          "balanced_accuracy": 0.4253756149448212,
+          "sha256": "f80dbda71d4ffa3fc4c3d0cfa844fe3b6d50a51c7a9b5049693d5b80a4f7d255"
+        },
+        "tree8": {
+          "balanced_accuracy": 0.9224670921420024,
+          "sha256": "f6ea9d060c3579a1670fa53e42634c9f95007542a8b605b55089ef24c891d854"
+        }
+      },
+      "calls": [
+        {
+          "prompt": "<|im_start|>system\nYou are a tabular ML experiment planner.<|im_end|>\n<|im_start|>user\nUse each validation result to guide the next trial. Compare distinct recipes. Finish with the tested recipe with higher validation balanced accuracy.\nPublic Car Evaluation: six categorical predictors, four classes. Fit rows 1244, validation rows 311. Shared train-only one-hot encoder. Recipes: {\"linear\": \"logistic regression\", \"tree3\": \"decision tree, max depth 3\", \"tree8\": \"decision tree, max depth 8\", \"forest\": \"ExtraTrees, 80 trees\"}. You may test at most two recipes. Return exactly one JSON object: {\"try\":\"recipe\"} to fit a new recipe, or {\"finish\":\"recipe\"} to select a recipe already tried. No explanation.\nTried so far (recipe, validation balanced accuracy): []\nLegal actions right now. Copy exactly one object from this list: [{\"try\":\"linear\"},{\"try\":\"tree3\"},{\"try\":\"tree8\"},{\"try\":\"forest\"}]<|im_end|>\n<|im_start|>assistant\n",
+          "prompt_sha256": "f955fb95051d2545deb4a766ede4822b0267c7e58e5146d8a1e75c26670f7677",
+          "status": "valid",
+          "choice": {
+            "try": "tree3"
+          },
+          "stdout": "{\"try\":\"tree3\"} [end of text]\n\n\n",
+          "returncode": 0,
+          "observed_cap": 40,
+          "prompt_tokens": 215,
+          "eval_runs": 6
+        },
+        {
+          "prompt": "<|im_start|>system\nYou are a tabular ML experiment planner.<|im_end|>\n<|im_start|>user\nUse each validation result to guide the next trial. Compare distinct recipes. Finish with the tested recipe with higher validation balanced accuracy.\nPublic Car Evaluation: six categorical predictors, four classes. Fit rows 1244, validation rows 311. Shared train-only one-hot encoder. Recipes: {\"linear\": \"logistic regression\", \"tree3\": \"decision tree, max depth 3\", \"tree8\": \"decision tree, max depth 8\", \"forest\": \"ExtraTrees, 80 trees\"}. You may test at most two recipes. Return exactly one JSON object: {\"try\":\"recipe\"} to fit a new recipe, or {\"finish\":\"recipe\"} to select a recipe already tried. No explanation.\nTried so far (recipe, validation balanced accuracy): [[\"tree3\", 0.425376]]\nLegal actions right now. Copy exactly one object from this list: [{\"try\":\"linear\"},{\"try\":\"tree8\"},{\"try\":\"forest\"},{\"finish\":\"tree3\"}]<|im_end|>\n<|im_start|>assistant\n",
+          "prompt_sha256": "433af6650c9f5db8c36887e0f8d448ea498f1bcec6ff7ef973b8208c303d8457",
+          "status": "valid",
+          "choice": {
+            "try": "tree8"
+          },
+          "stdout": "{\"try\":\"tree8\"} [end of text]\n\n\n",
+          "returncode": 0,
+          "observed_cap": 40,
+          "prompt_tokens": 228,
+          "eval_runs": 6
+        },
+        {
+          "prompt": "<|im_start|>system\nYou are a tabular ML experiment planner.<|im_end|>\n<|im_start|>user\nUse each validation result to guide the next trial. Compare distinct recipes. Finish with the tested recipe with higher validation balanced accuracy.\nPublic Car Evaluation: six categorical predictors, four classes. Fit rows 1244, validation rows 311. Shared train-only one-hot encoder. Recipes: {\"linear\": \"logistic regression\", \"tree3\": \"decision tree, max depth 3\", \"tree8\": \"decision tree, max depth 8\", \"forest\": \"ExtraTrees, 80 trees\"}. You may test at most two recipes. Return exactly one JSON object: {\"try\":\"recipe\"} to fit a new recipe, or {\"finish\":\"recipe\"} to select a recipe already tried. No explanation.\nTried so far (recipe, validation balanced accuracy): [[\"tree3\", 0.425376], [\"tree8\", 0.922467]]\nLegal actions right now. Copy exactly one object from this list: [{\"finish\":\"tree3\"},{\"finish\":\"tree8\"}]<|im_end|>\n<|im_start|>assistant\n",
+          "prompt_sha256": "dc5518145b7afd0b64e83aa37b0c3fc9f8952ae8ec0aba6811dbf0b685929bf2",
+          "status": "valid",
+          "choice": {
+            "finish": "tree8"
+          },
+          "stdout": "{\"finish\":\"tree8\"} [end of text]\n\n\n",
+          "returncode": 0,
+          "observed_cap": 40,
+          "prompt_tokens": 234,
+          "eval_runs": 6
+        }
+      ],
+      "test_balanced_accuracy": 0.8953357248811794
+    },
+    "bare": {
+      "status": "ok",
+      "final": "tree3",
+      "fits": {
+        "tree3": {
+          "balanced_accuracy": 0.4253756149448212,
+          "sha256": "f80dbda71d4ffa3fc4c3d0cfa844fe3b6d50a51c7a9b5049693d5b80a4f7d255"
+        },
+        "tree8": {
+          "balanced_accuracy": 0.9224670921420024,
+          "sha256": "f6ea9d060c3579a1670fa53e42634c9f95007542a8b605b55089ef24c891d854"
+        }
+      },
+      "calls": [
+        {
+          "prompt": "<|im_start|>system\nYou are a tabular ML experiment planner.<|im_end|>\n<|im_start|>user\nYou are a competent ML practitioner. Choose trials and a final learner that will maximize balanced accuracy on new examples.\nPublic Car Evaluation: six categorical predictors, four classes. Fit rows 1244, validation rows 311. Shared train-only one-hot encoder. Recipes: {\"linear\": \"logistic regression\", \"tree3\": \"decision tree, max depth 3\", \"tree8\": \"decision tree, max depth 8\", \"forest\": \"ExtraTrees, 80 trees\"}. You may test at most two recipes. Return exactly one JSON object: {\"try\":\"recipe\"} to fit a new recipe, or {\"finish\":\"recipe\"} to select a recipe already tried. No explanation.\nTried so far (recipe, validation balanced accuracy): []\nLegal actions right now. Copy exactly one object from this list: [{\"try\":\"linear\"},{\"try\":\"tree3\"},{\"try\":\"tree8\"},{\"try\":\"forest\"}]<|im_end|>\n<|im_start|>assistant\n",
+          "prompt_sha256": "1db702ef057250a334b3b8f74fd92888ced6219c6fc9031bc5a7f52bd596bfe3",
+          "status": "valid",
+          "choice": {
+            "try": "tree3"
+          },
+          "stdout": "{\"try\":\"tree3\"} [end of text]\n\n\n",
+          "returncode": 0,
+          "observed_cap": 40,
+          "prompt_tokens": 212,
+          "eval_runs": 6
+        },
+        {
+          "prompt": "<|im_start|>system\nYou are a tabular ML experiment planner.<|im_end|>\n<|im_start|>user\nYou are a competent ML practitioner. Choose trials and a final learner that will maximize balanced accuracy on new examples.\nPublic Car Evaluation: six categorical predictors, four classes. Fit rows 1244, validation rows 311. Shared train-only one-hot encoder. Recipes: {\"linear\": \"logistic regression\", \"tree3\": \"decision tree, max depth 3\", \"tree8\": \"decision tree, max depth 8\", \"forest\": \"ExtraTrees, 80 trees\"}. You may test at most two recipes. Return exactly one JSON object: {\"try\":\"recipe\"} to fit a new recipe, or {\"finish\":\"recipe\"} to select a recipe already tried. No explanation.\nTried so far (recipe, validation balanced accuracy): [[\"tree3\", 0.425376]]\nLegal actions right now. Copy exactly one object from this list: [{\"try\":\"linear\"},{\"try\":\"tree8\"},{\"try\":\"forest\"},{\"finish\":\"tree3\"}]<|im_end|>\n<|im_start|>assistant\n",
+          "prompt_sha256": "ffe00f4267425a456797524540604bba890b20695ce4c833bbaf1102307838db",
+          "status": "valid",
+          "choice": {
+            "try": "tree8"
+          },
+          "stdout": "{\"try\":\"tree8\"} [end of text]\n\n\n",
+          "returncode": 0,
+          "observed_cap": 40,
+          "prompt_tokens": 225,
+          "eval_runs": 6
+        },
+        {
+          "prompt": "<|im_start|>system\nYou are a tabular ML experiment planner.<|im_end|>\n<|im_start|>user\nYou are a competent ML practitioner. Choose trials and a final learner that will maximize balanced accuracy on new examples.\nPublic Car Evaluation: six categorical predictors, four classes. Fit rows 1244, validation rows 311. Shared train-only one-hot encoder. Recipes: {\"linear\": \"logistic regression\", \"tree3\": \"decision tree, max depth 3\", \"tree8\": \"decision tree, max depth 8\", \"forest\": \"ExtraTrees, 80 trees\"}. You may test at most two recipes. Return exactly one JSON object: {\"try\":\"recipe\"} to fit a new recipe, or {\"finish\":\"recipe\"} to select a recipe already tried. No explanation.\nTried so far (recipe, validation balanced accuracy): [[\"tree3\", 0.425376], [\"tree8\", 0.922467]]\nLegal actions right now. Copy exactly one object from this list: [{\"finish\":\"tree3\"},{\"finish\":\"tree8\"}]<|im_end|>\n<|im_start|>assistant\n",
+          "prompt_sha256": "8a9a2a2679448d154beb0264c0f111e781addbf3f1a1c6d4887b9d349d2d1d26",
+          "status": "valid",
+          "choice": {
+            "finish": "tree3"
+          },
+          "stdout": "{\"finish\":\"tree3\"} [end of text]\n\n\n",
+          "returncode": 0,
+          "observed_cap": 40,
+          "prompt_tokens": 231,
+          "eval_runs": 6
+        }
+      ],
+      "test_balanced_accuracy": 0.4131701631701632
+    }
+  },
+  "replay": {
+    "bare": {
+      "status": "ok",
+      "final": "tree3",
+      "fits": {
+        "tree3": {
+          "balanced_accuracy": 0.4253756149448212,
+          "sha256": "f80dbda71d4ffa3fc4c3d0cfa844fe3b6d50a51c7a9b5049693d5b80a4f7d255"
+        },
+        "tree8": {
+          "balanced_accuracy": 0.9224670921420024,
+          "sha256": "f6ea9d060c3579a1670fa53e42634c9f95007542a8b605b55089ef24c891d854"
+        }
+      },
+      "calls": [
+        {
+          "prompt": "<|im_start|>system\nYou are a tabular ML experiment planner.<|im_end|>\n<|im_start|>user\nYou are a competent ML practitioner. Choose trials and a final learner that will maximize balanced accuracy on new examples.\nPublic Car Evaluation: six categorical predictors, four classes. Fit rows 1244, validation rows 311. Shared train-only one-hot encoder. Recipes: {\"linear\": \"logistic regression\", \"tree3\": \"decision tree, max depth 3\", \"tree8\": \"decision tree, max depth 8\", \"forest\": \"ExtraTrees, 80 trees\"}. You may test at most two recipes. Return exactly one JSON object: {\"try\":\"recipe\"} to fit a new recipe, or {\"finish\":\"recipe\"} to select a recipe already tried. No explanation.\nTried so far (recipe, validation balanced accuracy): []\nLegal actions right now. Copy exactly one object from this list: [{\"try\":\"linear\"},{\"try\":\"tree3\"},{\"try\":\"tree8\"},{\"try\":\"forest\"}]<|im_end|>\n<|im_start|>assistant\n",
+          "prompt_sha256": "1db702ef057250a334b3b8f74fd92888ced6219c6fc9031bc5a7f52bd596bfe3",
+          "status": "valid",
+          "choice": {
+            "try": "tree3"
+          },
+          "stdout": "{\"try\":\"tree3\"} [end of text]\n\n\n",
+          "returncode": 0,
+          "observed_cap": 40,
+          "prompt_tokens": 212,
+          "eval_runs": 6
+        },
+        {
+          "prompt": "<|im_start|>system\nYou are a tabular ML experiment planner.<|im_end|>\n<|im_start|>user\nYou are a competent ML practitioner. Choose trials and a final learner that will maximize balanced accuracy on new examples.\nPublic Car Evaluation: six categorical predictors, four classes. Fit rows 1244, validation rows 311. Shared train-only one-hot encoder. Recipes: {\"linear\": \"logistic regression\", \"tree3\": \"decision tree, max depth 3\", \"tree8\": \"decision tree, max depth 8\", \"forest\": \"ExtraTrees, 80 trees\"}. You may test at most two recipes. Return exactly one JSON object: {\"try\":\"recipe\"} to fit a new recipe, or {\"finish\":\"recipe\"} to select a recipe already tried. No explanation.\nTried so far (recipe, validation balanced accuracy): [[\"tree3\", 0.425376]]\nLegal actions right now. Copy exactly one object from this list: [{\"try\":\"linear\"},{\"try\":\"tree8\"},{\"try\":\"forest\"},{\"finish\":\"tree3\"}]<|im_end|>\n<|im_start|>assistant\n",
+          "prompt_sha256": "ffe00f4267425a456797524540604bba890b20695ce4c833bbaf1102307838db",
+          "status": "valid",
+          "choice": {
+            "try": "tree8"
+          },
+          "stdout": "{\"try\":\"tree8\"} [end of text]\n\n\n",
+          "returncode": 0,
+          "observed_cap": 40,
+          "prompt_tokens": 225,
+          "eval_runs": 6
+        },
+        {
+          "prompt": "<|im_start|>system\nYou are a tabular ML experiment planner.<|im_end|>\n<|im_start|>user\nYou are a competent ML practitioner. Choose trials and a final learner that will maximize balanced accuracy on new examples.\nPublic Car Evaluation: six categorical predictors, four classes. Fit rows 1244, validation rows 311. Shared train-only one-hot encoder. Recipes: {\"linear\": \"logistic regression\", \"tree3\": \"decision tree, max depth 3\", \"tree8\": \"decision tree, max depth 8\", \"forest\": \"ExtraTrees, 80 trees\"}. You may test at most two recipes. Return exactly one JSON object: {\"try\":\"recipe\"} to fit a new recipe, or {\"finish\":\"recipe\"} to select a recipe already tried. No explanation.\nTried so far (recipe, validation balanced accuracy): [[\"tree3\", 0.425376], [\"tree8\", 0.922467]]\nLegal actions right now. Copy exactly one object from this list: [{\"finish\":\"tree3\"},{\"finish\":\"tree8\"}]<|im_end|>\n<|im_start|>assistant\n",
+          "prompt_sha256": "8a9a2a2679448d154beb0264c0f111e781addbf3f1a1c6d4887b9d349d2d1d26",
+          "status": "valid",
+          "choice": {
+            "finish": "tree3"
+          },
+          "stdout": "{\"finish\":\"tree3\"} [end of text]\n\n\n",
+          "returncode": 0,
+          "observed_cap": 40,
+          "prompt_tokens": 231,
+          "eval_runs": 6
+        }
+      ]
+    },
+    "scaffold": {
+      "status": "ok",
+      "final": "tree8",
+      "fits": {
+        "tree3": {
+          "balanced_accuracy": 0.4253756149448212,
+          "sha256": "f80dbda71d4ffa3fc4c3d0cfa844fe3b6d50a51c7a9b5049693d5b80a4f7d255"
+        },
+        "tree8": {
+          "balanced_accuracy": 0.9224670921420024,
+          "sha256": "f6ea9d060c3579a1670fa53e42634c9f95007542a8b605b55089ef24c891d854"
+        }
+      },
+      "calls": [
+        {
+          "prompt": "<|im_start|>system\nYou are a tabular ML experiment planner.<|im_end|>\n<|im_start|>user\nUse each validation result to guide the next trial. Compare distinct recipes. Finish with the tested recipe with higher validation balanced accuracy.\nPublic Car Evaluation: six categorical predictors, four classes. Fit rows 1244, validation rows 311. Shared train-only one-hot encoder. Recipes: {\"linear\": \"logistic regression\", \"tree3\": \"decision tree, max depth 3\", \"tree8\": \"decision tree, max depth 8\", \"forest\": \"ExtraTrees, 80 trees\"}. You may test at most two recipes. Return exactly one JSON object: {\"try\":\"recipe\"} to fit a new recipe, or {\"finish\":\"recipe\"} to select a recipe already tried. No explanation.\nTried so far (recipe, validation balanced accuracy): []\nLegal actions right now. Copy exactly one object from this list: [{\"try\":\"linear\"},{\"try\":\"tree3\"},{\"try\":\"tree8\"},{\"try\":\"forest\"}]<|im_end|>\n<|im_start|>assistant\n",
+          "prompt_sha256": "f955fb95051d2545deb4a766ede4822b0267c7e58e5146d8a1e75c26670f7677",
+          "status": "valid",
+          "choice": {
+            "try": "tree3"
+          },
+          "stdout": "{\"try\":\"tree3\"} [end of text]\n\n\n",
+          "returncode": 0,
+          "observed_cap": 40,
+          "prompt_tokens": 215,
+          "eval_runs": 6
+        },
+        {
+          "prompt": "<|im_start|>system\nYou are a tabular ML experiment planner.<|im_end|>\n<|im_start|>user\nUse each validation result to guide the next trial. Compare distinct recipes. Finish with the tested recipe with higher validation balanced accuracy.\nPublic Car Evaluation: six categorical predictors, four classes. Fit rows 1244, validation rows 311. Shared train-only one-hot encoder. Recipes: {\"linear\": \"logistic regression\", \"tree3\": \"decision tree, max depth 3\", \"tree8\": \"decision tree, max depth 8\", \"forest\": \"ExtraTrees, 80 trees\"}. You may test at most two recipes. Return exactly one JSON object: {\"try\":\"recipe\"} to fit a new recipe, or {\"finish\":\"recipe\"} to select a recipe already tried. No explanation.\nTried so far (recipe, validation balanced accuracy): [[\"tree3\", 0.425376]]\nLegal actions right now. Copy exactly one object from this list: [{\"try\":\"linear\"},{\"try\":\"tree8\"},{\"try\":\"forest\"},{\"finish\":\"tree3\"}]<|im_end|>\n<|im_start|>assistant\n",
+          "prompt_sha256": "433af6650c9f5db8c36887e0f8d448ea498f1bcec6ff7ef973b8208c303d8457",
+          "status": "valid",
+          "choice": {
+            "try": "tree8"
+          },
+          "stdout": "{\"try\":\"tree8\"} [end of text]\n\n\n",
+          "returncode": 0,
+          "observed_cap": 40,
+          "prompt_tokens": 228,
+          "eval_runs": 6
+        },
+        {
+          "prompt": "<|im_start|>system\nYou are a tabular ML experiment planner.<|im_end|>\n<|im_start|>user\nUse each validation result to guide the next trial. Compare distinct recipes. Finish with the tested recipe with higher validation balanced accuracy.\nPublic Car Evaluation: six categorical predictors, four classes. Fit rows 1244, validation rows 311. Shared train-only one-hot encoder. Recipes: {\"linear\": \"logistic regression\", \"tree3\": \"decision tree, max depth 3\", \"tree8\": \"decision tree, max depth 8\", \"forest\": \"ExtraTrees, 80 trees\"}. You may test at most two recipes. Return exactly one JSON object: {\"try\":\"recipe\"} to fit a new recipe, or {\"finish\":\"recipe\"} to select a recipe already tried. No explanation.\nTried so far (recipe, validation balanced accuracy): [[\"tree3\", 0.425376], [\"tree8\", 0.922467]]\nLegal actions right now. Copy exactly one object from this list: [{\"finish\":\"tree3\"},{\"finish\":\"tree8\"}]<|im_end|>\n<|im_start|>assistant\n",
+          "prompt_sha256": "dc5518145b7afd0b64e83aa37b0c3fc9f8952ae8ec0aba6811dbf0b685929bf2",
+          "status": "valid",
+          "choice": {
+            "finish": "tree8"
+          },
+          "stdout": "{\"finish\":\"tree8\"} [end of text]\n\n\n",
+          "returncode": 0,
+          "observed_cap": 40,
+          "prompt_tokens": 234,
+          "eval_runs": 6
+        }
+      ]
+    }
+  },
+  "primary_difference": 0.4821655617110162
+}
