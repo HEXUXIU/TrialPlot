@@ -198,10 +198,24 @@ def check_model_examples(path: Path, target: str, bundle):
         raise ValueError(
             f"example record {int(unknown[0]) + 1}: expected label is not a saved model class"
         )
+    # Count distinct parsed inputs, not raw spellings: 1.0 and 1, or -0 and 0,
+    # are the same numbers. Keep every example in the score and original order.
+    first_labels = {}
+    conflicts = set()
+    typed = X.dtype == object
+    for row, label in zip(X, expected):
+        # Bytes keep wide numeric rows compact. Adding positive zero only
+        # changes the representation of negative zero among finite inputs.
+        key = tuple(row) if typed else (row + 0.0).tobytes()
+        if first_labels.setdefault(key, label) != label:
+            conflicts.add(key)
     predicted = np.asarray([str(label) for label in predict_bundle(bundle, X)])
     wrong = np.flatnonzero(predicted != expected)
     return {
         "examples": len(expected),
+        "distinct_inputs": len(first_labels),
+        "repeated_input_records": len(expected) - len(first_labels),
+        "inputs_with_conflicting_expectations": len(conflicts),
         "matched": len(expected) - len(wrong),
         "mismatched": len(wrong),
         "first_mismatch_records": (wrong[:20] + 1).tolist(),

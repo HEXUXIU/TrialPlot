@@ -25,7 +25,11 @@ class CheckModelTest(unittest.TestCase):
             p = cli("check-model", "--model", model, "--csv", example / "review.csv",
                     "--target", "expected_route", "--trust-local-model")
             self.assertEqual(p.returncode, 0, p.stderr)
-            self.assertEqual(json.loads(p.stdout)["matched"], 2)
+            first_score = json.loads(p.stdout)
+            self.assertEqual(first_score["matched"], 2)
+            self.assertEqual(first_score["distinct_inputs"], 2)
+            self.assertEqual(first_score["repeated_input_records"], 0)
+            self.assertEqual(first_score["inputs_with_conflicting_expectations"], 0)
             self.assertNotIn("oversize", p.stdout)
             self.assertNotIn("standard", p.stdout)
 
@@ -60,7 +64,10 @@ class CheckModelTest(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as temp:
             review = Path(temp) / "review.csv"
-            review.write_text("ink,width,expected\nnavy,8,0\nwhite,9,1\n")
+            review.write_text(
+                "ink,width,expected\nnavy,-0,0\nwhite,9,1\n"
+                "navy,0.0,1\nnavy,0,1\nwhite,9.0,1\n"
+            )
             # Null cutoff predicts no positives; there is no default predictor.
             bundle = {
                 "features": ["ink", "width"],
@@ -70,4 +77,27 @@ class CheckModelTest(unittest.TestCase):
             }
             score = check_model_examples(review, "expected", bundle)
             self.assertEqual(score["matched"], 1)
+            self.assertEqual(score["first_mismatch_records"], [2, 3, 4, 5])
+            self.assertEqual(score["distinct_inputs"], 2)
+            self.assertEqual(score["repeated_input_records"], 3)
+            self.assertEqual(score["inputs_with_conflicting_expectations"], 1)
+            self.assertNotIn("navy", str(score))
+
+    def test_numeric_signed_zero_counts_as_same_input(self):
+        from types import SimpleNamespace
+        import numpy as np
+        from agentic_automl.core import check_model_examples
+
+        with tempfile.TemporaryDirectory() as temp:
+            review = Path(temp) / "review.csv"
+            review.write_text("width,expected\n-0,0\n0.0,1\n1,0\n1.0000000000000002,0\n")
+            bundle = {
+                "features": ["width"],
+                "model": SimpleNamespace(classes_=np.array([0, 1])),
+                "binary_decision": {"positive_class_index": 1, "threshold": None},
+            }
+            score = check_model_examples(review, "expected", bundle)
+            self.assertEqual(score["distinct_inputs"], 3)
+            self.assertEqual(score["repeated_input_records"], 1)
+            self.assertEqual(score["inputs_with_conflicting_expectations"], 1)
             self.assertEqual(score["first_mismatch_records"], [2])

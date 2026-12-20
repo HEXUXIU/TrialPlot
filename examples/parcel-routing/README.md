@@ -29,7 +29,11 @@ python -m agentic_automl check-model --model runs/parcel-demo/model.joblib --csv
 
 This reports counts and the first 20 mismatch record numbers (first data record
 is 1). It checks the actual exported rule without refitting or writing files.
-It can't tell whether your examples were reused or whether they represent future data.
+It also counts distinct inputs, extra copies of an input, and distinct inputs with
+conflicting expected labels. Repeated examples still count in the score; if the
+same input has two expected answers, check the labels or look for a missing
+measurement that would distinguish them. This does not compare the examples to
+the training data or establish future performance.
 
 ## Review a proposal before starting
 
