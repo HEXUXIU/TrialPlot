@@ -232,6 +232,26 @@ class Workflow(unittest.TestCase):
                     self.assertIn(expected, proc.stderr)
                     self.assertFalse(out.exists())
 
+    def test_parcel_routing_example_exports_and_predicts(self):
+        example = Path(__file__).resolve().parents[1] / "examples" / "parcel-routing"
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td) / "parcel-demo"
+            source = ("--csv", example / "training.csv", "--target", "route")
+            pre = cli("check-csv", *source)
+            self.assertEqual(pre.returncode, 0, pre.stderr)
+            self.assertEqual(json.loads(pre.stdout)["rows"], 32)
+            train = cli("run", "--goal", "Route invented parcels", *source, "--budget", 16,
+                        "--learners", "logistic", "--output", out)
+            self.assertEqual(train.returncode, 0, train.stderr)
+            self.assertTrue({"report.json", "split.npz", "model.joblib", "model-manifest.json"}
+                            .issubset({p.name for p in out.iterdir()}))
+            pred = cli("predict", "--model", out / "model.joblib", "--csv", example / "unlabeled.csv",
+                       "--trust-local-model")
+            self.assertEqual(pred.returncode, 0, pred.stderr)
+            labels = json.loads(pred.stdout)["predictions"]
+            self.assertEqual(len(labels), 2)
+            self.assertLessEqual(set(labels), {"standard", "oversize"})
+
     def test_local_csv_prediction_uses_exact_schema(self):
         with tempfile.TemporaryDirectory() as td:
             p = Path(td)

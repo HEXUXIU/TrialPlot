@@ -1,0 +1,17 @@
+# Your first local CSV trial
+
+Try the entire workflow on **invented** parcel measurements. The goal is to predict a routing label (`standard` or `oversize`) from two numeric columns. These labels are made up for this tutorial; the reported score is not evidence that the model can route real parcels.
+
+With TrialPlot installed and your virtual environment activated, run from the repository root. No network access is needed for these three steps:
+
+```sh
+python -m agentic_automl check-csv --csv examples/parcel-routing/training.csv --target route
+python -m agentic_automl run --goal "Route invented parcels" --csv examples/parcel-routing/training.csv --target route --budget 16 --learners logistic --output runs/parcel-demo
+python -m agentic_automl predict --model runs/parcel-demo/model.joblib --csv examples/parcel-routing/unlabeled.csv --trust-local-model
+```
+
+1. Preflight reports 32 input records, two classes, and the available training-label budget. It writes nothing.
+2. The run saves a local bundle in `runs/parcel-demo`. Open `report.json` to see the result, `model-manifest.json` for the prediction input schema, and `split.npz` for the split indices.
+3. Prediction prints two labels, in the same order as the two records in `unlabeled.csv`. The prediction file has the same ordered feature columns without the routing label.
+
+To try your own data, start with a copy of these CSVs and replace the invented measurements and labels. Pick a budget inside the range returned by preflight and a new output folder. Only load models you created and trust: Joblib files can execute code.

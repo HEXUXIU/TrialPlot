@@ -29,6 +29,10 @@ The digits data ships with scikit-learn; after installation this run works offli
 2. **Spend labels.** The runner compares eligible scikit-learn learners on validation data. From a pre-labeled simulation pool, it requests batches at random, by uncertainty (entropy), or with the **critic**: uncertainty weighted toward classes the current model gets wrong on validation.
 3. **Score once, keep the evidence.** The test split stays out of model and acquisition decisions. The report, split indices and fitted model stay local. The budget covers **training** labels, not the separate validation labels used for selection.
 
+### Try an example with local CSV files
+
+The [invented parcel-routing example](examples/parcel-routing/README.md) walks through preflight, training, export and prediction. It runs offline after installation and uses no real parcel or customer data.
+
 ### Bring your own data
 
 ```sh
