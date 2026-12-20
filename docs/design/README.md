@@ -59,3 +59,15 @@ run or a demand for data. A changed plan needs confirmation and a fresh
 unseen evaluation batch; the current result stays attached to the old plan.
 Nothing is uploaded, exported, or retrained by default. This is a design
 still using fictional data, not a user-tested or implemented screen.
+
+## Review a local trial · phone
+
+![Phone design still: review the local plan, example counts and error goals before starting.](local-plan-mobile.svg)
+
+The person sees what the coordinator would do with their examples before it
+happens: 18 to learn from, 7 to choose a model, and 7 kept for the final
+check. These fixture counts match the local parcel tutorial. Neither a
+successful result nor a rerun is promised. Starting, changing the plan and
+walking away are distinct choices. The drawing assumes a local runtime
+already available, not permission to provision one or send data elsewhere.
+It is a design still with no active controls.

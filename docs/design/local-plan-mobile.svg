@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="780" viewBox="0 0 360 780" role="img" aria-labelledby="title desc">
+<title id="title">TrialPlot | Review a local trial on a phone</title>
+<desc id="desc">A static mockup. An unstarted parcel-routing trial lists its 18 training examples, 7 comparison examples and 7 final examples, plus explicit error limits and local-only handling. The person can choose to start or change the plan.</desc>
+<defs><pattern id="paper" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".45" fill="#88745d" opacity=".12"/></pattern></defs>
+<path fill="#f6f0e5" d="M0 0h360v780H0z"/>
+<path fill="url(#paper)" d="M0 0h360v780H0z"/>
+<g font-family="DejaVu Sans, sans-serif" fill="#30291f">
+  <text x="20" y="40" fill="#263e30" font-family="DejaVu Serif, serif" font-size="22">TrialPlot</text>
+  <text x="340" y="37" text-anchor="end" fill="#645447" font-size="10" letter-spacing="1.2">DESIGN STUDY</text>
+  <path d="M20 55H340" stroke="#cabcaa"/>
+  <text x="20" y="82" font-size="10" fill="#645447" letter-spacing="1.4">RESEARCH TABLE / PARCEL ROUTING</text>
+  <text x="20" y="119" font-family="DejaVu Serif, serif" font-size="29" fill="#263e30">A first trial, on paper</text>
+  <text x="20" y="150" font-size="14" fill="#645447"><tspan x="20">“I want to catch the parcels that</tspan><tspan x="20" dy="20">need special handling.”</tspan></text>
+  <rect x="20" y="198" width="320" height="193" rx="16" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text x="36" y="225" font-size="11" letter-spacing="1.1" fill="#335846">YOUR EXISTING EXAMPLES</text>
+  <text x="36" y="259" font-size="14">Learn from</text>
+  <text x="324" y="259" text-anchor="end" font-size="14" font-weight="bold">18</text>
+  <path d="M36 270H324" stroke="#e3d8c6"/>
+  <text x="36" y="294" font-size="14">Compare possible models</text>
+  <text x="324" y="294" text-anchor="end" font-size="14" font-weight="bold">7</text>
+  <path d="M36 305H324" stroke="#e3d8c6"/>
+  <text x="36" y="329" font-size="14">Check the chosen model</text>
+  <text x="324" y="329" text-anchor="end" font-size="14" font-weight="bold">7</text>
+  <text x="36" y="352" font-size="11" fill="#645447">The last 7 aren’t used to pick a model.</text>
+  <text x="36" y="374" font-size="11" fill="#645447">To set the flag: a miss counts like 3 wrong flags.</text>
+  <rect x="20" y="405" width="320" height="134" rx="16" fill="#e5ecdf" stroke="#c6cdb9"/>
+  <text x="36" y="430" font-size="11" letter-spacing="1.1" fill="#335846">ON THOSE LAST 7</text>
+  <text x="36" y="457" font-size="14">Miss no oversized parcels.</text>
+  <text x="36" y="482" font-size="14">Flag at most 2 ordinary parcels.</text>
+
+  <text x="36" y="517" font-size="12" fill="#645447">These are your goals, not a promise.</text>
+  <text x="20" y="563" font-size="13" fill="#645447">The file stays here. Nothing has started.</text>
+  <rect x="20" y="584" width="320" height="48" rx="12" fill="#335846"/>
+  <text x="180" y="614" text-anchor="middle" font-size="14" fill="#fffaf0">Start this local trial</text>
+  <rect x="20" y="643" width="320" height="46" rx="12" fill="#f6f0e5" stroke="#b9ab96"/>
+  <text x="180" y="672" text-anchor="middle" font-size="14" fill="#335846">Change the plan</text>
+  <text x="180" y="720" text-anchor="middle" font-size="12" fill="#645447">Or leave it here for another day.</text>
+  <path d="M20 741H340" stroke="#cabcaa"/>
+  <text x="20" y="763" font-size="10" fill="#645447" letter-spacing="1">STATIC MOCKUP · NO LIVE ACTIONS</text>
+</g>
+</svg>
