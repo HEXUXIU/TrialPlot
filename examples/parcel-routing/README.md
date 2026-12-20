@@ -2,6 +2,14 @@
 
 Try the entire workflow on **invented** parcel measurements. The goal is to predict a routing label (`standard` or `oversize`) from two numeric columns. These labels are made up for this tutorial; the reported score is not evidence that the model can route real parcels.
 
+Not sure whether your Python environment is ready? From the repository root,
+run `python -B -m agentic_automl.doctor` with the Python you intend to use.
+The check works from the checkout even before installing TrialPlot's dependencies.
+It checks Python and dependency imports; it does not install anything, read
+your data, open a saved model, or start training. If setup is needed, follow
+the [local installation steps](../../skills/trialplot-onboarding/SKILL.md#set-up).
+Imported packages are local code, so only run the check in an environment you trust.
+
 With TrialPlot installed and your virtual environment activated, run from the repository root. No network access is needed for these three steps:
 
 ```sh
