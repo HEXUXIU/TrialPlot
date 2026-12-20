@@ -11,6 +11,7 @@ import joblib
 import numpy as np
 
 from sklearn.datasets import load_digits
+from sklearn.metrics import balanced_accuracy_score
 
 from agentic_automl.core import canonical_data, per_class_scores
 
@@ -145,6 +146,91 @@ class Workflow(unittest.TestCase):
                     self.assertEqual(proc.returncode, 2)
                     self.assertIn("between 0 and 1 inclusive", proc.stderr)
                     self.assertFalse(out.parent.exists())
+
+    def test_binary_decision_uses_validation_and_round_trips(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            train = root / "inputs.csv"
+            x = np.random.default_rng(54).normal(size=240)
+            labels = np.where(np.arange(len(x)) % 2 == 0, "invented_positive", "invented_negative")
+            with train.open("w", newline="") as f:
+                writer = csv.writer(f)
+                writer.writerow(["x", "target"])
+                writer.writerows(zip(x, labels))
+            outputs, policies = [], []
+            for name, cost in (("default", None), ("cheap", .01), ("expensive", 100)):
+                out = root / name
+                flags = () if cost is None else ("--positive-class", "invented_positive",
+                                                "--false-negative-cost", cost)
+                proc = cli("run", "--goal", "Invented binary task", "--csv", train,
+                           "--output", out, "--budget", 60, "--learners", "logistic",
+                           "--min-balanced-accuracy", .6, *flags)
+                self.assertEqual(proc.returncode, 0, proc.stderr)
+                report = json.loads(proc.stdout)
+                bundle = joblib.load(out / "model.joblib")
+                with np.load(out / "split.npz") as split:
+                    acquired, val, test = (split[key] for key in ("acquired", "validation", "test"))
+                if name == "default":
+                    self.assertNotIn("binary_decision", report)
+                    default_prediction = bundle["model"].predict(x[test, None])
+                    default_acquired, default_val, default_held = acquired, val, test
+                    continue
+                np.testing.assert_array_equal(bundle["model"].predict(x[test, None]), default_prediction)
+                np.testing.assert_array_equal(acquired, default_acquired)
+                np.testing.assert_array_equal(val, default_val)
+                np.testing.assert_array_equal(test, default_held)
+                self.assertFalse(set(val).intersection(test))
+                summary = report["binary_decision"]
+                ix = summary["positive_class_index"]
+                self.assertEqual(bundle["model"].classes_[ix], "invented_positive")
+                score = bundle["model"].predict_proba(x[val, None])[:, ix]
+                truth = labels[val] == "invented_positive"
+                candidates = [None, *sorted(set(score), reverse=True)]
+                def key(threshold):
+                    positive = np.zeros(len(score), dtype=bool) if threshold is None else score >= threshold
+                    return cost * np.count_nonzero(truth & ~positive) + np.count_nonzero(~truth & positive)
+                self.assertEqual(summary["threshold"], min(candidates, key=key))
+                held_out = root / "sealed.csv"
+                with held_out.open("w", newline="") as f:
+                    writer = csv.writer(f)
+                    writer.writerow(["x"])
+                    writer.writerows([v] for v in x[test])
+                proc = cli("predict", "--model", out / "model.joblib", "--csv", held_out, "--trust-local-model")
+                self.assertEqual(proc.returncode, 0, proc.stderr)
+                positive = np.asarray(json.loads(proc.stdout)["predictions"]) == "invented_positive"
+                truth = labels[test] == "invented_positive"
+                score = balanced_accuracy_score(truth, positive)
+                self.assertEqual(score, report["test"]["balanced_accuracy"])
+                self.assertEqual(score, report["acceptance"]["value"])
+                self.assertEqual("met" if score >= .6 else "unmet", report["acceptance"]["status"])
+                self.assertEqual(summary["held_out"], {
+                    "false_negatives": np.count_nonzero(truth & ~positive),
+                    "false_positives": np.count_nonzero(~truth & positive),
+                    "actual_positives": np.count_nonzero(truth),
+                    "actual_negatives": np.count_nonzero(~truth),
+                })
+                policies.append(summary["threshold"])
+                outputs.append(positive)
+            self.assertNotEqual(policies[0], policies[1])
+            self.assertLess(outputs[0].sum(), outputs[1].sum())
+
+    def test_invalid_binary_decision_refused(self):
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td) / "run"
+            cases = [
+                ("digits", ["--positive-class", "1", "--false-negative-cost", "2"], "exactly two"),
+                ("breast_cancer", ["--positive-class", "absent", "--false-negative-cost", "2"], "does not match"),
+                ("breast_cancer", ["--positive-class", "1", "--false-negative-cost", "nan"], "must be finite"),
+                ("breast_cancer", ["--positive-class", "1", "--false-negative-cost", "inf"], "must be finite"),
+                ("breast_cancer", ["--positive-class", "1", "--false-negative-cost", "0"], "greater than zero"),
+                ("breast_cancer", ["--positive-class", "1"], "must be used together"),
+            ]
+            for dataset, flags, expected in cases:
+                with self.subTest(dataset=dataset, flags=flags):
+                    proc = cli("run", "--dataset", dataset, "--goal", "test", "--output", out, *flags)
+                    self.assertEqual(proc.returncode, 2, proc.stderr)
+                    self.assertIn(expected, proc.stderr)
+                    self.assertFalse(out.exists())
 
     def test_local_csv_prediction_uses_exact_schema(self):
         with tempfile.TemporaryDirectory() as td:

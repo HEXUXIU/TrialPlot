@@ -25,6 +25,7 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
 from threadpoolctl import threadpool_limits
 
+from .decision import decision_counts, fit_decision, positive_scores, predict_bundle
 from .sources import acquire_seeds, SEEDS_CITATION
 
 CATALOG = {
@@ -254,7 +255,12 @@ def per_class_scores(y_true, y_pred, classes):
 
 
 def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, method, names,
-        planner="offline", always_fit=False, allow_public_data=False, *, min_balanced_accuracy=None, group_column=None):
+        planner="offline", always_fit=False, allow_public_data=False, *, min_balanced_accuracy=None,
+        group_column=None, positive_class=None, false_negative_cost=None):
+    if (positive_class is None) != (false_negative_cost is None):
+        raise ValueError("--positive-class and --false-negative-cost must be used together")
+    if false_negative_cost is not None and not (0 < false_negative_cost < float("inf")):
+        raise ValueError("--false-negative-cost must be finite and greater than zero")
     if min_balanced_accuracy is not None and not 0 <= min_balanced_accuracy <= 1:
         raise ValueError("--min-balanced-accuracy must be a number between 0 and 1 inclusive")
     if not isinstance(seed, int) or not 0 <= seed < 2**32:
@@ -284,6 +290,11 @@ def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, metho
     X, y, labels, _, pool, val, test, grouping, first = _prepare_splits(X, y, seed, groups)
     if groups is not None:
         grouping["group_column"] = group_column
+    if positive_class is not None:
+        if len(labels) != 2:
+            raise ValueError("binary decision rule requires exactly two target classes")
+        if all(str(label) != positive_class for label in labels):
+            raise ValueError("--positive-class does not match a target class")
     if budget > len(pool):
         raise ValueError(f"budget {budget} exceeds training pool {len(pool)}; validation and test are reserved")
     # Class-aware initial seed assumes labels available for a small initial pool.
@@ -318,10 +329,16 @@ def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, metho
             remaining = np.delete(remaining, take)
             if not always_fit:
                 train_names = (winner,)  # Keep cost bounded after initial comparison.
-        joblib.dump({"model": m, "features": cols, "sklearn_version": sklearn.__version__}, tmp / "model.joblib")
-        pred = m.predict(X[test])
+        bundle = {"model": m, "features": cols, "sklearn_version": sklearn.__version__}
+        if positive_class is not None:
+            ix = next(i for i, label in enumerate(m.classes_) if str(label) == positive_class)
+            bundle["binary_decision"] = fit_decision(
+                positive_scores(m, X[val], ix), y[val] == m.classes_[ix], ix, float(false_negative_cost)
+            )
+        joblib.dump(bundle, tmp / "model.joblib")
+        pred = predict_bundle(bundle, X[test])
         reloaded = joblib.load(tmp / "model.joblib")
-        if not np.array_equal(pred, reloaded["model"].predict(X[test])):
+        if not np.array_equal(pred, predict_bundle(reloaded, X[test])):
             raise RuntimeError("serialization round trip changed predictions")
         manifest = {
             "schema": 1,
@@ -340,6 +357,8 @@ def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, metho
             }},
             "compatibility": "These versions were observed at training time. Use a matching environment; cross-version and cross-platform loading are not guaranteed.",
         }
+        if positive_class is not None:
+            manifest["decision_note"] = "Predict uses the saved binary decision rule, not the estimator's default cutoff."
         (tmp / "model-manifest.json").write_text(json.dumps(manifest, indent=2)+"\n", encoding="utf-8")
         split_artifacts = {"acquired": chosen, "validation": val, "test": test}
         if csv_path is not None:
@@ -385,6 +404,17 @@ def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, metho
             "limits": "Class-aware initial seed; subsequent labels are revealed from an existing finite pool. Training-label budget excludes separate validation labels; test is unavailable to search and acquisition.",
             "seconds": time.monotonic()-start,
         }
+        if positive_class is not None:
+            target_class = m.classes_[ix]
+            result["binary_decision"] = {
+                **bundle["binary_decision"],
+                "held_out": decision_counts(y[test] == target_class, pred == target_class),
+                "held_out_default": decision_counts(y[test] == target_class, m.predict(X[test]) == target_class),
+                "limits": (
+                    "Cutoff chosen on validation only; null means predict no positives. Scores are not "
+                    "assumed calibrated. Test and acceptance metrics evaluate the exported rule."
+                ),
+            }
         if min_balanced_accuracy is not None:
             measured = test_scores["balanced_accuracy"]
             result["acceptance"] = {

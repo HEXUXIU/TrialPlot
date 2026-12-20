@@ -7,6 +7,7 @@ from pathlib import Path
 
 import joblib
 
+from .decision import predict_bundle
 from .core import CATALOG, ESTIMATORS, STRATEGIES, check_csv, from_goal, read_csv, run
 
 
@@ -31,6 +32,9 @@ def main():
     r.add_argument("--output", required=True, type=Path)
     r.add_argument("--min-balanced-accuracy", type=float, metavar="0..1",
                    help="compare the final held-out score to this minimum; still export if unmet")
+    r.add_argument("--positive-class", help="exact target label for an optional binary decision rule")
+    r.add_argument("--false-negative-cost", type=float, metavar="RATIO",
+                   help="cost of missing a positive relative to a false alarm (default predictor if omitted)")
     r.add_argument("--budget", type=int, default=None)
     r.add_argument("--batch-size", type=int, default=None)
     r.add_argument("--seed", type=int, default=17)
@@ -54,7 +58,7 @@ def main():
             b = joblib.load(a.model)
             if cols != b["features"]:
                 raise ValueError("prediction columns and order must match training schema")
-            result = {"predictions": b["model"].predict(X).tolist()}
+            result = {"predictions": predict_bundle(b, X).tolist()}
         else:
             if not a.goal.strip() or len(a.goal) > 4096:
                 raise ValueError("goal must be 1–4096 characters")
@@ -77,7 +81,8 @@ def main():
                          a.strategy or plan.get("strategy", "critic"), tuple(a.learners.split(",")),
                          planner="external validated plan" if a.plan else "offline catalog", always_fit=a.search_every_round,
                          allow_public_data=a.allow_public_data, min_balanced_accuracy=a.min_balanced_accuracy,
-                         group_column=a.group_column)
+                         group_column=a.group_column, positive_class=a.positive_class,
+                         false_negative_cost=a.false_negative_cost)
     except (OSError, ValueError, csv.Error) as exc:
         p.exit(2, f"error: {exc}\n")
     print(json.dumps(result, indent=2, ensure_ascii=False))

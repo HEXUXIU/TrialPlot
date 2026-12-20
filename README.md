@@ -56,6 +56,12 @@ Set the budget to a value returned by preflight. Group IDs are never predictor i
 
 For a new trial, you can add `--min-balanced-accuracy 0.90` to `run` to check whether the held-out balanced accuracy reaches 90%. Set the threshold before running. The report shows `acceptance.status` as `met` or `unmet` (equality counts as met). Both outcomes export the bundle and exit successfully if the run itself succeeded. Without the option, the report makes no acceptance claim. The check never changes training or retries; use a fresh independent test set if you revise the model after viewing this result.
 
+## Choose a binary decision cutoff
+
+For a two-class task, choose which label you want to flag. If missing it costs five times as much as a false alarm, add `--positive-class returned --false-negative-cost 5` to the training command. This makes a missed positive cost five false alarms. Give both options or neither. The fitted learner and label acquisition stay unchanged. The cutoff minimizes the weighted count of mistakes on validation only; ties prefer fewer positive calls, and a null cutoff means no positive calls.
+
+Open `binary_decision` in the report for false-negative and false-positive counts and their respective denominators on the same held-out records, with and without the cutoff. `predict` uses the saved cutoff; `test` and `acceptance` evaluate the exported rule so they describe what `predict` actually does. These scores are not assumed to be calibrated probabilities. This check does not establish future performance or justify using the tool for a high-stakes decision.
+
 ## What the controls say
 
 Mean held-out **balanced accuracy**, fixed ExtraTrees learner, five paired seeds per dataset. Every policy saw the same split and initial labeled rows at each seed.
