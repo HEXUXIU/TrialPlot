@@ -13,3 +13,43 @@ Critic improved on random in 5/5 digits splits (paired changes +0.03 to +2.54 pp
 
 `legacy_replication.json` independently checks the original five-seed v0.2 ExtraTrees digits run and confirms its historical results, but is not directly comparable to the CLI replay: a different split setup, sample acquisition schedule, ensemble configuration, and score definition.
 
+
+## Exploratory control: breast_cancer at 60 acquired labels
+
+This scikit-learn dataset already appeared in the logistic-regression control
+at other budgets. This run changes the budget and estimator on a previously
+seen dataset; it is not independent cross-dataset confirmation.
+
+```sh
+python benchmarks/active-learning/cli_paired_control.py . --cancer60 > cancer60.jsonl
+```
+
+Run from the repository root. The recorded benchmark used source
+`5b4893fba19aa47e304dbd0611b8eba30861f861`, scikit-learn 1.8.0 and NumPy
+2.3.5. Fixed single-thread 80-tree ExtraTrees, 10 class-aware initial acquired
+labels then batches of 10, six fits per arm. Each arm uses 60 training labels
+and has the same 114 validation labels available (174 visible in total); 114
+held-out rows are scored after training. All three arms within each seed have
+matching initial, validation and test IDs; acquisition, validation and test
+IDs are disjoint within each arm.
+
+| Seed | Random balanced acc. | Entropy balanced acc. | Critic balanced acc. |
+|---|---:|---:|---:|
+| 101 | 96.43% | 96.92% | 96.92% |
+| 102 | 92.66% | 94.54% | 95.24% |
+| 103 | 91.96% | 91.96% | 94.35% |
+| 104 | 89.68% | 96.73% | 95.34% |
+| 105 | 95.73% | 95.24% | 94.05% |
+| Mean | 93.29% | 95.08% | 95.18% |
+
+Critic vs random: +1.88 percentage points (4/5 better); critic vs entropy:
++0.10 points (2 better, 1 tie, 2 worse). Medians for CLI wall time were
+2.084/2.057/1.995 seconds in random/entropy/critic order; the complete run took
+31.385 seconds. Timings include startup and model export; fixed execution
+order and machine noise prevent a latency ranking. [Full paired results](cli_paired_control.cancer60.jsonl). A separate replay
+reproduced all 15 acquisition sequences, scores, and non-timing records.
+
+The five test holdouts overlap. These differences are descriptive, not
+independent replications or evidence of advantage over entropy, leaderboard
+SOTA, medical utility, or diagnostic performance. This is an offline
+acquisition-policy comparison, not an LLM-agent comparison.

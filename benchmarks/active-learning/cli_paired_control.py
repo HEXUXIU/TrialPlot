@@ -1,4 +1,4 @@
-"""Score two real catalog tasks through the CLI only (no provider/auth/Internet)."""
+"""Score pinned real catalog tasks through the CLI only (no provider/auth/Internet)."""
 import argparse
 import hashlib
 import json
@@ -15,6 +15,7 @@ import numpy as np
 
 parser=argparse.ArgumentParser()
 parser.add_argument("project", type=Path, help="checkout containing agentic_automl")
+parser.add_argument("--cancer60", action="store_true", help="exploratory 60-label breast_cancer control")
 args=parser.parse_args()
 project=args.project.resolve()
 names=sorted((project/"agentic_automl").glob("*.py"))
@@ -22,9 +23,12 @@ assert names
 env=dict(os.environ, OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1", OMP_NUM_THREADS="1", PYTHONDONTWRITEBYTECODE="1")
 print(json.dumps({"record":"source","sha256":{p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in names}}))
 all_cases=[]
+cases = ([("breast_cancer","classify breast cancer benchmark data",60,10)] if args.cancer60 else
+         [("digits","recognize handwritten digits",200,50),("wine","recognize wine cultivar",75,15)])
+seeds = [101,102,103,104,105] if args.cancer60 else [17,23,41,53,67]
 with tempfile.TemporaryDirectory(prefix="automl-cli-bench-") as tmp:
- for dataset,goal,budget,batch in [("digits","recognize handwritten digits",200,50),("wine","recognize wine cultivar",75,15)]:
-  for seed in [17,23,41,53,67]:
+ for dataset,goal,budget,batch in cases:
+  for seed in seeds:
    shared=None
    for strategy in ("random","entropy","critic"):
     out=Path(tmp)/f"{dataset}-{seed}-{strategy}"
@@ -50,7 +54,7 @@ with tempfile.TemporaryDirectory(prefix="automl-cli-bench-") as tmp:
     result={"record":"run","dataset":dataset,"seed":seed,"strategy":strategy,"seconds_wall":wall,"validation_labels":len(v),"training_labels":len(a),"acquired":a.tolist(),"report":report}
     print(json.dumps(result,ensure_ascii=False),flush=True)
     all_cases.append(result)
-for task in ("digits","wine"):
+for task, _, _, _ in cases:
  for mode in ("random","entropy","critic"):
   rows=[r for r in all_cases if r["dataset"]==task and r["strategy"]==mode]
   print(json.dumps({"record":"summary","dataset":task,"strategy":mode,"mean_bal_acc":statistics.mean(r["report"]["test"]["balanced_accuracy"] for r in rows),"mean_acc":statistics.mean(r["report"]["test"]["accuracy"] for r in rows),"median_wall":statistics.median(r["seconds_wall"] for r in rows),"validation_labels":rows[0]["validation_labels"],"training_labels":rows[0]["training_labels"]}))
