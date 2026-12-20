@@ -12,7 +12,7 @@ import numpy as np
 
 from sklearn.datasets import load_digits
 
-from agentic_automl.core import canonical_data
+from agentic_automl.core import canonical_data, per_class_scores
 
 
 def cli(*args):
@@ -33,7 +33,19 @@ class Workflow(unittest.TestCase):
             self.assertGreater(report["test"]["accuracy"], .75)
             with np.load(out / "split.npz") as split:
                 self.assertNotIn("canonical_to_csv_record", split.files)
-                _, y = load_digits(return_X_y=True)
+                X, y = canonical_data(*load_digits(return_X_y=True))
+                model = joblib.load(out / "model.joblib")["model"]
+                held = split["test"]
+                prediction = model.predict(X[held])
+                per_class = report["test"]["per_class"]
+                self.assertEqual(len(per_class), len(model.classes_))
+                for idx, label in enumerate(model.classes_):
+                    matches = [p for truth, p in zip(y[held], prediction) if truth == label]
+                    count = sum(p == label for p in matches)
+                    self.assertEqual(per_class[idx], {"class_index": idx, "support": len(matches),
+                                                     "correct": count, "recall": count/len(matches)})
+                self.assertAlmostEqual(np.mean([row["recall"] for row in per_class]),
+                                       report["test"]["balanced_accuracy"])
                 labels, counts = np.unique(y[split["acquired"]], return_counts=True)
                 baseline = report["held_out_baseline"]
                 self.assertAlmostEqual(baseline["accuracy"],
@@ -50,6 +62,15 @@ class Workflow(unittest.TestCase):
                          "--learners", "extra_trees", "--output", out)
             self.assertIn("already exists", second.stderr)
 
+    def test_per_class_distinguishes_missed_and_not_evaluated(self):
+        actual = np.array(["a", "a", "b"])
+        predicted = np.array(["a", "a", "a"])
+        self.assertEqual(per_class_scores(actual, predicted, ["a", "b", "c"]), [
+            {"class_index": 0, "support": 2, "correct": 2, "recall": 1.0},
+            {"class_index": 1, "support": 1, "correct": 0, "recall": 0.0},
+            {"class_index": 2, "support": 0, "correct": 0, "recall": None},
+        ])
+
     def test_held_out_baseline_cautions_when_no_signal(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
@@ -65,6 +86,8 @@ class Workflow(unittest.TestCase):
                     "--budget", 2, "--strategy", "random", "--learners", "logistic")
             self.assertEqual(s.returncode, 0, s.stderr)
             report = json.loads(s.stdout)
+            self.assertNotIn("PRIVATE_ALPHA", s.stdout)
+            self.assertNotIn("PRIVATE_ZETA", s.stdout)
             baseline = report["held_out_baseline"]
             with np.load(out / "split.npz") as split:
                 self.assertEqual(sorted(y[split["acquired"]].tolist()), ["PRIVATE_ALPHA", "PRIVATE_ZETA"])

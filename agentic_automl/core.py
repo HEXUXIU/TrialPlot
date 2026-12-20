@@ -241,6 +241,18 @@ def new_run(output: Path):
         path.rename(output)
 
 
+def per_class_scores(y_true, y_pred, classes):
+    """Report anonymous class coverage without altering the fitted model."""
+    rows = []
+    for index, label in enumerate(classes):
+        present = y_true == label
+        support = int(np.count_nonzero(present))
+        correct = int(np.count_nonzero(y_pred[present] == label))
+        rows.append({"class_index": index, "support": support, "correct": correct,
+                     "recall": correct / support if support else None})
+    return rows
+
+
 def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, method, names,
         planner="offline", always_fit=False, allow_public_data=False, *, min_balanced_accuracy=None, group_column=None):
     if min_balanced_accuracy is not None and not 0 <= min_balanced_accuracy <= 1:
@@ -334,6 +346,7 @@ def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, metho
             split_artifacts["canonical_to_csv_record"] = first
         np.savez_compressed(tmp / "split.npz", **split_artifacts)
         test_scores = {
+            "per_class": per_class_scores(y[test], pred, m.classes_),
             "size": len(test), "accuracy": float(accuracy_score(y[test], pred)),
             "balanced_accuracy": float(balanced_accuracy_score(y[test], pred)),
             "macro_f1": float(f1_score(y[test], pred, average="macro")),
