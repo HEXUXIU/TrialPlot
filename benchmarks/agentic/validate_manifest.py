@@ -1,6 +1,7 @@
 """Validate a completed TrialPlot v1 trial manifest (stdlib only)."""
 import argparse
 import collections
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -25,7 +26,11 @@ def digest(value):
     return isinstance(value, str) and bool(re.fullmatch(r"(?:sha256:)?[a-fA-F0-9]{64}", value))
 
 
-def validate(data, template):
+def identity(value):
+    return (type(value) is int and value >= 0) or filled(value)
+
+
+def validate(data, template, registry=None):
     errors = []
 
     def require(condition, field, message):
@@ -80,9 +85,6 @@ def validate(data, template):
     strata = collections.defaultdict(collections.Counter)
     allowed_status = template["cell_contract"]["status_values"]
     keys = template["cell_contract"]["key"]
-
-    def identity(value):
-        return (type(value) is int and value >= 0) or filled(value)
 
     def norm_digest(value):
         return value.lower().removeprefix("sha256:") if digest(value) else None
@@ -156,10 +158,45 @@ def validate(data, template):
             strata[stratum][order] += 1
     for stratum, orders in strata.items():
         require(abs(orders["T-B"] - orders["B-T"]) <= 1, f"stratum {stratum}", "pair order is not counterbalanced")
+    if registry is not None:
+        expected = registry_pairs(registry, data.get("dataset_registry_digest"), errors)
+        if expected is not None:
+            for key in sorted(expected - pairs.keys(), key=repr):
+                errors.append(f"registry: missing pair {key}")
+            for key in sorted(pairs.keys() - expected, key=repr):
+                errors.append(f"registry: unexpected pair {key}")
     return errors
 
 
-def read_json(path):
+def registry_pairs(raw, declared_digest, errors):
+    if not digest(declared_digest) or hashlib.sha256(raw).hexdigest() != declared_digest.lower().removeprefix("sha256:"):
+        errors.append("registry: file SHA-256 does not match dataset_registry_digest")
+        return None
+    registry = parse_json(raw.decode("utf-8"))
+    if (not isinstance(registry, dict) or set(registry) != {"protocol", "pairs"}
+            or registry["protocol"] != "trialplot-frozen-pair-registry-v1"
+            or not isinstance(registry["pairs"], list) or not registry["pairs"]):
+        errors.append("registry: expected v1 protocol and a non-empty pairs array")
+        return None
+    fields = ("dataset_id", "dataset_version", "outer_fold", "seed")
+    expected = set()
+    for index, row in enumerate(registry["pairs"]):
+        where = f"registry.pairs[{index}]"
+        if not isinstance(row, dict) or set(row) != set(fields):
+            errors.append(f"{where}: expected fields {', '.join(fields)}")
+            continue
+        ds, version, fold, seed = key = tuple(row[field] for field in fields)
+        if not (identity(ds) and identity(version) and type(fold) is int and fold >= 0
+                and type(seed) is int and seed >= 0):
+            errors.append(f"{where}: invalid dataset/version/fold/seed")
+            continue
+        if key in expected:
+            errors.append(f"{where}: duplicate registry pair {key}")
+        expected.add(key)
+    return expected
+
+
+def parse_json(text):
     def unique(items):
         out = {}
         for key, value in items:
@@ -169,23 +206,27 @@ def read_json(path):
         return out
     def invalid_constant(value):
         raise ValueError(f"invalid JSON numeric constant: {value}")
-    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique,
+    return json.loads(text, object_pairs_hook=unique,
                       parse_constant=invalid_constant)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", type=Path)
+    parser.add_argument("--registry", type=Path, help="check exact coverage against an evaluator-held registry")
     args = parser.parse_args()
     try:
-        errors = validate(read_json(args.manifest), read_json(TEMPLATE))
+        registry = args.registry.read_bytes() if args.registry is not None else None
+        errors = validate(parse_json(args.manifest.read_text(encoding="utf-8")),
+                          parse_json(TEMPLATE.read_text(encoding="utf-8")), registry=registry)
     except (OSError, UnicodeError, ValueError) as exc:
         errors = [str(exc)]
     if errors:
         for error in errors:
             print(error, file=sys.stderr)
         return 1
-    print("Manifest valid (structural checks only).")
+    print("Manifest valid (structure and registry coverage)." if args.registry is not None
+          else "Manifest valid (structural checks only).")
     return 0
 
 

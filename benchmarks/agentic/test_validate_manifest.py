@@ -43,12 +43,44 @@ def fixture():
 
 
 class CliTest(unittest.TestCase):
-    def call(self, trial):
+    def call(self, trial, registry=None):
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / "manifest.json"
             path.write_text(json.dumps(trial))
-            return subprocess.run([sys.executable, str(HERE/"validate_manifest.py"), str(path)],
+            command = [sys.executable, str(HERE/"validate_manifest.py"), str(path)]
+            if registry is not None:
+                pinned = Path(d) / "registry.json"
+                pinned.write_bytes(registry)
+                command.extend(["--registry", str(pinned)])
+            return subprocess.run(command,
                                   capture_output=True, text=True, check=False)
+
+    def test_registry_complete_omitted_extra_and_tampered(self):
+        trial = fixture()
+        fields = ("dataset_id", "dataset_version", "outer_fold", "seed")
+        entries = [{field: c[field] for field in fields} for c in trial["cells"][::3]]
+        registry = {"protocol": "trialplot-frozen-pair-registry-v1", "pairs": entries}
+
+        def pinned():
+            raw = json.dumps(registry).encode()
+            trial["dataset_registry_digest"] = "sha256:" + hashlib.sha256(raw).hexdigest()
+            return raw
+
+        raw = pinned()
+        self.assertIn("registry coverage", self.call(trial, raw).stdout)
+        self.assertIn("structural checks only", self.call(trial).stdout)
+        self.assertIn("SHA-256 does not match", self.call(trial, raw + b" ").stderr)
+        # Add a second planned seed for a fold without changing required dataset/fold counts.
+        entries.append(dict(entries[0], seed=99))
+        self.assertEqual(self.call(trial).returncode, 0)
+        self.assertIn("missing pair (0, 1, 0, 99)", self.call(trial, pinned()).stderr)
+        entries.pop()
+        entries.pop(0)
+        self.assertIn("unexpected pair (0, 1, 0, 12)", self.call(trial, pinned()).stderr)
+        entries.append(entries[0])
+        self.assertIn("duplicate registry pair", self.call(trial, pinned()).stderr)
+        entries[-1] = dict(entries[0], seed=True)
+        self.assertIn("invalid dataset/version/fold/seed", self.call(trial, pinned()).stderr)
 
     def test_complete_and_failed(self):
         trial = fixture()

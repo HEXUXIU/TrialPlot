@@ -39,3 +39,36 @@ python benchmarks/agentic/validate_manifest.py /path/to/completed-manifest.json
 This checks the structure and self-consistency of the submitted records. It
 does not fetch or authenticate artifacts, prove row-level disjointness, replay
 the randomized order, verify enforcement of caps or certify benchmark scores.
+
+### Independently check frozen pair coverage
+
+Before any confirmatory runs, the evaluator saves a UTF-8 JSON file and keeps
+the file and its SHA-256 independently. Its nonempty `pairs` array lists each
+scheduled dataset/version/outer-fold/seed exactly once; include all seeds and
+folds across the suite. For example, this shows one entry of a real registry:
+
+```json
+{
+  "protocol": "trialplot-frozen-pair-registry-v1",
+  "pairs": [
+    {"dataset_id": 31, "dataset_version": 1, "outer_fold": 0, "seed": 73}
+  ]
+}
+```
+
+Dataset IDs and versions are nonnegative integers or concrete strings; use the
+same JSON type in both files. Folds and seeds are nonnegative integers. Set
+`dataset_registry_digest` in the completed manifest to the SHA-256 of the exact
+registry file bytes (case-insensitive hex, optional `sha256:` prefix). A newline
+or whitespace change changes the digest.
+
+```sh
+python benchmarks/agentic/validate_manifest.py completed.json --registry frozen-pairs.json
+```
+
+With `--registry`, every registered pair must have its T, B and F cells, and
+no unregistered pair is allowed. Without it, validation is structure-only and
+can miss an omitted whole pair. Digest comparison alone cannot prove when the
+registry was created: use the evaluator's independently retained pre-run copy,
+not one submitted alongside results. The registry does not validate splits at
+row level, enforce budgets, authenticate scores, or prove absence of leakage.
