@@ -44,10 +44,12 @@ and holds back 7 examples for validation and 7 for the final check. If that's
 what you want, start the reviewed trial with:
 
 ```sh
-python -m agentic_automl run --goal "Route invented parcels" --csv examples/parcel-routing/training.csv --target route --output runs/parcel-first --budget 18 --batch-size 18 --seed 17 --strategy critic --learners logistic,extra_trees,rbf_svm,hist_gradient
+python -m agentic_automl run --goal "Route invented parcels" --csv examples/parcel-routing/training.csv --target route --output runs/parcel-first --budget 18 --batch-size 18 --seed 17 --strategy critic --learners logistic,extra_trees,rbf_svm,hist_gradient --expected-csv-sha256 3976f37eef4ed62dbe89bff4b0b09c164994191b9e0ac6e41a401dd4561054d8
 ```
 
 For another CSV, use the settings from its own draft. The `run_arguments`
 array can also be passed as individual arguments without running a shell.
-The draft does not pin the CSV; draft again if the file changes. Keep it
-local if it contains private goals or paths.
+The draft's run arguments include the exact bytes' checksum. If the file
+changes (even just its line endings), make a fresh draft and review it before
+running. The checksum detects changes, not authorship or consent. Keep the
+draft local if it contains private goals or paths.

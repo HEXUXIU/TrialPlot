@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import io
 import json
 from contextlib import contextmanager
 from importlib.metadata import version
@@ -97,11 +98,23 @@ def read_csv(path: Path, target: str, *, training: bool = True):
     return X, y, features
 
 
-def _read_csv(path: Path, target: str, *, training: bool = True,
-              group_column: str | None = None, categorical_columns=(), expected_columns=None):
-    if not path.is_file() or path.stat().st_size > MAX_CSV_BYTES:
+def _csv_snapshot(path: Path):
+    if not path.is_file():
+        raise ValueError("CSV must be a local file")
+    with path.open("rb") as f:
+        raw = f.read(MAX_CSV_BYTES + 1)
+    if len(raw) > MAX_CSV_BYTES:
         raise ValueError(f"CSV must be a local file of at most {MAX_CSV_BYTES} bytes")
-    with path.open(newline="", encoding="utf-8-sig") as f:
+    return raw, hashlib.sha256(raw).hexdigest()
+
+
+def _read_csv(path: Path, target: str, *, training: bool = True,
+              group_column: str | None = None, categorical_columns=(), expected_columns=None, snapshot=None):
+    if snapshot is None and (not path.is_file() or path.stat().st_size > MAX_CSV_BYTES):
+        raise ValueError(f"CSV must be a local file of at most {MAX_CSV_BYTES} bytes")
+    stream = (path.open(newline="", encoding="utf-8-sig") if snapshot is None else
+              io.TextIOWrapper(io.BytesIO(snapshot), newline="", encoding="utf-8-sig"))
+    with stream as f:
         reader = csv.reader(f)
         cols = _validated_columns(next(reader, None))
         if training and target not in cols:
@@ -252,10 +265,13 @@ def grouped_split(ids, y, groups, seed, labels):
     raise ValueError(message)
 
 
-def check_csv(path: Path, target: str, *, group_column=None, seed=17, categorical_columns=()):
+def check_csv(path: Path, target: str, *, group_column=None, seed=17, categorical_columns=(),
+              pin_snapshot=False):
     if not 0 <= seed < 2**32:
         raise ValueError("seed must be between 0 and 4294967295")
-    X, y, cols, groups = _read_csv(path, target, group_column=group_column, categorical_columns=categorical_columns)
+    snapshot, digest = _csv_snapshot(path) if pin_snapshot else (None, None)
+    X, y, cols, groups = _read_csv(path, target, group_column=group_column,
+                                  categorical_columns=categorical_columns, snapshot=snapshot)
     rows = len(y)
     X, _, labels, counts, pool, val, test, grouping, _ = _prepare_splits(
         X, y, seed, groups, typed=bool(categorical_columns)
@@ -264,6 +280,8 @@ def check_csv(path: Path, target: str, *, group_column=None, seed=17, categorica
         grouping["group_column"] = group_column
     if categorical_columns:
         grouping["categorical_features"] = len(categorical_columns)
+    if digest is not None:
+        grouping["csv_snapshot_sha256"] = digest
     return {
         "rows": rows, "duplicates_removed": rows - len(X), "features": len(cols),
         "classes": len(labels), "class_counts_sorted": sorted(counts.tolist()),
@@ -346,7 +364,8 @@ def per_class_scores(y_true, y_pred, classes):
 
 def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, method, names,
         planner="offline", always_fit=False, allow_public_data=False, *, min_balanced_accuracy=None,
-        group_column=None, positive_class=None, false_negative_cost=None, categorical_columns=()):
+        group_column=None, positive_class=None, false_negative_cost=None, categorical_columns=(),
+        expected_csv_sha256=None):
     if (positive_class is None) != (false_negative_cost is None):
         raise ValueError("--positive-class and --false-negative-cost must be used together")
     if false_negative_cost is not None and not (0 < false_negative_cost < float("inf")):
@@ -363,11 +382,23 @@ def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, metho
         raise ValueError("--group-column requires --csv")
     if categorical_columns and csv_path is None:
         raise ValueError("--categorical-column requires --csv")
+    snapshot = None
+    if expected_csv_sha256 is not None:
+        if csv_path is None:
+            raise ValueError("--expected-csv-sha256 requires --csv")
+        if len(expected_csv_sha256) != 64 or any(c not in "0123456789abcdef" for c in expected_csv_sha256):
+            raise ValueError("--expected-csv-sha256 requires 64 lowercase hexadecimal characters")
+        snapshot, actual = _csv_snapshot(csv_path)
+        if actual != expected_csv_sha256:
+            raise ValueError("CSV has changed since this draft; review a new draft before training")
     groups = None
     if csv_path:
         X, y, cols, groups = _read_csv(csv_path, target, group_column=group_column,
-                                       categorical_columns=categorical_columns)
+                                       categorical_columns=categorical_columns, snapshot=snapshot)
         source = {"type": "local categorical CSV" if categorical_columns else "local numeric CSV", "target": target}
+        if snapshot is not None:
+            source["csv_snapshot_sha256"] = expected_csv_sha256
+            del snapshot
     elif dataset == "uci_seeds":
         if not allow_public_data:
             raise ValueError("UCI Seeds requires --allow-public-data; no network request was made")

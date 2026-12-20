@@ -41,6 +41,7 @@ def main():
     for parser in (c, draft, r):
         parser.add_argument("--categorical-column", action="append", default=[],
                             help="explicit local CSV category feature (repeat for multiple columns)")
+    r.add_argument("--expected-csv-sha256", help="refuse changed CSV bytes when running a reviewed draft")
     r.add_argument("--goal", required=True)
     r.add_argument("--output", required=True, type=Path)
     r.add_argument("--min-balanced-accuracy", type=float, metavar="0..1",
@@ -109,7 +110,8 @@ def main():
                          planner="external validated plan" if a.plan else "offline catalog", always_fit=a.search_every_round,
                          allow_public_data=a.allow_public_data, min_balanced_accuracy=a.min_balanced_accuracy,
                          group_column=a.group_column, positive_class=a.positive_class,
-                         false_negative_cost=a.false_negative_cost, categorical_columns=a.categorical_column)
+                         false_negative_cost=a.false_negative_cost, categorical_columns=a.categorical_column,
+                         expected_csv_sha256=a.expected_csv_sha256)
     except (OSError, ValueError, csv.Error) as exc:
         p.exit(2, f"error: {exc}\n")
     print(json.dumps(result, indent=2, ensure_ascii=False))
