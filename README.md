@@ -58,6 +58,8 @@ On digits, the critic gained 1.08 percentage points over random, but only 0.07 o
 
 ## Scope
 
+The current runner deduplicates exact feature rows but splits the remaining data by row. For repeated measurements from the same person, specimen, device or batch, use a separate group-held evaluation before interpreting results. [Synthetic leakage check](benchmarks/active-learning/GROUP-SPLIT-CONTROL.md).
+
 This MVP studies **pool-based tabular classification**, not arbitrary web collection or general autonomous ML. Its OMP integration was tested through an SDK session and a deterministic loopback provider, **not** a hosted LLM quality comparison. Label decisions are simulated on already annotated data; the class-covered starting pool is not a blind cold start. No leaderboard or SOTA claim.
 
 [Benchmark gates](docs/benchmark-gate.md) · [Release notes](docs/release-notes.md) · [MIT license](LICENSE)

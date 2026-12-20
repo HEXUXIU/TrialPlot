@@ -1,0 +1,21 @@
+{"record": "environment", "sklearn": "1.8.0", "numpy": "2.3.5"}
+{"seed": 201, "case": "fingerprint_only", "split": "sibling_overlap", "exact_duplicate_rows": 0, "n_train": 80, "n_test": 40, "overlapping_specimens": 40, "balanced_accuracy": 1.0, "seconds": 0.010024976998465718}
+{"seed": 201, "case": "fingerprint_only", "split": "group_held", "exact_duplicate_rows": 0, "n_train": 80, "n_test": 40, "overlapping_specimens": 0, "balanced_accuracy": 0.425, "seconds": 0.002671177000593161}
+{"seed": 201, "case": "stable_signal", "split": "sibling_overlap", "exact_duplicate_rows": 0, "n_train": 80, "n_test": 40, "overlapping_specimens": 40, "balanced_accuracy": 1.0, "seconds": 0.001657002001593355}
+{"seed": 201, "case": "stable_signal", "split": "group_held", "exact_duplicate_rows": 0, "n_train": 80, "n_test": 40, "overlapping_specimens": 0, "balanced_accuracy": 1.0, "seconds": 0.0018882300009863684}
+{"seed": 202, "case": "fingerprint_only", "split": "sibling_overlap", "exact_duplicate_rows": 0, "n_train": 80, "n_test": 40, "overlapping_specimens": 40, "balanced_accuracy": 1.0, "seconds": 0.0020034029985254165}
+{"seed": 202, "case": "fingerprint_only", "split": "group_held", "exact_duplicate_rows": 0, "n_train": 80, "n_test": 40, "overlapping_specimens": 0, "balanced_accuracy": 0.6000000000000001, "seconds": 0.0015009670005383668}
+{"seed": 202, "case": "stable_signal", "split": "sibling_overlap", "exact_duplicate_rows": 0, "n_train": 80, "n_test": 40, "overlapping_specimens": 40, "balanced_accuracy": 1.0, "seconds": 0.001482409999880474}
+{"seed": 202, "case": "stable_signal", "split": "group_held", "exact_duplicate_rows": 0, "n_train": 80, "n_test": 40, "overlapping_specimens": 0, "balanced_accuracy": 1.0, "seconds": 0.0015577230005874299}
+{"seed": 203, "case": "fingerprint_only", "split": "sibling_overlap", "exact_duplicate_rows": 0, "n_train": 80, "n_test": 40, "overlapping_specimens": 40, "balanced_accuracy": 1.0, "seconds": 0.0013662550009030383}
+{"seed": 203, "case": "fingerprint_only", "split": "group_held", "exact_duplicate_rows": 0, "n_train": 80, "n_test": 40, "overlapping_specimens": 0, "balanced_accuracy": 0.575, "seconds": 0.0015123240009415895}
+{"seed": 203, "case": "stable_signal", "split": "sibling_overlap", "exact_duplicate_rows": 0, "n_train": 80, "n_test": 40, "overlapping_specimens": 40, "balanced_accuracy": 1.0, "seconds": 0.0011615170005825348}
+{"seed": 203, "case": "stable_signal", "split": "group_held", "exact_duplicate_rows": 0, "n_train": 80, "n_test": 40, "overlapping_specimens": 0, "balanced_accuracy": 1.0, "seconds": 0.0012101199990866007}
+{"seed": 204, "case": "fingerprint_only", "split": "sibling_overlap", "exact_duplicate_rows": 0, "n_train": 80, "n_test": 40, "overlapping_specimens": 40, "balanced_accuracy": 1.0, "seconds": 0.001551442999698338}
+{"seed": 204, "case": "fingerprint_only", "split": "group_held", "exact_duplicate_rows": 0, "n_train": 80, "n_test": 40, "overlapping_specimens": 0, "balanced_accuracy": 0.6, "seconds": 0.0011187030013388721}
+{"seed": 204, "case": "stable_signal", "split": "sibling_overlap", "exact_duplicate_rows": 0, "n_train": 80, "n_test": 40, "overlapping_specimens": 40, "balanced_accuracy": 1.0, "seconds": 0.0018811199988704175}
+{"seed": 204, "case": "stable_signal", "split": "group_held", "exact_duplicate_rows": 0, "n_train": 80, "n_test": 40, "overlapping_specimens": 0, "balanced_accuracy": 1.0, "seconds": 0.001007806000416167}
+{"seed": 205, "case": "fingerprint_only", "split": "sibling_overlap", "exact_duplicate_rows": 0, "n_train": 80, "n_test": 40, "overlapping_specimens": 40, "balanced_accuracy": 1.0, "seconds": 0.0015049140001792694}
+{"seed": 205, "case": "fingerprint_only", "split": "group_held", "exact_duplicate_rows": 0, "n_train": 80, "n_test": 40, "overlapping_specimens": 0, "balanced_accuracy": 0.42500000000000004, "seconds": 0.0016360709996661171}
+{"seed": 205, "case": "stable_signal", "split": "sibling_overlap", "exact_duplicate_rows": 0, "n_train": 80, "n_test": 40, "overlapping_specimens": 40, "balanced_accuracy": 1.0, "seconds": 0.0012269759990886087}
+{"seed": 205, "case": "stable_signal", "split": "group_held", "exact_duplicate_rows": 0, "n_train": 80, "n_test": 40, "overlapping_specimens": 0, "balanced_accuracy": 1.0, "seconds": 0.0015490700006921543}
