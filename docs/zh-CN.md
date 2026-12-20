@@ -12,7 +12,7 @@ python3 -m venv .venv
 
 Windows 用户见 [PowerShell 配置](../skills/trialplot-onboarding/SKILL.md#set-up)。克隆和安装通常需联网；不需要注册账号。
 
-打开 `runs/digits/report.json` 看结果；同目录的 `model.joblib` 可用于预测，`split.npz` 保存切分索引。输出目录必须是新的。安装依赖后，此例不需网络或 API Key。
+打开 `runs/digits/report.json` 看结果；同目录的 `model.joblib` 可用于预测，`split.npz` 保存切分索引；`model-manifest.json` 记录预测命令、输入列的顺序和实际使用的软件版本。分享前，请检查列名和报告里的目标描述。输出目录必须是新的。安装依赖后，此例不需网络或 API Key。
 
 带自己的 CSV 时，先运行 `.venv/bin/python -m agentic_automl check-csv --csv train.csv --target category`。把 `category` 换成你要预测的列名。检查不会训练或写文件，会给出可用的训练标签预算范围；通过检查不代表数据一定能回答你的问题。
 

@@ -5,8 +5,10 @@ import csv
 import hashlib
 import json
 from contextlib import contextmanager
+from importlib.metadata import version
 from itertools import islice
 from pathlib import Path
+from platform import python_version
 import tempfile
 import time
 
@@ -237,6 +239,24 @@ def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, metho
         reloaded = joblib.load(tmp / "model.joblib")
         if not np.array_equal(pred, reloaded["model"].predict(X[test])):
             raise RuntimeError("serialization round trip changed predictions")
+        manifest = {
+            "schema": 1,
+            "model": "model.joblib",
+            "target_column": target if csv_path else None,
+            "target_note": "Null means labels were provided separately by the catalog loader.",
+            "input_columns": cols,
+            "input_note": "Prediction CSV must contain exactly these header names in this order, with finite numeric values and no target column.",
+            "prediction_command": "agentic-automl predict --model model.joblib --csv new.csv --trust-local-model",
+            "output_note": "Prints JSON with a predictions array in the same order as the input rows.",
+            "prediction_note": "Run from this bundle directory with TrialPlot installed and your input saved as new.csv.",
+            "safety": "Joblib uses pickle, which can execute code. Load only models you created and trust.",
+            "sharing_note": "Column names can be sensitive. The fitted model may retain training-derived examples.",
+            "environment": {"python": python_version(), **{
+                name: version(name) for name in ("scikit-learn", "numpy", "scipy", "joblib", "threadpoolctl")
+            }},
+            "compatibility": "These versions were observed at training time. Use a matching environment; cross-version and cross-platform loading are not guaranteed.",
+        }
+        (tmp / "model-manifest.json").write_text(json.dumps(manifest, indent=2)+"\n", encoding="utf-8")
         np.savez_compressed(tmp / "split.npz", acquired=chosen, validation=val, test=test)
         result = {
             "schema": 1, "goal": goal, "planner": planner, "source": source, "rows": len(y),

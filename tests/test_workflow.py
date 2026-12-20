@@ -1,5 +1,6 @@
 import csv
 import json
+import shlex
 from pathlib import Path
 import subprocess
 import sys
@@ -31,6 +32,7 @@ class Workflow(unittest.TestCase):
                 for a, b in (("acquired", "validation"), ("acquired", "test"), ("validation", "test")):
                     self.assertFalse(np.intersect1d(split[a], split[b]).size)
             self.assertTrue((out / "model.joblib").is_file())
+            self.assertIsNone(json.loads((out / "model-manifest.json").read_text())["target_column"])
             self.assertEqual(report, json.loads((out / "report.json").read_text()))
             second = cli("run", "--goal", "识别手写数字", "--budget", "90", "--batch-size", "30",
                          "--learners", "extra_trees", "--output", out)
@@ -52,6 +54,21 @@ class Workflow(unittest.TestCase):
             data.write_text("x,z\n2,1\n193,1\n")
             self.assertNotEqual(cli("predict", "--model", out / "model.joblib", "--csv", data).returncode, 0)
             pred = cli("predict", "--model", out / "model.joblib", "--csv", data, "--trust-local-model")
+            self.assertEqual(json.loads(pred.stdout)["predictions"], ["small", "large"])
+            model_manifest = (out / "model-manifest.json").read_text()
+            manifest = json.loads(model_manifest)
+            self.assertEqual(manifest["target_column"], "target")
+            self.assertEqual(manifest["input_columns"], ["x", "z"])
+            self.assertEqual(set(manifest["environment"]),
+                             {"python", "scikit-learn", "numpy", "scipy", "joblib", "threadpoolctl"})
+            self.assertIn("execute code", manifest["safety"])
+            for secret in ("Classify my local dataset", str(p), "small", "large"):
+                self.assertNotIn(secret, model_manifest)
+            cmd = shlex.split(manifest["prediction_command"])
+            self.assertEqual(cmd[0], "agentic-automl")
+            pred = cli(*(out / name if name == "model.joblib" else data if name == "new.csv" else name
+                         for name in cmd[1:]))
+            self.assertEqual(pred.returncode, 0, pred.stderr)
             self.assertEqual(json.loads(pred.stdout)["predictions"], ["small", "large"])
             data.write_text("z,x\n2,1\n193,1\n")
             self.assertIn("must match", cli("predict", "--model", out / "model.joblib", "--csv", data, "--trust-local-model").stderr)
