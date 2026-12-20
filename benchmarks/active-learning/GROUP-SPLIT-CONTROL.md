@@ -32,6 +32,7 @@ a strong noisy class-associated measurement common to all specimens, so
 performance can generalize to unseen specimens. Its synthetic measurement is
 not a recommendation to use features derived from target labels in real work.
 The 47.5-point gap in the fingerprint condition illustrates group leakage
-in a constructed problem, not typical gap size, a real application, or app
-support for group-aware splitting. No real specimen, user or medical data
+in a constructed problem, not a typical gap size or a real application.
+This standalone experiment predates and does not exercise the CLI
+`--group-column` feature. No real specimen, user or medical data
 was used. Raw per-seed metrics are in `group_split_control.jsonl`.

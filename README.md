@@ -41,6 +41,17 @@ The first command checks the format and split sizes, and reports class counts an
 
 For the one remote catalog entry, UCI Seeds, downloading is opt-in: run `agentic-automl run --goal "Classify wheat kernels" --allow-public-data --budget 100 --output runs/seeds`. The runner checks a pinned checksum. [Dataset and attribution](https://doi.org/10.24432/C5H30K).
 
+### Keep repeated subjects together
+
+If multiple rows come from one person, device, or other unit you need to keep together, add a nonempty group ID to every training row. Then use the same group column and seed in both commands:
+
+```sh
+agentic-automl check-csv --csv train.csv --target category --group-column subject_id --seed 17
+agentic-automl run --goal "Classify returned items" --csv train.csv --target category --group-column subject_id --seed 17 --budget 100 --output runs/grouped
+```
+
+Set the budget to a value returned by preflight. Group IDs are never predictor inputs; leave their column out of the prediction CSV. Each group goes entirely into one split. Group sizes and split proportions may vary. Both commands refuse to continue if the grouped splitter cannot place every class in all three splits, or if identical feature rows occur under different group IDs. Grouping is only as good as the IDs you provide; it does not discover related rows automatically. The report includes the group column name, counts per split and a partition fingerprint, but not the ID values. Indices in `split.npz` address rows after dropping exact duplicates (first occurrence kept), not line numbers in the original CSV.
+
 ## Set a minimum score
 
 For a new trial, you can add `--min-balanced-accuracy 0.90` to `run` to check whether the held-out balanced accuracy reaches 90%. Set the threshold before running. The report shows `acceptance.status` as `met` or `unmet` (equality counts as met). Both outcomes export the bundle and exit successfully if the run itself succeeded. Without the option, the report makes no acceptance claim. The check never changes training or retries; use a fresh independent test set if you revise the model after viewing this result.
@@ -58,7 +69,7 @@ On digits, the critic gained 1.08 percentage points over random, but only 0.07 o
 
 ## Scope
 
-The current runner deduplicates exact feature rows but splits the remaining data by row. For repeated measurements from the same person, specimen, device or batch, use a separate group-held evaluation before interpreting results. [Synthetic leakage check](benchmarks/active-learning/GROUP-SPLIT-CONTROL.md).
+The runner deduplicates exact feature rows. It splits by row unless you pass `--group-column`; use grouped splitting for repeated measurements from the same person, specimen, device or batch. [Synthetic leakage check](benchmarks/active-learning/GROUP-SPLIT-CONTROL.md).
 
 This MVP studies **pool-based tabular classification**, not arbitrary web collection or general autonomous ML. Its OMP integration was tested through an SDK session and a deterministic loopback provider, **not** a hosted LLM quality comparison. Label decisions are simulated on already annotated data; the class-covered starting pool is not a blind cold start. No leaderboard or SOTA claim.
 

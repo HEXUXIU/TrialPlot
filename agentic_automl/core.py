@@ -19,7 +19,7 @@ from sklearn.datasets import load_breast_cancer, load_digits, load_wine
 from sklearn.ensemble import ExtraTreesClassifier, HistGradientBoostingClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, balanced_accuracy_score, confusion_matrix, f1_score
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import StratifiedGroupKFold, train_test_split
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
@@ -57,6 +57,11 @@ def from_goal(goal: str) -> dict:
 
 
 def read_csv(path: Path, target: str, *, training: bool = True):
+    X, y, features, _ = _read_csv(path, target, training=training)
+    return X, y, features
+
+
+def _read_csv(path: Path, target: str, *, training: bool = True, group_column: str | None = None):
     if not path.is_file() or path.stat().st_size > MAX_CSV_BYTES:
         raise ValueError(f"CSV must be a local file of at most {MAX_CSV_BYTES} bytes")
     with path.open(newline="", encoding="utf-8-sig") as f:
@@ -67,17 +72,21 @@ def read_csv(path: Path, target: str, *, training: bool = True):
         if training and target not in cols:
             raise ValueError(f"target column not present: {target}")
         ix = cols.index(target) if training else None
-        features = [col for i, col in enumerate(cols) if i != ix]
+        if group_column is not None:
+            if not training or group_column == target or group_column not in cols:
+                raise ValueError("--group-column must name an existing CSV column distinct from --target")
+        group_ix = cols.index(group_column) if group_column is not None else None
+        features = [col for i, col in enumerate(cols) if i not in (ix, group_ix)]
         if not features or len(features) > 2048:
             raise ValueError("CSV requires 1–2048 numeric feature columns")
-        rows, labels = [], []
+        rows, labels, groups = [], [], []
         for n, row in enumerate(islice(reader, MAX_ROWS + 1), 2):
             if n > MAX_ROWS + 1 or n * len(cols) > MAX_CELLS:
                 raise ValueError("CSV exceeds the bounded sample or cell limit")
             if len(row) != len(cols):
                 raise ValueError(f"row {n}: wrong field count")
             try:
-                rows.append([float(v) for i, v in enumerate(row) if i != ix])
+                rows.append([float(v) for i, v in enumerate(row) if i not in (ix, group_ix)])
             except ValueError as exc:
                 raise ValueError(f"row {n}: feature values must be finite numbers") from exc
             if ix is not None:
@@ -85,43 +94,95 @@ def read_csv(path: Path, target: str, *, training: bool = True):
                 if not label or len(label) > 128:
                     raise ValueError(f"row {n}: missing label or label exceeds 128 characters")
                 labels.append(label)
+            if group_ix is not None:
+                group = row[group_ix].strip()
+                if not group or len(group) > 128:
+                    raise ValueError(f"row {n}: missing group ID or group ID exceeds 128 characters")
+                groups.append(group)
     arr = np.asarray(rows, dtype=float)
     if arr.ndim != 2 or not np.isfinite(arr).all():
         raise ValueError("CSV must contain nonempty rows with finite numeric values")
-    return arr, np.asarray(labels), features
+    return arr, np.asarray(labels), features, np.asarray(groups) if group_ix is not None else None
 
 
 def canonical_data(X, y):
+    X, first = canonical_rows(X, y)
+    return X[first], y[first]
+
+
+def canonical_rows(X, y, groups=None):
     """Prevent exact duplicate feature rows crossing splits; reject conflicts."""
     X = np.ascontiguousarray(X, dtype="<f8")
     X[X == 0] = 0.0  # signed zero carries no feature information
     _, first, inverse = np.unique(X, axis=0, return_index=True, return_inverse=True)
+    inverse = inverse.reshape(-1)
     if np.any(y != y[first[inverse]]):
         raise ValueError("duplicate feature rows have conflicting labels")
+    if groups is not None and np.any(groups != groups[first[inverse]]):
+        raise ValueError("duplicate feature rows span different groups; resolve their group assignments")
     first.sort()
-    return X[first], y[first]
+    return X, first
 
 
-def prepare_splits(X, y, seed):
-    X, y = canonical_data(X, y)
+def prepare_splits(X, y, seed, groups=None):
+    X, first = canonical_rows(X, y, groups)
+    X, y = X[first], y[first]
+    if groups is not None:
+        group_codes = {}
+        groups = np.asarray([group_codes.setdefault(group, len(group_codes)) for group in groups[first]],
+                            dtype="<i8")
     labels, counts = np.unique(y, return_counts=True)
     if not 2 <= len(labels) <= MAX_CLASSES or int(counts.min()) < 8:
         raise ValueError("classification requires 2–32 classes with at least 8 unique samples each")
     ids = np.arange(len(y))
-    pt, test = train_test_split(ids, test_size=.2, stratify=y, random_state=seed)
-    pool, val = train_test_split(pt, test_size=.25, stratify=y[pt], random_state=seed)
-    return X, y, labels, counts, pool, val, test
+    if groups is None:
+        pt, test = train_test_split(ids, test_size=.2, stratify=y, random_state=seed)
+        pool, val = train_test_split(pt, test_size=.25, stratify=y[pt], random_state=seed)
+        grouping = {}
+    else:
+        pool, val, test = grouped_split(ids, y, groups, seed, labels)
+        grouping = {
+            "split_mode": "stratified_group",
+            "group_partition_sha256": hashlib.sha256(groups.tobytes()).hexdigest(),
+            "group_counts": {
+                name: int(np.unique(groups[rows]).size)
+                for name, rows in (("training_pool", pool), ("validation", val), ("test", test))
+            },
+        }
+    return X, y, labels, counts, pool, val, test, grouping
 
 
-def check_csv(path: Path, target: str):
-    X, y, cols = read_csv(path, target)
+def grouped_split(ids, y, groups, seed, labels):
+    message = ("could not split complete groups with every class in training, validation, and test; "
+               "provide more independently labeled groups per class or choose an appropriate group column")
+    if len(np.unique(groups)) < 5 or any(len(np.unique(groups[y == label])) < 3 for label in labels):
+        raise ValueError(message)
+    outer = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=seed)
+    for pt, test in outer.split(ids, y, groups):
+        if len(np.unique(y[test])) != len(labels) or len(np.unique(groups[pt])) < 4:
+            continue
+        if min(np.unique(y[pt], return_counts=True)[1]) < 4 or len(np.unique(y[pt])) != len(labels):
+            continue
+        inner = StratifiedGroupKFold(n_splits=4, shuffle=True, random_state=seed)
+        for p, v in inner.split(pt, y[pt], groups[pt]):
+            if len(np.unique(y[pt[p]])) == len(labels) == len(np.unique(y[pt[v]])):
+                return pt[p], pt[v], test
+    raise ValueError(message)
+
+
+def check_csv(path: Path, target: str, *, group_column=None, seed=17):
+    if not 0 <= seed < 2**32:
+        raise ValueError("seed must be between 0 and 4294967295")
+    X, y, cols, groups = _read_csv(path, target, group_column=group_column)
     rows = len(y)
-    X, _, labels, counts, pool, val, test = prepare_splits(X, y, seed=17)
+    X, _, labels, counts, pool, val, test, grouping = prepare_splits(X, y, seed, groups)
+    if groups is not None:
+        grouping["group_column"] = group_column
     return {
         "rows": rows, "duplicates_removed": rows - len(X), "features": len(cols),
         "classes": len(labels), "class_counts_sorted": sorted(counts.tolist()),
         "training_pool": len(pool), "validation_rows": len(val), "test_rows": len(test),
-        "training_label_budget": {"min": len(labels), "max": len(pool)},
+        "training_label_budget": {"min": len(labels), "max": len(pool)}, **grouping,
     }
 
 
@@ -177,7 +238,7 @@ def new_run(output: Path):
 
 
 def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, method, names,
-        planner="offline", always_fit=False, allow_public_data=False, *, min_balanced_accuracy=None):
+        planner="offline", always_fit=False, allow_public_data=False, *, min_balanced_accuracy=None, group_column=None):
     if min_balanced_accuracy is not None and not 0 <= min_balanced_accuracy <= 1:
         raise ValueError("--min-balanced-accuracy must be a number between 0 and 1 inclusive")
     if not isinstance(seed, int) or not 0 <= seed < 2**32:
@@ -186,8 +247,11 @@ def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, metho
         raise ValueError("unknown or duplicated strategy/learner")
     if not (1 <= budget <= MAX_ROWS and 1 <= batch_size <= budget):
         raise ValueError("require 1 <= batch-size <= budget <= 50000")
+    if group_column is not None and csv_path is None:
+        raise ValueError("--group-column requires --csv")
+    groups = None
     if csv_path:
-        X, y, cols = read_csv(csv_path, target)
+        X, y, cols, groups = _read_csv(csv_path, target, group_column=group_column)
         source = {"type": "local numeric CSV", "target": target}
     elif dataset == "uci_seeds":
         if not allow_public_data:
@@ -201,7 +265,9 @@ def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, metho
     else:
         raise ValueError("invalid data source")
     previous_rows = len(y)
-    X, y, labels, _, pool, val, test = prepare_splits(X, y, seed)
+    X, y, labels, _, pool, val, test, grouping = prepare_splits(X, y, seed, groups)
+    if groups is not None:
+        grouping["group_column"] = group_column
     if budget > len(pool):
         raise ValueError(f"budget {budget} exceeds training pool {len(pool)}; validation and test are reserved")
     # Class-aware initial seed assumes labels available for a small initial pool.
@@ -293,7 +359,7 @@ def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, metho
             "data_sha256": data_hash(X, y, cols), "seed": seed, "strategy": method,
             "label_budget": budget, "validation_labels": len(val), "batch_size": batch_size, "initial_labeled": initial,
             "selection_metric": "validation balanced accuracy", "rounds": audit,
-            "test": test_scores,
+            "test": test_scores, **grouping,
             "held_out_baseline": comparison,
             "versions": {"sklearn": sklearn.__version__, "numpy": np.__version__},
             "limits": "Class-aware initial seed; subsequent labels are revealed from an existing finite pool. Training-label budget excludes separate validation labels; test is unavailable to search and acquisition.",

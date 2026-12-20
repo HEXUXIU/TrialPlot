@@ -194,6 +194,77 @@ class Workflow(unittest.TestCase):
                     self.assertIn(expected, failed.stderr)
                     self.assertEqual(failed.stdout, "")
 
+    def test_grouped_csv_preflight_and_run_share_split(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            data = root / "data.csv"
+            groups = np.repeat([f"private-group-{g}" for g in range(20)], 6)
+            with data.open("w", newline="") as f:
+                writer = csv.writer(f)
+                writer.writerow(["x", "subject", "target"])
+                writer.writerow([0, groups[0], 0])  # Collapses into the next row in the same group.
+                writer.writerows((i, group, i % 2) for i, group in enumerate(groups))
+            common = ("--csv", data, "--group-column", "subject", "--seed", 19)
+            pre = cli("check-csv", *common)
+            self.assertEqual(pre.returncode, 0, pre.stderr)
+            summary = json.loads(pre.stdout)
+            self.assertEqual(summary["duplicates_removed"], 1)
+            out = root / "grouped"
+            proc = cli("run", "--goal", "group test", *common, "--learners", "logistic",
+                       "--budget", summary["training_pool"], "--output", out)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            report = json.loads(proc.stdout)
+            for key in ("group_counts", "group_column", "split_mode", "group_partition_sha256"):
+                self.assertEqual(summary[key], report[key])
+            self.assertEqual(report["split_mode"], "stratified_group")
+            self.assertEqual(report["group_column"], "subject")
+            with data.open(newline="") as f:
+                rows = list(csv.reader(f))
+            with data.open("w", newline="") as f:
+                writer = csv.writer(f)
+                writer.writerow(rows[0])
+                writer.writerows((x, f"renamed-{19 - int(group.rsplit('-', 1)[1]):02d}", label)
+                                 for x, group, label in rows[1:])
+            renamed = cli("check-csv", *common)
+            self.assertEqual(renamed.returncode, 0, renamed.stderr)
+            self.assertEqual(summary, json.loads(renamed.stdout))
+            self.assertNotIn("private-group", pre.stdout + proc.stdout)
+            with np.load(out / "split.npz") as split:
+                seen = [set(groups[split[k]]) for k in ("acquired", "validation", "test")]
+                self.assertEqual(len(set.union(*seen)), 20)
+                self.assertEqual(sum(map(len, seen)), 20)
+            manifest = json.loads((out / "model-manifest.json").read_text())
+            self.assertEqual(manifest["input_columns"], ["x"])
+
+    def test_grouped_csv_rejects_leakage_and_insufficient_groups(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            csv_path = root / "data.csv"
+            prefix = "x,subject,target\n"
+            cases = [
+                (prefix + "0,A,0\n-0,B,0\n", "duplicate feature rows span different groups"),
+                (prefix + "0,,0\n", "missing group ID"),
+                (prefix + "".join(f"{i},{i % 4},{i % 2}\n" for i in range(40)),
+                 "could not split complete groups"),
+                ("x,target\n0,1\n", "must name an existing CSV column"),
+            ]
+            for contents, expected in cases:
+                with self.subTest(expected=expected):
+                    csv_path.write_text(contents)
+                    common = ("--csv", csv_path, "--group-column", "subject")
+                    pre = cli("check-csv", *common)
+                    self.assertEqual(pre.returncode, 2, pre.stderr)
+                    self.assertIn(expected, pre.stderr)
+                    out = root / "no-output"
+                    proc = cli("run", "--goal", "group test", *common, "--budget", 5, "--output", out)
+                    self.assertEqual(proc.returncode, 2, proc.stderr)
+                    self.assertIn(expected, proc.stderr)
+                    self.assertFalse(out.exists())
+            non_csv = cli("run", "--goal", "digits", "--dataset", "digits", "--group-column", "subject",
+                          "--output", root / "should-not-exist")
+            self.assertEqual(non_csv.returncode, 2, non_csv.stderr)
+            self.assertIn("--group-column requires --csv", non_csv.stderr)
+
     def test_external_plan_cannot_add_paths_or_launch_programs(self):
         with tempfile.TemporaryDirectory() as td:
             plan = Path(td) / "plan.json"

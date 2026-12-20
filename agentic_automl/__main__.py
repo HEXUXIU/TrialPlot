@@ -19,11 +19,14 @@ def main():
                                    "to run; the default of 400 may exceed this file's training pool.")
     c.add_argument("--csv", type=Path, required=True)
     c.add_argument("--target", default="target")
+    c.add_argument("--seed", type=int, default=17)
+    c.add_argument("--group-column", help="keep matching CSV group IDs together; exclude this column from features")
     r = sub.add_parser("run", help="run a bounded experiment")
     source = r.add_mutually_exclusive_group()
     source.add_argument("--dataset", choices=CATALOG)
     source.add_argument("--csv", type=Path)
     r.add_argument("--target", default="target")
+    r.add_argument("--group-column", help="keep matching CSV group IDs together; requires --csv")
     r.add_argument("--goal", required=True)
     r.add_argument("--output", required=True, type=Path)
     r.add_argument("--min-balanced-accuracy", type=float, metavar="0..1",
@@ -45,7 +48,7 @@ def main():
         if a.command == "catalog":
             result = {n: d for n, (d, _) in CATALOG.items()}
         elif a.command == "check-csv":
-            result = check_csv(a.csv, a.target)
+            result = check_csv(a.csv, a.target, group_column=a.group_column, seed=a.seed)
         elif a.command == "predict":
             X, _, cols = read_csv(a.csv, "", training=False)
             b = joblib.load(a.model)
@@ -73,7 +76,8 @@ def main():
             result = run(a.goal, dataset, a.csv, a.target, a.output, budget, batch, a.seed,
                          a.strategy or plan.get("strategy", "critic"), tuple(a.learners.split(",")),
                          planner="external validated plan" if a.plan else "offline catalog", always_fit=a.search_every_round,
-                         allow_public_data=a.allow_public_data, min_balanced_accuracy=a.min_balanced_accuracy)
+                         allow_public_data=a.allow_public_data, min_balanced_accuracy=a.min_balanced_accuracy,
+                         group_column=a.group_column)
     except (OSError, ValueError, csv.Error) as exc:
         p.exit(2, f"error: {exc}\n")
     print(json.dumps(result, indent=2, ensure_ascii=False))

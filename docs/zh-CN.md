@@ -20,6 +20,8 @@ Windows 用户见 [PowerShell 配置](../skills/trialplot-onboarding/SKILL.md#se
 
 如果项目在开跑前就定好了最低分，例如每一类同样重要、平衡准确率至少 90%，可在 `run` 后加 `--min-balanced-accuracy 0.90`。报告会写明是否达到；没达到也会保留模型和报告。这个门槛不参与调参，也不是部署许可。
 
+如果同一个人、设备或试样有多行数据，在预检和训练都加 `--group-column specimen_id`，把列名换成你的分组列，并保持同一个 `--seed`。同组数据不会跨训练、验证和测试；模型不读组号。无法安全划分时会停止，不会悄悄改回按行切分。
+
 **结果不是“主动挑数据总是赢”。** 在同一 ExtraTrees 学习器、同样切分的 5 个配对种子上，digits 的平均平衡准确率从随机的 93.52% 升到 critic 的 94.60%；wine 则是随机 98.97%，高于 critic 的 98.49%。digits 花了 200 个训练标签，另用了 360 个验证标签；wine 是 75 + 36。这些是已有标签池上的模拟，不是从零采集标注，更不是全领域 SOTA。
 
 [全部 30 次运行](../benchmarks/active-learning/CLI-BENCHMARK.md) · [自带 CSV 和预测指令](../README.md#bring-your-own-data) · [设计与下一步](product-positioning.md)
