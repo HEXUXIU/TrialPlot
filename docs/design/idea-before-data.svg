@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="710" viewBox="0 0 360 710" role="img" aria-labelledby="t d">
+<title id="t">TrialPlot — an idea before any data</title>
+<desc id="d">In a fictional classroom conversation, a teacher wants to sort craft supplies. TrialPlot asks whether to sort by material or reusability. No choice is made, no files are requested, and the coordinator has not started.</desc>
+<defs><pattern id="paper" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".45" fill="#645447" opacity=".09"/></pattern></defs>
+<rect width="360" height="710" fill="#f5efe3"/><rect width="360" height="710" fill="url(#paper)"/>
+<g font-family="DejaVu Sans,sans-serif" fill="#30291f">
+<text x="20" y="40" font-family="DejaVu Serif,serif" font-size="22" fill="#263e30">TrialPlot</text>
+<text x="340" y="39" text-anchor="end" font-size="10" letter-spacing="1" fill="#645447">DESIGN DRAFT</text>
+<path d="M20 57H340" stroke="#cabcaa"/>
+<text x="20" y="87" font-size="10" letter-spacing="1.5" fill="#645447">THE RESEARCH ROOM / A NEW IDEA</text>
+<text x="20" y="125" font-family="DejaVu Serif,serif" font-size="26" fill="#263e30">Let’s talk it through.</text>
+<text x="20" y="151" font-size="13" fill="#645447">No files needed yet.</text>
+<g stroke="#f5efe3"><path d="M311 133l10 5-10 5-10-5Z" fill="#789273"/><path d="M321 138l10 5-10 5-10-5Z" fill="#a7b396"/><path d="M331 133l10 5-10 5-10-5Z" fill="#b67c57"/><path d="M321 128l10 5-10 5-10-5Z" fill="#789273"/></g>
+<rect x="20" y="173" width="320" height="105" rx="14" fill="#f2e5d9" stroke="#d9cbb7"/>
+<text x="34" y="197" font-size="11" fill="#645447" letter-spacing=".9">YOU</text>
+<text x="34" y="229" font-family="DejaVu Serif,serif" font-size="15"><tspan x="34">“I’d like help sorting the scraps</tspan><tspan x="34" dy="23">left after our art lessons.”</tspan></text>
+<rect x="20" y="296" width="320" height="254" rx="14" fill="#fffaf0" stroke="#d9cbb7"/>
+<text x="34" y="323" font-size="11" fill="#335846" letter-spacing=".85">TRIALPLOT</text>
+<text x="34" y="351" font-family="DejaVu Serif,serif" font-size="16" fill="#263e30">What makes a good pile?</text>
+<text x="34" y="377" font-size="13"><tspan x="34">Should a painted cardboard scrap go</tspan><tspan x="34" dy="19">with cardboard, or with things you can</tspan><tspan x="34" dy="19">use again next lesson?</tspan></text>
+<rect x="34" y="440" width="292" height="44" rx="9" fill="#e7ede1"/>
+<circle cx="50" cy="462" r="5" fill="none" stroke="#335846" stroke-width="1.5"/>
+<text x="64" y="467" font-size="13">Sort by material</text>
+<rect x="34" y="491" width="292" height="44" rx="9" fill="#e7ede1"/>
+<circle cx="50" cy="513" r="5" fill="none" stroke="#335846" stroke-width="1.5"/>
+<text x="64" y="518" font-size="13">Sort by what can be reused</text>
+<rect x="20" y="565" width="320" height="92" rx="14" fill="#efe8dc"/>
+<text x="34" y="588" font-size="12" fill="#263e30">You can answer in your own words, too.</text>
+<text x="34" y="615" font-size="11" fill="#645447"><tspan x="34">No choice made. The coordinator steps in</tspan><tspan x="34" dy="18">only after you agree on what to try.</tspan></text>
+<text x="20" y="683" font-size="9" letter-spacing=".8" fill="#645447">FICTIONAL CONVERSATION · NO LIVE ACTIONS</text>
+</g></svg>

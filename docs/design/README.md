@@ -2,6 +2,12 @@
 
 These are stills, not working screens. Examples are fictional and buttons have no action.
 
+## Before there is data · phone
+
+![A fictional classroom conversation about whether to sort art scraps by material or reuse](idea-before-data.svg)
+
+The first question uses a painted cardboard scrap to make two plausible goals concrete before asking for any files. Neither answer is selected. The person can answer in their own words; the coordinator does not start until they agree on what to try. This is a static conversation proposal, not a claim about supported data formats or a working app.
+
 ## First session · phone
 
 ![Narrow phone design: the project board shows status, a local-only decision, and an idea saved for later.](first-session-mobile.svg)
