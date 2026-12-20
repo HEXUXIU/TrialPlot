@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+<title id="title">TrialPlot | The first result falls short</title>
+<desc id="desc">A desktop design still with fictional parcel measurements. On 40 unseen parcels the trial catches 6 of 10 damaged parcels and flags 8 of 30 intact parcels, missing both agreed limits. Its coordinator recommends discussing a new measurement, with no work started.</desc>
+<defs>
+  <pattern id="grain" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="1" cy="2" r=".45" fill="#88745d" opacity=".13"/></pattern>
+</defs>
+<rect width="1200" height="760" fill="#f6f0e5"/>
+<rect width="1200" height="760" fill="url(#grain)"/>
+<g font-family="DejaVu Sans, sans-serif" fill="#30291f">
+  <text x="64" y="51" font-family="DejaVu Serif, serif" font-size="26" fill="#263e30">TrialPlot</text>
+  <text x="1136" y="48" text-anchor="end" font-size="11" letter-spacing="1.5" fill="#645447">DESIGN STUDY · FICTIONAL EXAMPLES</text>
+  <path d="M64 73H1136" stroke="#cabcaa"/>
+  <text x="64" y="115" font-size="12" letter-spacing="1.6" fill="#645447">RESEARCH TABLE / PARCEL DAMAGE</text>
+  <text x="64" y="166" font-family="DejaVu Serif, serif" font-size="43" fill="#263e30">Not ready to sort parcels yet.</text>
+  <text x="64" y="203" font-size="16" fill="#645447">You wanted to catch most damaged parcels without stopping too many intact ones.</text>
+  <rect x="64" y="236" width="671" height="396" rx="20" fill="#fffaf0" stroke="#d9cbb7"/>
+  <rect x="755" y="236" width="381" height="396" rx="20" fill="#e5ecdf" stroke="#c6cdb9"/>
+  <text x="91" y="272" font-size="12" letter-spacing="1.5" fill="#335846">CHECKED ON 40 UNSEEN PARCELS</text>
+  <text x="91" y="325" font-size="17" font-weight="bold">Damaged parcels caught</text>
+  <text x="706" y="325" text-anchor="end" font-size="15" fill="#645447">6 of 10 · goal: at least 9</text>
+  <rect x="91" y="352" width="240" height="10" rx="5" fill="#e5dac6"/>
+  <rect x="91" y="352" width="144" height="10" rx="5" fill="#48634e"/>
+  <path d="M307 348v18" stroke="#30291f" stroke-width="2"/>
+  <text x="91" y="398" font-size="17" font-weight="bold">Intact parcels stopped</text>
+  <text x="706" y="398" text-anchor="end" font-size="15" fill="#645447">8 of 30 · goal: at most 3</text>
+  <rect x="91" y="425" width="240" height="10" rx="5" fill="#e5dac6"/>
+  <rect x="91" y="425" width="64" height="10" rx="5" fill="#8b6551"/>
+  <path d="M115 421v18" stroke="#30291f" stroke-width="2"/>
+  <path d="M91 450v13" stroke="#30291f" stroke-width="2"/>
+  <text x="101" y="461" font-size="12" fill="#645447">Your target</text>
+  <path d="M91 474H708" stroke="#d9cbb7"/>
+  <text x="91" y="511" font-size="15" font-weight="bold">What we tried</text>
+  <text x="91" y="540" font-size="14" fill="#645447">This trial used only parcel size and weight.</text>
+  <text x="91" y="566" font-size="14" fill="#645447">It missed both goals. That doesn’t tell us whether another input would help.</text>
+  <text x="91" y="603" font-size="13" fill="#645447">Keep these notes even if you decide to stop here.</text>
+  <text x="781" y="272" font-size="12" letter-spacing="1.4" fill="#335846">FROM YOUR COORDINATOR</text>
+  <text x="781" y="325" font-family="DejaVu Serif, serif" font-size="26" fill="#263e30">Try a different clue?</text>
+  <text x="781" y="367" font-size="15"><tspan x="781">A dent or broken seal might tell us</tspan><tspan x="781" dy="23">more than the size of a box.</tspan></text>
+  <text x="781" y="438" font-size="14" fill="#645447"><tspan x="781">We can talk through what people</tspan><tspan x="781" dy="22">already record before asking for</tspan><tspan x="781" dy="22">anything new.</tspan></text>
+  <rect x="781" y="508" width="329" height="46" rx="11" fill="#335846"/>
+  <text x="945.5" y="537" text-anchor="middle" font-size="14" fill="#fffaf0">Talk through another clue</text>
+  <text x="781" y="584" font-size="13" fill="#335846">Nothing new has started.</text>
+  <text x="781" y="607" font-size="13" fill="#335846">You can leave it here and come back.</text>
+  <path d="M64 674H1136" stroke="#cabcaa"/>
+  <text x="64" y="707" font-size="12" fill="#645447">STATIC MOCKUP · NO LIVE RESULTS</text>
+  <text x="1136" y="707" text-anchor="end" font-size="12" fill="#645447">FIRST RESULT / ANOTHER IDEA</text>
+</g>
+</svg>

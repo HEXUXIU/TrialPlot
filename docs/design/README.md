@@ -47,3 +47,15 @@ result: which answers matched. A question about parcel shape remains in the
 idea column without restarting the agreed work. This is a still, not a live
 coordinator or notification system; the underlying example check is available
 from the [local parcel tutorial](../../examples/parcel-routing/README.md).
+
+## A first result that falls short · desktop
+
+![A fictional model misses both parcel-damage goals; one coordinator offers to discuss another clue.](first-result-no-signal.svg)
+
+Failure gets the same calm visual treatment as success. Show the owner's two
+limits next to the observed counts, say that this trial is not ready to use,
+and keep the evidence. The coordinator proposes a conversation, not another
+run or a demand for data. A changed plan needs confirmation and a fresh
+unseen evaluation batch; the current result stays attached to the old plan.
+Nothing is uploaded, exported, or retrained by default. This is a design
+still using fictional data, not a user-tested or implemented screen.
