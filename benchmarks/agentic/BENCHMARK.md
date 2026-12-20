@@ -22,3 +22,20 @@ Measure whether the TrialPlot scaffold improves held-out tabular classification 
 Primary endpoint: mean paired difference in outer-fold **balanced accuracy**, averaged first within each dataset and then macro-averaged across datasets; each dataset is one resampling unit. Report 95% paired dataset bootstrap CI, raw dataset scores, failure counts and resource usage; report log loss (where valid) and an anytime budget curve as secondary, not alternate pass metrics. A positive claim requires positive lower CI bound and no higher deployment failure rate, on the frozen confirmatory suite. A nonpositive or inconclusive result is a valid outcome. An active-label claim must separately report common initial labels, labels purchased, validation-label count and uncertainty on the paired budget curve.
 
 The gate cannot substantiate “SOTA,” universal coverage, data discovery, or deployment quality. **[AMLB](https://openml.github.io/automlbenchmark/)** supplies reproducible tabular folds and constraints; **[TabArena](https://github.com/autogluon/tabarena)** has a systems track for IID tabular AutoML (not the model-only leaderboard); **[MLE-bench](https://github.com/openai/mle-bench)** is a Kaggle-style agent suite with versioned leaderboards, not the same task or score; **[MLAgentBench](https://arxiv.org/abs/2310.03302)** measures ML experimentation agency; **[AutoML-Agent](https://proceedings.mlr.press/v267/trirat25a.html)** provides a full-pipeline research comparator. A ranking claim requires complete eligible runs on a named official suite/version with the published hardware/resource protocol and exact ranking metric, plus clear disclosure of tiers, missing cases, and uncertainty. Never compare a local subset or our metric to headline numbers from another suite.
+
+## Validate a completed manifest
+
+Copy `trial-manifest.template.json`, replace placeholders, set `state` to
+`completed`, and add a T, B, and F entry for each dataset/version/fold/seed.
+Record the same T/B execution order (`T-B` or `B-T`) in all three entries,
+including F, which is reported separately. Use full Git object IDs and SHA-256
+digests (optional `sha256:` prefix). `caps.gpu` is the assigned device count.
+Use zero balanced accuracy and a failure reason for a failed entry. Run:
+
+```sh
+python benchmarks/agentic/validate_manifest.py /path/to/completed-manifest.json
+```
+
+This checks the structure and self-consistency of the submitted records. It
+does not fetch or authenticate artifacts, prove row-level disjointness, replay
+the randomized order, verify enforcement of caps or certify benchmark scores.
