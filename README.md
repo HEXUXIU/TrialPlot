@@ -1,0 +1,58 @@
+# TrialPlot
+
+![TrialPlot field notes: an orange plot marks the next batch of examples to label.](docs/media/trialplot-banner.svg)
+
+**Which examples should you label next?** TrialPlot trains a tabular classifier, spends a fixed training-label budget in batches, and exports the fitted model alongside the split and score. Compare what happens when a learner asks for examples instead of drawing them at random.
+
+[中文速览](docs/zh-CN.md) · [Paired results](benchmarks/active-learning/CLI-BENCHMARK.md) · [Design notes](docs/product-positioning.md)
+
+## First run
+
+Python 3.10+; no GPU, API key or model subscription. From a shell:
+
+```sh
+git clone https://github.com/HEXUXIU/TrialPlot.git
+cd TrialPlot
+python -m pip install .
+agentic-automl run --goal "Recognize handwritten digits" --budget 200 --batch-size 50 --output runs/digits
+```
+
+The digits data ships with scikit-learn; after installation this run works offline. Use a **new** output directory for each trial. Open `runs/digits/report.json` to see the choices and final score. The same directory contains `split.npz` (split indices) and `model.joblib` (fitted model).
+
+## How a trial works
+
+1. **Choose data.** Supply a classification goal for a small, known catalog or bring a labeled numeric CSV. The offline goal matcher is deterministic. An optional [Oh My Pi planner](integrations/omp/README.md) can propose a dataset and acquisition policy; it sees the goal and catalog, not the rows or holdout scores.
+2. **Spend labels.** The runner compares eligible scikit-learn learners on validation data. From a pre-labeled simulation pool, it requests batches at random, by uncertainty (entropy), or with the **critic**: uncertainty weighted toward classes the current model gets wrong on validation.
+3. **Score once, keep the evidence.** The test split stays out of model and acquisition decisions. The report, split indices and fitted model stay local. The budget covers **training** labels, not the separate validation labels used for selection.
+
+### Bring your own data
+
+```sh
+agentic-automl run --goal "Classify returned items" --csv train.csv --target category --budget 100 --output runs/returns
+agentic-automl predict --model runs/returns/model.joblib --csv new.csv --trust-local-model
+```
+
+Training features must be finite numbers; prediction columns must match the training feature names and order. Choose a budget that fits the training pool *after* the validation and test splits. Only load model files you created and trust: Joblib uses pickle. Reports include your goal text; review before sharing.
+
+For the one remote catalog entry, UCI Seeds, downloading is opt-in: run `agentic-automl run --goal "Classify wheat kernels" --allow-public-data --budget 100 --output runs/seeds`. The runner checks a pinned checksum. [Dataset and attribution](https://doi.org/10.24432/C5H30K).
+
+## What the controls say
+
+Mean held-out **balanced accuracy**, fixed ExtraTrees learner, five paired seeds per dataset. Every policy saw the same split and initial labeled rows at each seed.
+
+| Dataset | Training + validation labels | Random | Entropy | Critic |
+|---|---:|---:|---:|---:|
+| Digits | 200 + 360 | 93.52% | 94.53% | **94.60%** |
+| Wine | 75 + 36 | **98.97%** | 97.46% | 98.49% |
+
+On digits, the critic gained 1.08 percentage points over random, but only 0.07 over entropy. On wine, random was best. These **30 CLI runs** show why a random control belongs in every trial, not that the critic is universally better. [Protocol and per-seed results](benchmarks/active-learning/CLI-BENCHMARK.md) · [Raw run records](benchmarks/active-learning/cli_paired_control.final.jsonl).
+
+## Scope
+
+This MVP studies **pool-based tabular classification**, not arbitrary web collection or general autonomous ML. Its OMP integration was tested through an SDK session and a deterministic loopback provider, **not** a hosted LLM quality comparison. Label decisions are simulated on already annotated data; the class-covered starting pool is not a blind cold start. No leaderboard or SOTA claim.
+
+[Benchmark gates](docs/benchmark-gate.md) · [Release notes](docs/release-notes.md) · [MIT license](LICENSE)
+
+```sh
+python -m unittest discover -s tests -v
+```
