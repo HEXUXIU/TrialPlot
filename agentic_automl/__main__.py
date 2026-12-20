@@ -8,6 +8,7 @@ from pathlib import Path
 import joblib
 
 from .decision import predict_bundle
+from .proposal import draft_csv_plan
 from .core import CATALOG, ESTIMATORS, STRATEGIES, check_csv, check_model_examples, from_goal, read_csv_header, read_prediction_csv, run
 
 
@@ -23,13 +24,21 @@ def main():
     c.add_argument("--target", help="label column for full checks (default: target)")
     c.add_argument("--seed", type=int, help="split seed for full checks (default: 17)")
     c.add_argument("--group-column", help="keep matching CSV group IDs together; exclude this column from features")
+    draft = sub.add_parser("draft-csv", help="prepare a local CSV trial proposal without starting it")
+    draft.add_argument("--csv", type=Path, required=True)
+    draft.add_argument("--goal", required=True)
+    draft.add_argument("--target", default="target")
+    draft.add_argument("--output", type=Path, required=True, help="new directory if you decide to run")
+    draft.add_argument("--budget", type=int, help="training labels; omit for a small first pass")
+    draft.add_argument("--seed", type=int, default=17)
+    draft.add_argument("--group-column", help="keep matching CSV group IDs together")
     r = sub.add_parser("run", help="run a bounded experiment")
     source = r.add_mutually_exclusive_group()
     source.add_argument("--dataset", choices=CATALOG)
     source.add_argument("--csv", type=Path)
     r.add_argument("--target", default="target")
     r.add_argument("--group-column", help="keep matching CSV group IDs together; requires --csv")
-    for parser in (c, r):
+    for parser in (c, draft, r):
         parser.add_argument("--categorical-column", action="append", default=[],
                             help="explicit local CSV category feature (repeat for multiple columns)")
     r.add_argument("--goal", required=True)
@@ -67,6 +76,10 @@ def main():
                 result = check_csv(a.csv, "target" if a.target is None else a.target,
                                    group_column=a.group_column, seed=17 if a.seed is None else a.seed,
                                    categorical_columns=a.categorical_column)
+        elif a.command == "draft-csv":
+            result = draft_csv_plan(a.csv, a.goal, a.target, a.output, budget=a.budget,
+                                    seed=a.seed, group_column=a.group_column,
+                                    categorical_columns=a.categorical_column)
         elif a.command == "check-model":
             result = check_model_examples(a.csv, a.target, joblib.load(a.model))
         elif a.command == "predict":

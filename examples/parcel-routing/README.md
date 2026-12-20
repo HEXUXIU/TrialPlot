@@ -30,3 +30,24 @@ python -m agentic_automl check-model --model runs/parcel-demo/model.joblib --csv
 This reports counts and the first 20 mismatch record numbers (first data record
 is 1). It checks the actual exported rule without refitting or writing files.
 It can't tell whether your examples were reused or whether they represent future data.
+
+## Review a proposal before starting
+
+```sh
+python -m agentic_automl draft-csv --goal "Route invented parcels" --csv examples/parcel-routing/training.csv --target route --output runs/parcel-first
+```
+
+The draft tells you how many existing labels the trial would use and how many
+examples are set aside for its checks. It neither trains a model nor creates
+an output directory. For this example the proposal uses 18 training labels
+and holds back 7 examples for validation and 7 for the final check. If that's
+what you want, start the reviewed trial with:
+
+```sh
+python -m agentic_automl run --goal "Route invented parcels" --csv examples/parcel-routing/training.csv --target route --output runs/parcel-first --budget 18 --batch-size 18 --seed 17 --strategy critic --learners logistic,extra_trees,rbf_svm,hist_gradient
+```
+
+For another CSV, use the settings from its own draft. The `run_arguments`
+array can also be passed as individual arguments without running a shell.
+The draft does not pin the CSV; draft again if the file changes. Keep it
+local if it contains private goals or paths.
