@@ -1,0 +1,28 @@
+{
+  "task_id": 3,
+  "repeat": 0,
+  "fold": 0,
+  "inner_seed": 43,
+  "fit_rows": 2300,
+  "validation_rows": 576,
+  "test_rows": 320,
+  "winner": "extra_trees",
+  "results": {
+    "logistic": {
+      "validation_balanced_accuracy": 0.9647357293868921,
+      "fit_validation_export_seconds": 0.07806174700090196,
+      "committed_model_sha256": "e7cf23a0988827eaedbd40c2ce6aabfa5dc59e67f69798d3384efc4ccbc9c2bc",
+      "test_balanced_accuracy": 0.9547962897733944
+    },
+    "extra_trees": {
+      "validation_balanced_accuracy": 0.9910661431591664,
+      "fit_validation_export_seconds": 0.6496832689990697,
+      "committed_model_sha256": "40faaa4aa5bc24e2ced8d9e7ef2c601c1d7db6a6fbca00c8c5207e056d5a805a",
+      "test_balanced_accuracy": 0.9904700403115339
+    }
+  },
+  "seconds_wall": 0.8678360480007541,
+  "sklearn": "1.8.0",
+  "numpy": "2.3.5",
+  "joblib": "1.5.3"
+}

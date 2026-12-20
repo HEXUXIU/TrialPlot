@@ -27,3 +27,5 @@ bytes received in this environment, although the JSON APIs worked. A follow-up u
 | [Task 3 split](https://www.openml.org/api_splits/get/3/Task_3_splits.arff) | 465,241 | `a0886aee707c3c319627ab4a66be5bf88bb126c4a606dd19a8f67eb96636cd47` |
 
 The `rowid` field is zero-based for this exact file and split pair. Do not infer license clearance, eligibility or row order for another representation from these checks.
+
+[First development-fold smoke test](../OPENML-TASK3-PILOT.md): run two fixed controls and replay scoring without touching the confirmatory candidates.
