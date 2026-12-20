@@ -108,6 +108,25 @@ def _csv_snapshot(path: Path):
     return raw, hashlib.sha256(raw).hexdigest()
 
 
+def _csv_records(stream):
+    reader = csv.reader(stream, strict=True)
+    while True:
+        start_line = reader.line_num + 1
+        try:
+            yield next(reader)
+        except StopIteration:
+            return
+        except csv.Error as exc:
+            if str(exc).startswith("field larger than field limit"):
+                raise ValueError(f"CSV record starting at line {start_line}: field larger than field limit") from exc
+            raise ValueError(
+                f"CSV record starting at line {start_line} cannot be parsed; "
+                "check its quotes and export the CSV again"
+            ) from exc
+        except UnicodeDecodeError as exc:
+            raise ValueError("CSV is not valid UTF-8; export it as UTF-8 and try again") from exc
+
+
 def _read_csv(path: Path, target: str, *, training: bool = True,
               group_column: str | None = None, categorical_columns=(), expected_columns=None, snapshot=None):
     if snapshot is None and (not path.is_file() or path.stat().st_size > MAX_CSV_BYTES):
@@ -115,7 +134,7 @@ def _read_csv(path: Path, target: str, *, training: bool = True,
     stream = (path.open(newline="", encoding="utf-8-sig") if snapshot is None else
               io.TextIOWrapper(io.BytesIO(snapshot), newline="", encoding="utf-8-sig"))
     with stream as f:
-        reader = csv.reader(f)
+        reader = _csv_records(f)
         cols = _validated_columns(next(reader, None))
         if training and target not in cols:
             raise ValueError(f"target column not present: {target}")

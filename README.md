@@ -55,6 +55,8 @@ This mode allows up to four categorical columns, 64 numeric columns and 20,000 r
 
 Prediction uses the saved schema and encoder without refitting. Keep the same feature columns in order and omit target and group. Avoid sharing the trusted local model bundle: it can retain acquired category values.
 
+If TrialPlot reports a record with broken quoting, check the indicated physical line in the CSV or export the original table again as UTF-8. A quoted field may span several lines; the message points to the start of that record. TrialPlot does not guess what a broken quote meant or print the record contents.
+
 ### Keep repeated subjects together
 
 If multiple rows come from one person, device, or other unit you need to keep together, add a nonempty group ID to every training row. Then use the same group column and seed in both commands:
