@@ -365,7 +365,15 @@ def per_class_scores(y_true, y_pred, classes):
 def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, method, names,
         planner="offline", always_fit=False, allow_public_data=False, *, min_balanced_accuracy=None,
         group_column=None, positive_class=None, false_negative_cost=None, categorical_columns=(),
-        expected_csv_sha256=None):
+        expected_csv_sha256=None, max_misses=None, max_false_alarms=None):
+    error_limits = (max_misses, max_false_alarms)
+    if any(value is not None for value in error_limits):
+        if any(value is None for value in error_limits):
+            raise ValueError("--max-misses and --max-false-alarms must be used together")
+        if positive_class is None or false_negative_cost is None:
+            raise ValueError("error-count goals require --positive-class and --false-negative-cost")
+        if any(type(value) is not int or value < 0 for value in error_limits):
+            raise ValueError("error-count goals must be nonnegative whole numbers")
     if (positive_class is None) != (false_negative_cost is None):
         raise ValueError("--positive-class and --false-negative-cost must be used together")
     if false_negative_cost is not None and not (0 < false_negative_cost < float("inf")):
@@ -542,15 +550,29 @@ def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, metho
         }
         if positive_class is not None:
             target_class = m.classes_[ix]
+            held_out = decision_counts(y[test] == target_class, pred == target_class)
             result["binary_decision"] = {
                 **bundle["binary_decision"],
-                "held_out": decision_counts(y[test] == target_class, pred == target_class),
+                "held_out": held_out,
                 "held_out_default": decision_counts(y[test] == target_class, m.predict(X[test]) == target_class),
                 "limits": (
                     "Cutoff chosen on validation only; null means predict no positives. Scores are not "
                     "assumed calibrated. Test and acceptance metrics evaluate the exported rule."
                 ),
             }
+            if max_misses is not None:
+                checks = {}
+                for key, total, maximum in (
+                    ("false_negatives", "actual_positives", max_misses),
+                    ("false_positives", "actual_negatives", max_false_alarms),
+                ):
+                    count = held_out[key]
+                    checks[key] = {"count": count, "out_of": held_out[total], "maximum": maximum,
+                                   "status": "met" if count <= maximum else "unmet"}
+                result["binary_decision"]["acceptance"] = {
+                    **checks, "status": "met" if all(c["status"] == "met" for c in checks.values()) else "unmet",
+                    "limits": "Applies only to this held-out batch. Does not tune, retry or block export."
+                }
         if min_balanced_accuracy is not None:
             measured = test_scores["balanced_accuracy"]
             result["acceptance"] = {

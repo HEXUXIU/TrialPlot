@@ -216,10 +216,43 @@ class Workflow(unittest.TestCase):
             self.assertNotEqual(policies[0], policies[1])
             self.assertLess(outputs[0].sum(), outputs[1].sum())
 
+    def test_error_count_goals_only_change_report(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            source = ("--dataset", "breast_cancer", "--goal", "Check two error limits",
+                      "--budget", 48, "--learners", "logistic",
+                      "--positive-class", "1", "--false-negative-cost", "2")
+            baseline = cli("run", *source, "--output", root / "baseline")
+            self.assertEqual(baseline.returncode, 0, baseline.stderr)
+            report = json.loads(baseline.stdout)
+            counts = report["binary_decision"]["held_out"]
+            self.assertGreater(counts["false_negatives"] + counts["false_positives"], 0)
+            budgets = [(counts["false_negatives"], counts["false_positives"], "met"), (0, 0, "unmet")]
+            for fn, fp, status in budgets:
+                out = root / status
+                proc = cli("run", *source, "--output", out, "--max-misses", fn, "--max-false-alarms", fp)
+                self.assertEqual(proc.returncode, 0, proc.stderr)
+                other = json.loads(proc.stdout)
+                checks = other["binary_decision"].pop("acceptance")
+                self.assertEqual(checks["status"], status)
+                for key, denominator, limit in (("false_negatives", "actual_positives", fn),
+                                                ("false_positives", "actual_negatives", fp)):
+                    value = counts[key]
+                    self.assertEqual(checks[key], dict(count=value, out_of=counts[denominator], maximum=limit,
+                                                       status="met" if value <= limit else "unmet"))
+                self.assertEqual(other["binary_decision"], report["binary_decision"])
+                self.assertEqual(other["test"], report["test"])
+                for name in ("model.joblib", "split.npz"):
+                    self.assertEqual((out / name).read_bytes(), (root / "baseline" / name).read_bytes())
+
     def test_invalid_binary_decision_refused(self):
         with tempfile.TemporaryDirectory() as td:
             out = Path(td) / "run"
             cases = [
+                ("breast_cancer", ["--max-misses", "0"], "must be used together"),
+                ("breast_cancer", ["--max-misses", "0", "--max-false-alarms", "1"], "error-count goals require"),
+                ("breast_cancer", ["--max-misses", "-1", "--max-false-alarms", "0",
+                                   "--positive-class", "1", "--false-negative-cost", "2"], "nonnegative"),
                 ("digits", ["--positive-class", "1", "--false-negative-cost", "2"], "exactly two"),
                 ("breast_cancer", ["--positive-class", "absent", "--false-negative-cost", "2"], "does not match"),
                 ("breast_cancer", ["--positive-class", "1", "--false-negative-cost", "nan"], "must be finite"),

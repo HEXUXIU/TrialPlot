@@ -49,6 +49,10 @@ def main():
     r.add_argument("--positive-class", help="exact target label for an optional binary decision rule")
     r.add_argument("--false-negative-cost", type=float, metavar="RATIO",
                    help="cost of missing a positive relative to a false alarm (default predictor if omitted)")
+    r.add_argument("--max-misses", type=int, metavar="COUNT",
+                   help="check this maximum missed positives on the held-out batch")
+    r.add_argument("--max-false-alarms", type=int, metavar="COUNT",
+                   help="check this maximum false alarms on the held-out batch")
     r.add_argument("--budget", type=int, default=None)
     r.add_argument("--batch-size", type=int, default=None)
     r.add_argument("--seed", type=int, default=17)
@@ -111,7 +115,8 @@ def main():
                          allow_public_data=a.allow_public_data, min_balanced_accuracy=a.min_balanced_accuracy,
                          group_column=a.group_column, positive_class=a.positive_class,
                          false_negative_cost=a.false_negative_cost, categorical_columns=a.categorical_column,
-                         expected_csv_sha256=a.expected_csv_sha256)
+                         expected_csv_sha256=a.expected_csv_sha256,
+                         max_misses=a.max_misses, max_false_alarms=a.max_false_alarms)
     except (OSError, ValueError, csv.Error) as exc:
         p.exit(2, f"error: {exc}\n")
     print(json.dumps(result, indent=2, ensure_ascii=False))

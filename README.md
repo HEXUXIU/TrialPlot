@@ -76,6 +76,8 @@ For a two-class task, choose which label you want to flag. If missing it costs f
 
 Open `binary_decision` in the report for false-negative and false-positive counts and their respective denominators on the same held-out records, with and without the cutoff. `predict` uses the saved cutoff; `test` and `acceptance` evaluate the exported rule so they describe what `predict` actually does. These scores are not assumed to be calibrated probabilities. This check does not establish future performance or justify using the tool for a high-stakes decision.
 
+You can also agree on two error-count limits before running: add `--max-misses 1 --max-false-alarms 3` alongside the two binary decision options. The report records each count, how many examples could have produced that error, and whether it met its limit. Both limits must be met for the combined check to pass; equality counts as met. These counts describe this held-out batch, not a rate or a forecast. Missing a goal doesn't change the fitted model, retry training, or stop local export. If you change the plan, evaluate it on fresh examples.
+
 ## What the controls say
 
 Mean held-out **balanced accuracy**, fixed ExtraTrees learner, five paired seeds per dataset. Every policy saw the same split and initial labeled rows at each seed.
