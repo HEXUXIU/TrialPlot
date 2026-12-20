@@ -128,7 +128,8 @@ def _csv_records(stream):
 
 
 def _read_csv(path: Path, target: str, *, training: bool = True,
-              group_column: str | None = None, categorical_columns=(), expected_columns=None, snapshot=None):
+              group_column: str | None = None, categorical_columns=(), expected_columns=None,
+              snapshot=None, ignored_columns=()):
     if snapshot is None and (not path.is_file() or path.stat().st_size > MAX_CSV_BYTES):
         raise ValueError(f"CSV must be a local file of at most {MAX_CSV_BYTES} bytes")
     stream = (path.open(newline="", encoding="utf-8-sig") if snapshot is None else
@@ -143,7 +144,15 @@ def _read_csv(path: Path, target: str, *, training: bool = True,
             if not training or group_column == target or group_column not in cols:
                 raise ValueError("--group-column must name an existing CSV column distinct from --target")
         group_ix = cols.index(group_column) if group_column is not None else None
-        features = [col for i, col in enumerate(cols) if i not in (ix, group_ix)]
+        ignored = set(ignored_columns)
+        if len(ignored) != len(ignored_columns):
+            raise ValueError("--ignore-column names must be distinct")
+        if ignored and (not training or not ignored <= set(cols)):
+            raise ValueError("--ignore-column must name an existing training CSV column")
+        if target in ignored or group_column in ignored or ignored.intersection(categorical_columns):
+            raise ValueError("an ignored column cannot also be the target, group, or categorical feature")
+        feature_indices = [i for i, col in enumerate(cols) if i not in (ix, group_ix) and col not in ignored]
+        features = [cols[i] for i in feature_indices]
         if expected_columns is not None and features != expected_columns:
             raise ValueError("prediction columns and order must match training schema")
         if not features or len(features) > 2048:
@@ -156,7 +165,7 @@ def _read_csv(path: Path, target: str, *, training: bool = True,
                 raise ValueError("CSV exceeds the bounded sample or cell limit")
             if len(row) != len(cols):
                 raise ValueError(f"row {n}: wrong field count")
-            values = [v for i, v in enumerate(row) if i not in (ix, group_ix)]
+            values = [row[i] for i in feature_indices]
             try:
                 rows.append(typed_row(values, categorical) if categorical else [float(v) for v in values])
             except ValueError as exc:
@@ -304,12 +313,13 @@ def grouped_split(ids, y, groups, seed, labels):
 
 
 def check_csv(path: Path, target: str, *, group_column=None, seed=17, categorical_columns=(),
-              pin_snapshot=False, positive_class=None):
+              pin_snapshot=False, positive_class=None, ignored_columns=()):
     if not 0 <= seed < 2**32:
         raise ValueError("seed must be between 0 and 4294967295")
     snapshot, digest = _csv_snapshot(path) if pin_snapshot else (None, None)
     X, y, cols, groups = _read_csv(path, target, group_column=group_column,
-                                  categorical_columns=categorical_columns, snapshot=snapshot)
+                                  categorical_columns=categorical_columns, snapshot=snapshot,
+                                  ignored_columns=ignored_columns)
     rows = len(y)
     X, _, labels, counts, pool, val, test, grouping, _ = _prepare_splits(
         X, y, seed, groups, typed=bool(categorical_columns)
@@ -319,6 +329,8 @@ def check_csv(path: Path, target: str, *, group_column=None, seed=17, categorica
         grouping["group_column"] = group_column
     if categorical_columns:
         grouping["categorical_features"] = len(categorical_columns)
+    if ignored_columns:
+        grouping["ignored_column_count"] = len(ignored_columns)
     if digest is not None:
         grouping["csv_snapshot_sha256"] = digest
     return {
@@ -432,7 +444,7 @@ def validate_min_balanced_accuracy(min_balanced_accuracy):
 def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, method, names,
         planner="offline", always_fit=False, allow_public_data=False, *, min_balanced_accuracy=None,
         group_column=None, positive_class=None, false_negative_cost=None, categorical_columns=(),
-        expected_csv_sha256=None, max_misses=None, max_false_alarms=None):
+        expected_csv_sha256=None, max_misses=None, max_false_alarms=None, ignored_columns=()):
     validate_decision_options(positive_class, false_negative_cost, max_misses, max_false_alarms)
     validate_min_balanced_accuracy(min_balanced_accuracy)
     if not isinstance(seed, int) or not 0 <= seed < 2**32:
@@ -445,6 +457,8 @@ def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, metho
         raise ValueError("--group-column requires --csv")
     if categorical_columns and csv_path is None:
         raise ValueError("--categorical-column requires --csv")
+    if ignored_columns and csv_path is None:
+        raise ValueError("--ignore-column requires --csv")
     snapshot = None
     if expected_csv_sha256 is not None:
         if csv_path is None:
@@ -457,8 +471,11 @@ def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, metho
     groups = None
     if csv_path:
         X, y, cols, groups = _read_csv(csv_path, target, group_column=group_column,
-                                       categorical_columns=categorical_columns, snapshot=snapshot)
+                                       categorical_columns=categorical_columns, snapshot=snapshot,
+                                       ignored_columns=ignored_columns)
         source = {"type": "local categorical CSV" if categorical_columns else "local numeric CSV", "target": target}
+        if ignored_columns:
+            source["ignored_column_count"] = len(ignored_columns)
         if snapshot is not None:
             source["csv_snapshot_sha256"] = expected_csv_sha256
             del snapshot
@@ -554,6 +571,8 @@ def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, metho
                 "categorical values must be nonblank. Do not include the target or group column."
             )
             manifest["sharing_note"] += " The fitted encoder retains acquired category values."
+        if ignored_columns:
+            manifest["input_note"] += " Do not include ignored training columns."
         (tmp / "model-manifest.json").write_text(json.dumps(manifest, indent=2)+"\n", encoding="utf-8")
         split_artifacts = {"acquired": chosen, "validation": val, "test": test}
         if csv_path is not None:

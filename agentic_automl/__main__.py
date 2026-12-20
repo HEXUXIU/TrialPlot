@@ -41,6 +41,8 @@ def main():
     for parser in (c, draft, r):
         parser.add_argument("--categorical-column", action="append", default=[],
                             help="explicit local CSV category feature (repeat for multiple columns)")
+        parser.add_argument("--ignore-column", action="append", default=[],
+                            help="leave this local CSV column out of the model (repeat if needed)")
     r.add_argument("--expected-csv-sha256", help="refuse changed CSV bytes when running a reviewed draft")
     r.add_argument("--goal", required=True)
     r.add_argument("--output", required=True, type=Path)
@@ -77,20 +79,20 @@ def main():
             result = {n: d for n, (d, _) in CATALOG.items()}
         elif a.command == "check-csv":
             if a.header_only:
-                if a.categorical_column or any(value is not None for value in (a.target, a.seed, a.group_column)):
-                    raise ValueError("--header-only cannot be combined with --target, --seed, --group-column, or --categorical-column")
+                if a.categorical_column or a.ignore_column or any(value is not None for value in (a.target, a.seed, a.group_column)):
+                    raise ValueError("--header-only cannot be combined with --target, --seed, --group-column, --categorical-column, or --ignore-column")
                 result = {"columns": read_csv_header(a.csv)}
             else:
                 result = check_csv(a.csv, "target" if a.target is None else a.target,
                                    group_column=a.group_column, seed=17 if a.seed is None else a.seed,
-                                   categorical_columns=a.categorical_column)
+                                   categorical_columns=a.categorical_column, ignored_columns=a.ignore_column)
         elif a.command == "draft-csv":
             result = draft_csv_plan(a.csv, a.goal, a.target, a.output, budget=a.budget,
                                     seed=a.seed, group_column=a.group_column,
                                     categorical_columns=a.categorical_column, positive_class=a.positive_class,
                                     false_negative_cost=a.false_negative_cost, max_misses=a.max_misses,
                                     max_false_alarms=a.max_false_alarms,
-                                    min_balanced_accuracy=a.min_balanced_accuracy)
+                                    min_balanced_accuracy=a.min_balanced_accuracy, ignored_columns=a.ignore_column)
         elif a.command == "check-model":
             result = check_model_examples(a.csv, a.target, joblib.load(a.model),
                                           locate_conflicts=a.locate_conflicts)
@@ -123,7 +125,8 @@ def main():
                          group_column=a.group_column, positive_class=a.positive_class,
                          false_negative_cost=a.false_negative_cost, categorical_columns=a.categorical_column,
                          expected_csv_sha256=a.expected_csv_sha256,
-                         max_misses=a.max_misses, max_false_alarms=a.max_false_alarms)
+                         max_misses=a.max_misses, max_false_alarms=a.max_false_alarms,
+                         ignored_columns=a.ignore_column)
     except (OSError, ValueError, csv.Error) as exc:
         p.exit(2, f"error: {exc}\n")
     print(json.dumps(result, indent=2, ensure_ascii=False))

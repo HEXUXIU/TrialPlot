@@ -100,3 +100,14 @@ prediction and example review on the fictional files here, then removes its
 temporary output. Python socket access is blocked during the run. This is a
 smoke check for the installed path, not a model-quality benchmark or a
 guarantee that dependencies can be installed without internet access.
+
+### Leave identifiers or notes out of training
+
+If your table includes columns you don't want the model to see, such as a
+parcel ID or a note written after the answer was known, add
+`--ignore-column parcel_id --ignore-column internal_note` to the check or
+draft. Use your exact column names. The draft shows the choices and passes
+them to the reviewed run. No input file is edited; the saved model expects
+only the feature columns listed in its manifest. Ignoring a column is not
+a substitute for using a group column to keep repeated measurements of the
+same item together. It does not detect other ways an answer could leak.

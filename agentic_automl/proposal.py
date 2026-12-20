@@ -5,7 +5,7 @@ from .core import ESTIMATORS, check_csv, validate_decision_options, validate_min
 def draft_csv_plan(path, goal, target, output, *, budget=None, seed=17,
                    group_column=None, categorical_columns=(), positive_class=None,
                    false_negative_cost=None, max_misses=None, max_false_alarms=None,
-                   min_balanced_accuracy=None):
+                   min_balanced_accuracy=None, ignored_columns=()):
     validate_min_balanced_accuracy(min_balanced_accuracy)
     validate_decision_options(positive_class, false_negative_cost, max_misses, max_false_alarms)
     if not goal.strip() or len(goal) > 4096:
@@ -13,7 +13,8 @@ def draft_csv_plan(path, goal, target, output, *, budget=None, seed=17,
     if output.exists() or output.is_symlink():
         raise ValueError("choose a new output directory; existing paths are not overwritten")
     shape = check_csv(path, target, seed=seed, group_column=group_column,
-                      categorical_columns=categorical_columns, pin_snapshot=True, positive_class=positive_class)
+                      categorical_columns=categorical_columns, pin_snapshot=True, positive_class=positive_class,
+                      ignored_columns=ignored_columns)
     limits = shape["training_label_budget"]
     if budget is None:
         budget = min(limits["max"], max(100, limits["min"]))
@@ -28,6 +29,7 @@ def draft_csv_plan(path, goal, target, output, *, budget=None, seed=17,
     if group_column is not None:
         args.append(f"--group-column={group_column}")
     args.extend(f"--categorical-column={name}" for name in categorical_columns)
+    args.extend(f"--ignore-column={name}" for name in ignored_columns)
     acceptance = {}
     if min_balanced_accuracy is not None:
         args.append(f"--min-balanced-accuracy={min_balanced_accuracy}")
@@ -63,6 +65,7 @@ def draft_csv_plan(path, goal, target, output, *, budget=None, seed=17,
         "possible_training_label_budget": limits,
         "csv_snapshot_sha256": shape["csv_snapshot_sha256"],
         "run_arguments": args,
+        **({"ignored_columns": list(ignored_columns)} if ignored_columns else {}),
         **({"acceptance": acceptance} if acceptance else {}),
         **({"binary_decision": decision} if decision else {}),
         "next_step": "Review this proposal. Only start the run if it matches what you want to try.",
