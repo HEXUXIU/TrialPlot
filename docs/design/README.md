@@ -96,3 +96,19 @@ agree on its example labels, a separate unseen check, and permission to run.
 Neither the old final batch nor its scores become tuning material for the
 new trial. There is no restart, automatic run, or interruption. This is a
 fictional drawing, not a working board.
+
+## Conflicting review examples · phone
+
+![Phone design still: five of six answers match, but one pair with equal inputs has conflicting expectations.](review-conflicting-examples-mobile.svg)
+
+When the same measurements come with different expected answers, keep the
+original score visible and explain why it is not yet good evidence. The
+coordinator asks one concrete question, without calling the person’s labels
+wrong. The finished model, the review file, and the agreed plan are unchanged;
+there is no notification or deadline.
+
+The aggregate counts were checked locally on six invented parcel records
+with `check-model` (four distinct inputs, two extra copies, one conflicting
+input and five matches). The CLI returns aggregate counts and limited
+mismatch indices, not the two examples side by side. Showing that pair here
+is a proposal for a local-only review view, not a shipped feature.

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="784" viewBox="0 0 360 784" role="img" aria-labelledby="title desc">
+  <title id="title">TrialPlot | Review conflicting examples on a phone</title>
+  <desc id="desc">Design still of a fictional parcel review. Five of six answers match across four distinct inputs, but two examples with the same measurements expect different answers. The coordinator offers to look at those together or leave the review as it is.</desc>
+  <defs><pattern id="paper" width="7" height="7" patternUnits="userSpaceOnUse">
+    <circle cx="1" cy="1" r=".45" fill="#88745d" opacity=".12"/>
+  </pattern></defs>
+  <rect width="360" height="784" fill="#f6f0e5"/>
+  <rect width="360" height="784" fill="url(#paper)"/>
+  <g font-family="DejaVu Sans, sans-serif" fill="#30291f">
+    <text x="20" y="40" fill="#263e30" font-family="DejaVu Serif, serif" font-size="22">TrialPlot</text>
+    <text x="340" y="37" text-anchor="end" fill="#645447" font-size="10" letter-spacing="1.2">DESIGN STUDY</text>
+    <path d="M20 55H340" stroke="#cabcaa"/>
+    <text x="20" y="82" font-size="10" fill="#645447" letter-spacing="1.35">RESEARCH TABLE / PARCEL ROUTING</text>
+    <text x="20" y="123" font-family="DejaVu Serif, serif" font-size="29" fill="#263e30">Let’s look at the</text>
+    <text x="20" y="157" font-family="DejaVu Serif, serif" font-size="29" fill="#263e30">examples together.</text>
+
+    <rect x="20" y="181" width="320" height="143" rx="16" fill="#fffaf0" stroke="#d9cbb7"/>
+    <text x="36" y="208" font-size="11" letter-spacing="1.1" fill="#335846">YOUR LOCAL REVIEW</text>
+    <text x="36" y="247" font-family="DejaVu Serif, serif" font-size="30" fill="#263e30">5 of 6 matched</text>
+    <text x="36" y="279" font-size="13" fill="#645447">Six rows cover four distinct inputs.</text>
+    <text x="36" y="301" font-size="13" fill="#645447">That’s not a prediction of future results.</text>
+
+    <rect x="20" y="340" width="320" height="221" rx="16" fill="#e5ecdf" stroke="#c6cdb9"/>
+    <text x="36" y="367" font-size="11" letter-spacing="1.1" fill="#335846">ONE PAIR TO LOOK AT</text>
+    <text x="36" y="401" font-size="15" font-weight="bold" fill="#263e30">Same size, different answers</text>
+    <text x="36" y="429" font-size="13" fill="#645447">Both examples measure 10 × 9 cm.</text>
+    <path d="M36 445H324" stroke="#bac7b5"/>
+    <text x="36" y="472" font-size="13">Example 1</text>
+    <text x="324" y="472" text-anchor="end" font-size="13" fill="#335846">Expected: standard</text>
+    <text x="36" y="498" font-size="13">Example 3</text>
+    <text x="324" y="498" text-anchor="end" font-size="13" fill="#335846">Expected: oversize</text>
+    <text x="36" y="534" font-size="13" fill="#645447">The model can’t tell these two apart.</text>
+
+    <text x="20" y="594" font-size="11" letter-spacing="1.1" fill="#335846">FROM YOUR COORDINATOR</text>
+    <text x="20" y="620" font-size="13" fill="#645447">Could an answer be off, or is there a detail</text>
+    <text x="20" y="641" font-size="13" fill="#645447">the measurements don’t capture?</text>
+    <rect x="20" y="661" width="320" height="46" rx="10" fill="#335846"/>
+    <text x="180" y="689" text-anchor="middle" font-size="14" fill="#fffaf0">Talk through the two examples</text>
+    <text x="180" y="731" text-anchor="middle" font-size="12" fill="#645447">You can leave this here. Nothing changes.</text>
+    <path d="M20 746H340" stroke="#cabcaa"/>
+    <text x="20" y="770" font-size="10" letter-spacing="1.15" fill="#645447">STATIC MOCKUP · NO LIVE ACTIONS</text>
+  </g>
+</svg>
