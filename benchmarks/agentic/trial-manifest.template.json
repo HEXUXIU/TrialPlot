@@ -1,0 +1,21 @@
+{
+  "protocol": "trialplot-bounded-classification-v1",
+  "state": "template-not-a-frozen-run",
+  "source_commit": null,
+  "dataset_registry_digest": null,
+  "sealed_test_registry_digest": null,
+  "outer_folds_per_dataset": 3,
+  "minimum_datasets": 12,
+  "order_seed": 44001,
+  "base_model": {"checkpoint": null, "revision": null, "backend": null, "decoding": null},
+  "arm_prompt_digests": {"T": null, "B": null},
+  "fixed_baseline": {"name": null, "version": null, "preset": null},
+  "caps": {"wall_seconds": null, "cpu_cores": null, "ram_bytes": null, "gpu": null, "input_tokens": null, "output_tokens": null, "model_calls": null},
+  "primary": {"metric": "balanced_accuracy", "invalid_prediction_score": 0, "unit": "dataset", "interval": "paired_dataset_bootstrap_95"},
+  "cell_contract": {
+    "key": ["dataset_id", "dataset_version", "outer_fold", "seed", "arm"],
+    "required": ["stratum", "pair_order", "train_row_digest", "validation_row_digest", "test_manifest_digest", "status", "wall_seconds", "cpu_seconds", "max_rss_bytes", "input_tokens", "output_tokens", "model_calls", "artifact_digest", "balanced_accuracy", "log_loss", "failure_reason"],
+    "status_values": ["ok", "timeout", "crash", "invalid_artifact", "unavailable"]
+  },
+  "cells": []
+}
