@@ -65,3 +65,13 @@ starts nothing. If it looks right, its `run_arguments` carry those choices to
 the run. The report checks the limits after training; an unmet limit does
 not trigger another try. The draft includes the selected label and file
 paths, so review it before sharing.
+
+### Check a fresh installation
+
+From a checkout with TrialPlot installed, run `python scripts/smoke_installed.py`
+from the checkout root. It uses a separate temporary folder and imports the
+installed package, not the local source. It runs the draft, training, export,
+prediction and example review on the fictional files here, then removes its
+temporary output. Python socket access is blocked during the run. This is a
+smoke check for the installed path, not a model-quality benchmark or a
+guarantee that dependencies can be installed without internet access.
