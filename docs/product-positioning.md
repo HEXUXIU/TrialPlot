@@ -23,3 +23,7 @@ The classification task also has two label bills: the rows added to the training
 3. **Does the LLM planner add value over the offline matcher?** Give both the same catalog, budget and previously unseen goal paraphrases, including unsupported requests. Score valid plans, correct refusals, downstream quality, elapsed time and cost. A loopback protocol test establishes interoperability, not decision quality.
 
 For a leading-performance claim, specify what wins: held-out quality at a given total label and compute budget, or cost to reach a fixed quality target. Preregister the baselines, split protocol and comparison before seeing held-out outcomes. Run repeated seeds and report uncertainty, failures and resources; do not select datasets after the fact. The [benchmark gate](benchmark-gate.md) is the acceptance checklist.
+
+## Product direction beyond the MVP
+
+The active-learning workflow above is the first engine, not the whole product. VibeML is the experience of explaining an idea, working out what data can answer it, training a model and verifying and exporting it without needing to become an ML engineer. See the [first-session acceptance gate](vibeml-usability-gate.md) for what would count as delivering that experience.

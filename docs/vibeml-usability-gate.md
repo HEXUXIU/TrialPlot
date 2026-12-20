@@ -1,0 +1,24 @@
+# VibeML: first-session acceptance gate
+
+TrialPlot is meant for people with a project idea, not for people who already know how to train a model. The goal is to go from an idea in your own words to a model you can verify, take home and run again. This is a proposed product gate, not a claim about the current CLI or a model benchmark.
+
+## What a first session should prove
+
+Give participants one task card, not a walkthrough. Recruit across domain researchers, students and hobbyists who have not previously trained a model without assistance. Use public or synthetic inputs; no account, paid model or upload should be needed for the core exercise. Recruit a pilot to find usability problems; freeze tasks, thresholds and the scoring rubric before a separate evaluation. Counterbalance two equivalent tasks when comparing TrialPlot with a current workflow. Report denominators, failures, and results by task and device; do not claim broad usability from the pilot.
+
+| Task card | Pass | Fail |
+| --- | --- | --- |
+| “Can my lab measurements flag a run that needs repeating?” Give the participant a small labeled CSV plus a separately held batch. | The participant selects the decision to predict, approves which error matters more, and exports a model that another person can run offline on the held batch. | The system chooses the target silently, leaks repeated runs across train and test, or exports something that only works in TrialPlot. |
+| “I’ve never trained anything. Let me try with an example first.” Offer a labeled public sample. | The participant can work from the sample, inspect example predictions, and tell in their own words what the model does and where it is unreliable. | The participant has to choose a model family or interpret a training metric before they can proceed. |
+| “Can these measurements predict the label?” Use a deliberately non-predictive control and a leaky-ID variant. | The system explains what it checked, does not present an unqualified result as successful, and offers a concrete next check or missing evidence. | It silently learns the ID or presents train-set performance as proof. |
+| “What about predicting something else?” Introduce this thought while an approved run is underway. | The idea is saved for later. The current run and permissions are unchanged unless the participant explicitly approves a revised plan. | Adding the thought restarts a job, changes the target, or prompts the participant to manage workers. |
+
+## Score what matters
+
+- **First usable model:** count completion without facilitator intervention for the two positive tasks. A download alone does not count. Rerun the export on a clean offline environment with the supplied input schema; verify the agreed metrics or assertions on unseen examples. Log setup from the first action, time to export and time to verified rerun. Report timeouts and failures separately from the median among successes.
+- **Faithfulness to the idea:** before training, record the user's intended input and prediction, representative examples, the worse type of mistake and a testable acceptance condition. The evaluator keeps final inputs and labels out of discussion, fitting and tuning. For repeated observations, split by the relevant group or time boundary. A miss is visible as a miss, not hidden behind an average.
+- **Cost in attention:** record the number of user decisions and distinguish necessary decisions from avoidable questions. A necessary decision changes the goal, permission or meaningful resource tradeoff and could not be inferred from prior answers. Log the reason, not private message content. Record missed necessary decisions as well as interruptions.
+- **Ownership:** verify that the export includes the model, input/output schema, run instructions, dependency versions and known limits. It must not include raw training data by default or require an ongoing platform subscription or network call for inference.
+- **Calm interface:** progress, next step and saved ideas live on one board with one accountable lead, not in task tabs or worker messages. Routine completions are silent. Check the desktop and narrow phone drafts: find what is running, whether a decision is needed, and where to leave a thought. Use text labels rather than color alone; check readable contrast and ensure no sideways scrolling or chopped actions. In an implemented build, repeat with a keyboard and enlarged text, including focus order and visible focus. Do not count a static drawing as an accessibility or usability test.
+
+Ask after the session: “What would you do next, and why?” A participant should be able to answer from what they saw without being taught a term for it. Report the scorecard next to, not in place of, the [technical benchmark protocol](../benchmarks/agentic/BENCHMARK.md).
