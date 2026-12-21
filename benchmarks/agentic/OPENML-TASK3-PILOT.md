@@ -32,3 +32,6 @@ development evidence, not untouched confirmatory evidence. No LLM agent,
 active annotation simulation, official leaderboard comparison, or SOTA
 claim is made. The committed model hashes record local stage ordering; they
 are not expected to be portable across dependency versions.
+
+A separate [bounded FLAML development check](OPENML-TASK3-FLAML.md) used this
+same split. Its 20-trial preset did not beat the fixed Extra Trees control.
