@@ -184,3 +184,20 @@ action. Reopening the plan does not consent to a new run. Leaving it alone
 preserves the same board state and does not trigger a reminder. If a model
 or any final score already exists, show that separate state rather than
 using this copy. This is a still, not recovery or checkpoint support.
+
+## Two models, different review batches · desktop
+
+![Desktop still: one model matched 18 of 20 and another matched 24 of 25, on different fictional batches. Neither is chosen as better.](compare-models-desktop.svg)
+
+Keep both observations and the current model instead of promoting the
+higher-looking score. The next draft uses the same fresh, independently
+labeled returns for both frozen models; each sees only its agreed inputs.
+Cases missing a photo are not silently excluded: agree how to handle them
+and disclose any exclusions before scoring. Compare the two error types
+with their denominators and report whether the batch is too small to
+decide. Neither old batch becomes a tuning target. Drafting a comparison
+does not run it, alter the training plan, or replace the current model.
+
+The photo model is fictional; TrialPlot's current local path is tabular.
+This is a static interaction study, not multi-input or model
+management support.

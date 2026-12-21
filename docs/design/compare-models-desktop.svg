@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 810" width="1200" height="810" role="img" aria-labelledby="title desc">
+  <title id="title">TrialPlot | A fair comparison needs the same examples</title>
+  <desc id="desc">Fictional desktop study. A measurement model scored 18 out of 20 on one batch and a measurement plus photos model scored 24 out of 25 on a different batch. Neither is shown as better. The coordinator offers to draft a comparison on one fresh batch. No model will be retrained or replaced.</desc>
+  <defs>
+    <pattern id="paper" width="8" height="8" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="1" r=".45" fill="#8b765f" opacity=".15"/>
+    </pattern>
+    <style>
+      text {font-family:"DejaVu Sans",sans-serif;fill:#30291f}
+      .serif {font-family:"DejaVu Serif",serif;fill:#263e30}
+      .muted {fill:#645447}
+      .label {fill:#335846;font-size:12px;letter-spacing:1.5px}
+      .white {fill:#fffaf0}
+    </style>
+  </defs>
+  <path d="M0 0h1200v810H0z" fill="#f6f0e5"/>
+  <path d="M0 0h1200v810H0z" fill="url(#paper)"/>
+  <text x="64" y="55" class="serif" font-size="25">TrialPlot</text>
+  <text x="1136" y="52" text-anchor="end" class="label">DESIGN STUDY / FICTIONAL DATA</text>
+  <path d="M64 75h1072" stroke="#cabcaa"/>
+  <text x="64" y="112" class="label">RESEARCH TABLE / MODEL NOTES</text>
+  <text x="64" y="170" class="serif" font-size="42">Same question. Different examples.</text>
+  <text x="64" y="209" font-size="16" class="muted">Can a photo help us spot damaged returns that measurements miss?</text>
+
+  <rect x="64" y="250" width="522" height="234" rx="16" class="white" stroke="#d9cbb7"/>
+  <rect x="614" y="250" width="522" height="234" rx="16" class="white" stroke="#d9cbb7"/>
+  <text x="88" y="288" class="label">FIRST MODEL</text>
+  <text x="638" y="288" class="label">SECOND MODEL</text>
+  <text x="88" y="330" class="serif" font-size="24">Measurements</text>
+  <text x="638" y="330" class="serif" font-size="24">Measurements + photos</text>
+  <path d="M88 352h474m76 0h474" stroke="#e3d8c6"/>
+  <text x="88" y="395" font-size="21">18 of 20 matched</text>
+  <text x="638" y="395" font-size="21">24 of 25 matched</text>
+  <text x="88" y="434" font-size="14" class="muted">On the first review batch.</text>
+  <text x="638" y="434" font-size="14" class="muted">On a different review batch.</text>
+  <text x="88" y="460" font-size="13" class="muted">This is still the model you use.</text>
+  <text x="638" y="460" font-size="13" class="muted">Saved separately for review.</text>
+
+  <rect x="64" y="513" width="1072" height="215" rx="16" fill="#e5ecdf" stroke="#c6cdb9"/>
+  <text x="88" y="552" class="label">A NOTE FROM YOUR COORDINATOR</text>
+  <text x="88" y="594" class="serif" font-size="24">I wouldn’t pick a winner yet.</text>
+  <text x="88" y="630" font-size="15">Try both on the same fresh returns, with a photo and measurements for each.</text>
+  <text x="88" y="655" font-size="15">Then compare missed damage and unnecessary checks, not just total matches.</text>
+  <text x="88" y="694" font-size="13" class="muted">Opening a plan won’t train, score, or replace either model.</text>
+  <rect x="839" y="568" width="272" height="48" rx="10" fill="#335846"/>
+  <text x="975" y="599" text-anchor="middle" class="white" font-size="15">Draft a fair comparison</text>
+  <text x="975" y="650" text-anchor="middle" class="muted" font-size="13" text-decoration="underline">Leave both notes here</text>
+  <path d="M64 759h1072" stroke="#cabcaa"/>
+  <text x="64" y="787" class="muted" font-size="12">SAVED ON THE BOARD</text>
+  <text x="1136" y="787" text-anchor="end" class="muted" font-size="12">NO MODEL CHANGE WITHOUT YOU</text>
+</svg>
