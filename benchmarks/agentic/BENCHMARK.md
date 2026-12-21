@@ -146,3 +146,27 @@ limited to listed IDs; it does not establish dataset provenance, complete
 coverage of official source folds, exclusion of duplicates under different
 IDs, or what trainers actually accessed. Older pilots did not use this
 ledger schema; no new benchmark score is reported here.
+
+### Measure the same wall limit during development
+
+On Linux, use the standard-library probe for each **trusted local** arm
+command, with the same predeclared `--wall-s`. Use a fresh work directory
+for each arm. Save standard output as a separate JSON record per attempted
+run and standard error as the worker log:
+
+```sh
+python benchmarks/agentic/run_wall_probe.py --wall-s 75 -- \
+  python /path/to/frozen-arm.py > arm-wall.json 2> arm-worker.log
+```
+
+The timer covers process launch through exit observation or timeout
+detection; it excludes termination cleanup. Timeout records retain actual
+measured wall time, not the nominal cap. Exit codes are 0 on success, 1 for
+a nonzero worker exit, 124 on timeout, and 125 on launch error. A timeout
+kills the launched POSIX process group if the leader is still unreaped.
+Trusted workers must wait for their helpers before a normal exit. This is
+**not a sandbox**: it does not control processes outside that group or
+measure aggregate CPU, RAM,
+GPU, calls, or tokens. Nor does it check artifacts, score a model or
+establish a sealed test. Keep a separate evaluator and independent
+resource enforcement before using the protocol for confirmation.
