@@ -324,3 +324,40 @@ python benchmarks/agentic/audit_openml_balance.py balance.arff balance-splits.ar
 
 See the [aggregate results](../openml-balance-audit.json). Two runs
 produced identical output; no original rows are redistributed.
+
+## Outside the AMLB inventory: Waveform, generated numeric candidate
+
+[OpenML task 58](https://www.openml.org/t/58) uses dataset 60 version 1,
+but that OpenML version is **not UCI Waveform v1**. All 5,000 rows,
+including labels and order, match L. Breiman and C. J. Stone's
+[UCI Waveform v2](https://doi.org/10.24432/C56014) (CC BY 4.0) with
+40 features; the original generator adds 19 noise-only features after
+the first 21. The ARFF also matches
+[OpenML's declared MD5](https://www.openml.org/api/v1/json/data/60).
+
+The ten official folds have 4,500 training and 500 test records each.
+The source rows and all class roles match; every row is tested once.
+There are 5,000 distinct feature vectors under exact decimal and
+binary64 comparisons. The first 21 columns still distinguish all 5,000
+rows, so removing the prescribed noise-only columns does not create
+exact twins. Those 21-feature vectors have zero exact overlap with rows
+from the [UCI v1](https://doi.org/10.24432/C5CS3C) file bundled in the
+same archive. The versions nevertheless share a generator family and
+must not count as two independent tasks.
+
+Retain v2 as **one unscored, in-generator candidate**, not a real-world
+transfer test or a locked suite entry. The public generation process
+and data may be known to a checkpoint. If studying an input ablation,
+freeze the paired 21/40-feature rules and keep both within the same
+dataset family; do not choose a representation after looking at final
+results. No model was fit or scored in this audit.
+
+```sh
+curl -fL https://www.openml.org/data/v1/download/60/waveform-5000.arff -o waveform.arff
+curl -fL https://www.openml.org/api_splits/get/58/Task_58_splits.arff -o waveform-splits.arff
+curl -fL 'https://archive.ics.uci.edu/static/public/107/waveform+database+generator+version+1.zip' -o waveform-uci.zip
+python benchmarks/agentic/audit_openml_waveform.py waveform.arff waveform-splits.arff waveform-uci.zip
+```
+
+The audit requires `gzip` with Unix-compress support to read the pinned
+archive members. Two runs produced identical [aggregate results](../openml-waveform-audit.json).

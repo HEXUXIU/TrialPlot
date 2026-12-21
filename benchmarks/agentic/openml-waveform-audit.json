@@ -1,0 +1,75 @@
+{
+  "task_id": 58,
+  "dataset_id": 60,
+  "version": 1,
+  "source": "UCI Waveform v2 (40 features)",
+  "rows": 5000,
+  "source_v2_matches_in_order": true,
+  "distinct_v2_feature_rows_decimal": 5000,
+  "distinct_v2_feature_rows_binary64": 5000,
+  "distinct_v2_first_21_vectors": 5000,
+  "distinct_v1_vectors": 5000,
+  "v2_first_21_vectors_also_in_v1": 0,
+  "class_counts": {
+    "0": 1692,
+    "1": 1653,
+    "2": 1655
+  },
+  "folds": [
+    {
+      "fold": 0,
+      "train": 4500,
+      "test": 500
+    },
+    {
+      "fold": 1,
+      "train": 4500,
+      "test": 500
+    },
+    {
+      "fold": 2,
+      "train": 4500,
+      "test": 500
+    },
+    {
+      "fold": 3,
+      "train": 4500,
+      "test": 500
+    },
+    {
+      "fold": 4,
+      "train": 4500,
+      "test": 500
+    },
+    {
+      "fold": 5,
+      "train": 4500,
+      "test": 500
+    },
+    {
+      "fold": 6,
+      "train": 4500,
+      "test": 500
+    },
+    {
+      "fold": 7,
+      "train": 4500,
+      "test": 500
+    },
+    {
+      "fold": 8,
+      "train": 4500,
+      "test": 500
+    },
+    {
+      "fold": 9,
+      "train": 4500,
+      "test": 500
+    }
+  ],
+  "payload_sha256": {
+    "data": "ea857b7e905331181e43f56af95b3d512d08d0b03a65d2af48cb4dbdda2334a3",
+    "splits": "02b463dedd0628b5296e308aaa2b39cf20294856e522fd0a16e6ca8773e7e749",
+    "uci_zip": "c4a923f66c4e060c9da63a5394b4d65fa2383b078bd3b435437037550b3080d4"
+  }
+}
