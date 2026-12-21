@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="690" viewBox="0 0 1080 690" role="img" aria-labelledby="title desc" xml:lang="zh-Hans">
+  <title id="title">试田｜你想按规定分，还是预测塞不塞得下？</title>
+  <desc id="desc">虚构桌面设计稿。在导入数据前，讨论员把两种可能的包裹目标并排摆出，并说明各自需要的例子。两项不预选，负责人等用户确认才开始。</desc>
+  <defs>
+    <pattern id="paper" width="9" height="9" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r=".36" fill="#8b765f" opacity=".17"/>
+    </pattern>
+    <style>
+      text{font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;fill:#30291f}
+      .serif{font-family:"Noto Serif CJK SC","Songti SC",serif;fill:#263e30}
+      .muted{fill:#645447}.pine{fill:#335846}
+    </style>
+  </defs>
+  <path d="M0 0h1080v690H0z" fill="#f6f0e5"/>
+  <path d="M0 0h1080v690H0z" fill="url(#paper)"/>
+  <text x="64" y="64" class="serif" font-size="26">试田</text>
+  <text x="1016" y="62" text-anchor="end" class="muted" font-size="14">桌面设计稿</text>
+  <path d="M64 84h952M64 635h952" stroke="#cabcaa"/>
+  <text x="64" y="124" class="muted" font-size="14">研究桌  /  包裹分流</text>
+  <text x="63" y="181" class="serif" font-size="38">按规定分，还是猜它塞不塞得下？</text>
+  <text x="64" y="219" font-size="16">你提到最长边超过 60 厘米会走大件通道，也提到有些箱子按规定能走，现场却放不下。</text>
+
+  <rect x="64" y="259" width="462" height="281" rx="16" fill="#fffaf0" stroke="#d9cbb7"/>
+  <rect x="554" y="259" width="462" height="281" rx="16" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text x="90" y="307" class="pine" font-size="13">按现行规定</text>
+  <text x="580" y="307" class="pine" font-size="13">预测现场情况</text>
+  <text x="89" y="353" class="serif" font-size="25">这个箱子该走哪条通道？</text>
+  <text x="579" y="353" class="serif" font-size="25">这个箱子会不会卡住？</text>
+  <text x="90" y="400" font-size="15">先用你给的 60 厘米规则算。</text>
+  <text x="580" y="400" font-size="15">先看真的卡住和顺利通过的例子。</text>
+  <text x="90" y="430" class="muted" font-size="14">59、60、61 厘米各对照一次你的规定。</text>
+  <text x="580" y="430" class="muted" font-size="14">同样长的箱子，宽度和摆法也可能有影响。</text>
+  <rect x="90" y="461" width="148" height="48" rx="9" fill="#e5ecdf"/>
+  <rect x="580" y="461" width="148" height="48" rx="9" fill="#e5ecdf"/>
+  <text x="164" y="491" text-anchor="middle" class="pine" font-size="15">聊聊怎么分流</text>
+  <text x="654" y="491" text-anchor="middle" class="pine" font-size="15">聊聊怎么预测</text>
+
+  <text x="64" y="585" class="pine" font-size="15">两个都想试，或者用自己的话说</text>
+  <text x="1016" y="585" text-anchor="end" class="muted" font-size="14">现在只是讨论，还不用交文件。</text>
+  <text x="64" y="661" class="muted" font-size="13">负责人先把目标记下来，等你确认后才安排试验。</text>
+</svg>
