@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="800" viewBox="0 0 360 800" role="img" aria-labelledby="title desc" xml:lang="zh-Hans">
+  <title id="title">试田｜两版模型，在同一批上试</title>
+  <desc id="desc">虚构静态稿。同一批新包裹中，12 件破损，28 件完好。第二版少漏 3 件，却多送 4 件完好包裹去复检。打开分歧记录不替换模型。</desc>
+  <defs>
+    <pattern id="paper" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".34" fill="#8b765f" opacity=".17"/></pattern>
+    <style>
+      text{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;fill:#30291f}
+      .serif{font-family:"Noto Serif CJK SC","Songti SC",serif;fill:#263e30}
+      .muted{fill:#645447}
+      .mark{fill:#335846}
+      .inverse{fill:#fffaf0}
+    </style>
+  </defs>
+  <path d="M0 0h360v800H0z" fill="#f6f0e5"/>
+  <path d="M0 0h360v800H0z" fill="url(#paper)"/>
+  <text x="22" y="43" class="serif" font-size="23">试田</text>
+  <text x="338" y="42" text-anchor="end" class="muted" font-size="12">设计稿</text>
+  <path d="M22 59h316" stroke="#cabcaa"/>
+  <text x="22" y="88" class="muted" font-size="12">研究桌  /  包裹破损</text>
+  <text x="21" y="140" class="serif" font-size="28">两版模型，同一批试</text>
+  <text x="22" y="177" font-size="14">40 件新包裹，两版各判一次。</text>
+  <text x="22" y="201" class="muted" font-size="13">这批只用来检查，没用来训练。</text>
+
+  <rect x="22" y="232" width="316" height="270" rx="15" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text x="42" y="265" class="mark" font-size="12">这批里发生的事</text>
+  <text x="249" y="265" text-anchor="middle" class="muted" font-size="12">第一版</text>
+  <text x="304" y="265" text-anchor="middle" class="muted" font-size="12">第二版</text>
+  <path d="M42 281h276M42 354h276M42 428h276" stroke="#dfd2bd"/>
+  <text x="42" y="309" font-size="15">破损但没被发现</text>
+  <text x="42" y="334" class="muted" font-size="12">12 件破损包裹里</text>
+  <text x="249" y="328" text-anchor="middle" class="serif" font-size="29">4</text>
+  <text x="304" y="328" text-anchor="middle" class="serif" font-size="29">1</text>
+  <text x="42" y="382" font-size="15">完好却要再查</text>
+  <text x="42" y="407" class="muted" font-size="12">28 件完好包裹里</text>
+  <text x="249" y="401" text-anchor="middle" class="serif" font-size="29">2</text>
+  <text x="304" y="401" text-anchor="middle" class="serif" font-size="29">6</text>
+  <text x="42" y="460" font-size="13">第二版少漏 3 件，却多查 4 件。</text>
+  <text x="42" y="482" class="muted" font-size="12">这批结果不足以决定换哪一版。</text>
+
+  <rect x="22" y="524" width="316" height="205" rx="15" fill="#e5ecdf" stroke="#c6cdb9"/>
+  <text x="42" y="555" class="mark" font-size="12">负责人留的话</text>
+  <text x="42" y="587" class="serif" font-size="19">先看两版判得不一样的件。</text>
+  <text x="42" y="615" class="muted" font-size="12">有 7 件判得不同，另有 3 件两版都错。</text>
+  <text x="42" y="637" class="muted" font-size="12">都留在记录里。查看不会更换模型。</text>
+  <rect x="42" y="664" width="132" height="44" rx="9" fill="#335846"/>
+  <text x="108" y="692" text-anchor="middle" class="inverse" font-size="14">看这 7 件</text>
+  <path d="M22 755h316" stroke="#cabcaa"/>
+  <text x="22" y="777" class="muted" font-size="12">两版都留在研究桌上。</text>
+</svg>
