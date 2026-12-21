@@ -26,17 +26,13 @@ from threadpoolctl import threadpool_limits
 
 from .bundle_check import installed_environment, model_sha256
 from .categorical import MAX_MIXED_ROWS, categorical_positions, category_first, csv_transformer, typed_row
+from .csv_header import _validated_columns, read_csv_header
+from .options import CATALOG_DESCRIPTIONS, ESTIMATORS, STRATEGIES
 from .decision import decision_counts, fit_decision, positive_scores, predict_bundle
 from .sources import acquire_seeds, SEEDS_CITATION
 
-CATALOG = {
-    "uci_seeds": ("Wheat seed varieties from seven kernel measurements (UCI Seeds; opt-in network)", None),
-    "digits": ("Handwritten digits, 8×8 grayscale images", load_digits),
-    "wine": ("Wine cultivar from laboratory measurements", load_wine),
-    "breast_cancer": ("Wisconsin breast cancer classification research dataset", load_breast_cancer),
-}
-STRATEGIES = ("entropy", "critic", "random")
-ESTIMATORS = ("logistic", "extra_trees", "rbf_svm", "hist_gradient")
+_LOADERS = {"uci_seeds": None, "digits": load_digits, "wine": load_wine, "breast_cancer": load_breast_cancer}
+CATALOG = {name: (description, _LOADERS[name]) for name, description in CATALOG_DESCRIPTIONS.items()}
 MAX_CELLS = 5_000_000
 MAX_ROWS = 50_000
 MAX_CSV_BYTES = 25_000_000
@@ -57,40 +53,6 @@ def from_goal(goal: str) -> dict:
     if len(found) != 1:
         raise ValueError("goal does not uniquely identify a catalog dataset; supply --dataset or --csv")
     return {"dataset": found[0], "strategy": "critic"}
-
-
-def _validated_columns(cols):
-    if not cols or any(not col.strip() for col in cols) or len(set(cols)) != len(cols):
-        raise ValueError("CSV requires nonempty unique column names")
-    return cols
-
-
-def _header_lines(stream):
-    # An unbuffered, bounded read avoids reading the first data record, even with CR-only CSV.
-    line = bytearray()
-    encoding = "utf-8-sig"
-    for _ in range(64 * 1024):
-        byte = stream.read(1)
-        if not byte:
-            if line:
-                yield line.decode(encoding)
-            return
-        line += byte
-        if byte in (b"\n", b"\r"):
-            yield line.decode(encoding)
-            line.clear()
-            encoding = "utf-8"
-    raise ValueError("CSV header exceeds the 64 KiB limit")
-
-
-def read_csv_header(path: Path):
-    if not path.is_file():
-        raise ValueError("CSV must be a local file")
-    with path.open("rb", buffering=0) as stream:
-        try:
-            return _validated_columns(next(csv.reader(_header_lines(stream), strict=True), None))
-        except (csv.Error, UnicodeDecodeError) as exc:
-            raise ValueError("CSV header must be valid quoted UTF-8 CSV") from exc
 
 
 def read_csv(path: Path, target: str, *, training: bool = True):

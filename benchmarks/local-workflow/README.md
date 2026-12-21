@@ -40,3 +40,38 @@ behind a lightweight CLI entry path. To count as a win, preserve exported
 names, argument validation, the byte read limit, the no-body-read behavior
 and the other commands. Compare the same fresh-process baseline rather
 than only timing an in-process function.
+
+## Header preview without loading training libraries
+
+The same header parser now runs on a standard-library-only path.
+Argument parsing, the catalog descriptions and CSV header checks are
+unchanged. The full check and the commands that use models still load the
+dependencies they need. No data cache, larger machine or validation
+shortcut was used.
+
+In a [paired run](preflight-paired.json), each command was launched ten
+times from each checkout on the same machine. Each adjacent pair used the
+same input; baseline-first and change-first positions were balanced.
+
+| Command | Baseline median (ms) | New median (ms) |
+| --- | ---: | ---: |
+| No-op Python | 12.3 | 11.7 |
+| Header, small file | 1,450.8 | 37.1 |
+| Header, wide file | 1,541.1 | 36.2 |
+| Full check, small file | 1,472.1 | 1,475.7 |
+| Full check, wide file | 1,819.8 | 1,799.2 |
+
+The header-only median wall time fell about 39–43× (ratio of medians);
+the full-check differences do not establish a speed change. All five
+output digests matched the original baseline. The new regression test
+blocks every attempted import of the ML stack and verifies a valid quoted
+header with invalid bytes in the body. Help and catalog text also matched
+byte for byte, and all 62 product tests passed.
+
+From the changed checkout, compare against a separate unchanged checkout
+of commit `7f34bb2e02c10415be050b6a4b91c9306cbf14b3`:
+
+```sh
+PYTHONNOUSERSITE=1 python benchmarks/local-workflow/profile_preflight.py \
+  --compare /path/to/unchanged/checkout
+```

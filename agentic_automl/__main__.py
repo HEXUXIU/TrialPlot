@@ -5,12 +5,8 @@ import csv
 import json
 from pathlib import Path
 
-import joblib
-
-from .bundle_check import check_bundle
-from .decision import predict_bundle
-from .proposal import draft_csv_plan
-from .core import CATALOG, ESTIMATORS, STRATEGIES, check_csv, check_model_examples, compare_model_examples, from_goal, read_csv_header, read_prediction_csv, run
+from .csv_header import read_csv_header
+from .options import CATALOG_DESCRIPTIONS, ESTIMATORS, STRATEGIES
 
 
 def main():
@@ -35,7 +31,7 @@ def main():
     draft.add_argument("--group-column", help="keep matching CSV group IDs together")
     r = sub.add_parser("run", help="run a bounded experiment")
     source = r.add_mutually_exclusive_group()
-    source.add_argument("--dataset", choices=CATALOG)
+    source.add_argument("--dataset", choices=CATALOG_DESCRIPTIONS)
     source.add_argument("--csv", type=Path)
     r.add_argument("--target", default="target")
     r.add_argument("--group-column", help="keep matching CSV group IDs together; requires --csv")
@@ -91,17 +87,21 @@ def main():
     a = p.parse_args()
     try:
         if a.command == "catalog":
-            result = {n: d for n, (d, _) in CATALOG.items()}
+            result = CATALOG_DESCRIPTIONS
         elif a.command == "check-csv":
             if a.header_only:
                 if a.categorical_column or a.ignore_column or any(value is not None for value in (a.target, a.seed, a.group_column)):
                     raise ValueError("--header-only cannot be combined with --target, --seed, --group-column, --categorical-column, or --ignore-column")
                 result = {"columns": read_csv_header(a.csv)}
             else:
+                from .core import check_csv
+
                 result = check_csv(a.csv, "target" if a.target is None else a.target,
                                    group_column=a.group_column, seed=17 if a.seed is None else a.seed,
                                    categorical_columns=a.categorical_column, ignored_columns=a.ignore_column)
         elif a.command == "draft-csv":
+            from .proposal import draft_csv_plan
+
             result = draft_csv_plan(a.csv, a.goal, a.target, a.output, budget=a.budget,
                                     seed=a.seed, group_column=a.group_column,
                                     categorical_columns=a.categorical_column, positive_class=a.positive_class,
@@ -111,17 +111,31 @@ def main():
                                     validation_max_false_alarms=a.validation_max_false_alarms,
                                     min_balanced_accuracy=a.min_balanced_accuracy, ignored_columns=a.ignore_column)
         elif a.command == "check-model":
+            import joblib
+            from .core import check_model_examples
+
             result = check_model_examples(a.csv, a.target, joblib.load(a.model),
                                           locate_conflicts=a.locate_conflicts)
         elif a.command == "check-bundle":
+            from .bundle_check import check_bundle
+
             result = check_bundle(a.bundle, csv_path=a.csv)
         elif a.command == "compare-models":
+            import joblib
+            from .core import compare_model_examples
+
             result = compare_model_examples(a.csv, a.target, joblib.load(a.first), joblib.load(a.second))
         elif a.command == "predict":
+            import joblib
+            from .core import read_prediction_csv
+            from .decision import predict_bundle
+
             b = joblib.load(a.model)
             X = read_prediction_csv(a.csv, b)
             result = {"predictions": predict_bundle(b, X).tolist()}
         else:
+            from .core import from_goal, run
+
             if not a.goal.strip() or len(a.goal) > 4096:
                 raise ValueError("goal must be 1–4096 characters")
             if a.plan:
@@ -130,7 +144,7 @@ def main():
                 plan = json.loads(a.plan.read_text(encoding="utf-8"))
                 if not isinstance(plan, dict) or set(plan) != {"dataset", "strategy"}:
                     raise ValueError("plan must contain exactly dataset and strategy")
-                if not isinstance(plan["dataset"], str) or plan["dataset"] not in CATALOG or plan["strategy"] not in STRATEGIES:
+                if not isinstance(plan["dataset"], str) or plan["dataset"] not in CATALOG_DESCRIPTIONS or plan["strategy"] not in STRATEGIES:
                     raise ValueError("invalid catalog dataset or strategy in plan")
             elif not (a.dataset or a.csv):
                 plan = from_goal(a.goal)
