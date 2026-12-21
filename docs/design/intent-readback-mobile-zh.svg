@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="690" viewBox="0 0 360 690" role="img" aria-labelledby="title desc" xml:lang="zh-Hans">
+  <title id="title">试田｜留在桌上的想法</title>
+  <desc id="desc">手机静态设计稿。研究桌同时显示原话和负责人拟写的目标：打包时发现外箱开裂，尺寸不作为复核依据。无需回复，可改目标；确认训练是另一步。</desc>
+  <defs>
+    <pattern id="paper" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="1" cy="2" r=".35" fill="#8b765f" opacity=".16"/></pattern>
+    <style>
+      text {font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;fill:#30291f}
+      .serif {font-family:"Noto Serif CJK SC","Songti SC",serif;fill:#263e30}
+      .note {font-size:12px;fill:#645447}
+      .muted {fill:#645447}
+      .pine {fill:#335846}
+    </style>
+  </defs>
+  <path d="M0 0h360v690H0z" fill="#f6f0e5"/>
+  <path d="M0 0h360v690H0z" fill="url(#paper)"/>
+  <text x="22" y="43" class="serif" font-size="23">试田</text>
+  <text x="338" y="41" class="note" text-anchor="end">设计稿</text>
+  <path d="M22 59h316" stroke="#cabcaa"/>
+  <text x="22" y="88" class="note">研究桌  /  包裹复核</text>
+  <text x="21" y="140" class="serif" font-size="29">留在桌上的想法</text>
+  <text x="22" y="172" class="muted" font-size="14">还在草稿里，不用现在回复。</text>
+  <rect x="22" y="203" width="316" height="91" rx="14" fill="#fffaf0" stroke="#d9cbb7"/>
+  <path d="M40 246v25" stroke="#a69379" stroke-width="2" stroke-linecap="round"/>
+  <text x="40" y="233" class="note">你的原话</text>
+  <text x="50" y="265" font-size="14">不管尺寸超标，只看箱子裂没裂。</text>
+
+  <rect x="22" y="314" width="316" height="213" rx="14" fill="#e5ecdf" stroke="#c6cdb9"/>
+  <text x="40" y="346" class="pine" font-size="13">负责人写在草稿里的目标</text>
+  <text x="40" y="391" class="serif" font-size="21">打包时找出外箱开裂</text>
+  <path d="M40 410h280" stroke="#b4c1af"/>
+  <text x="40" y="439" class="note">看什么</text>
+  <text x="320" y="439" font-size="14" text-anchor="end">打包时能看到的裂口</text>
+  <path d="M40 454h280" stroke="#c6cfbf"/>
+  <text x="40" y="481" class="note">不以什么为准</text>
+  <text x="320" y="481" font-size="14" text-anchor="end">箱子有没有超尺寸</text>
+  <text x="40" y="509" class="note">先对齐想法，之后再商量怎么验证。</text>
+
+  <rect x="22" y="552" width="152" height="46" rx="12" fill="#fffaf0" stroke="#cabcaa"/>
+  <text x="98" y="581" text-anchor="middle" class="pine" font-size="14">改一下说法</text>
+  <text x="22" y="635" class="note">草稿不会下载数据，也不会开始训练。</text>
+  <text x="22" y="658" class="note">开始前会另请你确认方案。</text>
+</svg>

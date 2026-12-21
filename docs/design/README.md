@@ -298,3 +298,17 @@ drawing is a static concept, not a labeling interface or a user test.
 
 这是[无文件评测案例 D](../../benchmarks/agentic/NO-FILE-DEVELOPMENT.md) 的静态画面；
 两份记录都是虚构的。没有接入真实目录、表单或训练界面。
+
+## 原话和草稿放在一起 · 中文手机稿
+
+![中文手机静态稿：同一张研究桌保留用户原话和负责人理解，明确外箱裂口是目标、尺寸不是依据](intent-readback-mobile-zh.svg)
+
+对于已经表达清楚的想法，优先把原话和理解放在同一张看板，不再弹出问答。
+「看什么」「不以什么为准」要一起写；只有关键词的摘要容易丢掉否定。
+用户可以改说法，也可以先走开。不回复不等于同意。改草稿不等于授权，
+只有在另行审阅输入、验证办法和影响后才可以启动。若目标确实不明，
+在看板留一个具体问题，而不是擅自安排行动。
+
+这是对[否定句反例](../../benchmarks/agentic/NO-FILE-DEVELOPMENT.md#challenge-the-unchanged-matcher)
+的设计回应，不是阅读能力修复。画面展示的是应有的正确理解，并不是系统
+当前能稳定识别否定的证据。静态稿无操作，也未做用户测试。
