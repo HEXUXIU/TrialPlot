@@ -56,14 +56,22 @@ class CheckModelTest(unittest.TestCase):
             self.assertNotIn("oversize", on.stdout)
             for content, error in [
                 ("length_cm,width_cm,expected\n10,9,private-unknown\n", "not a saved model class"),
-                ("width_cm,length_cm,expected\n9,10,oversize\n", "match training schema"),
+                ("width_cm,length_cm,expected\n9,10,oversize\n", "present but in a different order"),
+                ('length_cm,private-header,expected\n1,"private-record', "missing required columns: 1; unexpected columns: 1"),
             ]:
                 review.write_text(content)
                 p = cli(*args, "--trust-local-model")
                 self.assertEqual(p.returncode, 2)
                 self.assertIn(error, p.stderr)
-                self.assertNotIn("private-unknown", p.stderr)
+                self.assertNotIn("private-", p.stderr)
                 self.assertEqual(p.stdout, "")
+            review.write_text("length_cm,width_cm,private-extra\n10,9,42\n")
+            failed = cli("predict", "--model", model, "--csv", review, "--trust-local-model")
+            self.assertEqual(failed.returncode, 2, failed.stderr)
+            self.assertIn("missing required columns: 0; unexpected columns: 1", failed.stderr)
+            self.assertIn("input_columns", failed.stderr)
+            self.assertNotIn("private-extra", failed.stderr)
+            self.assertEqual(failed.stdout, "")
             self.assertEqual(before, snapshot())
 
     def test_category_columns_and_integer_labels_follow_saved_rule(self):

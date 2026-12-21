@@ -154,7 +154,14 @@ def _read_csv(path: Path, target: str, *, training: bool = True,
         feature_indices = [i for i, col in enumerate(cols) if i not in (ix, group_ix) and col not in ignored]
         features = [cols[i] for i in feature_indices]
         if expected_columns is not None and features != expected_columns:
-            raise ValueError("prediction columns and order must match training schema")
+            actual, expected = set(features), set(expected_columns)
+            missing, extra = len(expected - actual), len(actual - expected)
+            if missing or extra:
+                detail = f"missing required columns: {missing}; unexpected columns: {extra}"
+            else:
+                detail = "all required columns are present but in a different order"
+            raise ValueError(f"prediction columns and order must match training schema: {detail}. "
+                             "Use input_columns in the saved model-manifest.json.")
         if not features or len(features) > 2048:
             raise ValueError("CSV requires 1–2048 numeric feature columns")
         categorical = categorical_positions(features, categorical_columns)

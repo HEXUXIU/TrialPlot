@@ -29,7 +29,11 @@ To try your own data, start with a copy of these CSVs and replace the invented m
 Add a column with what you think the model should answer. The examples below are
 invented and separate from the tutorial's training CSV. Keep the feature column
 names in the same order. Use your own new examples to avoid simply checking
-whether the model remembers what it saw.
+whether the model remembers what it saw. If a header is rejected, compare
+the feature names and order with `input_columns` in your model's
+`model-manifest.json`. Keep the answer column for `check-model` and name it
+with `--target`; leave it out for `predict`. TrialPlot does not drop or
+reorder other columns automatically.
 
 ```sh
 python -m agentic_automl check-model --model runs/parcel-demo/model.joblib --csv examples/parcel-routing/review.csv --target expected_route --trust-local-model
