@@ -35,3 +35,26 @@ python benchmarks/agentic/audit_openml_steel.py steel.arff splits.arff uci.zip
 The mirror matches the declared OpenML MD5. Two executions reproduced the
 [aggregate audit](openml-steel-audit.json) byte-for-byte. No source rows
 are redistributed.
+
+## Measurements-only training projection (unscored)
+
+The development helper verifies the mirror and split bytes, audits fold
+membership, then projects **only official fold 0 training rows** to CSV.
+It keeps the 27 measurements and one target, drops the six outcome
+columns, and never exports official test rows. Run it as an evaluator-side
+preparation step: it reads the full public mirror into memory and is not
+a sequestered trainer or evidence of access isolation.
+
+```sh
+python benchmarks/agentic/steel_train_projection.py steel.arff splits.arff train-only.csv
+python -m agentic_automl check-csv --csv train-only.csv
+```
+
+Two independent exports were byte-identical (SHA-256
+`095325a4b10d5a4dcf102ff01ea09809af19c832be13e232dd9dd0e5c989c44a`).
+The local read-only check parsed 1,746 rows, 27 measurements, and both
+classes (1,141 common / 605 other). It found zero duplicate inputs.
+The CLI's proposed 1,047/349/350 row counts are subdivisions **inside the
+official training partition**, not estimates of official test performance.
+No model was fit or scored; this verifies an input path, not independence
+between plates or benchmark eligibility.
