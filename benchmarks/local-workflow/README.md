@@ -219,3 +219,33 @@ With a fixed 40-label budget and seed 17, all three local catalog runs
 manifests and split files versus the unchanged checkout. Reports matched
 after removing measured durations. This comparison used the installed
 scikit-learn 1.8.0, not a cross-version trial.
+
+## Parcel handoff: matching column names cannot check units
+
+```sh
+python benchmarks/local-workflow/parcel_unit_handoff.py
+```
+
+Train one fixed local logistic model with the existing fictional parcel
+fixture (16 acquired labels, seed 17). Use the same 12 comparison examples
+in all three versions; none has a measurement vector in the training CSV.
+Keep the expected routing labels separate from the files sent to prediction.
+Only the two numeric columns change. The simulated millimeter export
+multiplies both by ten but mistakenly keeps the existing headers. In the
+third version, the demo explicitly converts the known millimeter values
+back to centimeters before passing them to the unchanged model.
+
+| Prediction file | Input check | Standard / oversize calls | Correct |
+| --- | --- | ---: | ---: |
+| Original centimeters | Passed | 7 / 5 | 7 / 12 |
+| Millimeters with the same header | Passed | 0 / 12 | 6 / 12 |
+| Explicitly converted back | Passed | 7 / 5 | 7 / 12 |
+
+The aggregate accuracy barely moved, but **seven individual answers
+changed**. The input check confirms schema and value types, not measurement
+units. The conversion recovered every original prediction but did not
+make the model more accurate. Neither real parcel accuracy nor an automatic
+unit check is established. Compare the
+[static handoff design](../../docs/design/same-columns-different-units-mobile-zh.svg).
+[Aggregate output](parcel-unit-handoff.json) matched byte for byte in two
+single-thread runs with scikit-learn 1.8.0.

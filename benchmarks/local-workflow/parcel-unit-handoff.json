@@ -1,0 +1,33 @@
+{
+  "changed_after_mm_export": 7,
+  "counts": {
+    "centimeters": {
+      "correct": 7,
+      "input_check": "matches_recorded_input_schema",
+      "predicted_counts": {
+        "oversize": 5,
+        "standard": 7
+      },
+      "rows": 12
+    },
+    "explicitly_converted_back": {
+      "correct": 7,
+      "input_check": "matches_recorded_input_schema",
+      "predicted_counts": {
+        "oversize": 5,
+        "standard": 7
+      },
+      "rows": 12
+    },
+    "mislabeled_mm": {
+      "correct": 6,
+      "input_check": "matches_recorded_input_schema",
+      "predicted_counts": {
+        "oversize": 12
+      },
+      "rows": 12
+    }
+  },
+  "model_sha256": "5d7cde067bb36b781b6f9b1cee6f28dcbd6c88025071b5f0fd377214bdd9bd91",
+  "scope": "fictional parcel fixture; no automatic conversion"
+}
