@@ -388,3 +388,8 @@ missing markers match the OpenML mirror. Dropping incomplete records
 would remove more than 99% of the source training set and change the
 class mix. Keep out of confirmation until missing-value handling and
 data terms are resolved.
+
+[MiniBooNE candidate audit](../OPENML-MINIBOONE-AUDIT.md): exact
+predictor twins cross all ten supplied folds, with one conflicting-label
+group. Each training fold also exceeds the product's local CSV row
+cap. Do not admit the task unchanged; no model was fit.
