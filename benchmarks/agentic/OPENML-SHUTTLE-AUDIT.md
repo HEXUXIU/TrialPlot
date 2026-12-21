@@ -40,3 +40,32 @@ python benchmarks/agentic/audit_openml_shuttle.py shuttle.arff shuttle-splits.ar
 The [aggregate audit](openml-shuttle-audit.json) keeps payload hashes
 and counts without redistributing original records. Two runs matched
 byte-for-byte; 96 benchmark-tool tests passed.
+
+## Can a different split keep time values separate?
+
+Sort the **observed numeric values**, not the randomized source row
+order. Exhaustively test the 75 boundaries between the 76 distinct
+values. At each boundary count classes that have at least one record
+before and after it. This checks support, not chronological provenance
+or predictive performance.
+
+**Zero of 75** cuts preserve all seven classes on both sides, and
+only two cuts preserve six. More generally, the seventh class has
+13 records at **one** time value. Any split keeping equal values
+together puts that whole class on one side, even if the split is
+not a contiguous cut. This makes an all-seven-classes, disjoint-time
+supervised test impossible on this dataset under that grouping rule.
+Do not silently collect the score on fewer classes or split ties.
+
+A separate rare/unseen-class task could use a different question;
+an all-class new-time test needs additional examples. Equal values
+are not documented independent run identifiers, so even a usable
+numeric cut would not prove run independence.
+
+```sh
+python benchmarks/agentic/shuttle_time_feasibility.py shuttle.arff
+```
+
+The [support ledger](shuttle-time-feasibility.json) matched byte-for-byte
+on repeat. A test compared the prefix counts with exhaustive recounts
+on 100 re-ordered synthetic tables. No model was fit.
