@@ -161,3 +161,7 @@ python benchmarks/agentic/audit_uci_raisin.py raisin.csv raisin.zip
 Related UCI provenance check: [Optdigits](../OPT-DIGITS-HOLDOUT.md) has an
 official writer-independent split, but its test file is exactly the
 TrialPlot development Digits data. Do not count it as fresh confirmation.
+
+[UCI PenDigits](../PENDIGITS-HOLDOUT.md) is reserved as a separate
+writer-independent challenge. It remains unscored and is not part of the
+primary multi-fold suite.
