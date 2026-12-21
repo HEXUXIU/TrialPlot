@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="740" viewBox="0 0 360 740" role="img" aria-labelledby="title desc" xml:lang="zh-Hans">
+  <title id="title">试田｜从一张检查单开始</title>
+  <desc id="desc">手机静态设计稿。包裹破损是虚构案例。签收后的索赔不能替代打包时的观察；负责人建议先记包装有无破损。草稿不采集数据，也不开始训练。</desc>
+  <defs>
+    <pattern id="paper" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="1" cy="2" r=".35" fill="#8b765f" opacity=".16"/></pattern>
+    <style>
+      text {font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;fill:#30291f}
+      .serif {font-family:"Noto Serif CJK SC","Songti SC",serif;fill:#263e30}
+      .note {font-size:12px;fill:#645447}
+      .copy {font-size:14px}
+      .pine {fill:#335846}
+      .light {fill:#fffaf0}
+    </style>
+  </defs>
+  <path d="M0 0h360v740H0z" fill="#f6f0e5"/>
+  <path d="M0 0h360v740H0z" fill="url(#paper)"/>
+  <text x="22" y="43" class="serif" font-size="23">试田</text>
+  <text x="338" y="41" class="note" text-anchor="end">设计稿</text>
+  <path d="M22 59h316" stroke="#cabcaa"/>
+  <text x="22" y="88" class="note">研究桌  /  包裹复核</text>
+  <circle cx="32" cy="122" r="10" fill="#e5ecdf"/>
+  <path d="M29 122h6" stroke="#335846" stroke-linecap="round"/>
+  <text x="51" y="127" class="note">负责人的一条建议</text>
+  <text x="21" y="172" class="serif" font-size="28">从一张检查单开始</text>
+  <text x="22" y="208" class="copy">你的想法是：打包时找出外包装破损。</text>
+  <text x="22" y="233" class="copy">两份现成记录，都不能回答这个问题。</text>
+
+  <rect x="22" y="259" width="316" height="112" rx="14" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text x="40" y="294" font-size="15">尺寸记录</text>
+  <text x="319" y="294" class="note" text-anchor="end">只记大小</text>
+  <path d="M40 313h280" stroke="#e6dac9"/>
+  <text x="40" y="343" font-size="15">破损索赔</text>
+  <text x="319" y="343" class="note" text-anchor="end">签收后才有</text>
+
+  <rect x="22" y="391" width="316" height="159" rx="14" fill="#e5ecdf" stroke="#c6cdb9"/>
+  <text x="40" y="422" class="pine" font-size="13">建议记录 · 打包检查</text>
+  <path d="M40 437h280" stroke="#a7b7a6" stroke-dasharray="3 4"/>
+  <text x="40" y="466" font-size="16">打包时，外包装有破损吗？</text>
+  <rect x="41" y="484" width="12" height="12" rx="2" fill="none" stroke="#335846"/>
+  <text x="61" y="496" class="copy">有</text>
+  <rect x="115" y="484" width="12" height="12" rx="2" fill="none" stroke="#335846"/>
+  <text x="135" y="496" class="copy">没有</text>
+  <text x="40" y="526" class="note">两种情况都记，才能比较有什么不同。</text>
+
+  <rect x="22" y="574" width="316" height="48" rx="12" fill="#335846"/>
+  <text x="180" y="604" class="light" font-size="15" text-anchor="middle">留一份采集草稿</text>
+  <rect x="22" y="626" width="316" height="44" rx="12" fill="none" stroke="#d9cbb7"/>
+  <text x="180" y="654" font-size="14" text-anchor="middle">先不做草稿</text>
+  <text x="180" y="702" class="note" text-anchor="middle">只是草稿。不上传、不采集、不训练。</text>
+</svg>
