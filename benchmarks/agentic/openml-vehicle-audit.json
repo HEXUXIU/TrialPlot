@@ -1,0 +1,111 @@
+{
+  "task_id": 53,
+  "dataset_id": 54,
+  "rows": 846,
+  "source_rows_match_in_order": true,
+  "unique_feature_vectors": 846,
+  "views_per_documented_object": {
+    "bus": 218,
+    "opel": 212,
+    "saab": 217,
+    "van": 199
+  },
+  "rows_per_archive_file": {
+    "xaa.dat": 94,
+    "xab.dat": 94,
+    "xac.dat": 94,
+    "xad.dat": 94,
+    "xae.dat": 94,
+    "xaf.dat": 94,
+    "xag.dat": 94,
+    "xah.dat": 94,
+    "xai.dat": 94
+  },
+  "folds": [
+    {
+      "fold": 0,
+      "train": 761,
+      "test": 85,
+      "test_views_of_train_objects": 85,
+      "test_exact_feature_overlap": 0,
+      "test_rows_from_train_source_files": 85
+    },
+    {
+      "fold": 1,
+      "train": 761,
+      "test": 85,
+      "test_views_of_train_objects": 85,
+      "test_exact_feature_overlap": 0,
+      "test_rows_from_train_source_files": 85
+    },
+    {
+      "fold": 2,
+      "train": 761,
+      "test": 85,
+      "test_views_of_train_objects": 85,
+      "test_exact_feature_overlap": 0,
+      "test_rows_from_train_source_files": 85
+    },
+    {
+      "fold": 3,
+      "train": 761,
+      "test": 85,
+      "test_views_of_train_objects": 85,
+      "test_exact_feature_overlap": 0,
+      "test_rows_from_train_source_files": 85
+    },
+    {
+      "fold": 4,
+      "train": 761,
+      "test": 85,
+      "test_views_of_train_objects": 85,
+      "test_exact_feature_overlap": 0,
+      "test_rows_from_train_source_files": 85
+    },
+    {
+      "fold": 5,
+      "train": 761,
+      "test": 85,
+      "test_views_of_train_objects": 85,
+      "test_exact_feature_overlap": 0,
+      "test_rows_from_train_source_files": 85
+    },
+    {
+      "fold": 6,
+      "train": 762,
+      "test": 84,
+      "test_views_of_train_objects": 84,
+      "test_exact_feature_overlap": 0,
+      "test_rows_from_train_source_files": 84
+    },
+    {
+      "fold": 7,
+      "train": 762,
+      "test": 84,
+      "test_views_of_train_objects": 84,
+      "test_exact_feature_overlap": 0,
+      "test_rows_from_train_source_files": 84
+    },
+    {
+      "fold": 8,
+      "train": 762,
+      "test": 84,
+      "test_views_of_train_objects": 84,
+      "test_exact_feature_overlap": 0,
+      "test_rows_from_train_source_files": 84
+    },
+    {
+      "fold": 9,
+      "train": 762,
+      "test": 84,
+      "test_views_of_train_objects": 84,
+      "test_exact_feature_overlap": 0,
+      "test_rows_from_train_source_files": 84
+    }
+  ],
+  "payload_sha256": {
+    "data": "727ab4eb1bf76c0f01adccea696a07c690b5f1e25e15b3defc68c015360edf36",
+    "splits": "792ee14f93f08cdd54d4ed7fadbcc59fa0be6847afde0bc8541896dd01ee551f",
+    "uci_zip": "66ca807d5be5e3403cf035a579e85113880c3019d6cde825670deff05a4a71e0"
+  }
+}

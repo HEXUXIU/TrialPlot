@@ -248,3 +248,40 @@ python benchmarks/agentic/audit_uci_dry_bean.py dry-bean.zip
 ```
 
 [Aggregate audit and archive digest](../uci-dry-bean-audit.json).
+
+## Vehicle: exclude from unseen-object confirmation
+
+[Statlog Vehicle Silhouettes, UCI, CC BY 4.0](https://doi.org/10.24432/C5HG6N)
+contains repeated views of **four physical model vehicles**, one for each
+recorded class, according to the archive's original documentation. The
+work was carried out at the Turing Institute, Glasgow, by J. P. Siebert;
+UCI credits Pete Mowforth and Barry Shepherd. All **846** OpenML records
+match the nine original archive files in order, including their labels.
+This is the actual count in the pinned payload, rather than the UCI
+landing page's instance counter. The ARFF also matches
+[OpenML's dataset metadata](https://www.openml.org/search?id=54&type=data).
+
+The [ten official task 53 folds](https://www.openml.org/t/53) are
+disjoint and complete at the row level. All feature vectors are unique.
+But **846/846 test views show a physical object already in that fold's
+training data**, because both roles contain all four classes and each
+class is represented by a single object. The nine archive file names
+do not fix this; all test rows also come from files represented in train.
+
+Holding out an entire object necessarily withholds its class from
+training. No regrouping of these rows can preserve all four known
+classes in training while testing independent physical instances of
+those classes. Exclude this dataset from the confirmatory suite. If
+retained separately, clearly label the official folds as recognition
+of new views of the **same documented objects**, not new vehicles of the
+same classes. No model was fit or scored.
+
+```sh
+curl -fL https://www.openml.org/data/v1/download/54/vehicle.arff -o vehicle.arff
+curl -fL https://www.openml.org/api_splits/get/53/Task_53_splits.arff -o vehicle-splits.arff
+curl -fL 'https://archive.ics.uci.edu/static/public/149/statlog+vehicle+silhouettes.zip' -o vehicle-uci.zip
+python benchmarks/agentic/audit_openml_vehicle.py vehicle.arff vehicle-splits.arff vehicle-uci.zip
+```
+
+The [aggregate audit](../openml-vehicle-audit.json) records the ten folds
+and all input hashes, without redistributing the original rows.
