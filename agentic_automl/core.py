@@ -1,7 +1,6 @@
 """Acquire labels from a bounded oracle, select on validation, then lock and test."""
 from __future__ import annotations
 
-import csv
 import hashlib
 import io
 import json
@@ -20,14 +19,13 @@ from threadpoolctl import threadpool_limits
 
 from .bundle_check import installed_environment, model_sha256
 from .categorical import MAX_MIXED_ROWS, categorical_positions, category_first, csv_transformer, typed_row
-from .csv_header import _validated_columns, read_csv_header
+from .csv_header import MAX_CSV_BYTES, _csv_records, _validated_columns, read_csv_header
 from .options import CATALOG_DESCRIPTIONS, ESTIMATORS, STRATEGIES
 from .decision import decision_counts, fit_decision, positive_scores, predict_bundle
 from .sources import acquire_seeds, SEEDS_CITATION
 
 MAX_CELLS = 5_000_000
 MAX_ROWS = 50_000
-MAX_CSV_BYTES = 25_000_000
 MAX_CLASSES = 32
 MIN_DISTINCT_PER_CLASS = 8
 
@@ -60,25 +58,6 @@ def _csv_snapshot(path: Path):
     if len(raw) > MAX_CSV_BYTES:
         raise ValueError(f"CSV must be a local file of at most {MAX_CSV_BYTES} bytes")
     return raw, hashlib.sha256(raw).hexdigest()
-
-
-def _csv_records(stream):
-    reader = csv.reader(stream, strict=True)
-    while True:
-        start_line = reader.line_num + 1
-        try:
-            yield next(reader)
-        except StopIteration:
-            return
-        except csv.Error as exc:
-            if str(exc).startswith("field larger than field limit"):
-                raise ValueError(f"CSV record starting at line {start_line}: field larger than field limit") from exc
-            raise ValueError(
-                f"CSV record starting at line {start_line} cannot be parsed; "
-                "check its quotes and export the CSV again"
-            ) from exc
-        except UnicodeDecodeError as exc:
-            raise ValueError("CSV is not valid UTF-8; export it as UTF-8 and try again") from exc
 
 
 def _read_csv(path: Path, target: str, *, training: bool = True,

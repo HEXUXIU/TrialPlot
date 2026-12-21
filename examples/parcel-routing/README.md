@@ -329,3 +329,16 @@ field is available and use `--ignore-column` explicitly if the field
 should stay out. This check does not use held-back rows, inspect
 near-matches or combinations of fields, or establish leakage on its own.
 A missing warning does not establish that a table is suitable.
+
+### Count blank cells before choosing what to do
+
+```sh
+agentic-automl check-csv --csv examples/parcel-routing/training.csv --blank-column length_cm
+```
+
+This local preview reports two numbers: CSV records (excluding the header)
+and records where the named column is empty or contains only whitespace.
+It does not deduplicate, split, train, or change the file. Zero and written
+markers such as `na` and `?` are not blank cells. If your equipment writes
+its own marker for “not measured,” check what the marker means before
+deciding how to train. A count is not a training-readiness check.

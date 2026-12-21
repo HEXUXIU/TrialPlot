@@ -1,6 +1,9 @@
-"""Bounded CSV header preview with only standard-library imports."""
+"""Read-only CSV previews with only standard-library imports."""
 import csv
+import io
 from pathlib import Path
+
+MAX_CSV_BYTES = 25_000_000
 
 
 def _validated_columns(cols):
@@ -35,3 +38,45 @@ def read_csv_header(path: Path):
             return _validated_columns(next(csv.reader(_header_lines(stream), strict=True), None))
         except (csv.Error, UnicodeDecodeError) as exc:
             raise ValueError("CSV header must be valid quoted UTF-8 CSV") from exc
+
+
+def _csv_records(stream):
+    reader = csv.reader(stream, strict=True)
+    while True:
+        start_line = reader.line_num + 1
+        try:
+            yield next(reader)
+        except StopIteration:
+            return
+        except csv.Error as exc:
+            if str(exc).startswith("field larger than field limit"):
+                raise ValueError(f"CSV record starting at line {start_line}: field larger than field limit") from exc
+            raise ValueError(
+                f"CSV record starting at line {start_line} cannot be parsed; "
+                "check its quotes and export the CSV again"
+            ) from exc
+        except UnicodeDecodeError as exc:
+            raise ValueError("CSV is not valid UTF-8; export it as UTF-8 and try again") from exc
+
+
+def count_csv_blanks(path: Path, column: str):
+    """Count source records, not unique examples or training-ready rows."""
+    if not path.is_file():
+        raise ValueError("CSV must be a local file")
+    with path.open("rb") as f:
+        raw = f.read(MAX_CSV_BYTES + 1)
+    if len(raw) > MAX_CSV_BYTES:
+        raise ValueError(f"CSV must be a local file of at most {MAX_CSV_BYTES} bytes")
+    with io.TextIOWrapper(io.BytesIO(raw), newline="", encoding="utf-8-sig") as stream:
+        reader = _csv_records(stream)
+        cols = _validated_columns(next(reader, None))
+        if column not in cols:
+            raise ValueError("--blank-column must name an existing CSV column")
+        ix = cols.index(column)
+        rows = blank = 0
+        for n, row in enumerate(reader, 2):
+            if len(row) != len(cols):
+                raise ValueError(f"row {n}: wrong field count")
+            rows += 1
+            blank += not row[ix].strip()
+    return {"rows": rows, "blank_rows": blank}
