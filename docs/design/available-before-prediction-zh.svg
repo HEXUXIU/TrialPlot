@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="790" viewBox="0 0 360 790" role="img" aria-labelledby="title desc" xml:lang="zh-Hans">
+  <title id="title">试田｜这栏在寄出前看得到吗？</title>
+  <desc id="desc">虚构手机设计稿。目标是预测运输破损；历史表包含破损原因。负责人先问记录的时间，不自动删列、改表或训练。</desc>
+  <defs>
+    <pattern id="paper" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r=".35" fill="#8b765f" opacity=".17"/></pattern>
+    <style>
+      text{font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;fill:#30291f}
+      .serif{font-family:"Noto Serif CJK SC","Songti SC",serif;fill:#263e30}
+      .muted{fill:#645447}.pine{fill:#335846}
+    </style>
+  </defs>
+  <path d="M0 0h360v790H0z" fill="#f6f0e5"/>
+  <path d="M0 0h360v790H0z" fill="url(#paper)"/>
+  <text x="22" y="43" class="serif" font-size="23">试田</text>
+  <text x="338" y="42" class="muted" text-anchor="end" font-size="12">设计稿</text>
+  <path d="M22 59h316M22 742h316" stroke="#cabcaa"/>
+  <text x="22" y="88" class="muted" font-size="12">研究桌  /  包裹破损</text>
+  <text x="21" y="140" class="serif" font-size="26">这栏在寄出前看得到吗？</text>
+  <text x="22" y="176" font-size="14">你的目标：在寄出前找出容易破损的包裹。</text>
+  <rect x="22" y="204" width="316" height="162" rx="15" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text x="42" y="238" class="pine" font-size="12">表里的两栏</text>
+  <path d="M51 260v65" stroke="#cabcaa"/>
+  <circle cx="51" cy="272" r="4" fill="#335846"/>
+  <circle cx="51" cy="319" r="4" fill="#fffaf0" stroke="#335846"/>
+  <text x="72" y="277" font-size="14">包裹重量</text>
+  <text x="310" y="276" class="muted" text-anchor="end" font-size="12">寄出前就有</text>
+  <text x="72" y="324" font-size="14">破损原因</text>
+  <text x="310" y="323" class="pine" text-anchor="end" font-size="12">还没确认何时才有</text>
+
+  <rect x="22" y="390" width="316" height="309" rx="15" fill="#e5ecdf" stroke="#c6cdb9"/>
+  <text x="42" y="423" class="pine" font-size="12">负责人留的话</text>
+  <text x="42" y="455" font-size="14">如果是事后才写，就不能用来预判。</text>
+  <text x="42" y="480" class="muted" font-size="12">那栏可以留着核对，不拿来猜。</text>
+  <rect x="42" y="503" width="276" height="44" rx="8" fill="#fffaf0" stroke="#c6cdb9"/>
+  <text x="58" y="531" font-size="14">寄出前就能看到</text>
+  <rect x="42" y="555" width="276" height="44" rx="8" fill="#fffaf0" stroke="#c6cdb9"/>
+  <text x="58" y="583" font-size="14">收到反馈后才会填</text>
+  <text x="42" y="630" class="pine" font-size="13">不确定，或者用自己的话说</text>
+  <text x="42" y="670" class="muted" font-size="12">只记这次讨论，不改表，也不开始训练。</text>
+  <text x="22" y="766" class="muted" font-size="12">拿不准，可以把问题留在看板上。</text>
+</svg>
