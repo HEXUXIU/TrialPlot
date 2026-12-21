@@ -1,0 +1,64 @@
+# 第一次试田：做一个能带走的模型
+
+先用虚构包裹试一次，不用交自己的文件，也不需要账号、GPU 或联网
+推理。这次只做一件事：根据包裹的长度和宽度，判断它走普通通道还是
+超尺寸通道。
+
+如果还没装好，看[安装说明](../README.md#first-run)。要在另一台没网
+的电脑上装，先准备好[兼容的离线安装包](offline-wheel-transfer.md)。
+下面在仓库根目录运行，`python` 要指向已经装好 TrialPlot 的虚拟环境。
+`runs/first-parcels` 应当还不存在；已做过一次就换个新目录。
+
+## 先看草稿，不训练
+
+```sh
+python -I -m agentic_automl draft-csv \
+  --goal "把普通包裹和超尺寸包裹分开" \
+  --csv examples/parcel-routing/training.csv --target route \
+  --budget 16 --output runs/first-parcels > parcel-draft.json
+```
+
+打开 `parcel-draft.json`。这是刚保存的草稿，不是训练结果。示例共有
+32 条带答案的记录：16 条给模型学，7 条用来选做法，7 条留到最后检查；
+还有 2 条没用到。这里不会请你补标，也没有生成模型。
+如果先不做，留着草稿就行。
+
+## 同意这个草稿，再运行
+
+下面只执行你刚在本机生成并看过的草稿，不要拿别人给的草稿来运行。
+它会复用记录的表格校验值：表格如果变了，先重新看一份草稿，而不是
+跳过检查。
+
+```sh
+python -I - <<'PY'
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+draft = json.loads(Path("parcel-draft.json").read_text(encoding="utf-8"))
+subprocess.run([sys.executable, "-I", "-m", "agentic_automl",
+                *draft["run_arguments"]], check=True)
+PY
+```
+
+打开 `runs/first-parcels/report.json` 看那 7 条最终例子的结果。
+`held_out_baseline` 是个简单对照：如果每次都猜训练里最常见的答案，
+会怎样？样例只有几条，分数不是正式可用的证明。
+
+## 用另外两件包裹试一下
+
+```sh
+python -I -m agentic_automl predict \
+  --model runs/first-parcels/model.joblib \
+  --csv examples/parcel-routing/unlabeled.csv --trust-local-model
+```
+
+这条命令只加载你刚做的模型，不重新训练。想带去另一台兼容的电脑，
+把 `model.joblib` 和 `model-manifest.json` 一起带走；原训练表不用跟着
+拷。只加载你自己生成并信任的模型。用自己的数据时，分享前先检查
+报告、草稿和清单中的目标或列名，也别把模型本身当成不含私人信息。
+
+要换成自己的点子，不必从调参数开始。先说清楚「什么时候要做这个
+判断」和「什么样的答错会给你添麻烦」，再决定用哪些表列和例子。
+[完整样例与核对办法](../examples/parcel-routing/README.md)
