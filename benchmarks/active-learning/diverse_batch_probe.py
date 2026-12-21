@@ -38,7 +38,7 @@ def key(ids):
     return hashlib.sha256(np.asarray(ids, dtype="<i8").tobytes()).hexdigest()
 
 
-def probe(load, initial, budget, batches):
+def probe(load, initial, budget, batches, *, distance_noise=0, methods=METHODS):
     X0, y0 = load(return_X_y=True)
     result = []
     for seed in SEEDS:
@@ -48,8 +48,12 @@ def probe(load, initial, budget, batches):
         remaining = np.setdiff1d(pool, start)
         start = np.r_[start, rng.choice(remaining, size=initial-len(start), replace=False)]
         available = np.setdiff1d(pool, start)
+        # Fixed per record, generated independently of the split and target.
+        # Nonzero only in the nuisance-feature experiment, never in the model.
+        noise = (np.random.default_rng([54321, seed]).standard_normal((len(X), distance_noise))
+                 if distance_noise else None)
         for batch in batches:
-            for method in METHODS:
+            for method in methods:
                 chosen, options = start.copy(), available.copy()
                 fresh_random = np.random.default_rng(seed)
                 while True:
@@ -60,7 +64,10 @@ def probe(load, initial, budget, batches):
                     U = X[options]
                     if method == "entropy_spread":
                         ranked = query(model, U, X[val], y[val], "entropy", len(U), fresh_random)
-                        take = spread(ranked, model.named_steps["standardscaler"].transform(U), n)
+                        geometry = model.named_steps["standardscaler"].transform(U)
+                        if noise is not None:
+                            geometry = np.column_stack((geometry, noise[options]))
+                        take = spread(ranked, geometry, n)
                     else:
                         take = query(model, U, X[val], y[val], method, n, fresh_random)
                     chosen = np.r_[chosen, options[take]]
