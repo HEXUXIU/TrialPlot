@@ -1,0 +1,46 @@
+{
+  "uci_doi": "10.24432/C50S4B",
+  "archive_sha256": "0a64eff5be87f48c3dbbfc0a12a56c5d5b5167ef8e61cd45d69b3e7c7130c06f",
+  "official_folds_verified": false,
+  "trained_models": 0,
+  "rows": 13611,
+  "numeric_columns": 16,
+  "class_counts": {
+    "BARBUNYA": 1322,
+    "BOMBAY": 522,
+    "CALI": 1630,
+    "DERMASON": 3546,
+    "HOROZ": 1928,
+    "SEKER": 2027,
+    "SIRA": 2636
+  },
+  "source_order_class_runs": [
+    "SEKER",
+    "BARBUNYA",
+    "BOMBAY",
+    "CALI",
+    "HOROZ",
+    "SIRA",
+    "DERMASON"
+  ],
+  "exact_decimal": {
+    "unique_vectors": 13543,
+    "duplicate_groups": 68,
+    "duplicate_excess_rows": 68,
+    "conflicting_groups": 0,
+    "multiplicities": {
+      "1": 13475,
+      "2": 68
+    }
+  },
+  "binary64": {
+    "unique_vectors": 13543,
+    "duplicate_groups": 68,
+    "duplicate_excess_rows": 68,
+    "conflicting_groups": 0,
+    "multiplicities": {
+      "1": 13475,
+      "2": 68
+    }
+  }
+}

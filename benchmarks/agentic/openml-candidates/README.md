@@ -222,3 +222,29 @@ No scoring or fitting was done. The full official training fold exceeds
 the local CLI's 50,000-row cap; the probe neither qualifies full-data
 execution nor starts a reduced-data comparison. Freeze the per-arm
 common representation, row policy and resource caps before any scoring.
+
+## Supplemental UCI Dry Bean: not eligible as supplied
+
+[Murat Koklu and Ilker Ali Özkan, Dry Bean (CC BY 4.0)](https://doi.org/10.24432/C50S4B)
+provides 16 numeric measurements from images of 13,611 grains, labeled
+with seven varieties. The original ARFF contains **13,543 distinct
+feature vectors**: 68 groups have two identical rows, with no conflicting
+labels. Exact decimal values and the local runner's binary64 values give
+the same grouping. Each variety appears in exactly one contiguous source
+block. Do not use source index, or contiguous source-order splits, as a
+stand-in for an independent evaluation.
+
+Keep this as an unscored, supplemental **in-domain** candidate. No original
+classification fold was verified; it doesn't qualify under the present
+official-fold rule. If used under a separately frozen protocol, keep
+identical feature vectors together or deduplicate **before** dividing
+the data. The table does not establish independent farms, lots or
+collection times; a new-source claim needs separate field evidence.
+No score or fitted model was produced.
+
+```sh
+curl -fL 'https://archive.ics.uci.edu/static/public/602/dry+bean+dataset.zip' -o dry-bean.zip
+python benchmarks/agentic/audit_uci_dry_bean.py dry-bean.zip
+```
+
+[Aggregate audit and archive digest](../uci-dry-bean-audit.json).
