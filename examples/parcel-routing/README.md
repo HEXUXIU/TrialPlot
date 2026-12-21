@@ -58,8 +58,12 @@ python -m agentic_automl draft-csv --goal "Route invented parcels" --csv example
 ```
 
 The draft tells you how many existing labels the trial would use and how many
-examples are set aside for its checks. It neither trains a model nor creates
-an output directory. For this example the proposal uses 18 training labels
+examples are set aside for its checks. The `example_accounting` section
+separates the file's labeled records, repeated inputs skipped, and training
+pool records not covered by the chosen budget. Records are not necessarily
+separate parcels; if you specified a group column, the draft also shows how
+many groups are in each split. It neither trains a model nor creates an
+output directory. For this example the proposal uses 18 training labels
 and holds back 7 examples for validation and 7 for the final check. If that's
 what you want, start the reviewed trial with:
 

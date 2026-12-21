@@ -55,6 +55,33 @@ class CSVProposalTest(unittest.TestCase):
             self.assertIn("existing paths are not overwritten", rejected.stderr)
 
 
+    def test_accounting_reconciles_existing_records_without_showing_sample_ids(self):
+        from agentic_automl.proposal import draft_csv_plan
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "training.csv"
+            out = Path(tmp) / "run"
+            records = ["measurement,group,route"]
+            for group in range(20):
+                for reading in range(2):
+                    records.append(f"{2 * group + reading},private-{group},r{group % 2}")
+            records.append("0.0,private-0,r0")
+            path.write_text("\n".join(records) + "\n")
+            plan = draft_csv_plan(path, "Check parcel routing", "route", out,
+                                  budget=8, group_column="group")
+            counts = plan["example_accounting"]
+            self.assertEqual(counts["labeled_csv_records"], 41)
+            self.assertEqual(counts["records_with_repeated_inputs_skipped"], 1)
+            self.assertEqual(counts["training_pool_records_not_budgeted"],
+                             counts["training_pool_records"] - 8)
+            self.assertEqual(counts["training_pool_records"] + plan["validation_examples"]
+                             + plan["final_test_examples"], 40)
+            self.assertEqual(sum(counts["groups_by_split"].values()), 20)
+            self.assertEqual(counts["training_pool_records"],
+                             2 * counts["groups_by_split"]["training_pool"])
+            self.assertNotIn("private-", json.dumps(plan))
+            self.assertFalse(out.exists())
+
     def test_parser_consumes_the_verified_snapshot_not_a_second_file_read(self):
         from unittest.mock import patch
         from agentic_automl import core

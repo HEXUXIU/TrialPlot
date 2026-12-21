@@ -67,10 +67,24 @@ def draft_csv_plan(path, goal, target, output, *, budget=None, seed=17,
                 "maximum_false_alarms": max_false_alarms,
                 "note": "Check both limits after training. Missing either limit will not trigger a rerun.",
             }
+    # Keep record counts separate from group counts. Equal parsed input
+    # values are not evidence that the physical samples were the same.
+    accounting = {
+        "labeled_csv_records": shape["rows"],
+        "records_with_repeated_inputs_skipped": shape["duplicates_removed"],
+        "training_pool_records": shape["training_pool"],
+        "training_pool_records_not_budgeted": shape["training_pool"] - budget,
+        "note": "Counts are CSV records, not necessarily different real-world samples. "
+                "Existing matching inputs count once after parsing and applying agreed exclusions. "
+                "This trial does not request new labels.",
+    }
+    if "group_counts" in shape:
+        accounting["groups_by_split"] = shape["group_counts"]
     return {
         "state": "draft_not_started",
         "goal": goal,
         "training_labels": budget,
+        "example_accounting": accounting,
         "validation_examples": shape["validation_rows"],
         "final_test_examples": shape["test_rows"],
         "possible_training_label_budget": limits,
