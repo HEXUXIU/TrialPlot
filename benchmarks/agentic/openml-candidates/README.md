@@ -166,7 +166,12 @@ TrialPlot development Digits data. Do not count it as fresh confirmation.
 writer-independent challenge. It remains unscored and is not part of the
 primary multi-fold suite.
 
-## Connect-4: candidate passes exact and reflection separation
+## Connect-4: original candidate passes exact and reflection separation
+
+A later [development run](../CONNECT4-ACQUISITION-DEV.md) used this
+task for policy evaluation. Retain the historical audit, but do not
+count Connect-4 as untouched confirmation or treat different folds
+of the same task as a new dataset.
 
 [John Tromp, Connect-4, UCI (CC BY 4.0)](https://doi.org/10.24432/C59P43)
 contains legal eight-move positions subject to the source's restrictions.
@@ -371,3 +376,9 @@ Independent candidate audit: [MAGIC Telescope, task 3954](../OPENML-MAGIC-AUDIT.
 Respect OpenML's row-ID metadata; a naive import can yield almost perfect
 classification from row position alone. The supplied splits still share
 measurement vectors after removing ID. Audit only, no registry change.
+
+[Shuttle candidate audit](../OPENML-SHUTTLE-AUDIT.md): the ARFF
+matches UCI's randomized records in order. The official folds do
+not separate recorded time values; dropping time leaves thousands
+of exact cross-role predictor matches. Do not count these folds
+as independent-time confirmation.

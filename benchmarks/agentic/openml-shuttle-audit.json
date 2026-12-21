@@ -1,0 +1,117 @@
+{
+  "task_id": 146212,
+  "dataset_id": 40685,
+  "records": 58000,
+  "uci_train_records": 43500,
+  "uci_test_records": 14500,
+  "matches_uci_train_then_test_order": true,
+  "uci_split_overlap": {
+    "test_same_time_value_in_train": 14495,
+    "test_same_predictors_in_train": 0,
+    "test_same_predictors_without_time_in_train": 811
+  },
+  "classes": {
+    "1": 45586,
+    "2": 50,
+    "3": 171,
+    "4": 8903,
+    "5": 3267,
+    "6": 10,
+    "7": 13
+  },
+  "distinct_time_values": 76,
+  "distinct_predictors": 58000,
+  "distinct_predictors_without_time": 55941,
+  "sum_across_folds": {
+    "test_same_time_value_in_train": 57989,
+    "test_same_predictors_in_train": 0,
+    "test_same_predictors_without_time_in_train": 3706
+  },
+  "folds": [
+    {
+      "fold": 0,
+      "train": 52200,
+      "test": 5800,
+      "test_same_time_value_in_train": 5800,
+      "test_same_predictors_in_train": 0,
+      "test_same_predictors_without_time_in_train": 403
+    },
+    {
+      "fold": 1,
+      "train": 52200,
+      "test": 5800,
+      "test_same_time_value_in_train": 5799,
+      "test_same_predictors_in_train": 0,
+      "test_same_predictors_without_time_in_train": 352
+    },
+    {
+      "fold": 2,
+      "train": 52200,
+      "test": 5800,
+      "test_same_time_value_in_train": 5797,
+      "test_same_predictors_in_train": 0,
+      "test_same_predictors_without_time_in_train": 368
+    },
+    {
+      "fold": 3,
+      "train": 52200,
+      "test": 5800,
+      "test_same_time_value_in_train": 5799,
+      "test_same_predictors_in_train": 0,
+      "test_same_predictors_without_time_in_train": 367
+    },
+    {
+      "fold": 4,
+      "train": 52200,
+      "test": 5800,
+      "test_same_time_value_in_train": 5799,
+      "test_same_predictors_in_train": 0,
+      "test_same_predictors_without_time_in_train": 378
+    },
+    {
+      "fold": 5,
+      "train": 52200,
+      "test": 5800,
+      "test_same_time_value_in_train": 5800,
+      "test_same_predictors_in_train": 0,
+      "test_same_predictors_without_time_in_train": 346
+    },
+    {
+      "fold": 6,
+      "train": 52200,
+      "test": 5800,
+      "test_same_time_value_in_train": 5800,
+      "test_same_predictors_in_train": 0,
+      "test_same_predictors_without_time_in_train": 342
+    },
+    {
+      "fold": 7,
+      "train": 52200,
+      "test": 5800,
+      "test_same_time_value_in_train": 5799,
+      "test_same_predictors_in_train": 0,
+      "test_same_predictors_without_time_in_train": 396
+    },
+    {
+      "fold": 8,
+      "train": 52200,
+      "test": 5800,
+      "test_same_time_value_in_train": 5800,
+      "test_same_predictors_in_train": 0,
+      "test_same_predictors_without_time_in_train": 367
+    },
+    {
+      "fold": 9,
+      "train": 52200,
+      "test": 5800,
+      "test_same_time_value_in_train": 5796,
+      "test_same_predictors_in_train": 0,
+      "test_same_predictors_without_time_in_train": 387
+    }
+  ],
+  "payload_sha256": {
+    "data": "d0e47eb009fe0b77e67ec16a21d64efb69073dfb5f405936b7a51fc1dc22c9fd",
+    "splits": "74c56a00e0193e2cca88d1f6c12dd1b018a2e3e1072c825c4fc8bb3216b0807a",
+    "uci_zip": "a03e1f23755093eff5b8d9656f944ae3240a376065cf4360d090f5fe0aff9bef"
+  }
+}
