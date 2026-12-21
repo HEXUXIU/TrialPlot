@@ -44,3 +44,7 @@ python benchmarks/agentic/audit_openml_aps.py aps.arff folds.arff uci.zip
 
 Two executions reproduced the [aggregate audit](openml-aps-audit.json)
 byte-for-byte. All 102 benchmark-tool tests passed.
+
+For a separate controlled example of why transferred missingness matters,
+see the [synthetic missingness-shift probe](MISSINGNESS-SHIFT-PROBE.md).
+That probe never reads or fits APSFailure.
