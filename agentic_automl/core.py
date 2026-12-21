@@ -14,14 +14,8 @@ import time
 import joblib
 import numpy as np
 import sklearn
-from sklearn.datasets import load_breast_cancer, load_digits, load_wine
-from sklearn.ensemble import ExtraTreesClassifier, HistGradientBoostingClassifier
-from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, balanced_accuracy_score, confusion_matrix, f1_score
 from sklearn.model_selection import StratifiedGroupKFold, train_test_split
-from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import StandardScaler
-from sklearn.svm import SVC
 from threadpoolctl import threadpool_limits
 
 from .bundle_check import installed_environment, model_sha256
@@ -31,8 +25,6 @@ from .options import CATALOG_DESCRIPTIONS, ESTIMATORS, STRATEGIES
 from .decision import decision_counts, fit_decision, positive_scores, predict_bundle
 from .sources import acquire_seeds, SEEDS_CITATION
 
-_LOADERS = {"uci_seeds": None, "digits": load_digits, "wine": load_wine, "breast_cancer": load_breast_cancer}
-CATALOG = {name: (description, _LOADERS[name]) for name, description in CATALOG_DESCRIPTIONS.items()}
 MAX_CELLS = 5_000_000
 MAX_ROWS = 50_000
 MAX_CSV_BYTES = 25_000_000
@@ -456,6 +448,12 @@ def data_hash(X, y, cols, categorical=()):
 
 
 def fit_candidates(X, y, V, vy, names, seed, categorical=()):
+    from sklearn.ensemble import ExtraTreesClassifier, HistGradientBoostingClassifier
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import StandardScaler
+    from sklearn.svm import SVC
+
     models = {
         "logistic": lambda: make_pipeline(StandardScaler(), LogisticRegression(max_iter=600)),
         "extra_trees": lambda: ExtraTreesClassifier(n_estimators=80, n_jobs=1, random_state=seed),
@@ -592,8 +590,10 @@ def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, metho
             raise ValueError("UCI Seeds requires --allow-public-data; no network request was made")
         X, y, cols = acquire_seeds()
         source = SEEDS_CITATION
-    elif dataset in CATALOG:
-        d = CATALOG[dataset][1]()
+    elif dataset in CATALOG_DESCRIPTIONS:
+        from sklearn import datasets
+
+        d = getattr(datasets, f"load_{dataset}")()
         X, y, cols = d.data, d.target, [str(c) for c in d.feature_names]
         source = {"type": "scikit-learn built-in catalog", "key": dataset}
     else:

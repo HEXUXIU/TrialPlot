@@ -25,3 +25,22 @@ main()
                                 "--csv", str(csv)], text=True, capture_output=True, check=True)
             self.assertEqual(json.loads(r.stdout), {"columns": ["first, one", "two\rline"]})
             self.assertEqual(r.stderr, "")
+
+    def test_full_preflight_does_not_load_training_libraries(self):
+        source = Path(__file__).resolve().parents[1] / "examples/parcel-routing/training.csv"
+        program = """
+import sys
+TRAINING = {"sklearn.datasets", "sklearn.ensemble"}
+class BlockTraining:
+    def find_spec(self, name, *args):
+        if name in TRAINING:
+            raise AssertionError(f"unnecessary training import: {name}")
+sys.meta_path.insert(0, BlockTraining())
+from agentic_automl.__main__ import main
+main()
+"""
+        r = subprocess.run([sys.executable, "-c", program, "check-csv",
+                            "--csv", str(source), "--target", "route"],
+                           text=True, capture_output=True, check=True)
+        self.assertEqual(json.loads(r.stdout)["rows"], 32)
+        self.assertEqual(r.stderr, "")

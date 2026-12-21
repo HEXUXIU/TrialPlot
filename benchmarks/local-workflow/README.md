@@ -193,3 +193,29 @@ runs, not latency targets. The wrapper preloads modules rather than
 reproducing the exact import order of the plain CLI, there is shared
 machine noise, and medians of individual spans need not sum to the median
 wall time. Product code and behavior are unchanged.
+
+### Defer training-only imports
+
+The full check still uses the same parser, exact deduplication, splitters
+and warnings. Built-in dataset loaders now load only for a catalog run,
+and estimator imports move to fitting. A fresh CLI regression test refuses
+imports of scikit-learn's `datasets` and `ensemble` modules while checking
+a real example CSV. Some other estimator modules are still transitive
+dependencies of the retained splitter/metrics stack.
+
+In the [paired run](preflight-training-imports-paired.json), the small
+full check took 1,991 → 1,708 ms and the wide check 2,362 → 2,190 ms
+(medians of separate samples). Median savings **within pairs** were 136 ms
+and 111 ms, with improvements in 7/10 and 8/10 pairs, respectively.
+Every stdout digest matched, including the unchanged fast header path.
+These are local shared-machine observations, not a guarantee or a claim
+about model fit time. No caches or extra hardware.
+
+Reproduce with `profile_preflight.py --compare` against an untouched
+checkout of `3724d829c544cd22cb7470cadd4759d094b0c8f1`.
+
+With a fixed 40-label budget and seed 17, all three local catalog runs
+(digits, wine and breast cancer) produced byte-identical saved models,
+manifests and split files versus the unchanged checkout. Reports matched
+after removing measured durations. This comparison used the installed
+scikit-learn 1.8.0, not a cross-version trial.

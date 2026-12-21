@@ -1,0 +1,618 @@
+{
+  "python": "3.12.16",
+  "machine": "x86_64",
+  "system": "Linux",
+  "fixture_sha256": {
+    "small": "3976f37eef4ed62dbe89bff4b0b09c164994191b9e0ac6e41a401dd4561054d8",
+    "wide": "af22c565924e366204412c8568d3f14098ea8afc2c8892722d555b26580b4073"
+  },
+  "stdout_sha256": {
+    "python_noop": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "header_small": "4c25f6c995226c2d681d2f44c362f48f731631a75dc6dd4cdfeaa2dc8982cff0",
+    "header_wide": "9c984c8888762df256bdc34650d15d4b44d86946049492c17da2720aec26b0f2",
+    "check_small": "94234d47c59ddf956b4b56d0d7c6fc15a250098ed7797cb1d22694b489507165",
+    "check_wide": "3f23fdc20ca763aa33ca197aa93330ba19a00ea7daa0ec7d673f70537cab45a0"
+  },
+  "observations": [
+    {
+      "round": 0,
+      "command": "python_noop",
+      "ns": 58286704,
+      "variant": "baseline"
+    },
+    {
+      "round": 0,
+      "command": "python_noop",
+      "ns": 61886962,
+      "variant": "current"
+    },
+    {
+      "round": 0,
+      "command": "header_small",
+      "ns": 119938221,
+      "variant": "current"
+    },
+    {
+      "round": 0,
+      "command": "header_small",
+      "ns": 61885479,
+      "variant": "baseline"
+    },
+    {
+      "round": 0,
+      "command": "header_wide",
+      "ns": 56722396,
+      "variant": "baseline"
+    },
+    {
+      "round": 0,
+      "command": "header_wide",
+      "ns": 117545187,
+      "variant": "current"
+    },
+    {
+      "round": 0,
+      "command": "check_small",
+      "ns": 3327603761,
+      "variant": "current"
+    },
+    {
+      "round": 0,
+      "command": "check_small",
+      "ns": 3007693544,
+      "variant": "baseline"
+    },
+    {
+      "round": 0,
+      "command": "check_wide",
+      "ns": 4380283699,
+      "variant": "baseline"
+    },
+    {
+      "round": 0,
+      "command": "check_wide",
+      "ns": 3324105713,
+      "variant": "current"
+    },
+    {
+      "round": 1,
+      "command": "check_wide",
+      "ns": 2195637271,
+      "variant": "current"
+    },
+    {
+      "round": 1,
+      "command": "check_wide",
+      "ns": 1893188521,
+      "variant": "baseline"
+    },
+    {
+      "round": 1,
+      "command": "check_small",
+      "ns": 1611684348,
+      "variant": "baseline"
+    },
+    {
+      "round": 1,
+      "command": "check_small",
+      "ns": 1593380086,
+      "variant": "current"
+    },
+    {
+      "round": 1,
+      "command": "header_wide",
+      "ns": 69646767,
+      "variant": "current"
+    },
+    {
+      "round": 1,
+      "command": "header_wide",
+      "ns": 40757816,
+      "variant": "baseline"
+    },
+    {
+      "round": 1,
+      "command": "header_small",
+      "ns": 51700502,
+      "variant": "baseline"
+    },
+    {
+      "round": 1,
+      "command": "header_small",
+      "ns": 114231524,
+      "variant": "current"
+    },
+    {
+      "round": 1,
+      "command": "python_noop",
+      "ns": 31083821,
+      "variant": "current"
+    },
+    {
+      "round": 1,
+      "command": "python_noop",
+      "ns": 32298254,
+      "variant": "baseline"
+    },
+    {
+      "round": 2,
+      "command": "header_small",
+      "ns": 67661277,
+      "variant": "baseline"
+    },
+    {
+      "round": 2,
+      "command": "header_small",
+      "ns": 40606453,
+      "variant": "current"
+    },
+    {
+      "round": 2,
+      "command": "header_wide",
+      "ns": 42230190,
+      "variant": "current"
+    },
+    {
+      "round": 2,
+      "command": "header_wide",
+      "ns": 43059307,
+      "variant": "baseline"
+    },
+    {
+      "round": 2,
+      "command": "check_small",
+      "ns": 2122477590,
+      "variant": "baseline"
+    },
+    {
+      "round": 2,
+      "command": "check_small",
+      "ns": 1633338035,
+      "variant": "current"
+    },
+    {
+      "round": 2,
+      "command": "check_wide",
+      "ns": 1883804975,
+      "variant": "current"
+    },
+    {
+      "round": 2,
+      "command": "check_wide",
+      "ns": 2009220794,
+      "variant": "baseline"
+    },
+    {
+      "round": 2,
+      "command": "python_noop",
+      "ns": 16271016,
+      "variant": "baseline"
+    },
+    {
+      "round": 2,
+      "command": "python_noop",
+      "ns": 14402319,
+      "variant": "current"
+    },
+    {
+      "round": 3,
+      "command": "python_noop",
+      "ns": 15733261,
+      "variant": "current"
+    },
+    {
+      "round": 3,
+      "command": "python_noop",
+      "ns": 29843917,
+      "variant": "baseline"
+    },
+    {
+      "round": 3,
+      "command": "check_wide",
+      "ns": 2415388438,
+      "variant": "baseline"
+    },
+    {
+      "round": 3,
+      "command": "check_wide",
+      "ns": 2090381819,
+      "variant": "current"
+    },
+    {
+      "round": 3,
+      "command": "check_small",
+      "ns": 1826017201,
+      "variant": "current"
+    },
+    {
+      "round": 3,
+      "command": "check_small",
+      "ns": 1523680564,
+      "variant": "baseline"
+    },
+    {
+      "round": 3,
+      "command": "header_wide",
+      "ns": 32643093,
+      "variant": "baseline"
+    },
+    {
+      "round": 3,
+      "command": "header_wide",
+      "ns": 36881261,
+      "variant": "current"
+    },
+    {
+      "round": 3,
+      "command": "header_small",
+      "ns": 41373346,
+      "variant": "current"
+    },
+    {
+      "round": 3,
+      "command": "header_small",
+      "ns": 36851617,
+      "variant": "baseline"
+    },
+    {
+      "round": 4,
+      "command": "header_wide",
+      "ns": 42672800,
+      "variant": "baseline"
+    },
+    {
+      "round": 4,
+      "command": "header_wide",
+      "ns": 36777109,
+      "variant": "current"
+    },
+    {
+      "round": 4,
+      "command": "check_small",
+      "ns": 1644131759,
+      "variant": "current"
+    },
+    {
+      "round": 4,
+      "command": "check_small",
+      "ns": 1901786748,
+      "variant": "baseline"
+    },
+    {
+      "round": 4,
+      "command": "check_wide",
+      "ns": 2344209988,
+      "variant": "baseline"
+    },
+    {
+      "round": 4,
+      "command": "check_wide",
+      "ns": 2183566211,
+      "variant": "current"
+    },
+    {
+      "round": 4,
+      "command": "python_noop",
+      "ns": 14347027,
+      "variant": "current"
+    },
+    {
+      "round": 4,
+      "command": "python_noop",
+      "ns": 16813095,
+      "variant": "baseline"
+    },
+    {
+      "round": 4,
+      "command": "header_small",
+      "ns": 44857416,
+      "variant": "baseline"
+    },
+    {
+      "round": 4,
+      "command": "header_small",
+      "ns": 32127150,
+      "variant": "current"
+    },
+    {
+      "round": 5,
+      "command": "header_small",
+      "ns": 51338829,
+      "variant": "current"
+    },
+    {
+      "round": 5,
+      "command": "header_small",
+      "ns": 43129012,
+      "variant": "baseline"
+    },
+    {
+      "round": 5,
+      "command": "python_noop",
+      "ns": 17654981,
+      "variant": "baseline"
+    },
+    {
+      "round": 5,
+      "command": "python_noop",
+      "ns": 15379239,
+      "variant": "current"
+    },
+    {
+      "round": 5,
+      "command": "check_wide",
+      "ns": 2237463579,
+      "variant": "current"
+    },
+    {
+      "round": 5,
+      "command": "check_wide",
+      "ns": 2283899495,
+      "variant": "baseline"
+    },
+    {
+      "round": 5,
+      "command": "check_small",
+      "ns": 1817357900,
+      "variant": "baseline"
+    },
+    {
+      "round": 5,
+      "command": "check_small",
+      "ns": 1715036598,
+      "variant": "current"
+    },
+    {
+      "round": 5,
+      "command": "header_wide",
+      "ns": 38794858,
+      "variant": "current"
+    },
+    {
+      "round": 5,
+      "command": "header_wide",
+      "ns": 64046505,
+      "variant": "baseline"
+    },
+    {
+      "round": 6,
+      "command": "check_small",
+      "ns": 2080201774,
+      "variant": "baseline"
+    },
+    {
+      "round": 6,
+      "command": "check_small",
+      "ns": 1719301721,
+      "variant": "current"
+    },
+    {
+      "round": 6,
+      "command": "check_wide",
+      "ns": 2391794613,
+      "variant": "current"
+    },
+    {
+      "round": 6,
+      "command": "check_wide",
+      "ns": 2478861468,
+      "variant": "baseline"
+    },
+    {
+      "round": 6,
+      "command": "python_noop",
+      "ns": 20404441,
+      "variant": "baseline"
+    },
+    {
+      "round": 6,
+      "command": "python_noop",
+      "ns": 11468367,
+      "variant": "current"
+    },
+    {
+      "round": 6,
+      "command": "header_small",
+      "ns": 38487888,
+      "variant": "current"
+    },
+    {
+      "round": 6,
+      "command": "header_small",
+      "ns": 50823398,
+      "variant": "baseline"
+    },
+    {
+      "round": 6,
+      "command": "header_wide",
+      "ns": 86807951,
+      "variant": "baseline"
+    },
+    {
+      "round": 6,
+      "command": "header_wide",
+      "ns": 121884092,
+      "variant": "current"
+    },
+    {
+      "round": 7,
+      "command": "header_wide",
+      "ns": 51925230,
+      "variant": "current"
+    },
+    {
+      "round": 7,
+      "command": "header_wide",
+      "ns": 60998096,
+      "variant": "baseline"
+    },
+    {
+      "round": 7,
+      "command": "header_small",
+      "ns": 66454792,
+      "variant": "baseline"
+    },
+    {
+      "round": 7,
+      "command": "header_small",
+      "ns": 50431193,
+      "variant": "current"
+    },
+    {
+      "round": 7,
+      "command": "python_noop",
+      "ns": 14300667,
+      "variant": "current"
+    },
+    {
+      "round": 7,
+      "command": "python_noop",
+      "ns": 16511202,
+      "variant": "baseline"
+    },
+    {
+      "round": 7,
+      "command": "check_wide",
+      "ns": 2380322248,
+      "variant": "baseline"
+    },
+    {
+      "round": 7,
+      "command": "check_wide",
+      "ns": 2158857950,
+      "variant": "current"
+    },
+    {
+      "round": 7,
+      "command": "check_small",
+      "ns": 2161096047,
+      "variant": "current"
+    },
+    {
+      "round": 7,
+      "command": "check_small",
+      "ns": 2110646864,
+      "variant": "baseline"
+    },
+    {
+      "round": 8,
+      "command": "check_wide",
+      "ns": 3033827997,
+      "variant": "baseline"
+    },
+    {
+      "round": 8,
+      "command": "check_wide",
+      "ns": 2936781397,
+      "variant": "current"
+    },
+    {
+      "round": 8,
+      "command": "python_noop",
+      "ns": 37959143,
+      "variant": "current"
+    },
+    {
+      "round": 8,
+      "command": "python_noop",
+      "ns": 18998597,
+      "variant": "baseline"
+    },
+    {
+      "round": 8,
+      "command": "header_small",
+      "ns": 49942859,
+      "variant": "baseline"
+    },
+    {
+      "round": 8,
+      "command": "header_small",
+      "ns": 66126803,
+      "variant": "current"
+    },
+    {
+      "round": 8,
+      "command": "header_wide",
+      "ns": 58568431,
+      "variant": "current"
+    },
+    {
+      "round": 8,
+      "command": "header_wide",
+      "ns": 50148604,
+      "variant": "baseline"
+    },
+    {
+      "round": 8,
+      "command": "check_small",
+      "ns": 2105775829,
+      "variant": "baseline"
+    },
+    {
+      "round": 8,
+      "command": "check_small",
+      "ns": 1700580735,
+      "variant": "current"
+    },
+    {
+      "round": 9,
+      "command": "check_small",
+      "ns": 1371938631,
+      "variant": "current"
+    },
+    {
+      "round": 9,
+      "command": "check_small",
+      "ns": 1542310227,
+      "variant": "baseline"
+    },
+    {
+      "round": 9,
+      "command": "header_wide",
+      "ns": 39674067,
+      "variant": "baseline"
+    },
+    {
+      "round": 9,
+      "command": "header_wide",
+      "ns": 45778171,
+      "variant": "current"
+    },
+    {
+      "round": 9,
+      "command": "header_small",
+      "ns": 41951787,
+      "variant": "current"
+    },
+    {
+      "round": 9,
+      "command": "header_small",
+      "ns": 36910079,
+      "variant": "baseline"
+    },
+    {
+      "round": 9,
+      "command": "python_noop",
+      "ns": 15796591,
+      "variant": "baseline"
+    },
+    {
+      "round": 9,
+      "command": "python_noop",
+      "ns": 15118041,
+      "variant": "current"
+    },
+    {
+      "round": 9,
+      "command": "check_wide",
+      "ns": 1855644806,
+      "variant": "current"
+    },
+    {
+      "round": 9,
+      "command": "check_wide",
+      "ns": 1762038951,
+      "variant": "baseline"
+    }
+  ]
+}
