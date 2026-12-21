@@ -213,3 +213,14 @@ source export. An altered copy was rejected with exit code 2 before any
 attempt to load it. Python socket calls were blocked during the workflow.
 This checks the handoff, not model quality or portability across OS,
 architecture, or dependency versions.
+
+### If a column never changes
+
+The preflight and draft can report how many feature columns have the same
+value in every row eligible for training. For example, if every parcel
+was weighed on the same scale, the scale ID cannot help distinguish those
+examples. The check does not name the columns, look at held-back features
+for this warning, or remove anything. It ignores the answer column and any
+columns you have excluded. If you meant to collect examples from different
+scales, check your source data before training. A varying column is not
+necessarily useful, and a column with one value here might vary later.

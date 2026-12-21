@@ -398,6 +398,16 @@ def check_csv(path: Path, target: str, *, group_column=None, seed=17, categorica
         grouping["ignored_column_count"] = len(ignored_columns)
     if digest is not None:
         grouping["csv_snapshot_sha256"] = digest
+    # Descriptive only. Use only rows eligible for fitting; do not use the
+    # held-back sets to suggest changes to the feature list.
+    eligible = X[pool]
+    constant = int(np.count_nonzero(np.all(eligible == eligible[0], axis=0)))
+    if constant:
+        grouping["feature_check"] = {
+            "constant_training_pool_columns": constant,
+            "note": "These input columns have the same value throughout the training pool. "
+                    "Check whether that is expected. No columns have been removed.",
+        }
     return {
         "rows": rows, "duplicates_removed": rows - len(X), "features": len(cols),
         "classes": len(labels), "class_counts_sorted": sorted(counts.tolist()),
