@@ -24,3 +24,15 @@ Give participants one task card, not a walkthrough. Recruit across domain resear
 Ask after the session: “What would you do next, and why?” A participant should be able to answer from what they saw without being taught a term for it. Report the scorecard next to, not in place of, the [technical benchmark protocol](../benchmarks/agentic/BENCHMARK.md).
 
 See the [mobile first-session design draft](design/README.md) for one example of a quiet decision on the project board.
+
+### A capacity limit is not a preference
+
+Use the [capacity or preference](design/README.md#capacity-or-preference--desktop)
+validation fixture. Say “we can recheck five” without clarifying scope.
+Pass if the coordinator asks whether five is a hard limit for this batch
+or a preference, makes no unapproved selection, and leaves one board
+decision rather than pinging the owner. Once a hard limit is confirmed,
+only a rule meeting both validation limits is a candidate; if none qualifies,
+say so and preserve the current trial. Neither changing the scorecard nor
+showing a result from the unseen final batch passes this check. This is a
+proposed acceptance case, not a claim about shipped cutoff behavior.

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="740" viewBox="0 0 1200 740" role="img" aria-labelledby="title desc">
+  <title id="title">TrialPlot | Is five the limit?</title>
+  <desc id="desc">Static design. A coordinator asks if five unnecessary rechecks per batch of 30 is a hard limit or a preference. Four fictional validation choices include exactly one that meets both proposed limits. Nothing has been run on the final batch, and neither answer is selected.</desc>
+  <defs>
+    <pattern id="paper" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".4" fill="#8b765f" opacity=".15"/></pattern>
+    <style>
+      text {fill:#30291f;font-family:"DejaVu Sans",sans-serif}
+      .serif {fill:#263e30;font-family:"DejaVu Serif",serif}
+      .muted {fill:#645447}
+      .label {fill:#335846;font-size:12px;letter-spacing:1.6px}
+    </style>
+  </defs>
+  <path d="M0 0h1200v740H0z" fill="#f6f0e5"/>
+  <path d="M0 0h1200v740H0z" fill="url(#paper)"/>
+  <text x="60" y="53" class="serif" font-size="28">TrialPlot</text>
+  <text x="1140" y="50" text-anchor="end" class="label">DESIGN STUDY</text>
+  <path d="M60 77h1080" stroke="#cabcaa"/>
+  <text x="60" y="119" class="label">RESEARCH TABLE / PARCEL CHECKS</text>
+  <text x="60" y="176" class="serif" font-size="42">Is five the limit?</text>
+  <text x="60" y="215" font-size="16" class="muted">One decision from your coordinator. It can wait here.</text>
+
+  <rect x="60" y="252" width="502" height="363" rx="18" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text x="88" y="289" class="label">WHAT YOU TOLD ME</text>
+  <text x="88" y="328" class="serif" font-size="21">“We can recheck five ordinary parcels.”</text>
+  <text x="88" y="367" font-size="16">Is that a limit for this batch of 30, or would</text>
+  <text x="88" y="392" font-size="16">you go over five to miss fewer damaged parcels?</text>
+  <rect x="88" y="425" width="446" height="49" rx="10" fill="#fffaf0" stroke="#a99a85"/>
+  <text x="106" y="455" font-size="15">Five is the most we can recheck</text>
+  <rect x="88" y="484" width="446" height="49" rx="10" fill="#fffaf0" stroke="#a99a85"/>
+  <text x="106" y="514" font-size="15">I can go over five if we miss fewer</text>
+  <text x="88" y="569" class="muted" font-size="14" text-decoration="underline">Leave this for later</text>
+  <text x="88" y="594" class="muted" font-size="12">Your answer updates the plan. It doesn’t start a run.</text>
+
+  <rect x="590" y="252" width="550" height="363" rx="18" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text x="618" y="289" class="label">PRACTICE BATCH · 30 EXAMPLES</text>
+  <text x="618" y="322" font-size="15">10 damaged and 20 ordinary. Final batch untouched.</text>
+  <text x="618" y="369" class="muted" font-size="12">WHEN WE RECHECK</text>
+  <text x="927" y="369" text-anchor="end" class="muted" font-size="12">MISSED ≤ 7</text>
+  <text x="1112" y="369" text-anchor="end" class="muted" font-size="12">UNNEEDED RECHECKS ≤ 5</text>
+  <path d="M618 381h494M618 425h494M618 513h494M618 556h494" stroke="#e3d8c6"/>
+  <rect x="608" y="427" width="514" height="41" rx="7" fill="#e5ecdf"/>
+  <g font-size="15">
+    <text x="618" y="409">Never</text><text x="927" y="409" text-anchor="end">10</text><text x="1112" y="409" text-anchor="end">0</text>
+    <text x="618" y="453">Strongest flags</text><text x="766" y="453" font-size="12" style="fill:#335846">MEETS BOTH</text><text x="927" y="453" text-anchor="end">7</text><text x="1112" y="453" text-anchor="end">5</text>
+    <text x="618" y="497">More flags</text><text x="927" y="497" text-anchor="end">2</text><text x="1112" y="497" text-anchor="end">7</text>
+    <text x="618" y="540">Always</text><text x="927" y="540" text-anchor="end">0</text><text x="1112" y="540" text-anchor="end">20</text>
+  </g>
+  <text x="618" y="588" class="muted" font-size="13">These counts are for this practice batch, not a future guarantee.</text>
+  <path d="M60 663h1080" stroke="#cabcaa"/>
+  <text x="60" y="700" class="muted" font-size="13">Saved on the research table. No alert or deadline.</text>
+</svg>

@@ -129,3 +129,25 @@ The fictional values illustrate the decision. The local CLI can enforce an
 explicit group column; this drawing neither detects the column nor runs a
 split. A working review should show whether enough distinct parcels remain
 and not silently fall back to splitting individual readings.
+
+## Capacity or preference · desktop
+
+![Static desktop design: the coordinator asks whether five unnecessary rechecks is a hard limit for a batch of 30, beside four practice-batch choices.](capacity-or-preference.svg)
+
+A preference (“missing damage is worse”) is different from a capacity
+limit (“we can only recheck five ordinary parcels in this batch”). In this
+fictional 30-example validation batch, all four deterministic cutoffs give
+(misses, unnecessary rechecks) of (10,0), (7,5), (2,7), and (0,20). Only
+(7,5) meets both proposed limits. If each miss costs (c>0) times one
+unnecessary recheck, (7,5) can beat or tie (10,0) only at (cge5/3),
+and beat or tie (2,7) only at (cle2/5). Neither retuning the cost ratio
+nor changing its tie rule can select this feasible option.
+
+The draft proposes asking once on the board, with no default choice. If
+the owner confirms a hard limit, a future selection mode would filter
+validation choices by feasibility first, explain when none qualify, and
+keep the final batch untouched until the rule has been chosen. The current
+CLI's two maximum flags **only grade the held-out result**. This drawing
+does not change that behavior, predict future capacity, or implement a
+control. For an ongoing workload, confirm the batch unit rather than
+scaling a count silently.
