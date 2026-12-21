@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="790" viewBox="0 0 360 790" role="img" aria-labelledby="title desc">
+  <title id="title">TrialPlot | No rule met both limits</title>
+  <desc id="desc">Static phone design. In an invented batch of thirty, one rule kept unnecessary checks within five but missed seven instead of six. Another missed only two but needed seven unnecessary checks. No model was exported and the final batch was not scored. The user can discuss another clue or leave the trial as it is.</desc>
+  <defs>
+    <pattern id="paper" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".4" fill="#8b765f" opacity=".15"/></pattern>
+    <style>
+      text {fill:#30291f;font-family:"DejaVu Sans",sans-serif}
+      .serif {fill:#263e30;font-family:"DejaVu Serif",serif}
+      .muted {fill:#645447}
+      .label {fill:#335846;font-size:10.5px;letter-spacing:1.15px}
+    </style>
+  </defs>
+  <path d="M0 0h360v790H0z" fill="#f6f0e5"/>
+  <path d="M0 0h360v790H0z" fill="url(#paper)"/>
+  <text x="20" y="40" class="serif" font-size="22">TrialPlot</text>
+  <text x="340" y="37" text-anchor="end" class="label">DESIGN STUDY</text>
+  <path d="M20 55h320" stroke="#cabcaa"/>
+  <text x="20" y="81" class="label">RESEARCH TABLE / PARCEL CHECKS</text>
+  <rect x="20" y="99" width="124" height="25" rx="12" fill="#e9ddca"/>
+  <text x="82" y="116" text-anchor="middle" class="muted" font-size="11">Trial stopped here</text>
+  <text x="20" y="158" class="serif" font-size="28">No rule met</text>
+  <text x="20" y="190" class="serif" font-size="28">both limits</text>
+  <text x="20" y="223" font-size="14">On the 30 practice examples, neither limit</text>
+  <text x="20" y="245" font-size="14">was changed to make the trial pass.</text>
+
+  <rect x="20" y="267" width="320" height="222" rx="14" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text x="36" y="294" class="label">YOUR LIMITS FOR THIS BATCH</text>
+  <text x="36" y="321" font-size="13">Miss at most 6 damaged parcels.</text>
+  <text x="36" y="344" font-size="13">Recheck at most 5 ordinary parcels.</text>
+  <path d="M36 360h288M36 420h288" stroke="#e3d8c6"/>
+  <text x="36" y="382" font-size="13">With at most 5 ordinary rechecks</text>
+  <text x="36" y="403" font-size="12" class="muted">Best rule still missed 7 of 10 damaged.</text>
+  <text x="36" y="444" font-size="13">With at most 6 missed</text>
+  <text x="36" y="465" font-size="12" class="muted">Best rule needed 7 of 20 ordinary rechecks.</text>
+
+  <rect x="20" y="505" width="320" height="71" rx="12" fill="#e5ecdf" stroke="#c6cdb9"/>
+  <text x="36" y="532" class="label">NO MODEL EXPORTED</text>
+  <text x="36" y="554" font-size="13">The final batch wasn’t scored.</text>
+
+  <text x="20" y="608" font-size="13"><tspan x="20">We can talk about what else might tell us a</tspan><tspan x="20" dy="20">parcel is damaged. This trial can stay as is.</tspan></text>
+  <rect x="20" y="650" width="320" height="48" rx="11" fill="#335846"/>
+  <text x="180" y="680" text-anchor="middle" font-size="14" style="fill:#fffaf0">Discuss another clue</text>
+  <text x="180" y="730" text-anchor="middle" font-size="13" text-decoration="underline" class="muted">Leave this here</text>
+  <path d="M20 749h320" stroke="#cabcaa"/>
+  <text x="180" y="772" text-anchor="middle" font-size="12" class="muted">Saved on the board. Nothing restarts.</text>
+</svg>

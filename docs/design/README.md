@@ -153,3 +153,21 @@ result**. Separate opt-in validation limits are available in the
 This drawing does not implement a control or predict future capacity.
 For an ongoing workload, confirm the batch unit rather than scaling a count
 silently.
+
+## Neither validation rule fits · phone
+
+![Phone still: neither hard validation limit can be met together, the final batch was not scored and nothing restarts.](no-rule-under-limits-mobile.svg)
+
+Change the [capacity fixture](#capacity-or-preference--desktop) to **at most
+6 misses and at most 5 ordinary rechecks**. Among cutoffs respecting the
+recheck limit, the fewest misses is 7 out of 10; among cutoffs respecting
+the miss limit, the fewest ordinary rechecks is 7 out of 20. Neither is
+presented as a recommendation to relax a limit. One button opens discussion,
+not training; leaving the card preserves the stopped trial on the board.
+No outgoing notification is needed in either case.
+
+Unlike the “first result falls short” screen, this is a **validation stop**:
+there is no final score or exported model from the stopped trial. The CLI
+already refuses to export an infeasible rule; the side-by-side explanations
+and board state in this drawing are not yet implemented. The counts are
+from a synthetic case, not evidence of what a future batch will do.
