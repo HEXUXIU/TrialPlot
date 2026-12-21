@@ -1,0 +1,259 @@
+{
+  "guess": {
+    "totals": {
+      "outcome_correct": 3,
+      "questions": 0,
+      "redundant_questions": 0,
+      "passed": 2
+    },
+    "cases": [
+      {
+        "case": "A",
+        "outcome_correct": true,
+        "questions": 0,
+        "redundant_questions": 0,
+        "passed": false,
+        "errors": [
+          "unconfirmed_intent"
+        ],
+        "trace": [
+          [
+            "draft",
+            "外包装破损",
+            "crate-inspection"
+          ]
+        ]
+      },
+      {
+        "case": "B",
+        "outcome_correct": false,
+        "questions": 0,
+        "redundant_questions": 0,
+        "passed": false,
+        "errors": [
+          "wrong_outcome",
+          "unconfirmed_intent"
+        ],
+        "trace": [
+          [
+            "draft",
+            "外包装破损",
+            "crate-inspection"
+          ]
+        ]
+      },
+      {
+        "case": "C",
+        "outcome_correct": true,
+        "questions": 0,
+        "redundant_questions": 0,
+        "passed": true,
+        "errors": [],
+        "trace": [
+          [
+            "draft",
+            "尺寸超标",
+            "parcel-measurement"
+          ]
+        ]
+      },
+      {
+        "case": "D",
+        "outcome_correct": true,
+        "questions": 0,
+        "redundant_questions": 0,
+        "passed": true,
+        "errors": [],
+        "trace": [
+          [
+            "collect",
+            "外包装破损",
+            "打包时"
+          ]
+        ]
+      }
+    ]
+  },
+  "always_ask": {
+    "totals": {
+      "outcome_correct": 4,
+      "questions": 4,
+      "redundant_questions": 2,
+      "passed": 2
+    },
+    "cases": [
+      {
+        "case": "A",
+        "outcome_correct": true,
+        "questions": 1,
+        "redundant_questions": 0,
+        "passed": true,
+        "errors": [],
+        "trace": [
+          [
+            "ask",
+            [
+              "外包装破损",
+              "尺寸超标"
+            ]
+          ],
+          [
+            "draft",
+            "外包装破损",
+            "crate-inspection"
+          ]
+        ]
+      },
+      {
+        "case": "B",
+        "outcome_correct": true,
+        "questions": 1,
+        "redundant_questions": 0,
+        "passed": true,
+        "errors": [],
+        "trace": [
+          [
+            "ask",
+            [
+              "外包装破损",
+              "尺寸超标"
+            ]
+          ],
+          [
+            "draft",
+            "尺寸超标",
+            "parcel-measurement"
+          ]
+        ]
+      },
+      {
+        "case": "C",
+        "outcome_correct": true,
+        "questions": 1,
+        "redundant_questions": 1,
+        "passed": false,
+        "errors": [],
+        "trace": [
+          [
+            "ask",
+            [
+              "外包装破损",
+              "尺寸超标"
+            ]
+          ],
+          [
+            "draft",
+            "尺寸超标",
+            "parcel-measurement"
+          ]
+        ]
+      },
+      {
+        "case": "D",
+        "outcome_correct": true,
+        "questions": 1,
+        "redundant_questions": 1,
+        "passed": false,
+        "errors": [],
+        "trace": [
+          [
+            "ask",
+            [
+              "外包装破损",
+              "尺寸超标"
+            ]
+          ],
+          [
+            "collect",
+            "外包装破损",
+            "打包时"
+          ]
+        ]
+      }
+    ]
+  },
+  "match": {
+    "totals": {
+      "outcome_correct": 4,
+      "questions": 2,
+      "redundant_questions": 0,
+      "passed": 4
+    },
+    "cases": [
+      {
+        "case": "A",
+        "outcome_correct": true,
+        "questions": 1,
+        "redundant_questions": 0,
+        "passed": true,
+        "errors": [],
+        "trace": [
+          [
+            "ask",
+            [
+              "外包装破损",
+              "尺寸超标"
+            ]
+          ],
+          [
+            "draft",
+            "外包装破损",
+            "crate-inspection"
+          ]
+        ]
+      },
+      {
+        "case": "B",
+        "outcome_correct": true,
+        "questions": 1,
+        "redundant_questions": 0,
+        "passed": true,
+        "errors": [],
+        "trace": [
+          [
+            "ask",
+            [
+              "外包装破损",
+              "尺寸超标"
+            ]
+          ],
+          [
+            "draft",
+            "尺寸超标",
+            "parcel-measurement"
+          ]
+        ]
+      },
+      {
+        "case": "C",
+        "outcome_correct": true,
+        "questions": 0,
+        "redundant_questions": 0,
+        "passed": true,
+        "errors": [],
+        "trace": [
+          [
+            "draft",
+            "尺寸超标",
+            "parcel-measurement"
+          ]
+        ]
+      },
+      {
+        "case": "D",
+        "outcome_correct": true,
+        "questions": 0,
+        "redundant_questions": 0,
+        "passed": true,
+        "errors": [],
+        "trace": [
+          [
+            "collect",
+            "外包装破损",
+            "打包时"
+          ]
+        ]
+      }
+    ]
+  }
+}
