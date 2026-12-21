@@ -151,3 +151,45 @@ To rerun the full-process comparison, apply
 `git apply --unidiff-zero` in a disposable checkout and use the existing
 `profile_preflight.py --compare` against an untouched checkout of
 `a40700ed42b7b4df532d0db15f25562df3ef9868`.
+
+## Where the full-check time goes
+
+An [instrumented fresh-process run](preflight-attribution.json) measured the
+existing implementation, not the byte-row prototype. Eight processes per
+fixture alternated the first fixture. Coarse function timers separate CSV
+reading/validation, exact grouping, the remaining split work, and
+feature checks. Importing the CLI and then preloading its usual core
+makes startup separately observable; the normal CLI still parses the same
+arguments and performs all checks. Every fixture and stdout digest exactly
+matched the paired uninstrumented run above.
+
+| Stage | Small median (ms) | Wide median (ms) |
+| --- | ---: | ---: |
+| Whole instrumented process | 1,953.2 | 2,197.1 |
+| Core import | 1,528.2 | 1,455.7 |
+| Parse and validate CSV | 0.3 | 344.5 |
+| Exact grouping | 0.3 | 26.9 |
+| Remaining split | 2.1 | 10.8 |
+| Other checks | 0.1 | 9.5 |
+
+The median of the within-run core-import shares was **79.4%** for small and
+**64.9%** for wide. The part with the promising exact grouping kernel was
+around one percent of wide wall time. Even removing all of it would not
+transform first-click latency. Work on the import boundary first; for wide
+files, parsing is the next larger target. A separate `-X importtime`
+sample attributed 1.021 s cumulative to the first scikit-learn import,
+plus 0.112 s to datasets and 0.099 s to ensemble imports under the core.
+These are a traced dependency tree, not independent savings estimates:
+the full preflight legitimately needs the current splitter, so moving
+estimator imports alone cannot remove all of scikit-learn's startup cost.
+
+```sh
+python benchmarks/local-workflow/attribute_preflight.py
+```
+
+Linux CPU, CPython 3.12.16, NumPy 2.3.5, scikit-learn 1.8.0,
+one-thread math libraries as above. These are illustrative attribution
+runs, not latency targets. The wrapper preloads modules rather than
+reproducing the exact import order of the plain CLI, there is shared
+machine noise, and medians of individual spans need not sum to the median
+wall time. Product code and behavior are unchanged.

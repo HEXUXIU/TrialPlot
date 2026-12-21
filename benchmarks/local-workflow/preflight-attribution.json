@@ -1,0 +1,228 @@
+{
+  "unit": "ns",
+  "rounds": 8,
+  "observations": [
+    {
+      "fixture": "small",
+      "round": 0,
+      "wall": 2235860770,
+      "other_process": 425640249,
+      "cli_import": 23036662,
+      "core_import": 1783782101,
+      "parse_and_validate": 326681,
+      "exact_dedupe": 367363,
+      "split_other": 2509014,
+      "checks_other": 198700
+    },
+    {
+      "fixture": "wide",
+      "round": 0,
+      "wall": 2085754611,
+      "other_process": 237725173,
+      "cli_import": 10690961,
+      "core_import": 1485082246,
+      "parse_and_validate": 314240562,
+      "exact_dedupe": 20499543,
+      "split_other": 9619489,
+      "checks_other": 7896637
+    },
+    {
+      "fixture": "wide",
+      "round": 1,
+      "wall": 1861359638,
+      "other_process": 305210323,
+      "cli_import": 7451588,
+      "core_import": 1155509112,
+      "parse_and_validate": 327929189,
+      "exact_dedupe": 45863914,
+      "split_other": 10329426,
+      "checks_other": 9066086
+    },
+    {
+      "fixture": "small",
+      "round": 1,
+      "wall": 1924400638,
+      "other_process": 392542890,
+      "cli_import": 8250970,
+      "core_import": 1521339268,
+      "parse_and_validate": 268955,
+      "exact_dedupe": 300101,
+      "split_other": 1573357,
+      "checks_other": 125097
+    },
+    {
+      "fixture": "small",
+      "round": 2,
+      "wall": 2966115738,
+      "other_process": 694874572,
+      "cli_import": 12712992,
+      "core_import": 2254433516,
+      "parse_and_validate": 225850,
+      "exact_dedupe": 324728,
+      "split_other": 3409098,
+      "checks_other": 134982
+    },
+    {
+      "fixture": "wide",
+      "round": 2,
+      "wall": 3053209689,
+      "other_process": 565940765,
+      "cli_import": 28184312,
+      "core_import": 1976610107,
+      "parse_and_validate": 377712262,
+      "exact_dedupe": 57302239,
+      "split_other": 30055756,
+      "checks_other": 17404248
+    },
+    {
+      "fixture": "wide",
+      "round": 3,
+      "wall": 2733573545,
+      "other_process": 551569850,
+      "cli_import": 13274586,
+      "core_import": 1755690526,
+      "parse_and_validate": 361055816,
+      "exact_dedupe": 29879923,
+      "split_other": 11948259,
+      "checks_other": 10154585
+    },
+    {
+      "fixture": "small",
+      "round": 3,
+      "wall": 1982047276,
+      "other_process": 454311194,
+      "cli_import": 10124548,
+      "core_import": 1514604081,
+      "parse_and_validate": 411699,
+      "exact_dedupe": 319100,
+      "split_other": 1755270,
+      "checks_other": 521384
+    },
+    {
+      "fixture": "small",
+      "round": 4,
+      "wall": 2286722108,
+      "other_process": 359471538,
+      "cli_import": 11951616,
+      "core_import": 1910316951,
+      "parse_and_validate": 2849966,
+      "exact_dedupe": 298059,
+      "split_other": 1692284,
+      "checks_other": 141694
+    },
+    {
+      "fixture": "wide",
+      "round": 4,
+      "wall": 1481452417,
+      "other_process": 209924559,
+      "cli_import": 6485685,
+      "core_import": 1026181181,
+      "parse_and_validate": 202088977,
+      "exact_dedupe": 19935983,
+      "split_other": 9874741,
+      "checks_other": 6961291
+    },
+    {
+      "fixture": "wide",
+      "round": 5,
+      "wall": 1811817293,
+      "other_process": 263151625,
+      "cli_import": 6761019,
+      "core_import": 1243927187,
+      "parse_and_validate": 259444519,
+      "exact_dedupe": 21436350,
+      "split_other": 10190937,
+      "checks_other": 6905656
+    },
+    {
+      "fixture": "small",
+      "round": 5,
+      "wall": 1618366417,
+      "other_process": 348769989,
+      "cli_import": 7373049,
+      "core_import": 1259233302,
+      "parse_and_validate": 276797,
+      "exact_dedupe": 260121,
+      "split_other": 2311737,
+      "checks_other": 141422
+    },
+    {
+      "fixture": "small",
+      "round": 6,
+      "wall": 1875553896,
+      "other_process": 329452974,
+      "cli_import": 11204096,
+      "core_import": 1530088829,
+      "parse_and_validate": 1179980,
+      "exact_dedupe": 439782,
+      "split_other": 2981233,
+      "checks_other": 207002
+    },
+    {
+      "fixture": "wide",
+      "round": 6,
+      "wall": 2308411201,
+      "other_process": 407344615,
+      "cli_import": 7939802,
+      "core_import": 1426239366,
+      "parse_and_validate": 417232354,
+      "exact_dedupe": 23884293,
+      "split_other": 15916701,
+      "checks_other": 9854070
+    },
+    {
+      "fixture": "wide",
+      "round": 7,
+      "wall": 2488101913,
+      "other_process": 412458313,
+      "cli_import": 9413650,
+      "core_import": 1619254240,
+      "parse_and_validate": 394621962,
+      "exact_dedupe": 30900871,
+      "split_other": 11260908,
+      "checks_other": 10191969
+    },
+    {
+      "fixture": "small",
+      "round": 7,
+      "wall": 1781883589,
+      "other_process": 244387599,
+      "cli_import": 8672945,
+      "core_import": 1526372169,
+      "parse_and_validate": 287202,
+      "exact_dedupe": 237217,
+      "split_other": 1796442,
+      "checks_other": 130015
+    }
+  ],
+  "medians": {
+    "small": {
+      "wall": 1953223957.0,
+      "other_process": 376007214.0,
+      "cli_import": 10664322.0,
+      "core_import": 1528230499.0,
+      "parse_and_validate": 306941.5,
+      "exact_dedupe": 309600.5,
+      "split_other": 2054089.5,
+      "checks_other": 141558.0
+    },
+    "wide": {
+      "wall": 2197082906.0,
+      "other_process": 356277469.0,
+      "cli_import": 8676726.0,
+      "core_import": 1455660806.0,
+      "parse_and_validate": 344492502.5,
+      "exact_dedupe": 26882108.0,
+      "split_other": 10795167.0,
+      "checks_other": 9460078.0
+    }
+  },
+  "fixture_sha256": {
+    "small": "3976f37eef4ed62dbe89bff4b0b09c164994191b9e0ac6e41a401dd4561054d8",
+    "wide": "af22c565924e366204412c8568d3f14098ea8afc2c8892722d555b26580b4073"
+  },
+  "stdout_sha256": {
+    "check_small": "94234d47c59ddf956b4b56d0d7c6fc15a250098ed7797cb1d22694b489507165",
+    "check_wide": "3f23fdc20ca763aa33ca197aa93330ba19a00ea7daa0ec7d673f70537cab45a0"
+  }
+}
