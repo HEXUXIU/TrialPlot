@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="866" viewBox="0 0 1200 866" role="img" aria-labelledby="title desc">
+<title id="title">TrialPlot: four moments from an idea to your own model</title>
+<desc id="desc">A static storyboard about a fictional parcel trial. Discuss what needs extra room, approve the local trial, return to a quiet board, and review the two error counts before keeping a local model. All data and results are illustrative.</desc>
+<defs>
+  <pattern id="paper" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".52" fill="#8c6649" opacity=".12"/></pattern>
+  <pattern id="parcel" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M0 12 12 0" stroke="#4c614e" stroke-opacity=".13"/></pattern>
+</defs>
+<rect width="1200" height="866" fill="#f5efe3"/>
+<rect width="1200" height="866" fill="url(#paper)"/>
+<g fill="#302b26" font-family="DejaVu Sans, sans-serif">
+  <path d="M64 81H1136M64 804H1136" fill="none" stroke="#b9a68d"/>
+  <text id="line-01" x="64" y="55" fill="#263e30" font-family="DejaVu Serif, serif" font-size="27">TrialPlot</text>
+  <text id="line-02" x="1136" y="53" text-anchor="end" fill="#67584b" font-size="12" letter-spacing="1.9">FIRST SESSION  /  STORYBOARD</text>
+  <text id="line-03" x="64" y="149" fill="#263e30" font-family="DejaVu Serif, serif" font-size="47">From your idea to your model.</text>
+  <text id="line-04" x="67" y="186" fill="#67584b" font-size="16">One table. Four moments. Your first parcel trial, at your pace.</text>
+  <g transform="translate(1030 141)" fill="none" stroke="#65795f" stroke-width="1.4" stroke-linejoin="round">
+    <ellipse cy="48" rx="64" ry="9" stroke="#ba9479" opacity=".6"/>
+    <path d="M-46 1 4-18 48-1 0 19Z" fill="#e5ebdf"/>
+    <path d="M-46 1 0 19 0 54-46 37ZM0 19 48-1 48 37 0 54Z" fill="#e5ebdf"/>
+    <path d="M0 19 48-1 48 37 0 54Z" fill="url(#parcel)"/>
+    <path d="M-26-7 21 11 21 23"/>
+  </g>
+
+  <g transform="translate(64 227)">
+    <rect width="520" height="251" rx="16" fill="#fff9ee" stroke="#d0bda3"/>
+    <text id="line-05" x="24" y="33" fill="#465f4d" font-size="12" letter-spacing="1.4">01  /  DISCUSS</text>
+    <text id="line-06" x="24" y="74" font-family="DejaVu Serif, serif" font-size="26">Make the idea tangible.</text>
+    <text id="line-07" x="24" y="104" fill="#67584b" font-size="15">“Help me spot parcels that need extra room.”</text>
+    <rect x="24" y="129" width="472" height="75" rx="10" fill="#e5ebdf"/>
+    <text id="line-08" x="40" y="158" fill="#30513e" font-size="12" letter-spacing=".9">DISCUSSION PARTNER</text>
+    <text id="line-09" x="40" y="183" font-size="14">“Would you flag a long, thin parcel as well?”</text>
+    <text id="line-10" x="24" y="231" fill="#67584b" font-size="13">A concrete question, before asking for a file.</text>
+  </g>
+
+  <g transform="translate(616 227)">
+    <rect width="520" height="251" rx="16" fill="#fff9ee" stroke="#d0bda3"/>
+    <text id="line-11" x="24" y="33" fill="#465f4d" font-size="12" letter-spacing="1.4">02  /  AGREE</text>
+    <text id="line-12" x="24" y="74" font-family="DejaVu Serif, serif" font-size="26">Choose what good means.</text>
+    <text id="line-13" x="24" y="109" font-size="15">On 100 examples kept aside:</text>
+    <text id="line-14" x="24" y="135" font-size="14">Miss at most 2 of the 25 that need extra room.</text>
+    <text id="line-15" x="24" y="158" font-size="14">Flag at most 8 of the 75 that don’t.</text>
+    <path d="M24 178H496" stroke="#d0bda3"/>
+    <text id="line-16" x="24" y="202" fill="#67584b" font-size="13">Your coordinator asks once before starting this local trial.</text>
+    <text id="line-17" x="24" y="228" fill="#465f4d" font-size="13">This trial stays local. It starts only if you agree.</text>
+  </g>
+
+  <g transform="translate(64 502)">
+    <rect width="520" height="267" rx="16" fill="#e5ebdf" stroke="#a8b7a4"/>
+    <text id="line-18" x="24" y="33" fill="#465f4d" font-size="12" letter-spacing="1.4">03  /  LEAVE AND RETURN</text>
+    <text id="line-19" x="24" y="74" font-family="DejaVu Serif, serif" font-size="26">The board holds the work.</text>
+    <text id="line-20" x="24" y="106" font-size="14">“We’re checking the examples set aside. No reply needed.”</text>
+    <rect x="24" y="130" width="472" height="92" rx="10" fill="#f8faf3" stroke="#a8b7a4"/>
+    <path d="M40 176H479" stroke="#c0ccba"/>
+    <text id="line-21" x="40" y="158" fill="#465f4d" font-size="13">IN HAND</text>
+    <text id="line-22" x="479" y="158" text-anchor="end" font-size="14">Check the first trial</text>
+    <text id="line-23" x="40" y="203" fill="#465f4d" font-size="13">FOR LATER</text>
+    <text id="line-24" x="479" y="203" text-anchor="end" font-size="14">Try predicting returns</text>
+    <text id="line-25" x="24" y="245" fill="#465f4d" font-size="13">The new idea doesn’t change the running trial.</text>
+  </g>
+
+  <g transform="translate(616 502)">
+    <rect width="520" height="267" rx="16" fill="#fff9ee" stroke="#d0bda3"/>
+    <text id="line-26" x="24" y="33" fill="#465f4d" font-size="12" letter-spacing="1.4">04  /  VERIFY AND KEEP</text>
+    <text id="line-27" x="24" y="74" font-family="DejaVu Serif, serif" font-size="26">The result is yours.</text>
+    <text id="line-28" x="24" y="107" font-size="14">On the set-aside batch, both limits were met.</text>
+    <rect x="24" y="126" width="224" height="65" rx="10" fill="#e5ebdf"/>
+    <rect x="260" y="126" width="236" height="65" rx="10" fill="#f0e5d4"/>
+    <text id="line-29" x="40" y="153" fill="#30513e" font-size="18">2 of 25</text>
+    <text id="line-30" x="40" y="174" fill="#465f4d" font-size="13">parcels missed</text>
+    <text id="line-31" x="276" y="153" fill="#563d2d" font-size="18">6 of 75</text>
+    <text id="line-32" x="276" y="174" fill="#67584b" font-size="13">unnecessary flags</text>
+    <text id="line-33" x="24" y="218" font-size="14">Inspect the misses and keep a local copy, if you want.</text>
+    <text id="line-34" x="24" y="245" fill="#67584b" font-size="13">One batch isn’t proof for real use. Nothing is deployed.</text>
+  </g>
+
+  <text id="line-35" x="64" y="834" fill="#67584b" font-size="13">Fictional example and results · Static design, not a working screen</text>
+  <text id="line-36" x="1136" y="834" text-anchor="end" fill="#465f4d" font-size="13">Discuss  /  Agree  /  Review  /  Keep</text>
+</g>
+</svg>

@@ -220,3 +220,20 @@ The version numbers are illustrative. The current
 can check the file fingerprint and version differences without loading
 the model. This drawing does not implement the setup or guarantee that
 a different environment can run the model.
+
+## One first trial · storyboard
+
+![Four moments in a fictional parcel project: discuss the intended decision, agree on limits, return to one quiet board, then inspect both kinds of mistake and keep the model.](first-model-storyboard.svg)
+
+This sheet uses the same project across all four states. The discussion
+partner makes the idea concrete before asking for a file. The coordinator
+keeps one agreement and one board; the people doing the work do not ask
+the owner to track their progress separately. The model stays local, a
+later idea does not alter an approved trial, and the two agreed error
+limits are shown as counts on the final set-aside batch. These counts
+are fictional and do not establish confidence in deployment.
+
+A static composition for design review, not four implemented screens.
+Read with the [quiet-board acceptance cases](../vibeml-usability-gate.md#the-board-is-not-an-inbox);
+a real build still has to demonstrate the handoffs and validate the
+interaction with people.
