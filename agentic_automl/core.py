@@ -212,7 +212,7 @@ def check_model_examples(path: Path, target: str, bundle, *, locate_conflicts=Fa
     }
 
 
-def compare_model_examples(path: Path, target: str, first, second):
+def compare_model_examples(path: Path, target: str, first, second, *, locate_differences=False):
     """Compare two frozen prediction rules without selecting a winner."""
     left = _review_classes(first)
     right = _review_classes(second)
@@ -223,13 +223,27 @@ def compare_model_examples(path: Path, target: str, first, second):
         raise ValueError("compare-models requires the same feature columns, order and types")
     X, expected = _read_review_examples(path, target, first, left)
 
-    def correct(bundle):
+    def evaluate(bundle):
         predicted = np.asarray([str(label) for label in predict_bundle(bundle, X)])
         if predicted.shape != expected.shape or not np.isin(predicted, left).all():
             raise ValueError("a model did not return one saved class per example")
-        return predicted == expected
+        correct = predicted == expected
+        return correct, predicted if locate_differences else None
 
-    a, b = correct(first), correct(second)
+    a, first_answers = evaluate(first)
+    b, second_answers = evaluate(second)
+    locations = {}
+    if locate_differences:
+        def locate(mask):
+            return {"total": int(np.count_nonzero(mask)),
+                    "first_record_numbers": (np.flatnonzero(mask)[:20] + 1).tolist()}
+
+        locations["review_locations"] = {
+            "different_answers": locate(first_answers != second_answers),
+            "both_incorrect": locate(~a & ~b),
+            "record_numbering": ("Starts at 1 after the header; numbers are records, not physical lines. "
+                                 "The lists can overlap when both answers differ from the expected answer."),
+        }
 
     def paired_counts(a, b):
         return {
@@ -247,6 +261,7 @@ def compare_model_examples(path: Path, target: str, first, second):
     return {
         "examples": len(expected),
         **paired_counts(a, b),
+        **locations,
         "per_class": per_class,
         "limits": "Both saved rules see the same supplied examples. Repeated rows count separately. "
                   "This does not verify independence, choose a winner, or change either model.",

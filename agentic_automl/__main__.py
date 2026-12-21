@@ -79,6 +79,8 @@ def main():
     compare.add_argument("--second", type=Path, required=True)
     compare.add_argument("--csv", type=Path, required=True)
     compare.add_argument("--target", required=True, help="column containing the expected labels")
+    compare.add_argument("--locate-differences", action="store_true",
+                         help="locate different answers and shared mistakes by record number only")
     compare.add_argument("--trust-local-models", action="store_true", required=True,
                          help="both model files were created by you and are trusted")
     bundle_check = sub.add_parser("check-bundle", help="check a local model folder without loading the model")
@@ -124,7 +126,8 @@ def main():
             import joblib
             from .core import compare_model_examples
 
-            result = compare_model_examples(a.csv, a.target, joblib.load(a.first), joblib.load(a.second))
+            result = compare_model_examples(a.csv, a.target, joblib.load(a.first), joblib.load(a.second),
+                                            locate_differences=a.locate_differences)
         elif a.command == "predict":
             import joblib
             from .core import read_prediction_csv

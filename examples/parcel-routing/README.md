@@ -167,6 +167,14 @@ for independent evidence. A class with no examples tells you nothing about
 that class. Separate incompatible schemas or labels are rejected instead
 of silently comparing different inputs.
 
+Add `--locate-differences` if you want to find examples in your own file.
+The report gives totals and up to 20 record numbers for each list: where
+the models gave different answers, and where both missed the expected
+answer. An example can appear in both lists if the two wrong answers
+differ. Record 1 is the first record after the header, not necessarily
+a physical line number. No row contents, expected labels, or model
+answers are printed. Leave the flag out for the aggregate-only report.
+
 ### Check a copy of your exported folder
 
 If you move the folder to another environment with TrialPlot installed,

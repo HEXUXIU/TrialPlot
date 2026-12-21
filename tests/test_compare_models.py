@@ -37,6 +37,14 @@ class CompareModelTests(unittest.TestCase):
                              [0, 2, 1, 0])
             self.assertEqual([c["support"] for c in data["per_class"]], [2, 1])
             self.assertNotIn("private-", result.stdout)
+            located = cli(*args, "--trust-local-models", "--locate-differences")
+            self.assertEqual(located.returncode, 0, located.stderr)
+            detailed = json.loads(located.stdout)
+            records = detailed.pop("review_locations")
+            self.assertEqual(records["different_answers"], {"total": 3, "first_record_numbers": [1, 2, 3]})
+            self.assertEqual(records["both_incorrect"], {"total": 0, "first_record_numbers": []})
+            self.assertNotIn("private-", located.stdout)
+            self.assertEqual(detailed, data)
             self.assertEqual(snapshots, [p.read_bytes() for p in (a, b, review)])
 
     def test_rejects_mismatched_features_types_and_classes_before_reading(self):
@@ -59,3 +67,20 @@ class CompareModelTests(unittest.TestCase):
         self.assertEqual(data["both_matched"], 1)
         self.assertEqual(data["neither_matched"], 1)
         self.assertEqual(data["per_class"][2]["support"], 0)
+
+    def test_multiclass_lists_can_overlap_and_are_bounded(self):
+        models = [DummyClassifier(strategy="constant", constant=label).fit(
+                  [[0], [1], [2]], ["private-A", "private-B", "private-C"])
+                  for label in ("private-A", "private-B")]
+        with tempfile.TemporaryDirectory() as tmp:
+            review = Path(tmp) / "review.csv"
+            review.write_text('x,answer\n" 1\n ",private-A\n' + '2,private-C\n' * 25)
+            bundles = [{"features": ["x"], "model": m} for m in models]
+            data = compare_model_examples(review, "answer", *bundles, locate_differences=True)
+        locations = data["review_locations"]
+        self.assertEqual(locations["different_answers"], {
+            "total": 26, "first_record_numbers": list(range(1, 21))})
+        self.assertEqual(locations["both_incorrect"], {
+            "total": 25, "first_record_numbers": list(range(2, 22))})
+        self.assertEqual(data["neither_matched"], 25)
+        self.assertNotIn("private-", json.dumps(data))
