@@ -1,0 +1,72 @@
+{
+  "task_id": 146195,
+  "dataset_id": 40668,
+  "rows": 67557,
+  "source_rows_match_in_order": true,
+  "unique_boards": 67557,
+  "self_symmetric_boards": 180,
+  "distinct_mirror_pairs": 0,
+  "official_folds_without_exact_or_reflected_twins": true,
+  "class_counts": {
+    "draw": 6449,
+    "loss": 16635,
+    "win": 44473
+  },
+  "folds": [
+    {
+      "fold": 0,
+      "train": 60801,
+      "test": 6756
+    },
+    {
+      "fold": 1,
+      "train": 60801,
+      "test": 6756
+    },
+    {
+      "fold": 2,
+      "train": 60801,
+      "test": 6756
+    },
+    {
+      "fold": 3,
+      "train": 60801,
+      "test": 6756
+    },
+    {
+      "fold": 4,
+      "train": 60801,
+      "test": 6756
+    },
+    {
+      "fold": 5,
+      "train": 60801,
+      "test": 6756
+    },
+    {
+      "fold": 6,
+      "train": 60801,
+      "test": 6756
+    },
+    {
+      "fold": 7,
+      "train": 60802,
+      "test": 6755
+    },
+    {
+      "fold": 8,
+      "train": 60802,
+      "test": 6755
+    },
+    {
+      "fold": 9,
+      "train": 60802,
+      "test": 6755
+    }
+  ],
+  "payload_sha256": {
+    "data": "430cc660591a281550b4270886776a7c0a7f8047bbdbbcc6ee428f223369e219",
+    "splits": "e85ef3853003da77b836a6d683d9df077086209732e024efbd833bc9e4268023",
+    "uci_zip": "81cc51ce1556f1f927bf0d6f3f16f61e277bb8647c5a49426d272b792a30a205"
+  }
+}

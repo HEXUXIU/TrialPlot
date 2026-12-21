@@ -165,3 +165,31 @@ TrialPlot development Digits data. Do not count it as fresh confirmation.
 [UCI PenDigits](../PENDIGITS-HOLDOUT.md) is reserved as a separate
 writer-independent challenge. It remains unscored and is not part of the
 primary multi-fold suite.
+
+## Connect-4: candidate passes exact and reflection separation
+
+[John Tromp, Connect-4, UCI (CC BY 4.0)](https://doi.org/10.24432/C59P43)
+contains legal eight-move positions subject to the source's restrictions.
+[OpenML task 146195](https://www.openml.org/t/146195) exactly matches all
+67,557 source rows and labels in order after decoding its numeric categories.
+All 67,557 positions are distinct. There are 180 self-symmetric positions
+but **zero pairs of distinct horizontally mirrored boards** in the source.
+Each official fold has disjoint and complete train/test row sets, with
+all three classes represented and each row in test exactly once. As a
+result, neither exact nor reflected twins cross any official fold.
+
+Keep this as an **in-domain candidate**: it passes the row and horizontal
+symmetry screen. This does not imply independence from other related game
+states, or transfer to different opening depths, games or sources.
+No models were fit, no score was consulted, and this is not a frozen suite.
+The feature columns are categorical, not numeric measurements; qualify
+each arm's handling of them before running any confirmatory score.
+
+```sh
+curl -fL https://www.openml.org/data/v1/download/4965243/connect-4.arff -o connect4.arff
+curl -fL https://www.openml.org/api_splits/get/146195/Task_146195_splits.arff -o connect4-splits.arff
+curl -fL 'https://archive.ics.uci.edu/static/public/26/connect+4.zip' -o uci.zip
+python benchmarks/agentic/audit_openml_connect4.py connect4.arff connect4-splits.arff uci.zip
+```
+
+See [verified aggregate results](../openml-connect4-audit.json).
