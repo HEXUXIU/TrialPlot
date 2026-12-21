@@ -19,6 +19,13 @@ over every task. The output includes exact run failure counts. It does not
 certify that a registry was frozen in advance, determine a pass, or produce
 a leaderboard rank. Resource and secondary metric audits remain separate.
 
+The leave-one-dataset-out diagnostic repeats the equal-weight mean after
+each single omission, using the same failure-inclusive scores. Inspect the
+range and individual omissions to see whether one dataset supports the
+apparent gain. With only one dataset the range is null. This is not a
+confidence interval, a second success criterion, or permission to report
+a more favorable subset; the frozen complete-suite score remains primary.
+
 For a new run with a private evaluator row ledger, pass both ledger
 arguments to withhold the summary if any row-membership check fails:
 

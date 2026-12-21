@@ -34,6 +34,27 @@ class SummaryTest(unittest.TestCase):
         self.assertEqual(out["macro_delta_T_B"], -.25)
         self.assertEqual(paired_summary(list(reversed(cells))), out)
 
+    def test_one_dataset_can_prop_up_the_complete_suite_mean(self):
+        from fractions import Fraction
+
+        cells = [
+            dict(dataset_id=f"task-{i:02}", dataset_version=2, seed=3,
+                 outer_fold=0, arm=arm, balanced_accuracy=value, status="ok")
+            for i in range(12)
+            for arm, value in (("T", .96875 if i == 0 else .1875),
+                               ("B", .21875), ("F", .5))
+        ]
+        result = paired_summary(cells)
+        self.assertGreater(result["macro_delta_T_B"], 0)
+        sensitivity = result["leave_one_dataset_out_sensitivity"]
+        self.assertEqual(len(sensitivity["leave_one_dataset_out"]), 12)
+        self.assertEqual(sensitivity["range"], [-.03125, float(Fraction(14, 352))])
+        self.assertEqual(sensitivity["leave_one_dataset_out"][0],
+                         {"dataset_id": "task-00", "dataset_version": 2,
+                          "macro_delta_T_B_without_dataset": -.03125})
+        self.assertEqual(paired_summary(cells[:3])["leave_one_dataset_out_sensitivity"],
+                         {"leave_one_dataset_out": [], "range": None})
+
     def test_cli_valid_and_incomplete(self):
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / "trial.json"

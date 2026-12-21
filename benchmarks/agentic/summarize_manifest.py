@@ -52,7 +52,17 @@ def paired_summary(cells):
         i = int(pos)
         return draws[i] + (pos - i) * (draws[i + 1] - draws[i])
 
-    return {"datasets": rows, "macro_scores": {arm: mean(r["scores"][arm] for r in rows) for arm in ARMS},
+    # A diagnostic only: never select a more favorable subset.
+    omitted = [mean(deltas[:i] + deltas[i + 1:]) for i in range(len(deltas))] if len(deltas) > 1 else []
+    sensitivity = {
+        "leave_one_dataset_out": [
+            {"dataset_id": row["dataset_id"], "dataset_version": row["dataset_version"],
+             "macro_delta_T_B_without_dataset": value}
+            for row, value in zip(rows, omitted)
+        ],
+        "range": [min(omitted), max(omitted)] if omitted else None,
+    }
+    return {"datasets": rows, "leave_one_dataset_out_sensitivity": sensitivity, "macro_scores": {arm: mean(r["scores"][arm] for r in rows) for arm in ARMS},
             "macro_delta_T_B": mean(deltas), "bootstrap": {"seed": SEED, "draws": DRAWS,
                                                            "interval_95": [percentile(.025), percentile(.975)]},
             "counts": counts}
