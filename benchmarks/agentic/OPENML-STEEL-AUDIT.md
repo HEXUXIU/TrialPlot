@@ -58,3 +58,7 @@ The CLI's proposed 1,047/349/350 row counts are subdivisions **inside the
 official training partition**, not estimates of official test performance.
 No model was fit or scored; this verifies an input path, not independence
 between plates or benchmark eligibility.
+
+A later [measurements-only development replay](STEEL-MEASUREMENTS-DEV.md)
+fits fixed controls inside this training export; the official test rows
+remain outside that replay. This does not change confirmation eligibility.

@@ -1,0 +1,128 @@
+[
+  {
+    "balanced_accuracy": 0.5884008805803169,
+    "labels": 60,
+    "model": "logistic",
+    "seed": 43,
+    "validation_rows": 350
+  },
+  {
+    "balanced_accuracy": 0.6493738496517377,
+    "labels": 60,
+    "model": "extra_trees",
+    "seed": 43,
+    "validation_rows": 350
+  },
+  {
+    "balanced_accuracy": 0.6398643040167454,
+    "labels": 240,
+    "model": "logistic",
+    "seed": 43,
+    "validation_rows": 350
+  },
+  {
+    "balanced_accuracy": 0.7133061460175394,
+    "labels": 240,
+    "model": "extra_trees",
+    "seed": 43,
+    "validation_rows": 350
+  },
+  {
+    "balanced_accuracy": 0.6447002778880508,
+    "labels": 1396,
+    "model": "logistic",
+    "seed": 43,
+    "validation_rows": 350
+  },
+  {
+    "balanced_accuracy": 0.8034393157457866,
+    "labels": 1396,
+    "model": "extra_trees",
+    "seed": 43,
+    "validation_rows": 350
+  },
+  {
+    "balanced_accuracy": 0.6584864123569959,
+    "labels": 60,
+    "model": "logistic",
+    "seed": 44,
+    "validation_rows": 350
+  },
+  {
+    "balanced_accuracy": 0.6152152730159876,
+    "labels": 60,
+    "model": "extra_trees",
+    "seed": 44,
+    "validation_rows": 350
+  },
+  {
+    "balanced_accuracy": 0.6428236313111264,
+    "labels": 240,
+    "model": "logistic",
+    "seed": 44,
+    "validation_rows": 350
+  },
+  {
+    "balanced_accuracy": 0.7353747879750262,
+    "labels": 240,
+    "model": "extra_trees",
+    "seed": 44,
+    "validation_rows": 350
+  },
+  {
+    "balanced_accuracy": 0.655924067992349,
+    "labels": 1396,
+    "model": "logistic",
+    "seed": 44,
+    "validation_rows": 350
+  },
+  {
+    "balanced_accuracy": 0.813887184669241,
+    "labels": 1396,
+    "model": "extra_trees",
+    "seed": 44,
+    "validation_rows": 350
+  },
+  {
+    "balanced_accuracy": 0.5807679815222491,
+    "labels": 60,
+    "model": "logistic",
+    "seed": 45,
+    "validation_rows": 350
+  },
+  {
+    "balanced_accuracy": 0.6228662167526796,
+    "labels": 60,
+    "model": "extra_trees",
+    "seed": 45,
+    "validation_rows": 350
+  },
+  {
+    "balanced_accuracy": 0.6262947056912916,
+    "labels": 240,
+    "model": "logistic",
+    "seed": 45,
+    "validation_rows": 350
+  },
+  {
+    "balanced_accuracy": 0.7086325742538526,
+    "labels": 240,
+    "model": "extra_trees",
+    "seed": 45,
+    "validation_rows": 350
+  },
+  {
+    "balanced_accuracy": 0.6755747230141831,
+    "labels": 1396,
+    "model": "logistic",
+    "seed": 45,
+    "validation_rows": 350
+  },
+  {
+    "balanced_accuracy": 0.7934606084665632,
+    "labels": 1396,
+    "model": "extra_trees",
+    "seed": 45,
+    "validation_rows": 350
+  }
+]
