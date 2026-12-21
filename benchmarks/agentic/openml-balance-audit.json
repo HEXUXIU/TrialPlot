@@ -1,0 +1,103 @@
+{
+  "task_id": 11,
+  "dataset_id": 11,
+  "rows": 625,
+  "source_matches_in_order_after_field_move": true,
+  "unique_features": 625,
+  "class_counts": {
+    "B": 49,
+    "L": 288,
+    "R": 288
+  },
+  "self_swapped_rows": 25,
+  "test_occurrences_with_swapped_train_twin": 562,
+  "test_occurrences_correct_via_twin_and_abstention": 562,
+  "test_occurrences_correct_via_published_formula": 625,
+  "folds": [
+    {
+      "fold": 0,
+      "train": 562,
+      "test": 63,
+      "test_with_swapped_train_twin": 60,
+      "correct_via_twin_and_abstention": 60,
+      "public_rule_matches": 63
+    },
+    {
+      "fold": 1,
+      "train": 562,
+      "test": 63,
+      "test_with_swapped_train_twin": 56,
+      "correct_via_twin_and_abstention": 56,
+      "public_rule_matches": 63
+    },
+    {
+      "fold": 2,
+      "train": 562,
+      "test": 63,
+      "test_with_swapped_train_twin": 52,
+      "correct_via_twin_and_abstention": 52,
+      "public_rule_matches": 63
+    },
+    {
+      "fold": 3,
+      "train": 562,
+      "test": 63,
+      "test_with_swapped_train_twin": 57,
+      "correct_via_twin_and_abstention": 57,
+      "public_rule_matches": 63
+    },
+    {
+      "fold": 4,
+      "train": 562,
+      "test": 63,
+      "test_with_swapped_train_twin": 56,
+      "correct_via_twin_and_abstention": 56,
+      "public_rule_matches": 63
+    },
+    {
+      "fold": 5,
+      "train": 563,
+      "test": 62,
+      "test_with_swapped_train_twin": 58,
+      "correct_via_twin_and_abstention": 58,
+      "public_rule_matches": 62
+    },
+    {
+      "fold": 6,
+      "train": 563,
+      "test": 62,
+      "test_with_swapped_train_twin": 58,
+      "correct_via_twin_and_abstention": 58,
+      "public_rule_matches": 62
+    },
+    {
+      "fold": 7,
+      "train": 563,
+      "test": 62,
+      "test_with_swapped_train_twin": 55,
+      "correct_via_twin_and_abstention": 55,
+      "public_rule_matches": 62
+    },
+    {
+      "fold": 8,
+      "train": 563,
+      "test": 62,
+      "test_with_swapped_train_twin": 55,
+      "correct_via_twin_and_abstention": 55,
+      "public_rule_matches": 62
+    },
+    {
+      "fold": 9,
+      "train": 563,
+      "test": 62,
+      "test_with_swapped_train_twin": 55,
+      "correct_via_twin_and_abstention": 55,
+      "public_rule_matches": 62
+    }
+  ],
+  "payload_sha256": {
+    "data": "87d3943cea423bb376be52b5dfec17f79c63108dddcf40e0a46e5ba7196a5c24",
+    "splits": "2761e26916111d33623c8145a78aeff7b8ac078449c13acc0f35b24a3d6e6627",
+    "uci_zip": "4f8ec31ea68c2f9e63f397b4c24cc1e345022b6886ab8f1bd69dd359b230125e"
+  }
+}

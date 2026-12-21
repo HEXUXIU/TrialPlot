@@ -285,3 +285,42 @@ python benchmarks/agentic/audit_openml_vehicle.py vehicle.arff vehicle-splits.ar
 
 The [aggregate audit](../openml-vehicle-audit.json) records the ten folds
 and all input hashes, without redistributing the original rows.
+
+## Outside the AMLB inventory: Balance Scale, public-rule control only
+
+[R. Siegler, Balance Scale, UCI CC BY 4.0](https://doi.org/10.24432/C5488X)
+is a generated 625-row grid. [OpenML task 11](https://www.openml.org/t/11)
+contains the same records in the same order after moving the class to the
+last field; the file matches OpenML's declared MD5. All four features
+range from 1 to 5. There are no exact feature duplicates and every row
+occurs in exactly one official test partition.
+
+Two different shortcuts are available:
+
+- Swapping the two arms swaps left and right outcomes and preserves
+  balance. A train-only lookup that answers **only** when the swapped
+  input appears in the same fold's training set returns 562 correct
+  labels and abstains on 63 test occurrences. Coverage is 89.92%,
+  not a learned accuracy result. Exact-row deduplication misses every
+  cross-fold twin here.
+- The [public dataset description](https://archive.ics.uci.edu/dataset/12/balance%2Bscale)
+  gives the labeling equation: compare left weight × distance with
+  right weight × distance. This fixed rule matches 625/625 test
+  occurrences without fitting or seeing train labels. Separating twin
+  pairs alone would not make this a fresh model-learning test.
+
+Keep the dataset as a development control for explicit rule use, not
+confirmation of new learning or generalization. In a scored control,
+disclose access to the rule for every arm and include the fixed rule as
+a baseline; do not count its execution as model training. No learned
+model was fit in this audit.
+
+```sh
+curl -fL https://www.openml.org/data/v1/download/11/balance-scale.arff -o balance.arff
+curl -fL https://www.openml.org/api_splits/get/11/Task_11_splits.arff -o balance-splits.arff
+curl -fL 'https://archive.ics.uci.edu/static/public/12/balance+scale.zip' -o balance-uci.zip
+python benchmarks/agentic/audit_openml_balance.py balance.arff balance-splits.arff balance-uci.zip
+```
+
+See the [aggregate results](../openml-balance-audit.json). Two runs
+produced identical output; no original rows are redistributed.
