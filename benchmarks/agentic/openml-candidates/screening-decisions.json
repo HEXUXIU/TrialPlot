@@ -1,0 +1,13 @@
+{
+  "suite_id": 218,
+  "decisions": [
+    {"task_id": 53, "status": "screened_out_as_supplied", "reason": "Repeated views of four physical objects, one per class.", "evidence": "openml-vehicle-audit.json"},
+    {"task_id": 3917, "status": "unreviewed", "reason": "Provenance and program-level grouping not verified.", "evidence": null},
+    {"task_id": 9981, "status": "screened_out_as_supplied", "reason": "Equal input vectors cross the official folds.", "evidence": "openml-cnae-audit.json"},
+    {"task_id": 146195, "status": "used_for_development", "reason": "Already used to compare acquisition policies; not untouched.", "evidence": "CONNECT4-ACQUISITION-DEV.md"},
+    {"task_id": 146212, "status": "screened_out_as_supplied", "reason": "Official folds do not separate recorded time values.", "evidence": "OPENML-SHUTTLE-AUDIT.md"},
+    {"task_id": 146822, "status": "screened_out_as_supplied", "reason": "Regions from the same images necessarily cross official folds.", "evidence": "openml-segment-audit.json"},
+    {"task_id": 168335, "status": "screened_out_as_supplied", "reason": "468 equal predictors cross folds and each training fold exceeds the local runner cap.", "evidence": "OPENML-MINIBOONE-AUDIT.md"},
+    {"task_id": 168868, "status": "blocked", "reason": "Missing-value protocol and source terms unresolved.", "evidence": "OPENML-APS-AUDIT.md"}
+  ]
+}

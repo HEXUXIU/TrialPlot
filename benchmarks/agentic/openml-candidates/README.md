@@ -6,6 +6,27 @@ The screen was defined without performance: human-readable sourced public superv
 
 Before a task becomes eligible: verify source license beyond vague OpenML “Public” labels, inspect documentation for clustering/entity/time dependence (software defects, image segments and vehicle silhouettes especially), verify exact dataset and official fold payloads, record dataset and splits SHA-256, remove or group disallowed dependencies before declaring eligibility, and qualify missing/nominal-feature support. Freeze decisions before scores; do not silently replace unavailable arms. The 8 candidate tasks are fewer than the benchmark gate's 12 confirmatory datasets. No confirmatory manifest or SOTA result exists.
 
+## Read the screening decisions before setting up a run
+
+The [decision ledger](screening-decisions.json) covers the eight original
+candidates only. Five are unsuitable **as supplied**, one has already
+been scored for development, one is blocked, and one is still unreviewed.
+**None of the eight is admitted to confirmation.** Even if all eight
+were eligible, the original inventory would still be four families short
+of the protocol minimum. Supplemental audits below are not additions to
+this ledger or approvals to count any family.
+
+```sh
+python benchmarks/agentic/openml-candidates/screen_coverage.py
+```
+
+The check fails on omissions, duplicate or unknown task decisions, and
+missing local evidence references. It verifies accounting, not the
+scientific judgment in each linked audit. It cannot admit a candidate:
+a different data/split protocol would need a separately reviewed and
+frozen registry, not a status edit here. Do not use model performance to
+choose replacements.
+
 ## Verify the cached metadata offline
 
 Get the exact metadata objects into one directory:
