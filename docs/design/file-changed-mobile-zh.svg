@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="770" viewBox="0 0 360 770" role="img" aria-labelledby="title desc" xml:lang="zh-Hans">
+  <title id="title">试田｜表格换了，计划还在</title>
+  <desc id="desc">虚构手机静态设计稿。用户点开始时发现表格有变化，训练没有启动；原计划仍在。可以打开新表的本地概览，稍后再确认。</desc>
+  <defs>
+    <pattern id="paper" width="9" height="9" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r=".35" fill="#8b765f" opacity=".17"/>
+    </pattern>
+    <style>
+      text{font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;fill:#30291f}
+      .serif{font-family:"Noto Serif CJK SC","Songti SC",serif;fill:#263e30}
+      .muted{fill:#645447}.pine{fill:#335846}.light{fill:#fffaf0}
+    </style>
+  </defs>
+  <path d="M0 0h360v770H0z" fill="#f6f0e5"/>
+  <path d="M0 0h360v770H0z" fill="url(#paper)"/>
+  <text x="22" y="43" class="serif" font-size="23">试田</text>
+  <text x="338" y="42" text-anchor="end" class="muted" font-size="12">设计稿</text>
+  <path d="M22 59h316M22 722h316" stroke="#cabcaa"/>
+  <text x="22" y="89" class="muted" font-size="12">研究桌  /  包裹分流</text>
+  <text x="21" y="141" class="serif" font-size="27">表格变了，计划还在</text>
+  <text x="22" y="178" font-size="14">你点开始时，文件已和上次不同。</text>
+  <text x="22" y="203" class="muted" font-size="13">这轮没开始，试田也没改你的文件。</text>
+
+  <rect x="22" y="234" width="316" height="157" rx="16" fill="#fffaf0" stroke="#d9cbb7"/>
+  <path d="M42 263h12v16l-6-4-6 4z" fill="none" stroke="#335846" stroke-width="1.2"/>
+  <text x="65" y="275" class="pine" font-size="12">原计划 · 留在看板上</text>
+  <path d="M42 293h276" stroke="#dfd2bd"/>
+  <text x="42" y="322" font-size="14">认出需要走大件通道的包裹。</text>
+  <text x="42" y="352" class="muted" font-size="12">还保留：最多用 18 个答案来训练。</text>
+
+  <rect x="22" y="416" width="316" height="270" rx="16" fill="#e5ecdf" stroke="#c6cdb9"/>
+  <text x="42" y="452" class="pine" font-size="12">负责人留的话</text>
+  <text x="42" y="489" class="serif" font-size="19">先看看新表有多少例子。</text>
+  <text x="42" y="520" class="muted" font-size="12">现在只知道文件变了，不知道改在哪。</text>
+  <text x="42" y="546" class="muted" font-size="12">概览只在本机看，不会开始训练。</text>
+  <rect x="42" y="573" width="135" height="44" rx="9" fill="#335846"/>
+  <text x="109.5" y="601" class="light" text-anchor="middle" font-size="14">看新表概览</text>
+  <text x="204" y="601" class="pine" font-size="13">先留着</text>
+  <text x="42" y="649" class="muted" font-size="12">看过新计划，再由你决定要不要开始。</text>
+  <text x="22" y="746" class="muted" font-size="12">不操作也没关系，这里不会催你。</text>
+</svg>
