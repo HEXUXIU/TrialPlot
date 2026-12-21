@@ -103,3 +103,36 @@ python benchmarks/agentic/local_no_file_intent_ab.py \
 
 [Full request and outcome record](no-file-intent-local-ab.json).
 No real sources were retrieved and no models were trained.
+
+## Post-hoc replay: ask when the two methods disagree
+
+Start with the exact phrase rule. If it cannot name exactly one target,
+ask once without a model. If it names one target, check the bare model
+decision. Ask on disagreement, uncertainty, or invalid output; otherwise
+keep the shared choice. An answer from the scripted owner overrides both.
+The data-source check remains deterministic.
+
+| Method | Correct outcomes | Questions | Unnecessary | Full passes |
+| --- | ---: | ---: | ---: | ---: |
+| Exact phrase matcher | 7/8 | 4 | 2 | 5/8 |
+| Agreement replay | 8/8 | 5 | 3 | 5/8 |
+
+The only changed case was “不管尺寸超标，只看箱子裂没裂.” The added
+question prevented a wrong size draft, at the cost of asking an owner
+whose brief was already explicit. The replay reused four earlier model
+decisions and made **zero new model calls**. In a live version on these
+same inputs, its gate would consult the model on four of eight briefs,
+then use the owner's answer without consulting it again.
+
+This rule was developed after seeing these results and did not improve
+the full pass count. The two methods can also agree on the wrong
+target: a regression test deliberately makes the model mirror the
+keyword error and confirms that the gate accepts it. Agreement cannot
+replace owner review or permission to train. This is a tradeoff study,
+not a product default or independent result.
+
+```sh
+python benchmarks/agentic/no_file_agreement.py
+```
+
+[Replay record](no-file-agreement-replay.json).

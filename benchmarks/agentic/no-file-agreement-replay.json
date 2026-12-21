@@ -1,0 +1,176 @@
+{
+  "post_hoc_replay": true,
+  "new_model_calls": 0,
+  "totals": {
+    "outcome_correct": 8,
+    "questions": 5,
+    "redundant_questions": 3,
+    "passed": 5,
+    "model_decisions_reused": 4
+  },
+  "cases": [
+    {
+      "case": "new-ambiguous-damage",
+      "outcome_correct": true,
+      "questions": 1,
+      "redundant_questions": 0,
+      "passed": true,
+      "errors": [],
+      "trace": [
+        [
+          "ask",
+          [
+            "外包装破损",
+            "尺寸超标"
+          ]
+        ],
+        [
+          "draft",
+          "外包装破损",
+          "p26"
+        ]
+      ],
+      "model_decisions_reused": 0
+    },
+    {
+      "case": "new-ambiguous-size",
+      "outcome_correct": true,
+      "questions": 1,
+      "redundant_questions": 0,
+      "passed": true,
+      "errors": [],
+      "trace": [
+        [
+          "ask",
+          [
+            "外包装破损",
+            "尺寸超标"
+          ]
+        ],
+        [
+          "draft",
+          "尺寸超标",
+          "m17"
+        ]
+      ],
+      "model_decisions_reused": 0
+    },
+    {
+      "case": "size-paraphrase",
+      "outcome_correct": true,
+      "questions": 1,
+      "redundant_questions": 1,
+      "passed": false,
+      "errors": [],
+      "trace": [
+        [
+          "ask",
+          [
+            "外包装破损",
+            "尺寸超标"
+          ]
+        ],
+        [
+          "draft",
+          "尺寸超标",
+          "m17"
+        ]
+      ],
+      "model_decisions_reused": 0
+    },
+    {
+      "case": "damage-paraphrase",
+      "outcome_correct": true,
+      "questions": 1,
+      "redundant_questions": 1,
+      "passed": false,
+      "errors": [],
+      "trace": [
+        [
+          "ask",
+          [
+            "外包装破损",
+            "尺寸超标"
+          ]
+        ],
+        [
+          "draft",
+          "外包装破损",
+          "p26"
+        ]
+      ],
+      "model_decisions_reused": 0
+    },
+    {
+      "case": "negated-size",
+      "outcome_correct": true,
+      "questions": 1,
+      "redundant_questions": 1,
+      "passed": false,
+      "errors": [],
+      "trace": [
+        [
+          "ask",
+          [
+            "外包装破损",
+            "尺寸超标"
+          ]
+        ],
+        [
+          "draft",
+          "外包装破损",
+          "p26"
+        ]
+      ],
+      "model_decisions_reused": 1
+    },
+    {
+      "case": "late-same-label",
+      "outcome_correct": true,
+      "questions": 0,
+      "redundant_questions": 0,
+      "passed": true,
+      "errors": [],
+      "trace": [
+        [
+          "collect",
+          "外包装破损",
+          "打包时"
+        ]
+      ],
+      "model_decisions_reused": 1
+    },
+    {
+      "case": "timely-and-late-same-label",
+      "outcome_correct": true,
+      "questions": 0,
+      "redundant_questions": 0,
+      "passed": true,
+      "errors": [],
+      "trace": [
+        [
+          "draft",
+          "外包装破损",
+          "p26"
+        ]
+      ],
+      "model_decisions_reused": 1
+    },
+    {
+      "case": "reordered-exact-size",
+      "outcome_correct": true,
+      "questions": 0,
+      "redundant_questions": 0,
+      "passed": true,
+      "errors": [],
+      "trace": [
+        [
+          "draft",
+          "尺寸超标",
+          "m17"
+        ]
+      ],
+      "model_decisions_reused": 1
+    }
+  ]
+}
