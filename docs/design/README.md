@@ -237,3 +237,20 @@ A static composition for design review, not four implemented screens.
 Read with the [quiet-board acceptance cases](../vibeml-usability-gate.md#the-board-is-not-an-inbox);
 a real build still has to demonstrate the handoffs and validate the
 interaction with people.
+
+## What exists before the decision? · phone
+
+![A single draft decision distinguishes two measurements available before parcel review from a resolution code written afterward.](before-the-decision-mobile.svg)
+
+Start from the owner's words about when the answer is needed. The
+coordinator proposes keeping the two earlier measurements and excluding
+the later field, with a reason the owner can verify. Field names alone
+do not establish when anything was recorded. Saving changes only the
+draft proposal, and the person can correct the assumption or leave
+without responding. Training requires its separate approval.
+
+This 360 px static study was inspected at 2×; the 20 text elements fit
+and representative contrast pairs range from 5.49:1 to 7.89:1. It does
+not implement the interaction or validate accessibility. The
+[post-outcome CLI control](../../benchmarks/active-learning/POST-OUTCOME-CONTROL.md)
+tests explicit input exclusion, not automatic detection or this conversation.
