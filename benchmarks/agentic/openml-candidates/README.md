@@ -157,3 +157,7 @@ curl -fL https://archive.ics.uci.edu/static/public/850/data.csv -o raisin.csv
 curl -fL https://archive.ics.uci.edu/static/public/850/raisin.zip -o raisin.zip
 python benchmarks/agentic/audit_uci_raisin.py raisin.csv raisin.zip
 ```
+
+Related UCI provenance check: [Optdigits](../OPT-DIGITS-HOLDOUT.md) has an
+official writer-independent split, but its test file is exactly the
+TrialPlot development Digits data. Do not count it as fresh confirmation.
