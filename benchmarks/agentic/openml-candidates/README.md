@@ -193,3 +193,32 @@ python benchmarks/agentic/audit_openml_connect4.py connect4.arff connect4-splits
 ```
 
 See [verified aggregate results](../openml-connect4-audit.json).
+
+### Connect-4: unscored training-only input check
+
+The local categorical CSV route caps explicit category columns at four
+and mixed rows at 20,000. This board has 42 category columns, so it
+cannot be passed through that route unchanged. A small probe uses the
+known, fixed encoding `empty=(0,0), o=(1,0), x=(0,1)` per cell. It
+does not learn a mapping from observed category frequencies or assign
+the three values an ordinal numeric code.
+
+```sh
+python benchmarks/agentic/connect4_train_probe.py connect4.arff connect4-splits.arff board-train.csv
+python -m agentic_automl check-csv --csv board-train.csv --target outcome
+```
+
+The probe picks the 8,192 smallest fixed ID hashes from repeat 0, fold 0
+**official training** membership, then writes them in source order.
+The source file is read and hash-verified as a whole; only selected rows
+are parsed for fields. All 8,192 encoded boards round-trip exactly. The
+local check read all 84 indicator columns, 8,192 rows and three classes,
+without dropping a row. The local check's internal 4,914/1,639/1,639
+counts are subdivisions of that training sample, **not official fold
+counts or final validation**. Two replications produced CSV SHA-256
+`2b9414339cfa129caae1c0e872a85e6bf3f0e14d0a19fd61016ac1f34173ae0d`.
+
+No scoring or fitting was done. The full official training fold exceeds
+the local CLI's 50,000-row cap; the probe neither qualifies full-data
+execution nor starts a reduced-data comparison. Freeze the per-arm
+common representation, row policy and resource caps before any scoring.
