@@ -153,6 +153,16 @@ def _read_review_examples(path, target, bundle, classes):
     return X, expected
 
 
+def _review_predictions(bundle, X, classes):
+    raw = np.asarray(predict_bundle(bundle, X))
+    if raw.shape != (len(X),):
+        raise ValueError("the model must return exactly one answer per example; no score was produced")
+    predicted = np.asarray([str(label) for label in raw])
+    if not np.isin(predicted, classes).all():
+        raise ValueError("the model returned an answer outside its saved classes; no score was produced")
+    return predicted
+
+
 def check_model_examples(path: Path, target: str, bundle, *, locate_conflicts=False):
     """Evaluate user-chosen labeled examples with the exported decision rule."""
     classes = _review_classes(bundle)
@@ -172,7 +182,7 @@ def check_model_examples(path: Path, target: str, bundle, *, locate_conflicts=Fa
             conflicts.add(key)
             if locate_conflicts and len(pairs) < 20:
                 pairs.append([first + 1, i + 1])
-    predicted = np.asarray([str(label) for label in predict_bundle(bundle, X)])
+    predicted = _review_predictions(bundle, X, classes)
     wrong = np.flatnonzero(predicted != expected)
     return {
         "examples": len(expected),
@@ -203,9 +213,7 @@ def compare_model_examples(path: Path, target: str, first, second, *, locate_dif
     X, expected = _read_review_examples(path, target, first, left)
 
     def evaluate(bundle):
-        predicted = np.asarray([str(label) for label in predict_bundle(bundle, X)])
-        if predicted.shape != expected.shape or not np.isin(predicted, left).all():
-            raise ValueError("a model did not return one saved class per example")
+        predicted = _review_predictions(bundle, X, left)
         correct = predicted == expected
         return correct, predicted if locate_differences else None
 

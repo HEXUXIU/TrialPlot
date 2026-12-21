@@ -140,3 +140,30 @@ class CheckModelTest(unittest.TestCase):
             self.assertEqual(result["first_conflicting_record_pairs"], [[i, i + 25] for i in range(1, 21)])
             self.assertEqual(result["inputs_with_conflicting_expectations"], 25)
             self.assertNotIn("private", repr(result))
+
+    def test_models_must_give_one_known_answer_per_record_before_review_can_score(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        import numpy as np
+        from agentic_automl.core import check_model_examples, compare_model_examples
+
+        bundle = {"features": ["width"], "model": SimpleNamespace(classes_=np.array(["a", "b"]))}
+        with tempfile.TemporaryDirectory() as temp:
+            review = Path(temp) / "review.csv"
+            review.write_text("width,answer\n1,a\n2,b\n")
+            for bad, message in (
+                (["a"], "exactly one answer"),
+                (["a", "b", "b"], "exactly one answer"),
+                ([["a"], ["b"]], "exactly one answer"),
+                (["a", "private-unknown"], "outside its saved classes"),
+            ):
+                with self.subTest(bad=bad):
+                    with patch("agentic_automl.core.predict_bundle", return_value=np.asarray(bad)):
+                        with self.assertRaisesRegex(ValueError, message) as e:
+                            check_model_examples(review, "answer", bundle)
+                    self.assertIn("no score was produced", str(e.exception))
+                    self.assertNotIn("private-unknown", str(e.exception))
+                    with patch("agentic_automl.core.predict_bundle",
+                               side_effect=[np.array(["a", "b"]), np.asarray(bad)]):
+                        with self.assertRaisesRegex(ValueError, message):
+                            compare_model_examples(review, "answer", bundle, bundle)
