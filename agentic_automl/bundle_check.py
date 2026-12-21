@@ -30,7 +30,27 @@ def model_sha256(path):
     return digest.hexdigest()
 
 
-def check_bundle(root: Path):
+def check_prediction_input(path: Path, manifest):
+    # Reuse the prediction parser without opening the Joblib artifact.
+    from .core import read_prediction_csv
+
+    names = manifest.get("input_columns")
+    categories = manifest.get("categorical_columns", [])
+    for fields, limit in ((names, 2048), (categories, 4)):
+        if (not isinstance(fields, list) or len(fields) > limit
+                or any(not isinstance(f, str) or not f or f != f.strip() for f in fields)
+                or len(set(fields)) != len(fields)):
+            raise ValueError("manifest has no valid ordered prediction input schema")
+    if not names or not set(categories) <= set(names):
+        raise ValueError("manifest has no valid ordered prediction input schema")
+    values = read_prediction_csv(path, {"features": names, "categorical_columns": categories})
+    return {"rows": len(values), "columns": values.shape[1],
+            "status": "matches_recorded_input_schema",
+            "limits": "No predictions run. Does not check learned categories, measurement units, "
+                      "or whether the model will answer correctly."}
+
+
+def check_bundle(root: Path, *, csv_path: Path | None = None):
     source = root / MANIFEST
     if source.is_symlink() or not source.is_file():
         raise ValueError("model-manifest.json is missing or is not a regular bundle file")
@@ -65,6 +85,7 @@ def check_bundle(root: Path):
     return {
         "integrity": integrity,
         "installed_version_differences": differences,
+        **({"prediction_input": check_prediction_input(csv_path, manifest)} if csv_path is not None else {}),
         "limits": "Did not load the model. Matching bytes and versions do not prove trust, "
                   "compatibility, or reliable prediction. Load only models you created and trust.",
     }

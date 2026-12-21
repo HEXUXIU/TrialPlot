@@ -87,6 +87,7 @@ def main():
                          help="both model files were created by you and are trusted")
     bundle_check = sub.add_parser("check-bundle", help="check a local model folder without loading the model")
     bundle_check.add_argument("--bundle", type=Path, required=True, help="directory containing the exported model")
+    bundle_check.add_argument("--csv", type=Path, help="also check a prediction table against the recorded input schema")
     a = p.parse_args()
     try:
         if a.command == "catalog":
@@ -113,7 +114,7 @@ def main():
             result = check_model_examples(a.csv, a.target, joblib.load(a.model),
                                           locate_conflicts=a.locate_conflicts)
         elif a.command == "check-bundle":
-            result = check_bundle(a.bundle)
+            result = check_bundle(a.bundle, csv_path=a.csv)
         elif a.command == "compare-models":
             result = compare_model_examples(a.csv, a.target, joblib.load(a.first), joblib.load(a.second))
         elif a.command == "predict":

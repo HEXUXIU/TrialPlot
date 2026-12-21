@@ -224,3 +224,17 @@ for this warning, or remove anything. It ignores the answer column and any
 columns you have excluded. If you meant to collect examples from different
 scales, check your source data before training. A varying column is not
 necessarily useful, and a column with one value here might vary later.
+
+### Check a new prediction table before opening the model
+
+```sh
+agentic-automl check-bundle --bundle runs/parcel-demo --csv examples/parcel-routing/unlabeled.csv
+```
+
+Adding `--csv` applies the same input parser as prediction, using only the
+column names, order and types recorded in the export. Keep the answer
+column out. The check reports row and column counts, not input values.
+It returns code 2 if the input cannot be read or parsed against the
+recorded schema. No predictions are run and the model is not deserialized.
+A format match does not check measurement units, learned categories,
+the origin of the file, or the accuracy of the model.

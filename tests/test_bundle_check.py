@@ -20,10 +20,20 @@ class BundleCheckTest(unittest.TestCase):
             manifest = json.loads((out / MANIFEST).read_text())
             self.assertEqual(manifest["model_sha256"], sha256(model.read_bytes()).hexdigest())
             with patch("joblib.load", side_effect=AssertionError("must not deserialize")):
-                report = check_bundle(out)
+                report = check_bundle(out, csv_path=Path("examples/parcel-routing/unlabeled.csv"))
             self.assertEqual(report["integrity"], "matches_manifest")
             self.assertEqual(report["installed_version_differences"], [])
             self.assertNotIn("length_cm", json.dumps(report))
+            self.assertEqual(report["prediction_input"]["rows"], 2)
+            self.assertEqual(report["prediction_input"]["status"], "matches_recorded_input_schema")
+            checked_input = cli("check-bundle", "--bundle", out,
+                                "--csv", "examples/parcel-routing/unlabeled.csv")
+            self.assertEqual(checked_input.returncode, 0, checked_input.stderr)
+            self.assertEqual(json.loads(checked_input.stdout), report)
+            checked_input = cli("check-bundle", "--bundle", out,
+                                "--csv", "examples/parcel-routing/training.csv")
+            self.assertEqual(checked_input.returncode, 2)
+            self.assertIn("unexpected columns: 1", checked_input.stderr)
             model.write_bytes(b"not even a pickle")
             changed = cli("check-bundle", "--bundle", out)
             self.assertEqual(changed.returncode, 2, changed.stderr)
@@ -40,6 +50,33 @@ class BundleCheckTest(unittest.TestCase):
             self.assertEqual(report["integrity"], "not_recorded")
             self.assertEqual(report["installed_version_differences"],
                              [{"component": "python", "reason": "version_differs"}])
+
+    def test_mixed_input_uses_manifest_order_and_exact_parser_without_loading(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            model = b"deliberately not a Joblib file"
+            (root / MODEL).write_bytes(model)
+            manifest = {"schema": 1, "model": MODEL, "environment": installed_environment(),
+                        "model_sha256": sha256(model).hexdigest(),
+                        "input_columns": ["weight", "surface"], "categorical_columns": ["surface"]}
+            saved = root / MANIFEST
+            saved.write_text(json.dumps(manifest))
+            csv_path = root / "future.csv"
+            csv_path.write_text("weight,surface\n12,private-label\n")
+            with patch("joblib.load", side_effect=AssertionError("must not deserialize")):
+                report = check_bundle(root, csv_path=csv_path)
+                self.assertEqual(report["prediction_input"]["columns"], 2)
+                self.assertNotIn("private-label", json.dumps(report))
+                for data, message in (("surface,weight\npaper,12\n", "different order"),
+                                      ("weight,surface\ninf,paper\n", "finite numbers"),
+                                      ("weight,surface\n1, \n", "nonblank")):
+                    csv_path.write_text(data)
+                    with self.assertRaisesRegex(ValueError, message):
+                        check_bundle(root, csv_path=csv_path)
+                manifest["categorical_columns"] = ["not-a-feature"]
+                saved.write_text(json.dumps(manifest))
+                with self.assertRaisesRegex(ValueError, "no valid ordered"):
+                    check_bundle(root, csv_path=csv_path)
 
     def test_unsupported_model_path_is_rejected(self):
         with tempfile.TemporaryDirectory() as d:
