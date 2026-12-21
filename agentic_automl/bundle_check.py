@@ -50,6 +50,23 @@ def check_prediction_input(path: Path, manifest):
                       "or whether the model will answer correctly."}
 
 
+class _AmbiguousManifest(ValueError):
+    pass
+
+
+def _unique_manifest_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise _AmbiguousManifest("model-manifest.json repeats a field; use the original export")
+        result[key] = value
+    return result
+
+
+def _invalid_manifest_number(_):
+    raise _AmbiguousManifest("model-manifest.json contains a non-JSON number; use the original export")
+
+
 def check_bundle(root: Path, *, csv_path: Path | None = None):
     source = root / MANIFEST
     if source.is_symlink() or not source.is_file():
@@ -59,8 +76,11 @@ def check_bundle(root: Path, *, csv_path: Path | None = None):
     if len(blob) > MAX_MANIFEST_BYTES:
         raise ValueError("model-manifest.json exceeds 512 KiB")
     try:
-        manifest = json.loads(blob.decode("utf-8"))
-    except (UnicodeError, ValueError, RecursionError):
+        manifest = json.loads(blob.decode("utf-8"), object_pairs_hook=_unique_manifest_object,
+                              parse_constant=_invalid_manifest_number)
+    except _AmbiguousManifest:
+        raise
+    except (ValueError, RecursionError):
         raise ValueError("model-manifest.json is not a readable TrialPlot manifest") from None
     if (not isinstance(manifest, dict) or type(manifest.get("schema")) is not int
             or manifest["schema"] != 1 or manifest.get("model") != MODEL):

@@ -268,7 +268,9 @@ The manifest can include private column names; review it before sharing.
    `agentic-automl check-bundle --bundle path/to/copied-model`. If the
    bytes differ, make a fresh copy; if versions differ, set up a separate
    environment rather than changing system Python. For legacy exports
-   with no recorded fingerprint, this check cannot verify the copy.
+   with no recorded fingerprint, this check cannot verify the copy. If the
+   manifest repeats a field, copy the original export instead of choosing
+   one of the two values by hand.
 2. For an export you created and trust, run
    `agentic-automl predict --model path/to/copied-model/model.joblib --csv new-inputs.csv --trust-local-model`.
    Try a few inputs with known answers before relying on it.

@@ -78,6 +78,33 @@ class BundleCheckTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "no valid ordered"):
                     check_bundle(root, csv_path=csv_path)
 
+    def test_rejects_ambiguous_manifest_before_checking_model_or_csv(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            model = b"not a pickle"
+            (root / MODEL).write_bytes(model)
+            manifest = {"schema": 1, "model": MODEL, "environment": installed_environment(),
+                        "model_sha256": sha256(model).hexdigest()}
+            clean = json.dumps(manifest)
+            cases = (
+                ('{"model":"alternative.joblib",'+clean[1:], "repeats a field"),
+                (clean.replace('"python":', '"py\\u0074hon":"other","python":'), "repeats a field"),
+                (clean[:-1]+',"unrecognized":NaN}', "non-JSON number"),
+            )
+            for raw, error in cases:
+                with self.subTest(error=error):
+                    self.assertNotEqual(raw, clean)
+                    (root / MANIFEST).write_text(raw)
+                    with patch("agentic_automl.bundle_check.model_sha256",
+                               side_effect=AssertionError("must not read model")):
+                        with self.assertRaisesRegex(ValueError, error):
+                            check_bundle(root, csv_path=root / "not-opened.csv")
+                    result = cli("check-bundle", "--bundle", root)
+                    self.assertEqual(result.returncode, 2)
+                    self.assertEqual(result.stdout, "")
+                    self.assertIn(error, result.stderr)
+                    self.assertNotIn("alternative.joblib", result.stderr)
+
     def test_unsupported_model_path_is_rejected(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
