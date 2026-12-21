@@ -1,0 +1,103 @@
+{
+  "task_id": 6,
+  "dataset_id": 6,
+  "dataset_version": 1,
+  "rows": 20000,
+  "source_record_multiset_matches": true,
+  "source_rows_in_same_position": 4,
+  "uci_and_openml_positional_test_multiset_intersection": 889,
+  "distinct_predictor_vectors": 18668,
+  "distinct_vectors_with_conflicting_answers": 0,
+  "folds": [
+    {
+      "fold": 0,
+      "train": 18000,
+      "test": 2000,
+      "test_rows_seen": 201,
+      "test_rows_same_answer_seen": 201,
+      "test_rows_different_answer_seen": 0
+    },
+    {
+      "fold": 1,
+      "train": 18000,
+      "test": 2000,
+      "test_rows_seen": 205,
+      "test_rows_same_answer_seen": 205,
+      "test_rows_different_answer_seen": 0
+    },
+    {
+      "fold": 2,
+      "train": 18000,
+      "test": 2000,
+      "test_rows_seen": 211,
+      "test_rows_same_answer_seen": 211,
+      "test_rows_different_answer_seen": 0
+    },
+    {
+      "fold": 3,
+      "train": 18000,
+      "test": 2000,
+      "test_rows_seen": 194,
+      "test_rows_same_answer_seen": 194,
+      "test_rows_different_answer_seen": 0
+    },
+    {
+      "fold": 4,
+      "train": 18000,
+      "test": 2000,
+      "test_rows_seen": 209,
+      "test_rows_same_answer_seen": 209,
+      "test_rows_different_answer_seen": 0
+    },
+    {
+      "fold": 5,
+      "train": 18000,
+      "test": 2000,
+      "test_rows_seen": 223,
+      "test_rows_same_answer_seen": 223,
+      "test_rows_different_answer_seen": 0
+    },
+    {
+      "fold": 6,
+      "train": 18000,
+      "test": 2000,
+      "test_rows_seen": 218,
+      "test_rows_same_answer_seen": 218,
+      "test_rows_different_answer_seen": 0
+    },
+    {
+      "fold": 7,
+      "train": 18000,
+      "test": 2000,
+      "test_rows_seen": 210,
+      "test_rows_same_answer_seen": 210,
+      "test_rows_different_answer_seen": 0
+    },
+    {
+      "fold": 8,
+      "train": 18000,
+      "test": 2000,
+      "test_rows_seen": 214,
+      "test_rows_same_answer_seen": 214,
+      "test_rows_different_answer_seen": 0
+    },
+    {
+      "fold": 9,
+      "train": 18000,
+      "test": 2000,
+      "test_rows_seen": 196,
+      "test_rows_same_answer_seen": 196,
+      "test_rows_different_answer_seen": 0
+    }
+  ],
+  "uci_ordered_16000_4000": {
+    "test_rows_seen": 380,
+    "test_rows_same_answer_seen": 380,
+    "test_rows_different_answer_seen": 0
+  },
+  "payload_sha256": {
+    "data": "a31f2d9ad119a53e182e7371d48981982dbb2b0a5e9f0aa7b73f373857b64e2e",
+    "splits": "609c99846f98ad3e1af2ee6a684978414d0a4487991692e211ddfae017cae480",
+    "uci_zip": "3b5f07a334697b6cace4fbae22940393a18fee596e73f68d97ce5973d52dc60f"
+  }
+}

@@ -361,3 +361,8 @@ python benchmarks/agentic/audit_openml_waveform.py waveform.arff waveform-splits
 
 The audit requires `gzip` with Unix-compress support to read the pinned
 archive members. Two runs produced identical [aggregate results](../openml-waveform-audit.json).
+
+Independent candidate audit: [Letter Recognition, task 6](../OPENML-LETTER-AUDIT.md).
+The supplied splits have identical predictor vectors across train and test,
+and the UCI and OpenML row orders differ. Do not use as supplied for an
+unseen-vector claim; this audit does not change the frozen registry.
