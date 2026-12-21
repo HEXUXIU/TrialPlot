@@ -175,6 +175,42 @@ differ. Record 1 is the first record after the header, not necessarily
 a physical line number. No row contents, expected labels, or model
 answers are printed. Leave the flag out for the aggregate-only report.
 
+### Walk through a disagreement
+
+To see a disagreement with no private files, train two small models on
+the same invented training examples. Use new output folders. From the
+repository root:
+
+```sh
+for learner in logistic extra_trees; do
+  python -m agentic_automl run --goal "Route invented parcels" \
+    --csv examples/parcel-routing/training.csv --target route \
+    --seed 17 --budget 16 --batch-size 16 --strategy random \
+    --learners "$learner" --output "runs/parcel-compare/$learner"
+done
+python -m agentic_automl compare-models \
+  --first runs/parcel-compare/logistic/model.joblib \
+  --second runs/parcel-compare/extra_trees/model.joblib \
+  --csv examples/parcel-routing/comparison.csv --target expected_route \
+  --trust-local-models --locate-differences
+```
+
+The [12 comparison records](comparison.csv) do not repeat any of the
+training table's measurement pairs. The invented expected answer is
+`oversize` when length plus width is at least 40, and `standard`
+otherwise. That rule only labels this exercise; neither model is
+given the rule. The examples deliberately include borderline
+measurements, so neither their scores nor their error rates estimate
+real parcel routing performance.
+
+In two Linux reruns (NumPy 2.3.5, scikit-learn 1.8.0), both models used
+the same 16 training records and the comparison report matched
+byte-for-byte. The two answers disagreed on records 4, 7, 8, 9 and 12.
+Both missed record 10, which would never appear in a list of
+disagreements alone. To find it, count from the first data record,
+not the header. The two model files and review CSV were unchanged
+by the checks.
+
 ### Check a copy of your exported folder
 
 If you move the folder to another environment with TrialPlot installed,
