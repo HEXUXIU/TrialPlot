@@ -31,6 +31,8 @@ The digits data ships with scikit-learn; after installation this run works offli
 
 ### Try an example with local CSV files
 
+If virtual environment setup fails because Python is missing `ensurepip`, see the [tested Linux setup with uv](docs/local-setup-with-uv.md), including an offline reinstall from a prepared cache.
+
 The [invented parcel-routing example](examples/parcel-routing/README.md) walks through preflight, training, export and prediction. It runs offline after installation and uses no real parcel or customer data. It also shows how to check the exported model against examples you chose, without training again.
 
 ### Bring your own data
