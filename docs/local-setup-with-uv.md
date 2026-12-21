@@ -39,3 +39,6 @@ This is a tested fallback, not an assertion that a container image exists.
 It does not verify macOS, Windows or cross-version loading of saved
 models. Keep generated cache, wheel and environment directories out of
 commits; retain the model manifest with any exported model you keep.
+
+For a separate offline computer with compatible Python and pip, use the
+[transferable wheel recipe](offline-wheel-transfer.md) instead of copying a cache.

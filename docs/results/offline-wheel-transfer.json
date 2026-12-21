@@ -1,0 +1,59 @@
+{
+  "changed_dependency_rejected_by_hash": true,
+  "clean_venv_install": {
+    "indexes_disabled": true,
+    "pip_cache_disabled": true,
+    "python_socket_events_blocked": true,
+    "success": true
+  },
+  "doctor": "imports_ok",
+  "installed_smoke": {
+    "bundle": "verified",
+    "draft": "not_started",
+    "review_matches_prediction_counts": true,
+    "reviewed_examples": 2
+  },
+  "receiver": {
+    "architecture": "x86_64",
+    "glibc": "2.41",
+    "pip": "26.3",
+    "python": "3.12.16",
+    "system": "Linux"
+  },
+  "scope": "one compatible Linux host; not an OS sandbox",
+  "total_bytes": 60904530,
+  "trialplot_absent_after_rejected_install": true,
+  "trialplot_source_commit": "08c99c25f2638e8b461eaad20ed3504149cdc5dd",
+  "wheels": [
+    {
+      "bytes": 29683,
+      "name": "agentic_automl-0.4.0-py3-none-any.whl",
+      "sha256": "72ed8b791cf741e105082778e01aaded4adec124ff64360d870d563ea3161425"
+    },
+    {
+      "bytes": 309071,
+      "name": "joblib-1.5.3-py3-none-any.whl",
+      "sha256": "5fc3c5039fc5ca8c0276333a188bbd59d6b7ab37fe6632daa76bc7f9ec18e713"
+    },
+    {
+      "bytes": 16606086,
+      "name": "numpy-2.3.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "0d8163f43acde9a73c2a33605353a4f1bc4798745a8b1d73183b28e5b435ae28"
+    },
+    {
+      "bytes": 8931904,
+      "name": "scikit_learn-1.8.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "a0bcfe4d0d14aec44921545fd2af2338c7471de9cb701f1da4c9d85906ab847a"
+    },
+    {
+      "bytes": 35009148,
+      "name": "scipy-1.17.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "9eeb9b5f5997f75507814ed9d298ab23f62cf79f5a3ef90031b1ee2506abdb5b"
+    },
+    {
+      "bytes": 18638,
+      "name": "threadpoolctl-3.6.0-py3-none-any.whl",
+      "sha256": "43a0b8fd5a2928500110039e43a5eed8480b918967083ea48dc3ab9f13c4a7fb"
+    }
+  ]
+}
