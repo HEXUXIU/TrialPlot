@@ -414,3 +414,9 @@ data terms are resolved.
 predictor twins cross all ten supplied folds, with one conflicting-label
 group. Each training fold also exceeds the product's local CSV row
 cap. Do not admit the task unchanged; no model was fit.
+
+[Supplemental Steel Plates Faults audit](../OPENML-STEEL-AUDIT.md):
+all 1,941 binary labels are already implied by six supplied outcome
+columns, despite unique measurements and disjoint row IDs. Do not
+admit this task unchanged or use its available-input scores as a benchmark
+for predicting from measurements alone.

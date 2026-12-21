@@ -1,0 +1,79 @@
+{
+  "task_id": 9967,
+  "dataset_id": 1504,
+  "rows": 1941,
+  "rows_match_source_order": true,
+  "physical_measurements": 27,
+  "other_fault_implied_by_six_supplied_outcome_columns": 1941,
+  "distinct_measurement_vectors": 1941,
+  "source_classes": {
+    "Pastry": 158,
+    "Z_Scratch": 190,
+    "K_Scatch": 391,
+    "Stains": 72,
+    "Dirtiness": 55,
+    "Bumps": 402,
+    "Other_Faults": 673
+  },
+  "binary_classes": {
+    "1": 1268,
+    "2": 673
+  },
+  "folds": [
+    {
+      "fold": 0,
+      "train": 1746,
+      "test": 195
+    },
+    {
+      "fold": 1,
+      "train": 1747,
+      "test": 194
+    },
+    {
+      "fold": 2,
+      "train": 1747,
+      "test": 194
+    },
+    {
+      "fold": 3,
+      "train": 1747,
+      "test": 194
+    },
+    {
+      "fold": 4,
+      "train": 1747,
+      "test": 194
+    },
+    {
+      "fold": 5,
+      "train": 1747,
+      "test": 194
+    },
+    {
+      "fold": 6,
+      "train": 1747,
+      "test": 194
+    },
+    {
+      "fold": 7,
+      "train": 1747,
+      "test": 194
+    },
+    {
+      "fold": 8,
+      "train": 1747,
+      "test": 194
+    },
+    {
+      "fold": 9,
+      "train": 1747,
+      "test": 194
+    }
+  ],
+  "payload_sha256": {
+    "data": "849ba6562a8e053588cd33cd7162696b1a1efabd15e381e8a4605fa25b19bb1a",
+    "splits": "2fbf7eeb58e8dba130f70ee6094626ad5f6d5322a0e6655e3e22584545b9b683",
+    "uci_zip": "cb8eb9859198b63f053e443513036b401746fa517ef58bd17c846c6741c93919"
+  }
+}
