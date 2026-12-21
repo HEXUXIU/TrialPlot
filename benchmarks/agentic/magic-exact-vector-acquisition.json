@@ -1,0 +1,441 @@
+{
+  "dataset": "magic",
+  "development_only": true,
+  "batch_size": 100,
+  "rounds": 4,
+  "data_sha256": "ff35972a47140925b0b698b3f0de8471d3d2f0ede19a553b2d3c58ba7caa19ee",
+  "pairs": [
+    {
+      "fold": 0,
+      "seed": 611,
+      "order": [
+        "entropy",
+        "random"
+      ],
+      "arms": {
+        "entropy": {
+          "ledger": [
+            {
+              "requests": 100,
+              "classes_seen": 2,
+              "batch_sha256": "c8c8460d14a8a7e570292c340455855b255cc49f66799152968bc090e016c1f4"
+            },
+            {
+              "requests": 200,
+              "classes_seen": 2,
+              "batch_sha256": "29603352510df0ca487227d9bfddef9f9f6beb7ce830c64da9b8896cdc11c076"
+            },
+            {
+              "requests": 300,
+              "classes_seen": 2,
+              "batch_sha256": "463620b71743c3808e0d3c7718e1bd953c3b6dc1f0a86e0a985d89048e224eb3"
+            },
+            {
+              "requests": 400,
+              "classes_seen": 2,
+              "batch_sha256": "2562b3b975135a3358b028c22ab3ba9d04803f2e002d7fec42bd3237d1fc88f2"
+            }
+          ],
+          "test_vectors": 6302,
+          "prediction_sha256": "c9bc92c9470f585f834acde12084752e6ae9b48b83e4f77c97b0627c4131a2d9",
+          "acquired_class_counts": {
+            "g": 224,
+            "h": 176
+          },
+          "balanced_accuracy": 0.8099108146914896
+        },
+        "random": {
+          "ledger": [
+            {
+              "requests": 100,
+              "classes_seen": 2,
+              "batch_sha256": "c8c8460d14a8a7e570292c340455855b255cc49f66799152968bc090e016c1f4"
+            },
+            {
+              "requests": 200,
+              "classes_seen": 2,
+              "batch_sha256": "80127371b3b17b6faaca15d3470bf74ee32bf25d225533005091dd14fdd095b1"
+            },
+            {
+              "requests": 300,
+              "classes_seen": 2,
+              "batch_sha256": "354d5f6b496852efa281666513dd6e69c819d472c929364e6bb544f75cc35b3c"
+            },
+            {
+              "requests": 400,
+              "classes_seen": 2,
+              "batch_sha256": "9bab557b5f712068fb1dbdeff464e71557716e7500e38123abc81db358c39f6e"
+            }
+          ],
+          "test_vectors": 6302,
+          "prediction_sha256": "dc4a8aea9c9e484ee55260e291b3dff10e070c7519041037300a6903e6cb0200",
+          "acquired_class_counts": {
+            "g": 255,
+            "h": 145
+          },
+          "balanced_accuracy": 0.7903791644041251
+        }
+      }
+    },
+    {
+      "fold": 0,
+      "seed": 612,
+      "order": [
+        "random",
+        "entropy"
+      ],
+      "arms": {
+        "random": {
+          "ledger": [
+            {
+              "requests": 100,
+              "classes_seen": 2,
+              "batch_sha256": "84c8c3a7805171cb6a4e2848815d6e0872cb5c13913dcaf2b75068dfd81273f8"
+            },
+            {
+              "requests": 200,
+              "classes_seen": 2,
+              "batch_sha256": "2122e7ca68e1a5dedd61feed8ea39873b735e6766d86a75a8e1a58820841f318"
+            },
+            {
+              "requests": 300,
+              "classes_seen": 2,
+              "batch_sha256": "5e79285e84ac1be79bfec5bbe81fe8c62a8a483cd8434edef6d7dbb0576a4304"
+            },
+            {
+              "requests": 400,
+              "classes_seen": 2,
+              "batch_sha256": "266901d85da35a01760de6f533e993a607cfd5f532587aeba3491ff38c29e117"
+            }
+          ],
+          "test_vectors": 6302,
+          "prediction_sha256": "6eb724711f213e30a76b726fad10b2940e8f21c158d1a3d7142d420b7291ce63",
+          "acquired_class_counts": {
+            "g": 251,
+            "h": 149
+          },
+          "balanced_accuracy": 0.7947515548948003
+        },
+        "entropy": {
+          "ledger": [
+            {
+              "requests": 100,
+              "classes_seen": 2,
+              "batch_sha256": "84c8c3a7805171cb6a4e2848815d6e0872cb5c13913dcaf2b75068dfd81273f8"
+            },
+            {
+              "requests": 200,
+              "classes_seen": 2,
+              "batch_sha256": "7de46c9fbbb4f7c455588d5a977931904479221127f0a194b275910cdf219aee"
+            },
+            {
+              "requests": 300,
+              "classes_seen": 2,
+              "batch_sha256": "72c739a43f87d47a823b497b705e7626af3c8ce6d4d08664fb9f4d8912f8a935"
+            },
+            {
+              "requests": 400,
+              "classes_seen": 2,
+              "batch_sha256": "0afab9c5961d5082d4426732d7e540954094c0f524161e7a56a4063cc5c7f6a9"
+            }
+          ],
+          "test_vectors": 6302,
+          "prediction_sha256": "e96bd7eaaa23f22bc1cf2a8f00d256bf01d5ab6b6c2914b2848da6b201052ec7",
+          "acquired_class_counts": {
+            "g": 202,
+            "h": 198
+          },
+          "balanced_accuracy": 0.8200222799513411
+        }
+      }
+    },
+    {
+      "fold": 1,
+      "seed": 611,
+      "order": [
+        "random",
+        "entropy"
+      ],
+      "arms": {
+        "random": {
+          "ledger": [
+            {
+              "requests": 100,
+              "classes_seen": 2,
+              "batch_sha256": "c8c8460d14a8a7e570292c340455855b255cc49f66799152968bc090e016c1f4"
+            },
+            {
+              "requests": 200,
+              "classes_seen": 2,
+              "batch_sha256": "80127371b3b17b6faaca15d3470bf74ee32bf25d225533005091dd14fdd095b1"
+            },
+            {
+              "requests": 300,
+              "classes_seen": 2,
+              "batch_sha256": "354d5f6b496852efa281666513dd6e69c819d472c929364e6bb544f75cc35b3c"
+            },
+            {
+              "requests": 400,
+              "classes_seen": 2,
+              "batch_sha256": "9bab557b5f712068fb1dbdeff464e71557716e7500e38123abc81db358c39f6e"
+            }
+          ],
+          "test_vectors": 6302,
+          "prediction_sha256": "084700d0bf82c649d3684a63cb83fb27c4ab832f34e913ef77af6e9c0468ab0c",
+          "acquired_class_counts": {
+            "g": 255,
+            "h": 145
+          },
+          "balanced_accuracy": 0.7972378433655471
+        },
+        "entropy": {
+          "ledger": [
+            {
+              "requests": 100,
+              "classes_seen": 2,
+              "batch_sha256": "c8c8460d14a8a7e570292c340455855b255cc49f66799152968bc090e016c1f4"
+            },
+            {
+              "requests": 200,
+              "classes_seen": 2,
+              "batch_sha256": "374eda1241a2a6dfda8cd8fa48f6226eaec11ba5052ff8b0896650d9e54682b7"
+            },
+            {
+              "requests": 300,
+              "classes_seen": 2,
+              "batch_sha256": "99826ca7cfc6f872f1aa42c5345a4b70353e797f53444696810f162104da775b"
+            },
+            {
+              "requests": 400,
+              "classes_seen": 2,
+              "batch_sha256": "15d68e664d1dd47e7e583fda20608814602155ea7fbab8b892f3dad2b12cab0d"
+            }
+          ],
+          "test_vectors": 6302,
+          "prediction_sha256": "8fa653d36a06120451f6f41ee2c1389a8060c137518c7daa8594e5e54f196bff",
+          "acquired_class_counts": {
+            "g": 222,
+            "h": 178
+          },
+          "balanced_accuracy": 0.8093929512619958
+        }
+      }
+    },
+    {
+      "fold": 1,
+      "seed": 612,
+      "order": [
+        "entropy",
+        "random"
+      ],
+      "arms": {
+        "entropy": {
+          "ledger": [
+            {
+              "requests": 100,
+              "classes_seen": 2,
+              "batch_sha256": "84c8c3a7805171cb6a4e2848815d6e0872cb5c13913dcaf2b75068dfd81273f8"
+            },
+            {
+              "requests": 200,
+              "classes_seen": 2,
+              "batch_sha256": "3cb4577ffcba7fa24b4abdaf84af008f7a9cf737af53e2955c3b72e3a9f59d83"
+            },
+            {
+              "requests": 300,
+              "classes_seen": 2,
+              "batch_sha256": "6f4a6184d35f91a22c8ef5601d7ecad9e5ad87190c2e67c7d1b77c9c512fdc51"
+            },
+            {
+              "requests": 400,
+              "classes_seen": 2,
+              "batch_sha256": "a6e00cdbb2eecbe7b056d9235768df5f08d88f51594468a48c7122a87f3bbc48"
+            }
+          ],
+          "test_vectors": 6302,
+          "prediction_sha256": "80321fd36176cf3132147e846c09978974bc9636a4984838bc20434f6ca10403",
+          "acquired_class_counts": {
+            "g": 204,
+            "h": 196
+          },
+          "balanced_accuracy": 0.8064313764064996
+        },
+        "random": {
+          "ledger": [
+            {
+              "requests": 100,
+              "classes_seen": 2,
+              "batch_sha256": "84c8c3a7805171cb6a4e2848815d6e0872cb5c13913dcaf2b75068dfd81273f8"
+            },
+            {
+              "requests": 200,
+              "classes_seen": 2,
+              "batch_sha256": "2122e7ca68e1a5dedd61feed8ea39873b735e6766d86a75a8e1a58820841f318"
+            },
+            {
+              "requests": 300,
+              "classes_seen": 2,
+              "batch_sha256": "5e79285e84ac1be79bfec5bbe81fe8c62a8a483cd8434edef6d7dbb0576a4304"
+            },
+            {
+              "requests": 400,
+              "classes_seen": 2,
+              "batch_sha256": "266901d85da35a01760de6f533e993a607cfd5f532587aeba3491ff38c29e117"
+            }
+          ],
+          "test_vectors": 6302,
+          "prediction_sha256": "588521da7c4c6a826f307fbe1ad84e444fc42b8f7fd193a6ef863bbbeef186b9",
+          "acquired_class_counts": {
+            "g": 251,
+            "h": 149
+          },
+          "balanced_accuracy": 0.7952028604668643
+        }
+      }
+    },
+    {
+      "fold": 2,
+      "seed": 611,
+      "order": [
+        "entropy",
+        "random"
+      ],
+      "arms": {
+        "entropy": {
+          "ledger": [
+            {
+              "requests": 100,
+              "classes_seen": 2,
+              "batch_sha256": "d135b05da380e6f6b99755123795a3fcd7ba6dadf922c622eec53dfe3fe09583"
+            },
+            {
+              "requests": 200,
+              "classes_seen": 2,
+              "batch_sha256": "a7226be2b1c8ec4daad8bd8502e0d67239c1eb412170b4c779ddf2a9282b7765"
+            },
+            {
+              "requests": 300,
+              "classes_seen": 2,
+              "batch_sha256": "3f898b1144e2a027c2d39b9014a3a81fe2e51acfc609e074b249391db6e10e46"
+            },
+            {
+              "requests": 400,
+              "classes_seen": 2,
+              "batch_sha256": "5994f68fdf6c247de74b548505edfe029f8ce846663d823ca264adb06e963058"
+            }
+          ],
+          "test_vectors": 6301,
+          "prediction_sha256": "854d2e61f3388dfcee03a49f5851bfff695c2de8d258372bb43daa6914347b72",
+          "acquired_class_counts": {
+            "g": 209,
+            "h": 191
+          },
+          "balanced_accuracy": 0.8164926524234842
+        },
+        "random": {
+          "ledger": [
+            {
+              "requests": 100,
+              "classes_seen": 2,
+              "batch_sha256": "d135b05da380e6f6b99755123795a3fcd7ba6dadf922c622eec53dfe3fe09583"
+            },
+            {
+              "requests": 200,
+              "classes_seen": 2,
+              "batch_sha256": "5c197475944058c7813803f9358bdbf0bf05b9d9dbc23f21c46e43029d0f0762"
+            },
+            {
+              "requests": 300,
+              "classes_seen": 2,
+              "batch_sha256": "56b7367154629ba661ecbb2e5981247d52774fd8120212a9824a67bad7ae222e"
+            },
+            {
+              "requests": 400,
+              "classes_seen": 2,
+              "batch_sha256": "b585b4f1d8a78d1fe5e45baa3eb4917f5bfa530949cae8240cdf5b1562b116f4"
+            }
+          ],
+          "test_vectors": 6301,
+          "prediction_sha256": "65ed1f4291bb047ae704181b08ec28b6e2ee243320439c137cdadb7313808bd4",
+          "acquired_class_counts": {
+            "g": 255,
+            "h": 145
+          },
+          "balanced_accuracy": 0.8027398636980969
+        }
+      }
+    },
+    {
+      "fold": 2,
+      "seed": 612,
+      "order": [
+        "random",
+        "entropy"
+      ],
+      "arms": {
+        "random": {
+          "ledger": [
+            {
+              "requests": 100,
+              "classes_seen": 2,
+              "batch_sha256": "a15b68e00d2f1102e00a57b4506da083171040b69d709d9bb330ebecb6202e39"
+            },
+            {
+              "requests": 200,
+              "classes_seen": 2,
+              "batch_sha256": "73ed3061c8b15e2e0e75781cfc553cc696dbcf931b99e37a6579bb0e0c5baa0e"
+            },
+            {
+              "requests": 300,
+              "classes_seen": 2,
+              "batch_sha256": "82b729a253e36bfdf4615c03860d3d747e6958c71a92e621c662aede1e925658"
+            },
+            {
+              "requests": 400,
+              "classes_seen": 2,
+              "batch_sha256": "f6ca60daed300e901be2d1d2ff88ec90fc45adc20fffa3a31f52d44b0f1b31c8"
+            }
+          ],
+          "test_vectors": 6301,
+          "prediction_sha256": "467a3860dd82b784c42e570447c30ac41ebb711018b11408e171a599f8133f4d",
+          "acquired_class_counts": {
+            "g": 259,
+            "h": 141
+          },
+          "balanced_accuracy": 0.7816828076815018
+        },
+        "entropy": {
+          "ledger": [
+            {
+              "requests": 100,
+              "classes_seen": 2,
+              "batch_sha256": "a15b68e00d2f1102e00a57b4506da083171040b69d709d9bb330ebecb6202e39"
+            },
+            {
+              "requests": 200,
+              "classes_seen": 2,
+              "batch_sha256": "23e75901c93bf630a453a170a5255e27603d25281ace63e4be1dc4eb9ca6e5ca"
+            },
+            {
+              "requests": 300,
+              "classes_seen": 2,
+              "batch_sha256": "28620567c1ddba78a65ca7c2a5dea7685c2fce2abc5596f8211acefe46fb47b6"
+            },
+            {
+              "requests": 400,
+              "classes_seen": 2,
+              "batch_sha256": "fe3ba8e6d96c7a1d2cbdabdc195646d7f66053ce9442ffb8c214690ac69971e0"
+            }
+          ],
+          "test_vectors": 6301,
+          "prediction_sha256": "90aef28191faf7a506429ce38990590169e513fe730798ffee7f146b8f2df692",
+          "acquired_class_counts": {
+            "g": 214,
+            "h": 186
+          },
+          "balanced_accuracy": 0.8047450807939136
+        }
+      }
+    }
+  ]
+}

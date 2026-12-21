@@ -73,3 +73,44 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
 [MAGIC records](magic-exact-vector-control.json) include fold, seed,
 labeled-vector index digest, denominators and scores. Both outputs
 matched in two fresh processes with NumPy 2.3.5 and scikit-learn 1.8.0.
+
+## When training labels must be requested
+
+The preceding control uses known class quotas. This separate paired
+development test starts from the same **100 uniformly sampled labels** in
+each arm and spends **400 total**, counting the initial batch. At each
+remaining round, keep the same fixed 80 Extra Trees and acquire 100
+previously unseen vectors, either in random order or by prediction
+entropy. Each arm does four fits. No validation labels are used. The
+acquisition function receives unlabeled predictors and an oracle that
+reveals only the selected labels; the test complement is not passed in.
+Ties in entropy use the same initial seeded random permutation.
+
+Mean balanced accuracy over three folds × two paired seeds:
+
+| Dataset | Random | Entropy | Entropy minus random |
+| --- | ---: | ---: | ---: |
+| Letter | 71.20% | 62.03% | −9.17 pp |
+| MAGIC | 79.37% | 81.12% | +1.75 pp |
+
+Entropy lost all six Letter pairs (−12.60 to −6.86 pp) and won all six
+MAGIC pairs (+1.12 to +2.53 pp). Keep a random baseline rather than
+assuming uncertain examples are always better. A dataset-dependent
+policy or a coverage safeguard would need fresh validation; this
+comparison does not identify why the results differ. Splits were
+prepared using the public class labels; the acquisition code does not
+use unseen ones to select examples. Six pairs per dataset are not six
+independent datasets. This is neither a held-out ranking nor a product
+default change.
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  python benchmarks/agentic/exact_vector_acquisition.py letter letter.arff
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  python benchmarks/agentic/exact_vector_acquisition.py magic magic.arff
+```
+
+[Letter ledger](letter-exact-vector-acquisition.json) and
+[MAGIC ledger](magic-exact-vector-acquisition.json): counts and batch
+digests, final prediction digests and scores. Both records replayed
+byte-for-byte in separate processes under the same package versions.
