@@ -366,3 +366,8 @@ Independent candidate audit: [Letter Recognition, task 6](../OPENML-LETTER-AUDIT
 The supplied splits have identical predictor vectors across train and test,
 and the UCI and OpenML row orders differ. Do not use as supplied for an
 unseen-vector claim; this audit does not change the frozen registry.
+
+Independent candidate audit: [MAGIC Telescope, task 3954](../OPENML-MAGIC-AUDIT.md).
+Respect OpenML's row-ID metadata; a naive import can yield almost perfect
+classification from row position alone. The supplied splits still share
+measurement vectors after removing ID. Audit only, no registry change.
