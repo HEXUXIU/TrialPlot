@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="776" viewBox="0 0 360 776" role="img" aria-labelledby="title desc">
+  <title id="title">TrialPlot | The trial paused, the plan stayed</title>
+  <desc id="desc">Static phone mockup. The local runner stopped before a model was saved. The plan and notes remain; the final examples were not scored. The coordinator has not started a retry. The user can review the plan or leave it on the board.</desc>
+  <defs>
+    <pattern id="grain" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="1" cy="2" r=".45" fill="#866d55" opacity=".13"/></pattern>
+    <style>
+      text {font-family:"DejaVu Sans",sans-serif;fill:#30291f}
+      .serif {font-family:"DejaVu Serif",serif;fill:#263e30}
+      .muted {fill:#645447}
+      .label {fill:#335846;font-size:10.5px;letter-spacing:1.05px}
+      .rule {stroke:#cdbdaa}
+      .white {fill:#fffaf0}
+    </style>
+  </defs>
+  <path d="M0 0h360v776H0z" fill="#f6f0e5"/>
+  <path d="M0 0h360v776H0z" fill="url(#grain)"/>
+  <text x="20" y="40" class="serif" font-size="22">TrialPlot</text>
+  <text x="340" y="37" text-anchor="end" class="label">DESIGN STUDY</text>
+  <path d="M20 56h320" class="rule"/>
+  <text x="20" y="84" class="label">RESEARCH TABLE / PARCEL CHECKS</text>
+  <rect x="20" y="101" width="117" height="25" rx="12" fill="#e9ddca"/>
+  <text x="78.5" y="118" text-anchor="middle" class="muted" font-size="11">Trial interrupted</text>
+  <text x="20" y="162" class="serif" font-size="29">Your plan is</text>
+  <text x="20" y="195" class="serif" font-size="29">still here.</text>
+  <text x="20" y="228" font-size="13">The trial stopped before saving a model.</text>
+  <text x="20" y="249" class="muted" font-size="13">We don’t know why it stopped yet.</text>
+
+  <rect x="20" y="274" width="320" height="172" rx="14" class="white" stroke="#d9cbb7"/>
+  <circle cx="44" cy="305" r="8" fill="#e5ecdf"/>
+  <path d="m40 305 3 3 5-6" fill="none" stroke="#335846" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="61" y="309" class="label">SAVED ON THE BOARD</text>
+  <text x="36" y="337" font-size="13">Your goal, example choices and notes.</text>
+  <path d="M36 355h288" stroke="#e3d8c6"/>
+  <circle cx="44" cy="380" r="8" fill="#e9ddca"/>
+  <path d="M41 380h6" stroke="#645447" stroke-width="1.4" stroke-linecap="round"/>
+  <text x="61" y="384" class="label">NOT FINISHED</text>
+  <text x="36" y="411" font-size="13">No model or final score. The examples</text>
+  <text x="36" y="431" font-size="13">set aside for the final check weren’t scored.</text>
+
+  <rect x="20" y="462" width="320" height="107" rx="14" fill="#e5ecdf" stroke="#c6cdb9"/>
+  <text x="36" y="490" class="label">A NOTE FROM YOUR COORDINATOR</text>
+  <text x="36" y="516" font-size="13">I haven’t started another run. You can</text>
+  <text x="36" y="537" font-size="13">review the same plan when you’re ready.</text>
+  <text x="36" y="555" class="muted" font-size="11.5">Opening it won’t start training.</text>
+
+  <rect x="20" y="602" width="320" height="48" rx="11" fill="#335846"/>
+  <text x="180" y="632" text-anchor="middle" class="white" font-size="14">Review the saved plan</text>
+  <text x="180" y="687" text-anchor="middle" font-size="13" text-decoration="underline" class="muted">Leave this on the board</text>
+  <path d="M20 714h320" class="rule"/>
+  <text x="180" y="741" text-anchor="middle" font-size="12" class="muted">Nothing restarts without you.</text>
+</svg>

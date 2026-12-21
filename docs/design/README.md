@@ -171,3 +171,16 @@ there is no final score or exported model from the stopped trial. The CLI
 already refuses to export an infeasible rule; the side-by-side explanations
 and board state in this drawing are not yet implemented. The counts are
 from a synthetic case, not evidence of what a future batch will do.
+
+## A local trial is interrupted · phone
+
+![Static phone design: the plan and notes stay on the board after training stops; there is no automatic retry.](trial-interrupted-mobile.svg)
+
+This fixture begins after an approved local run stopped **before a fitted
+model was saved or the final batch was scored**, with no verified resumable
+checkpoint. Do not guess the cause or imply that training can resume. The
+coordinator keeps the accepted plan and notes visible and takes no further
+action. Reopening the plan does not consent to a new run. Leaving it alone
+preserves the same board state and does not trigger a reminder. If a model
+or any final score already exists, show that separate state rather than
+using this copy. This is a still, not recovery or checkpoint support.
