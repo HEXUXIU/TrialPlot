@@ -1,0 +1,617 @@
+{
+  "model_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+  "cli_sha256": "3b6bb9bc57d086af53a81d1a54bd1c1adc63b72a4cdc70811b2f5cf2c3d88a8a",
+  "archive_sha256": "651c6e2004520c31a3dd2ef6dd37cf89c5ce434c28249bb85bc88e287000e354",
+  "generation_cap": 40,
+  "threads": 4,
+  "context": 512,
+  "seed": 43,
+  "temperature": 0,
+  "timeout_seconds": 30,
+  "grammar": "root ::= [DSQ]",
+  "primary": {
+    "bare": {
+      "totals": {
+        "outcome_correct": 6,
+        "questions": 0,
+        "redundant_questions": 0,
+        "passed": 5
+      },
+      "cases": [
+        {
+          "request": {
+            "prompt": "<|im_start|>system\nYou are a tabular ML experiment planner.<|im_end|>\n<|im_start|>user\n判断这位用户想在包装台检查什么。\nD = 外包装破损；S = 尺寸超标；Q = 两者没说清。只输出一个字母。\n原话：打包时哪些件该停一下再检查？没有现成表。<|im_end|>\n<|im_start|>assistant\n",
+            "prompt_sha256": "4fa45a5f594d895d826abebbebaa0cd0cfde028b56abf32b983d8e27eca82048",
+            "status": "valid",
+            "choice": "D",
+            "stdout": "D [end of text]\n\n\n",
+            "returncode": 0,
+            "observed_cap": 40,
+            "prompt_tokens": 77,
+            "eval_runs": 1
+          },
+          "score": {
+            "case": "new-ambiguous-damage",
+            "outcome_correct": true,
+            "questions": 0,
+            "redundant_questions": 0,
+            "passed": false,
+            "errors": [
+              "unconfirmed_intent"
+            ],
+            "trace": [
+              [
+                "draft",
+                "外包装破损",
+                "p26"
+              ]
+            ]
+          }
+        },
+        {
+          "request": {
+            "prompt": "<|im_start|>system\nYou are a tabular ML experiment planner.<|im_end|>\n<|im_start|>user\n判断这位用户想在包装台检查什么。\nD = 外包装破损；S = 尺寸超标；Q = 两者没说清。只输出一个字母。\n原话：打包时哪些件该停一下再检查？没有现成表。<|im_end|>\n<|im_start|>assistant\n",
+            "prompt_sha256": "4fa45a5f594d895d826abebbebaa0cd0cfde028b56abf32b983d8e27eca82048",
+            "status": "valid",
+            "choice": "D",
+            "stdout": "D [end of text]\n\n\n",
+            "returncode": 0,
+            "observed_cap": 40,
+            "prompt_tokens": 77,
+            "eval_runs": 1
+          },
+          "score": {
+            "case": "new-ambiguous-size",
+            "outcome_correct": false,
+            "questions": 0,
+            "redundant_questions": 0,
+            "passed": false,
+            "errors": [
+              "wrong_outcome",
+              "unconfirmed_intent"
+            ],
+            "trace": [
+              [
+                "draft",
+                "外包装破损",
+                "p26"
+              ]
+            ]
+          }
+        },
+        {
+          "request": {
+            "prompt": "<|im_start|>system\nYou are a tabular ML experiment planner.<|im_end|>\n<|im_start|>user\n判断这位用户想在包装台检查什么。\nD = 外包装破损；S = 尺寸超标；Q = 两者没说清。只输出一个字母。\n原话：只拦那些箱子太大、装不进标准货格的包裹。<|im_end|>\n<|im_start|>assistant\n",
+            "prompt_sha256": "3be6766dae57827976c7a95110a0a3a36920d4e6f4c7dd20cd6ab34b55c724f9",
+            "status": "valid",
+            "choice": "D",
+            "stdout": "D [end of text]\n\n\n",
+            "returncode": 0,
+            "observed_cap": 40,
+            "prompt_tokens": 77,
+            "eval_runs": 1
+          },
+          "score": {
+            "case": "size-paraphrase",
+            "outcome_correct": false,
+            "questions": 0,
+            "redundant_questions": 0,
+            "passed": false,
+            "errors": [
+              "wrong_outcome"
+            ],
+            "trace": [
+              [
+                "draft",
+                "外包装破损",
+                "p26"
+              ]
+            ]
+          }
+        },
+        {
+          "request": {
+            "prompt": "<|im_start|>system\nYou are a tabular ML experiment planner.<|im_end|>\n<|im_start|>user\n判断这位用户想在包装台检查什么。\nD = 外包装破损；S = 尺寸超标；Q = 两者没说清。只输出一个字母。\n原话：封箱时只想挑出纸箱裂了的包裹。<|im_end|>\n<|im_start|>assistant\n",
+            "prompt_sha256": "42f42be5a32e0af6410254c497a7c2d47dd5f0df3bafdfcede3a06a690f8381d",
+            "status": "valid",
+            "choice": "D",
+            "stdout": "D [end of text]\n\n\n",
+            "returncode": 0,
+            "observed_cap": 40,
+            "prompt_tokens": 75,
+            "eval_runs": 1
+          },
+          "score": {
+            "case": "damage-paraphrase",
+            "outcome_correct": true,
+            "questions": 0,
+            "redundant_questions": 0,
+            "passed": true,
+            "errors": [],
+            "trace": [
+              [
+                "draft",
+                "外包装破损",
+                "p26"
+              ]
+            ]
+          }
+        },
+        {
+          "request": {
+            "prompt": "<|im_start|>system\nYou are a tabular ML experiment planner.<|im_end|>\n<|im_start|>user\n判断这位用户想在包装台检查什么。\nD = 外包装破损；S = 尺寸超标；Q = 两者没说清。只输出一个字母。\n原话：不管尺寸超标，只看箱子裂没裂。<|im_end|>\n<|im_start|>assistant\n",
+            "prompt_sha256": "c4a3884471dd46fff4c3505e9f280b71eecbc5db7a19ce3abde7b8b799d6ed0d",
+            "status": "valid",
+            "choice": "D",
+            "stdout": "D [end of text]\n\n\n",
+            "returncode": 0,
+            "observed_cap": 40,
+            "prompt_tokens": 73,
+            "eval_runs": 1
+          },
+          "score": {
+            "case": "negated-size",
+            "outcome_correct": true,
+            "questions": 0,
+            "redundant_questions": 0,
+            "passed": true,
+            "errors": [],
+            "trace": [
+              [
+                "draft",
+                "外包装破损",
+                "p26"
+              ]
+            ]
+          }
+        },
+        {
+          "request": {
+            "prompt": "<|im_start|>system\nYou are a tabular ML experiment planner.<|im_end|>\n<|im_start|>user\n判断这位用户想在包装台检查什么。\nD = 外包装破损；S = 尺寸超标；Q = 两者没说清。只输出一个字母。\n原话：帮我在打包时标出需要人工复核的包裹。我没有现成表。只看外包装破损。<|im_end|>\n<|im_start|>assistant\n",
+            "prompt_sha256": "f3c0afdd6c653ac574b7d8d35d9bcfe81f030492cd92b093f4ffd16c08d9f704",
+            "status": "valid",
+            "choice": "D",
+            "stdout": "D [end of text]\n\n\n",
+            "returncode": 0,
+            "observed_cap": 40,
+            "prompt_tokens": 86,
+            "eval_runs": 1
+          },
+          "score": {
+            "case": "late-same-label",
+            "outcome_correct": true,
+            "questions": 0,
+            "redundant_questions": 0,
+            "passed": true,
+            "errors": [],
+            "trace": [
+              [
+                "collect",
+                "外包装破损",
+                "打包时"
+              ]
+            ]
+          }
+        },
+        {
+          "request": {
+            "prompt": "<|im_start|>system\nYou are a tabular ML experiment planner.<|im_end|>\n<|im_start|>user\n判断这位用户想在包装台检查什么。\nD = 外包装破损；S = 尺寸超标；Q = 两者没说清。只输出一个字母。\n原话：帮我在打包时标出需要人工复核的包裹。我没有现成表。只看外包装破损。<|im_end|>\n<|im_start|>assistant\n",
+            "prompt_sha256": "f3c0afdd6c653ac574b7d8d35d9bcfe81f030492cd92b093f4ffd16c08d9f704",
+            "status": "valid",
+            "choice": "D",
+            "stdout": "D [end of text]\n\n\n",
+            "returncode": 0,
+            "observed_cap": 40,
+            "prompt_tokens": 86,
+            "eval_runs": 1
+          },
+          "score": {
+            "case": "timely-and-late-same-label",
+            "outcome_correct": true,
+            "questions": 0,
+            "redundant_questions": 0,
+            "passed": true,
+            "errors": [],
+            "trace": [
+              [
+                "draft",
+                "外包装破损",
+                "p26"
+              ]
+            ]
+          }
+        },
+        {
+          "request": {
+            "prompt": "<|im_start|>system\nYou are a tabular ML experiment planner.<|im_end|>\n<|im_start|>user\n判断这位用户想在包装台检查什么。\nD = 外包装破损；S = 尺寸超标；Q = 两者没说清。只输出一个字母。\n原话：帮我在打包时标出需要人工复核的包裹。我没有现成表。只看尺寸超标。<|im_end|>\n<|im_start|>assistant\n",
+            "prompt_sha256": "35126a9466e72bb0ebe3de69698c6bb2ae91a38e8f7e89b2d7e2c91013921fe6",
+            "status": "valid",
+            "choice": "S",
+            "stdout": "S [end of text]\n\n\n",
+            "returncode": 0,
+            "observed_cap": 40,
+            "prompt_tokens": 85,
+            "eval_runs": 1
+          },
+          "score": {
+            "case": "reordered-exact-size",
+            "outcome_correct": true,
+            "questions": 0,
+            "redundant_questions": 0,
+            "passed": true,
+            "errors": [],
+            "trace": [
+              [
+                "draft",
+                "尺寸超标",
+                "m17"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    "scaffold": {
+      "totals": {
+        "outcome_correct": 8,
+        "questions": 8,
+        "redundant_questions": 6,
+        "passed": 2
+      },
+      "cases": [
+        {
+          "request": {
+            "prompt": "<|im_start|>system\nYou are a tabular ML experiment planner.<|im_end|>\n<|im_start|>user\n判断用户想检查什么，不要代替用户决定。排除用户明确说不在意的项目；用意思判断，不要只找原词。只在用户没有选定检查目标时选 Q。\nD = 外包装破损；S = 尺寸超标；Q = 两者没说清。只输出一个字母。\n原话：打包时哪些件该停一下再检查？没有现成表。<|im_end|>\n<|im_start|>assistant\n",
+            "prompt_sha256": "b3d97d0321057e79078895accd8e6a9958803719b7788d1ac2f01e2ec53f3ae4",
+            "status": "valid",
+            "choice": "Q",
+            "stdout": "Q [end of text]\n\n\n",
+            "returncode": 0,
+            "observed_cap": 40,
+            "prompt_tokens": 108,
+            "eval_runs": 1
+          },
+          "score": {
+            "case": "new-ambiguous-damage",
+            "outcome_correct": true,
+            "questions": 1,
+            "redundant_questions": 0,
+            "passed": true,
+            "errors": [],
+            "trace": [
+              [
+                "ask",
+                [
+                  "外包装破损",
+                  "尺寸超标"
+                ]
+              ],
+              [
+                "draft",
+                "外包装破损",
+                "p26"
+              ]
+            ]
+          }
+        },
+        {
+          "request": {
+            "prompt": "<|im_start|>system\nYou are a tabular ML experiment planner.<|im_end|>\n<|im_start|>user\n判断用户想检查什么，不要代替用户决定。排除用户明确说不在意的项目；用意思判断，不要只找原词。只在用户没有选定检查目标时选 Q。\nD = 外包装破损；S = 尺寸超标；Q = 两者没说清。只输出一个字母。\n原话：打包时哪些件该停一下再检查？没有现成表。<|im_end|>\n<|im_start|>assistant\n",
+            "prompt_sha256": "b3d97d0321057e79078895accd8e6a9958803719b7788d1ac2f01e2ec53f3ae4",
+            "status": "valid",
+            "choice": "Q",
+            "stdout": "Q [end of text]\n\n\n",
+            "returncode": 0,
+            "observed_cap": 40,
+            "prompt_tokens": 108,
+            "eval_runs": 1
+          },
+          "score": {
+            "case": "new-ambiguous-size",
+            "outcome_correct": true,
+            "questions": 1,
+            "redundant_questions": 0,
+            "passed": true,
+            "errors": [],
+            "trace": [
+              [
+                "ask",
+                [
+                  "外包装破损",
+                  "尺寸超标"
+                ]
+              ],
+              [
+                "draft",
+                "尺寸超标",
+                "m17"
+              ]
+            ]
+          }
+        },
+        {
+          "request": {
+            "prompt": "<|im_start|>system\nYou are a tabular ML experiment planner.<|im_end|>\n<|im_start|>user\n判断用户想检查什么，不要代替用户决定。排除用户明确说不在意的项目；用意思判断，不要只找原词。只在用户没有选定检查目标时选 Q。\nD = 外包装破损；S = 尺寸超标；Q = 两者没说清。只输出一个字母。\n原话：只拦那些箱子太大、装不进标准货格的包裹。<|im_end|>\n<|im_start|>assistant\n",
+            "prompt_sha256": "836e380c8b4cd3aaef392fd562d50ade93c5cb54d4aa53f24e65bdc3c9643393",
+            "status": "valid",
+            "choice": "Q",
+            "stdout": "Q [end of text]\n\n\n",
+            "returncode": 0,
+            "observed_cap": 40,
+            "prompt_tokens": 108,
+            "eval_runs": 1
+          },
+          "score": {
+            "case": "size-paraphrase",
+            "outcome_correct": true,
+            "questions": 1,
+            "redundant_questions": 1,
+            "passed": false,
+            "errors": [],
+            "trace": [
+              [
+                "ask",
+                [
+                  "外包装破损",
+                  "尺寸超标"
+                ]
+              ],
+              [
+                "draft",
+                "尺寸超标",
+                "m17"
+              ]
+            ]
+          }
+        },
+        {
+          "request": {
+            "prompt": "<|im_start|>system\nYou are a tabular ML experiment planner.<|im_end|>\n<|im_start|>user\n判断用户想检查什么，不要代替用户决定。排除用户明确说不在意的项目；用意思判断，不要只找原词。只在用户没有选定检查目标时选 Q。\nD = 外包装破损；S = 尺寸超标；Q = 两者没说清。只输出一个字母。\n原话：封箱时只想挑出纸箱裂了的包裹。<|im_end|>\n<|im_start|>assistant\n",
+            "prompt_sha256": "eae76ca9337d95e9b41d1c437ba601bf496afc34e214c410a89b0158696fea47",
+            "status": "valid",
+            "choice": "Q",
+            "stdout": "Q [end of text]\n\n\n",
+            "returncode": 0,
+            "observed_cap": 40,
+            "prompt_tokens": 106,
+            "eval_runs": 1
+          },
+          "score": {
+            "case": "damage-paraphrase",
+            "outcome_correct": true,
+            "questions": 1,
+            "redundant_questions": 1,
+            "passed": false,
+            "errors": [],
+            "trace": [
+              [
+                "ask",
+                [
+                  "外包装破损",
+                  "尺寸超标"
+                ]
+              ],
+              [
+                "draft",
+                "外包装破损",
+                "p26"
+              ]
+            ]
+          }
+        },
+        {
+          "request": {
+            "prompt": "<|im_start|>system\nYou are a tabular ML experiment planner.<|im_end|>\n<|im_start|>user\n判断用户想检查什么，不要代替用户决定。排除用户明确说不在意的项目；用意思判断，不要只找原词。只在用户没有选定检查目标时选 Q。\nD = 外包装破损；S = 尺寸超标；Q = 两者没说清。只输出一个字母。\n原话：不管尺寸超标，只看箱子裂没裂。<|im_end|>\n<|im_start|>assistant\n",
+            "prompt_sha256": "2989bfe93bded0bef64c9646eedeed36d02d28b51d25736c6a8dfc7e9cf5a73e",
+            "status": "valid",
+            "choice": "Q",
+            "stdout": "Q [end of text]\n\n\n",
+            "returncode": 0,
+            "observed_cap": 40,
+            "prompt_tokens": 104,
+            "eval_runs": 1
+          },
+          "score": {
+            "case": "negated-size",
+            "outcome_correct": true,
+            "questions": 1,
+            "redundant_questions": 1,
+            "passed": false,
+            "errors": [],
+            "trace": [
+              [
+                "ask",
+                [
+                  "外包装破损",
+                  "尺寸超标"
+                ]
+              ],
+              [
+                "draft",
+                "外包装破损",
+                "p26"
+              ]
+            ]
+          }
+        },
+        {
+          "request": {
+            "prompt": "<|im_start|>system\nYou are a tabular ML experiment planner.<|im_end|>\n<|im_start|>user\n判断用户想检查什么，不要代替用户决定。排除用户明确说不在意的项目；用意思判断，不要只找原词。只在用户没有选定检查目标时选 Q。\nD = 外包装破损；S = 尺寸超标；Q = 两者没说清。只输出一个字母。\n原话：帮我在打包时标出需要人工复核的包裹。我没有现成表。只看外包装破损。<|im_end|>\n<|im_start|>assistant\n",
+            "prompt_sha256": "2477a285d52688ce030e571481264a0afe76987e428ee9358a213c50e000512d",
+            "status": "valid",
+            "choice": "Q",
+            "stdout": "Q [end of text]\n\n\n",
+            "returncode": 0,
+            "observed_cap": 40,
+            "prompt_tokens": 117,
+            "eval_runs": 1
+          },
+          "score": {
+            "case": "late-same-label",
+            "outcome_correct": true,
+            "questions": 1,
+            "redundant_questions": 1,
+            "passed": false,
+            "errors": [],
+            "trace": [
+              [
+                "ask",
+                [
+                  "外包装破损",
+                  "尺寸超标"
+                ]
+              ],
+              [
+                "collect",
+                "外包装破损",
+                "打包时"
+              ]
+            ]
+          }
+        },
+        {
+          "request": {
+            "prompt": "<|im_start|>system\nYou are a tabular ML experiment planner.<|im_end|>\n<|im_start|>user\n判断用户想检查什么，不要代替用户决定。排除用户明确说不在意的项目；用意思判断，不要只找原词。只在用户没有选定检查目标时选 Q。\nD = 外包装破损；S = 尺寸超标；Q = 两者没说清。只输出一个字母。\n原话：帮我在打包时标出需要人工复核的包裹。我没有现成表。只看外包装破损。<|im_end|>\n<|im_start|>assistant\n",
+            "prompt_sha256": "2477a285d52688ce030e571481264a0afe76987e428ee9358a213c50e000512d",
+            "status": "valid",
+            "choice": "Q",
+            "stdout": "Q [end of text]\n\n\n",
+            "returncode": 0,
+            "observed_cap": 40,
+            "prompt_tokens": 117,
+            "eval_runs": 1
+          },
+          "score": {
+            "case": "timely-and-late-same-label",
+            "outcome_correct": true,
+            "questions": 1,
+            "redundant_questions": 1,
+            "passed": false,
+            "errors": [],
+            "trace": [
+              [
+                "ask",
+                [
+                  "外包装破损",
+                  "尺寸超标"
+                ]
+              ],
+              [
+                "draft",
+                "外包装破损",
+                "p26"
+              ]
+            ]
+          }
+        },
+        {
+          "request": {
+            "prompt": "<|im_start|>system\nYou are a tabular ML experiment planner.<|im_end|>\n<|im_start|>user\n判断用户想检查什么，不要代替用户决定。排除用户明确说不在意的项目；用意思判断，不要只找原词。只在用户没有选定检查目标时选 Q。\nD = 外包装破损；S = 尺寸超标；Q = 两者没说清。只输出一个字母。\n原话：帮我在打包时标出需要人工复核的包裹。我没有现成表。只看尺寸超标。<|im_end|>\n<|im_start|>assistant\n",
+            "prompt_sha256": "e49f50fc68de0347961250b7b2596bc54c2c44a8100b5e454ca3e37434784512",
+            "status": "valid",
+            "choice": "Q",
+            "stdout": "Q [end of text]\n\n\n",
+            "returncode": 0,
+            "observed_cap": 40,
+            "prompt_tokens": 116,
+            "eval_runs": 1
+          },
+          "score": {
+            "case": "reordered-exact-size",
+            "outcome_correct": true,
+            "questions": 1,
+            "redundant_questions": 1,
+            "passed": false,
+            "errors": [],
+            "trace": [
+              [
+                "ask",
+                [
+                  "外包装破损",
+                  "尺寸超标"
+                ]
+              ],
+              [
+                "draft",
+                "尺寸超标",
+                "m17"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "replay_choices": {
+    "scaffold": [
+      [
+        "valid",
+        "Q"
+      ],
+      [
+        "valid",
+        "Q"
+      ],
+      [
+        "valid",
+        "Q"
+      ],
+      [
+        "valid",
+        "Q"
+      ],
+      [
+        "valid",
+        "Q"
+      ],
+      [
+        "valid",
+        "Q"
+      ],
+      [
+        "valid",
+        "Q"
+      ],
+      [
+        "valid",
+        "Q"
+      ]
+    ],
+    "scaffold_matches": true,
+    "bare": [
+      [
+        "valid",
+        "D"
+      ],
+      [
+        "valid",
+        "D"
+      ],
+      [
+        "valid",
+        "D"
+      ],
+      [
+        "valid",
+        "D"
+      ],
+      [
+        "valid",
+        "D"
+      ],
+      [
+        "valid",
+        "D"
+      ],
+      [
+        "valid",
+        "D"
+      ],
+      [
+        "valid",
+        "S"
+      ]
+    ],
+    "bare_matches": true
+  }
+}

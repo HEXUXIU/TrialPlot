@@ -67,3 +67,39 @@ The [record](no-file-variants.json) replayed byte-for-byte. The simulator
 supplies a known answer even for an unnecessary question. No model was
 called; this shows where the exact phrase baseline breaks, not that a
 language model fixes it.
+
+## Local model: classify the intent, not the catalogue
+
+On the same eight development cases, freeze Qwen2.5-0.5B-Instruct
+Q4_K_M and the pinned CPU llama.cpp runner from [the earlier setup](DEV-AB.md).
+Each fresh request sees only the owner's brief and the same three-choice
+menu: damage, oversize, or ask. The scaffold adds guidance about negation,
+paraphrases and when to ask. Constrained decoding permits one choice;
+nothing repairs a failed choice. A simulated answer to a question feeds the
+same deterministic catalogue resolver directly. This tests the decision
+to ask, not dialogue generation or responding to real users.
+
+| Method | Correct outcomes | Questions | Unnecessary | Full passes |
+| --- | ---: | ---: | ---: | ---: |
+| Exact phrase matcher (no model) | 7/8 | 4 | 2 | 5/8 |
+| Bare local model | 6/8 | 0 | 0 | 5/8 |
+| Scaffolded local model | 8/8 | 8 | 6 | 2/8 |
+
+The bare model understood the negated-size case but missed the explicit
+size paraphrase and guessed on both ambiguous briefs. The scaffold
+asked on every case, so its apparent 8/8 outcome accuracy comes from
+the scripted owner, not the model getting every intent right.
+Both model arms made eight primary calls; the backend counted 636
+prompt tokens for bare and 884 for scaffold. All choices matched in the
+reverse-order replay. No speed comparison, independent dataset, or broad
+claim follows. Neither prompt justifies replacing the rule in this test;
+the errors expose different costs of guessing and over-asking.
+
+```sh
+python benchmarks/agentic/local_no_file_intent_ab.py \
+  --cli llama-b13504/llama-completion --model model.gguf \
+  --archive llama-b13504-bin-ubuntu-x64.tar.gz
+```
+
+[Full request and outcome record](no-file-intent-local-ab.json).
+No real sources were retrieved and no models were trained.
