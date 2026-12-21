@@ -55,6 +55,20 @@ class SummaryTest(unittest.TestCase):
         self.assertEqual(paired_summary(cells[:3])["leave_one_dataset_out_sensitivity"],
                          {"leave_one_dataset_out": [], "range": None})
 
+    def test_beating_bare_agent_does_not_imply_beating_strong_baseline(self):
+        scores = {"A": {"T": .5, "B": .25, "F": .75}, "B": {"T": .625, "B": .25, "F": .75}}
+        cells = [dict(dataset_id=key, dataset_version=1, outer_fold=0, seed=2,
+                      arm=arm, balanced_accuracy=value, status="ok")
+                 for key, arms in scores.items() for arm, value in arms.items()]
+        report = paired_summary(cells)
+        self.assertEqual(report["macro_delta_T_B"], .3125)
+        self.assertEqual(report["macro_delta_T_F"], -.1875)
+        self.assertEqual([d["delta_T_F"] for d in report["datasets"]], [-.25, -.125])
+        self.assertEqual(report["bootstrap"]["interval_95"], [.25, .375])
+        self.assertEqual(report["bootstrap_T_F"]["interval_95"], [-.25, -.125])
+        self.assertEqual(report["bootstrap_T_F"]["draws"], report["bootstrap"]["draws"])
+        self.assertEqual(report, paired_summary(list(reversed(cells))))
+
     def test_cli_valid_and_incomplete(self):
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / "trial.json"

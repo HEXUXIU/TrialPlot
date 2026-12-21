@@ -15,6 +15,18 @@ SEED = 88441
 MAX_DATASETS = 256
 
 
+def paired_interval(deltas):
+    rng = random.Random(SEED)
+    draws = sorted(mean(rng.choices(deltas, k=len(deltas))) for _ in range(DRAWS))
+
+    def percentile(p):
+        pos = (len(draws) - 1) * p
+        i = int(pos)
+        return draws[i] + (pos - i) * (draws[i + 1] - draws[i])
+
+    return {"seed": SEED, "draws": DRAWS, "interval_95": [percentile(.025), percentile(.975)]}
+
+
 def paired_summary(cells):
     """Reduce validated cells: seeds within folds, folds within datasets."""
     scores = defaultdict(lambda: defaultdict(lambda: defaultdict(list)))
@@ -39,19 +51,12 @@ def paired_summary(cells):
         by_arm = {arm: reduce(scores[key], arm) for arm in ARMS}
         rows.append({"dataset_id": key[0], "dataset_version": key[1], "scores": by_arm,
                      "success_only": {arm: reduce(observed[key], arm) for arm in ARMS},
-                     "delta_T_B": by_arm["T"] - by_arm["B"]})
+                     "delta_T_B": by_arm["T"] - by_arm["B"],
+                     "delta_T_F": by_arm["T"] - by_arm["F"]})
 
     deltas = [row["delta_T_B"] for row in rows]
     if len(deltas) > MAX_DATASETS:
         raise ValueError(f"bootstrap supports at most {MAX_DATASETS} datasets")
-    rng = random.Random(SEED)
-    draws = sorted(mean(rng.choices(deltas, k=len(deltas))) for _ in range(DRAWS))
-
-    def percentile(p):
-        pos = (len(draws) - 1) * p
-        i = int(pos)
-        return draws[i] + (pos - i) * (draws[i + 1] - draws[i])
-
     # A diagnostic only: never select a more favorable subset.
     omitted = [mean(deltas[:i] + deltas[i + 1:]) for i in range(len(deltas))] if len(deltas) > 1 else []
     sensitivity = {
@@ -62,10 +67,18 @@ def paired_summary(cells):
         ],
         "range": [min(omitted), max(omitted)] if omitted else None,
     }
-    return {"datasets": rows, "leave_one_dataset_out_sensitivity": sensitivity, "macro_scores": {arm: mean(r["scores"][arm] for r in rows) for arm in ARMS},
-            "macro_delta_T_B": mean(deltas), "bootstrap": {"seed": SEED, "draws": DRAWS,
-                                                           "interval_95": [percentile(.025), percentile(.975)]},
-            "counts": counts}
+    strong_deltas = [row["delta_T_F"] for row in rows]
+    return {
+        "datasets": rows,
+        "leave_one_dataset_out_sensitivity": sensitivity,
+        "macro_scores": {arm: mean(r["scores"][arm] for r in rows) for arm in ARMS},
+        "macro_delta_T_B": mean(deltas),
+        "bootstrap": paired_interval(deltas),
+        "macro_delta_T_F": mean(strong_deltas),
+        # Same sorted dataset order and resampling indices as T−B.
+        "bootstrap_T_F": paired_interval(strong_deltas),
+        "counts": counts,
+    }
 
 
 def main():

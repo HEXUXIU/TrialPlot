@@ -20,6 +20,12 @@ Measure whether the TrialPlot scaffold improves held-out tabular classification 
 ## Decision rule and claims
 
 Primary endpoint: mean paired difference in outer-fold **balanced accuracy**, averaged first within each dataset and then macro-averaged across datasets; each dataset is one resampling unit. Report 95% paired dataset bootstrap CI, raw dataset scores, failure counts and resource usage; report log loss (where valid) and an anytime budget curve as secondary, not alternate pass metrics. A positive claim requires positive lower CI bound and no higher deployment failure rate, on the frozen confirmatory suite. A nonpositive or inconclusive result is a valid outcome. An active-label claim must separately report common initial labels, labels purchased, validation-label count and uncertainty on the paired budget curve.
+The summary now reports both T minus bare agent B and T minus strong fixed
+baseline F, from the same dataset-level pairs and with failures counted as
+zero in both contrasts. The original `bootstrap` field is T minus B;
+`bootstrap_T_F` is the additional contrast. These are separate pointwise
+intervals, not a joint confidence guarantee. Beating the bare agent alone
+does not show that TrialPlot beats a strong AutoML baseline.
 
 The gate cannot substantiate “SOTA,” universal coverage, data discovery, or deployment quality. **[AMLB](https://openml.github.io/automlbenchmark/)** supplies reproducible tabular folds and constraints; **[TabArena](https://github.com/autogluon/tabarena)** has a systems track for IID tabular AutoML (not the model-only leaderboard); **[MLE-bench](https://github.com/openai/mle-bench)** is a Kaggle-style agent suite with versioned leaderboards, not the same task or score; **[MLAgentBench](https://arxiv.org/abs/2310.03302)** measures ML experimentation agency; **[AutoML-Agent](https://proceedings.mlr.press/v267/trirat25a.html)** provides a full-pipeline research comparator. A ranking claim requires complete eligible runs on a named official suite/version with the published hardware/resource protocol and exact ranking metric, plus clear disclosure of tiers, missing cases, and uncertainty. Never compare a local subset or our metric to headline numbers from another suite.
 
