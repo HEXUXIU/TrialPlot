@@ -382,3 +382,9 @@ matches UCI's randomized records in order. The official folds do
 not separate recorded time values; dropping time leaves thousands
 of exact cross-role predictor matches. Do not count these folds
 as independent-time confirmation.
+
+[APSFailure candidate audit](../OPENML-APS-AUDIT.md): source records and
+missing markers match the OpenML mirror. Dropping incomplete records
+would remove more than 99% of the source training set and change the
+class mix. Keep out of confirmation until missing-value handling and
+data terms are resolved.

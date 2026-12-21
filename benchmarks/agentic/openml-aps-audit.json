@@ -1,0 +1,95 @@
+{
+  "task_id": 168868,
+  "dataset_id": 41138,
+  "predictors": 170,
+  "matches_uci_train_then_test_order": true,
+  "original_partitions": {
+    "training": {
+      "rows": 60000,
+      "class_counts": {
+        "neg": 59000,
+        "pos": 1000
+      },
+      "complete_rows_by_class": {
+        "neg": 515,
+        "pos": 76
+      },
+      "complete_rows": 591,
+      "missing_cells": 850015,
+      "columns_with_missing_values": 169,
+      "maximum_missing_cells_in_one_column": 49264
+    },
+    "test": {
+      "rows": 16000,
+      "class_counts": {
+        "neg": 15625,
+        "pos": 375
+      },
+      "complete_rows_by_class": {
+        "neg": 135,
+        "pos": 30
+      },
+      "complete_rows": 165,
+      "missing_cells": 228680,
+      "columns_with_missing_values": 169,
+      "maximum_missing_cells_in_one_column": 13129
+    }
+  },
+  "openml_folds": [
+    {
+      "fold": 0,
+      "train": 68400,
+      "test": 7600
+    },
+    {
+      "fold": 1,
+      "train": 68400,
+      "test": 7600
+    },
+    {
+      "fold": 2,
+      "train": 68400,
+      "test": 7600
+    },
+    {
+      "fold": 3,
+      "train": 68400,
+      "test": 7600
+    },
+    {
+      "fold": 4,
+      "train": 68400,
+      "test": 7600
+    },
+    {
+      "fold": 5,
+      "train": 68400,
+      "test": 7600
+    },
+    {
+      "fold": 6,
+      "train": 68400,
+      "test": 7600
+    },
+    {
+      "fold": 7,
+      "train": 68400,
+      "test": 7600
+    },
+    {
+      "fold": 8,
+      "train": 68400,
+      "test": 7600
+    },
+    {
+      "fold": 9,
+      "train": 68400,
+      "test": 7600
+    }
+  ],
+  "payload_sha256": {
+    "data": "e95128fc82ef5d5bc5a732b0bc63dea0f6e285cc60f31290c81f82ea13429c4f",
+    "splits": "483f3a4e911a926ae46e0cfc1de5636dbf6aeef7645d9e21af195393beb8408c",
+    "uci_zip": "5504d0402f54faaf97ac0ca085a621645763f5cfea2eb29c592b057d43d4db89"
+  }
+}
