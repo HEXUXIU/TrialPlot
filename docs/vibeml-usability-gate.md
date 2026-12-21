@@ -36,3 +36,42 @@ only a rule meeting both validation limits is a candidate; if none qualifies,
 say so and preserve the current trial. Neither changing the scorecard nor
 showing a result from the unseen final batch passes this check. This is a
 proposed acceptance case, not a claim about shipped cutoff behavior.
+
+### The board is not an inbox
+
+Use the [first-session phone draft](design/README.md#first-session--phone)
+and the [desktop research table](design/README.md#research-table--desktop)
+to rehearse the same sequence. These are interaction acceptance cases for
+a future implementation. Do not ask participants to click a static draft.
+
+**Default:** routine events update the board, never push alerts. A requested
+decision has one card from the coordinator. It says what is paused, what
+continues, what each option changes, and what happens if the person does
+nothing. Nothing is preselected. A question can be necessary without being
+urgent. No worker sends its own prompt. If the person explicitly requests
+a reminder, test that separately; an unanswered decision is not permission
+to schedule one.
+
+Use this fictional parcel trial. The owner approved a local run on version A.
+Two workers can report the same missing label. The owner wants to explore
+a different target later, without changing A.
+
+| Step | Event | Expected board behavior |
+| --- | --- | --- |
+| 1 | Setup finishes and a worker starts the approved run. | Fold both into one status: “Trying your first version.” No task to clear. |
+| 2 | Two workers independently report the same missing label. | One coordinator card: “One example needs your judgment.” Explain the specific step that is paused. Other approved work continues. |
+| 3 | The owner leaves without answering; one worker retries delivery. | The card stays put. No copy, overdue badge, countdown, reminder, or default answer. |
+| 4 | The owner notes “What if we predict returns instead?” | Save it as a later idea. The running goal, rules and permissions are unchanged. |
+| 5 | The owner fixes that label in their source table. This invalidates the old question. | Close the old question. A restored tab cannot apply its answer. If another decision is now needed, describe it on the board; do not silently train on the changed table. |
+| 6 | The owner reviews the updated table and chooses to continue. | Record the action against the current plan; two submissions from separate tabs apply it once. The saved returns idea remains separate. |
+| 7 | Training ends but the final check misses the agreed limit. | Say “The first version missed the limit.” Show the measured miss and offer a review, not a success banner or automatic second trial. |
+| 8 | The owner returns later, after more worker reports have arrived. | Show the same usable next step and the saved idea. The coordinator owns the summary; worker messages do not become unread chores. |
+
+For this script the expected interruption budget is **zero unsolicited push
+alerts**. Check **one open card per unresolved decision**, no duplicate
+action after retry, no accepted stale answer, no changed scope from notes,
+and no favorable completion language if the check failed. Count all
+violations, not just the number of messages. Confirm on phone and desktop
+that a returning person can answer: “What needs me, what can wait, and what
+didn't meet my goal?” Treat this as a testable design requirement, not
+evidence of a working notification system or reduced user stress.
