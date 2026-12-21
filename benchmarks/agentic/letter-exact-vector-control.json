@@ -1,0 +1,73 @@
+{
+  "dataset": "letter",
+  "development_only": true,
+  "data_sha256": "a31f2d9ad119a53e182e7371d48981982dbb2b0a5e9f0aa7b73f373857b64e2e",
+  "records": [
+    {
+      "fold": 0,
+      "seed": 331,
+      "labels": 400,
+      "chosen_ids_sha256": "bce377bad3b54fe78a9d9521c2da7153b519cfafd62e779e8b8710898b84c4a0",
+      "test_vectors": 6224,
+      "balanced_accuracy": {
+        "scaled_5nn": 0.5191247294406482,
+        "extra_trees": 0.715143199428735
+      }
+    },
+    {
+      "fold": 0,
+      "seed": 331,
+      "labels": 1600,
+      "chosen_ids_sha256": "be48e9de2d6063998241096c349fa8ab768972bc1983600a083d0cb068ce959c",
+      "test_vectors": 6224,
+      "balanced_accuracy": {
+        "scaled_5nn": 0.7612412577050135,
+        "extra_trees": 0.8667024165742585
+      }
+    },
+    {
+      "fold": 1,
+      "seed": 332,
+      "labels": 400,
+      "chosen_ids_sha256": "f1afbc10a778fc9127af556c2332a9c5ec79ee84314b1f44a6fd83d8b312cdd3",
+      "test_vectors": 6221,
+      "balanced_accuracy": {
+        "scaled_5nn": 0.5349439283415472,
+        "extra_trees": 0.7318837377192177
+      }
+    },
+    {
+      "fold": 1,
+      "seed": 332,
+      "labels": 1600,
+      "chosen_ids_sha256": "26d5ef28f51888593fd9b71a97f72f448e7f772c1c47b6b0bab325ecab103765",
+      "test_vectors": 6221,
+      "balanced_accuracy": {
+        "scaled_5nn": 0.7400386490691683,
+        "extra_trees": 0.8602850389983131
+      }
+    },
+    {
+      "fold": 2,
+      "seed": 333,
+      "labels": 400,
+      "chosen_ids_sha256": "3582aa7e7279d2339dc2dbe01e137e38c00f2031d32bb581a7d0032cebbe315b",
+      "test_vectors": 6223,
+      "balanced_accuracy": {
+        "scaled_5nn": 0.5100680531772165,
+        "extra_trees": 0.7217292212768867
+      }
+    },
+    {
+      "fold": 2,
+      "seed": 333,
+      "labels": 1600,
+      "chosen_ids_sha256": "4485dedf6724aff9003552713e7c9bdbd710bbbe74ce73558e754bc76a49ea57",
+      "test_vectors": 6223,
+      "balanced_accuracy": {
+        "scaled_5nn": 0.7411256636158392,
+        "extra_trees": 0.8580716418397305
+      }
+    }
+  ]
+}

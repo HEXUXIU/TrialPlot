@@ -1,0 +1,73 @@
+{
+  "dataset": "magic",
+  "development_only": true,
+  "data_sha256": "ff35972a47140925b0b698b3f0de8471d3d2f0ede19a553b2d3c58ba7caa19ee",
+  "records": [
+    {
+      "fold": 0,
+      "seed": 331,
+      "labels": 400,
+      "chosen_ids_sha256": "425563211b7bb15b44855ad04aa9710b6d01543dd5b08ef7fd10cf9860050751",
+      "test_vectors": 6302,
+      "balanced_accuracy": {
+        "scaled_5nn": 0.755884097623668,
+        "extra_trees": 0.8149693783895796
+      }
+    },
+    {
+      "fold": 0,
+      "seed": 331,
+      "labels": 1600,
+      "chosen_ids_sha256": "dc4a209f9624eb4d6759d6b38ac835f6006403e570276ca06ff795de6f965048",
+      "test_vectors": 6302,
+      "balanced_accuracy": {
+        "scaled_5nn": 0.7754947957750693,
+        "extra_trees": 0.8372734215657006
+      }
+    },
+    {
+      "fold": 1,
+      "seed": 332,
+      "labels": 400,
+      "chosen_ids_sha256": "0e27433a17b0007006f259401918502fb6948fdc7b8a1970535ee5398310ec5d",
+      "test_vectors": 6302,
+      "balanced_accuracy": {
+        "scaled_5nn": 0.7428638486029122,
+        "extra_trees": 0.8120855746418894
+      }
+    },
+    {
+      "fold": 1,
+      "seed": 332,
+      "labels": 1600,
+      "chosen_ids_sha256": "ce626315b5a76bc4292db4197196c077cdefa43b0c0e9ab9990e3c3177f95b0d",
+      "test_vectors": 6302,
+      "balanced_accuracy": {
+        "scaled_5nn": 0.7805566346304473,
+        "extra_trees": 0.8269714975828784
+      }
+    },
+    {
+      "fold": 2,
+      "seed": 333,
+      "labels": 400,
+      "chosen_ids_sha256": "c5d144467543798e7b3ee113faf32ce9ace7d985a9e981f754b425ab1edd9b79",
+      "test_vectors": 6301,
+      "balanced_accuracy": {
+        "scaled_5nn": 0.7642701673846004,
+        "extra_trees": 0.8074313632078143
+      }
+    },
+    {
+      "fold": 2,
+      "seed": 333,
+      "labels": 1600,
+      "chosen_ids_sha256": "6af3c6c2c81ff415354a4c41e70079e58aac27d0d780f898860ed11f9778a9b1",
+      "test_vectors": 6301,
+      "balanced_accuracy": {
+        "scaled_5nn": 0.7819092371912968,
+        "extra_trees": 0.8360083997685732
+      }
+    }
+  ]
+}

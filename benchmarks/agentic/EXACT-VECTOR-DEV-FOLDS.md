@@ -30,3 +30,46 @@ python benchmarks/agentic/exact_vector_dev_folds.py magic magic.arff
 The JSON outputs pin each data payload and the sorted, zero-based
 evaluation indices of each fold. Two independent processes with different
 hash seeds (one with Python assertions disabled) produced identical JSON.
+
+## A fixed learning-curve control
+
+On those exact three folds, keep the first record for each distinct vector
+in fitting and evaluation. Thus repeated records neither buy training
+labels nor get extra evaluation votes. Fit scaled 5-nearest-neighbors
+and 80 Extra Trees on the **same** 400 or 1,600 labeled vectors per fold.
+The small set is a subset of the large one. For each class, draw from
+one seeded permutation of its training vectors, with equal class
+quotas apart from rounding. The generator uses known labels to select
+the inputs, so this is an **already labeled pool** comparison, not a
+simulation of how many labels it costs to discover rare examples.
+Scaling is fitted only on the selected training vectors. No selection,
+threshold tuning or score-driven retries.
+
+Mean balanced accuracy across the three development folds:
+
+| Dataset | Labeled vectors | Scaled 5-NN | Extra Trees |
+| --- | ---: | ---: | ---: |
+| Letter | 400 | 52.14% | 72.29% |
+| Letter | 1,600 | 74.75% | 86.17% |
+| MAGIC | 400 | 75.43% | 81.15% |
+| MAGIC | 1,600 | 77.93% | 83.34% |
+
+Extra Trees led on every tested fold/budget pair. More labels bought much
+more on Letter than MAGIC here; for Extra Trees the gains were 13.88 and
+2.19 percentage points, respectively. Keep the cheap fixed baseline for
+a future matched comparison rather than crediting a planner for a gain
+over 5-NN. The folds are development data, not sealed test data, and the
+twelve pairs are not twelve independent datasets. No generalization
+to unseen fonts or telescope conditions follows.
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  python benchmarks/agentic/exact_vector_learning_curves.py letter letter.arff
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  python benchmarks/agentic/exact_vector_learning_curves.py magic magic.arff
+```
+
+[Letter records](letter-exact-vector-control.json) and
+[MAGIC records](magic-exact-vector-control.json) include fold, seed,
+labeled-vector index digest, denominators and scores. Both outputs
+matched in two fresh processes with NumPy 2.3.5 and scikit-learn 1.8.0.
