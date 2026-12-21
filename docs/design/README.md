@@ -254,3 +254,20 @@ and representative contrast pairs range from 5.49:1 to 7.89:1. It does
 not implement the interaction or validate accessibility. The
 [post-outcome CLI control](../../benchmarks/active-learning/POST-OUTCOME-CONTROL.md)
 tests explicit input exclusion, not automatic detection or this conversation.
+
+## How many answers first? · phone
+
+![Phone still: 168 candidate rows contain 48 agreed extra copies, leaving 120 different parcels; the coordinator suggests saving 16 answers in the draft.](label-budget-mobile.svg)
+
+State the ask in the owner's units: 16 parcels to answer about, not 16
+rows. Show the original row count and the distinct candidate count
+together only once ownership and exact copies are clear. Separate
+measurements of one parcel are not automatically copies. The owner can
+change the proposed number or leave without responding; saving does not
+request labels or start training. These answers are for learning, not
+evidence that the model works. Check against a separate batch.
+
+The numbers are fictional. The [copy-budget experiment](../../benchmarks/active-learning/COPY-BUDGET-PROBE.md)
+explains why confirmed copies should be collapsed before drawing
+requests. It does not establish that 16 answers are enough. This
+drawing is a static concept, not a labeling interface or a user test.
