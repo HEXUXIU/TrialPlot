@@ -178,3 +178,38 @@ Both files could have been replaced; the command also does not verify
 the machine platform or model accuracy. Never load a model you did not
 create and trust. If the TrialPlot environment itself cannot import its
 dependencies, start with `python -m agentic_automl.doctor`.
+
+### Use your own model in another environment
+
+Keep your full run folder if you want its report and split record. For
+prediction alone, the tested handoff is just `model.joblib` and
+`model-manifest.json` together. The new environment also needs TrialPlot,
+its dependencies and an input CSV with the saved feature names and order.
+You do not need to bring the original training CSV or refit the model.
+The manifest can include private column names; review it before sharing.
+
+1. In the destination environment, run
+   `agentic-automl check-bundle --bundle path/to/copied-model`. If the
+   bytes differ, make a fresh copy; if versions differ, set up a separate
+   environment rather than changing system Python. For legacy exports
+   with no recorded fingerprint, this check cannot verify the copy.
+2. For an export you created and trust, run
+   `agentic-automl predict --model path/to/copied-model/model.joblib --csv new-inputs.csv --trust-local-model`.
+   Try a few inputs with known answers before relying on it.
+
+The repeatable handoff smoke check, from the checkout root:
+
+```sh
+python scripts/smoke_bundle_transfer.py path/to/maker/bin/python path/to/reader/bin/python
+```
+
+Both launchers must come from separate environments with the same installed
+TrialPlot wheel and dependency versions. To create them from a populated
+cache, use the [offline setup steps](../../docs/local-setup-with-uv.md).
+The check ran twice on one Linux x86-64 machine with two fresh CPython
+3.13.5 environments and the pinned example dependencies. Both returned
+the same two labels (`standard`, `oversize`) after removing the temporary
+source export. An altered copy was rejected with exit code 2 before any
+attempt to load it. Python socket calls were blocked during the workflow.
+This checks the handoff, not model quality or portability across OS,
+architecture, or dependency versions.
