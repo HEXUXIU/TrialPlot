@@ -201,3 +201,22 @@ does not run it, alter the training plan, or replace the current model.
 The photo model is fictional; TrialPlot's current local path is tabular.
 This is a static interaction study, not multi-input or model
 management support.
+
+## Take a model to another computer · phone
+
+![Static phone study: the model file matches its saved record, one dependency version differs, and the user can review a separate local setup before installing anything.](open-on-another-computer-mobile.svg)
+
+Separate checking a file from opening it. The board shows a known local
+version difference in plain words first, with precise versions underneath.
+The coordinator offers a plan for a separate environment, not a global
+update or an automatic installation. Keep the existing model and source
+project untouched. After explicit approval of any installs or downloads,
+verify there that the trusted local model can predict before claiming
+portability. A matching manifest does not verify origin or safety: only
+load the user's own trusted export. Leaving this state requires no reply.
+
+The version numbers are illustrative. The current
+[`check-bundle` command](../../examples/parcel-routing/README.md#check-a-copy-of-your-exported-folder)
+can check the file fingerprint and version differences without loading
+the model. This drawing does not implement the setup or guarantee that
+a different environment can run the model.
