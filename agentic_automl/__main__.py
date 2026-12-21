@@ -9,7 +9,7 @@ import joblib
 
 from .decision import predict_bundle
 from .proposal import draft_csv_plan
-from .core import CATALOG, ESTIMATORS, STRATEGIES, check_csv, check_model_examples, from_goal, read_csv_header, read_prediction_csv, run
+from .core import CATALOG, ESTIMATORS, STRATEGIES, check_csv, check_model_examples, compare_model_examples, from_goal, read_csv_header, read_prediction_csv, run
 
 
 def main():
@@ -77,6 +77,13 @@ def main():
         parser.add_argument("--model", type=Path, required=True)
         parser.add_argument("--csv", type=Path, required=True)
         parser.add_argument("--trust-local-model", action="store_true", required=True)
+    compare = sub.add_parser("compare-models", help="compare two trusted local models on the same labeled CSV")
+    compare.add_argument("--first", type=Path, required=True)
+    compare.add_argument("--second", type=Path, required=True)
+    compare.add_argument("--csv", type=Path, required=True)
+    compare.add_argument("--target", required=True, help="column containing the expected labels")
+    compare.add_argument("--trust-local-models", action="store_true", required=True,
+                         help="both model files were created by you and are trusted")
     a = p.parse_args()
     try:
         if a.command == "catalog":
@@ -102,6 +109,8 @@ def main():
         elif a.command == "check-model":
             result = check_model_examples(a.csv, a.target, joblib.load(a.model),
                                           locate_conflicts=a.locate_conflicts)
+        elif a.command == "compare-models":
+            result = compare_model_examples(a.csv, a.target, joblib.load(a.first), joblib.load(a.second))
         elif a.command == "predict":
             b = joblib.load(a.model)
             X = read_prediction_csv(a.csv, b)

@@ -133,3 +133,26 @@ them to the reviewed run. No input file is edited; the saved model expects
 only the feature columns listed in its manifest. Ignoring a column is not
 a substitute for using a group column to keep repeated measurements of the
 same item together. It does not detect other ways an answer could leak.
+
+### Compare two models on the same fresh examples
+
+If two versions use the same feature columns, order, types and target
+labels, compare them on one labeled CSV neither used to train or choose
+its settings. Load only models you created and trust (Joblib uses
+pickle):
+
+```sh
+agentic-automl compare-models --first runs/first/model.joblib \
+  --second runs/second/model.joblib --csv fresh-review.csv \
+  --target expected_route --trust-local-models
+```
+
+The report counts answers both matched, only the first matched, only the
+second matched, and neither matched. It gives the same counts and sample
+sizes per anonymous class (first model's saved class order). Each model
+uses its saved prediction rule. The command reads one copy of the CSV,
+doesn't train or change model files, and doesn't decide which model is
+better. Repeated rows count separately; don't mistake repeated readings
+for independent evidence. A class with no examples tells you nothing about
+that class. Separate incompatible schemas or labels are rejected instead
+of silently comparing different inputs.

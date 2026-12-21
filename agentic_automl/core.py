@@ -200,20 +200,30 @@ def read_prediction_csv(path: Path, bundle):
     return X
 
 
-def check_model_examples(path: Path, target: str, bundle, *, locate_conflicts=False):
-    """Evaluate user-chosen labeled examples with the exported decision rule."""
+def _review_classes(bundle):
+    classes = np.asarray([str(label) for label in bundle["model"].classes_])
+    if len(classes) != len(set(classes)) or any(label != label.strip() for label in classes):
+        raise ValueError("saved classes cannot be matched unambiguously to CSV labels")
+    return classes
+
+
+def _read_review_examples(path, target, bundle, classes):
     X, expected, _, _ = _read_csv(
         path, target, expected_columns=bundle["features"],
         categorical_columns=bundle.get("categorical_columns", ()),
     )
-    classes = np.asarray([str(label) for label in bundle["model"].classes_])
-    if len(classes) != len(set(classes)) or any(label != label.strip() for label in classes):
-        raise ValueError("saved classes cannot be matched unambiguously to CSV labels")
     unknown = np.flatnonzero(~np.isin(expected, classes))
     if len(unknown):
         raise ValueError(
             f"example record {int(unknown[0]) + 1}: expected label is not a saved model class"
         )
+    return X, expected
+
+
+def check_model_examples(path: Path, target: str, bundle, *, locate_conflicts=False):
+    """Evaluate user-chosen labeled examples with the exported decision rule."""
+    classes = _review_classes(bundle)
+    X, expected = _read_review_examples(path, target, bundle, classes)
     # Count distinct parsed inputs, not raw spellings: 1.0 and 1, or -0 and 0,
     # are the same numbers. Keep every example in the score and original order.
     first_records = {}
@@ -245,6 +255,47 @@ def check_model_examples(path: Path, target: str, bundle, *, locate_conflicts=Fa
             "Checks only these examples, using the saved prediction rule. Records are counted "
             "from 1, excluding the header. Independence and future performance are not verified."
         ),
+    }
+
+
+def compare_model_examples(path: Path, target: str, first, second):
+    """Compare two frozen prediction rules without selecting a winner."""
+    left = _review_classes(first)
+    right = _review_classes(second)
+    if set(left) != set(right):
+        raise ValueError("compare-models requires both saved models to use the same target labels")
+    if (tuple(first["features"]) != tuple(second["features"])
+            or set(first.get("categorical_columns", ())) != set(second.get("categorical_columns", ()))):
+        raise ValueError("compare-models requires the same feature columns, order and types")
+    X, expected = _read_review_examples(path, target, first, left)
+
+    def correct(bundle):
+        predicted = np.asarray([str(label) for label in predict_bundle(bundle, X)])
+        if predicted.shape != expected.shape or not np.isin(predicted, left).all():
+            raise ValueError("a model did not return one saved class per example")
+        return predicted == expected
+
+    a, b = correct(first), correct(second)
+
+    def paired_counts(a, b):
+        return {
+            "both_matched": int(np.count_nonzero(a & b)),
+            "first_only_matched": int(np.count_nonzero(a & ~b)),
+            "second_only_matched": int(np.count_nonzero(~a & b)),
+            "neither_matched": int(np.count_nonzero(~a & ~b)),
+        }
+
+    per_class = []
+    for index, label in enumerate(left):
+        mask = expected == label
+        per_class.append({"class_index": index, "support": int(mask.sum()),
+                          **paired_counts(a[mask], b[mask])})
+    return {
+        "examples": len(expected),
+        **paired_counts(a, b),
+        "per_class": per_class,
+        "limits": "Both saved rules see the same supplied examples. Repeated rows count separately. "
+                  "This does not verify independence, choose a winner, or change either model.",
     }
 
 
