@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="778" viewBox="0 0 360 778" role="img" aria-labelledby="title desc" xml:lang="zh-Hans">
+  <title id="title">试田｜回到研究桌</title>
+  <desc id="desc">手机静态设计稿。第一轮包裹尺寸试验有结果，可从看板打开；另有一个包装破损想法，只留在便签里，不会改动当前试验。</desc>
+  <defs>
+    <pattern id="paper" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="1" cy="2" r=".35" fill="#8b765f" opacity=".16"/></pattern>
+    <style>
+      text {font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;fill:#30291f}
+      .serif {font-family:"Noto Serif CJK SC","Songti SC",serif;fill:#263e30}
+      .muted {fill:#645447}
+      .pine {fill:#335846}
+      .note {font-size:12px;fill:#645447}
+    </style>
+  </defs>
+  <path d="M0 0h360v778H0z" fill="#f6f0e5"/>
+  <path d="M0 0h360v778H0z" fill="url(#paper)"/>
+  <text x="22" y="43" class="serif" font-size="23">试田</text>
+  <text x="338" y="41" class="note" text-anchor="end">设计稿</text>
+  <path d="M22 59h316" stroke="#cabcaa"/>
+  <text x="22" y="88" class="note">研究桌  /  包裹复核</text>
+  <text x="21" y="141" class="serif" font-size="29">接着上次的想法</text>
+  <text x="22" y="174" class="muted" font-size="14">用包裹尺寸，找出装不进标准货格的件。</text>
+
+  <rect x="22" y="204" width="316" height="228" rx="14" fill="#fffaf0" stroke="#d9cbb7"/>
+  <circle cx="49" cy="234" r="9" fill="#e5ecdf"/>
+  <path d="M45 234l3 3 5-6" fill="none" stroke="#335846" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="67" y="239" font-size="13" class="pine">第一轮试验 · 已完成</text>
+  <text x="40" y="283" class="serif" font-size="23">七件新包裹，判对六件</text>
+  <text x="40" y="315" font-size="14">有一件太大的包裹没被标出来。</text>
+  <text x="40" y="340" class="note">只看了七件，还不能判断能不能用。</text>
+  <path d="M40 361h280" stroke="#e6dac9"/>
+  <rect x="40" y="373" width="140" height="44" rx="11" fill="none" stroke="#cabcaa"/>
+  <text x="110" y="401" text-anchor="middle" class="pine" font-size="14">看这一轮结果</text>
+
+  <rect x="22" y="452" width="316" height="96" rx="14" fill="#e5ecdf" stroke="#c6cdb9"/>
+  <text x="40" y="484" font-size="13" class="pine">负责人留的话</text>
+  <text x="40" y="516" font-size="14">结果放好了。没确认前，不会再训练。</text>
+
+  <path d="M22 590h316" stroke="#cabcaa"/>
+  <text x="22" y="579" class="note">另一个想法 · 备忘</text>
+  <rect x="22" y="607" width="316" height="94" rx="14" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text x="40" y="643" class="serif" font-size="19">能不能也找出破损外箱？</text>
+  <text x="40" y="674" class="note">只是先记下，不改尺寸试验。</text>
+  <text x="22" y="739" class="note">先放着，下次回来接着看。</text>
+</svg>

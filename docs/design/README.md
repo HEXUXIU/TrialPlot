@@ -312,3 +312,17 @@ drawing is a static concept, not a labeling interface or a user test.
 这是对[否定句反例](../../benchmarks/agentic/NO-FILE-DEVELOPMENT.md#challenge-the-unchanged-matcher)
 的设计回应，不是阅读能力修复。画面展示的是应有的正确理解，并不是系统
 当前能稳定识别否定的证据。静态稿无操作，也未做用户测试。
+
+## 回到研究桌 · 中文手机稿
+
+![中文手机看板：原试验只显示结果和限制，破损想法仍是一张独立备忘](return-to-board-mobile-zh.svg)
+
+隔一段时间回来，不用读聊天记录：第一行交代当时想做什么，第一张卡
+交代这轮发生了什么。一个具体的漏报比一个百分比更容易判断；小样本
+成绩不表示能投入使用。唯一显眼的入口只是打开结果，不会触发新一轮。
+负责人把普通完成放在看板上，不推通知、不加未读数，也不催人去看。
+尚未商量的破损想法单独保留，不改尺寸试验的目标或数据。
+
+画面中的结果是虚构的，不是 TrialPlot 的模型成绩。静态稿不表示运行、
+持久化、控制焦点或提醒机制已经实现；验收见
+[研究桌不是收件箱](../vibeml-usability-gate.md#the-board-is-not-an-inbox)。
