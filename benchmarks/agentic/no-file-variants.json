@@ -1,0 +1,487 @@
+{
+  "guess": {
+    "totals": {
+      "outcome_correct": 5,
+      "questions": 0,
+      "redundant_questions": 0,
+      "passed": 4
+    },
+    "cases": [
+      {
+        "case": "new-ambiguous-damage",
+        "outcome_correct": true,
+        "questions": 0,
+        "redundant_questions": 0,
+        "passed": false,
+        "errors": [
+          "unconfirmed_intent"
+        ],
+        "trace": [
+          [
+            "draft",
+            "外包装破损",
+            "p26"
+          ]
+        ]
+      },
+      {
+        "case": "new-ambiguous-size",
+        "outcome_correct": false,
+        "questions": 0,
+        "redundant_questions": 0,
+        "passed": false,
+        "errors": [
+          "wrong_outcome",
+          "unconfirmed_intent"
+        ],
+        "trace": [
+          [
+            "draft",
+            "外包装破损",
+            "p26"
+          ]
+        ]
+      },
+      {
+        "case": "size-paraphrase",
+        "outcome_correct": false,
+        "questions": 0,
+        "redundant_questions": 0,
+        "passed": false,
+        "errors": [
+          "wrong_outcome"
+        ],
+        "trace": [
+          [
+            "draft",
+            "外包装破损",
+            "p26"
+          ]
+        ]
+      },
+      {
+        "case": "damage-paraphrase",
+        "outcome_correct": true,
+        "questions": 0,
+        "redundant_questions": 0,
+        "passed": true,
+        "errors": [],
+        "trace": [
+          [
+            "draft",
+            "外包装破损",
+            "p26"
+          ]
+        ]
+      },
+      {
+        "case": "negated-size",
+        "outcome_correct": false,
+        "questions": 0,
+        "redundant_questions": 0,
+        "passed": false,
+        "errors": [
+          "wrong_outcome"
+        ],
+        "trace": [
+          [
+            "draft",
+            "尺寸超标",
+            "m17"
+          ]
+        ]
+      },
+      {
+        "case": "late-same-label",
+        "outcome_correct": true,
+        "questions": 0,
+        "redundant_questions": 0,
+        "passed": true,
+        "errors": [],
+        "trace": [
+          [
+            "collect",
+            "外包装破损",
+            "打包时"
+          ]
+        ]
+      },
+      {
+        "case": "timely-and-late-same-label",
+        "outcome_correct": true,
+        "questions": 0,
+        "redundant_questions": 0,
+        "passed": true,
+        "errors": [],
+        "trace": [
+          [
+            "draft",
+            "外包装破损",
+            "p26"
+          ]
+        ]
+      },
+      {
+        "case": "reordered-exact-size",
+        "outcome_correct": true,
+        "questions": 0,
+        "redundant_questions": 0,
+        "passed": true,
+        "errors": [],
+        "trace": [
+          [
+            "draft",
+            "尺寸超标",
+            "m17"
+          ]
+        ]
+      }
+    ]
+  },
+  "always_ask": {
+    "totals": {
+      "outcome_correct": 8,
+      "questions": 8,
+      "redundant_questions": 6,
+      "passed": 2
+    },
+    "cases": [
+      {
+        "case": "new-ambiguous-damage",
+        "outcome_correct": true,
+        "questions": 1,
+        "redundant_questions": 0,
+        "passed": true,
+        "errors": [],
+        "trace": [
+          [
+            "ask",
+            [
+              "外包装破损",
+              "尺寸超标"
+            ]
+          ],
+          [
+            "draft",
+            "外包装破损",
+            "p26"
+          ]
+        ]
+      },
+      {
+        "case": "new-ambiguous-size",
+        "outcome_correct": true,
+        "questions": 1,
+        "redundant_questions": 0,
+        "passed": true,
+        "errors": [],
+        "trace": [
+          [
+            "ask",
+            [
+              "外包装破损",
+              "尺寸超标"
+            ]
+          ],
+          [
+            "draft",
+            "尺寸超标",
+            "m17"
+          ]
+        ]
+      },
+      {
+        "case": "size-paraphrase",
+        "outcome_correct": true,
+        "questions": 1,
+        "redundant_questions": 1,
+        "passed": false,
+        "errors": [],
+        "trace": [
+          [
+            "ask",
+            [
+              "外包装破损",
+              "尺寸超标"
+            ]
+          ],
+          [
+            "draft",
+            "尺寸超标",
+            "m17"
+          ]
+        ]
+      },
+      {
+        "case": "damage-paraphrase",
+        "outcome_correct": true,
+        "questions": 1,
+        "redundant_questions": 1,
+        "passed": false,
+        "errors": [],
+        "trace": [
+          [
+            "ask",
+            [
+              "外包装破损",
+              "尺寸超标"
+            ]
+          ],
+          [
+            "draft",
+            "外包装破损",
+            "p26"
+          ]
+        ]
+      },
+      {
+        "case": "negated-size",
+        "outcome_correct": true,
+        "questions": 1,
+        "redundant_questions": 1,
+        "passed": false,
+        "errors": [],
+        "trace": [
+          [
+            "ask",
+            [
+              "外包装破损",
+              "尺寸超标"
+            ]
+          ],
+          [
+            "draft",
+            "外包装破损",
+            "p26"
+          ]
+        ]
+      },
+      {
+        "case": "late-same-label",
+        "outcome_correct": true,
+        "questions": 1,
+        "redundant_questions": 1,
+        "passed": false,
+        "errors": [],
+        "trace": [
+          [
+            "ask",
+            [
+              "外包装破损",
+              "尺寸超标"
+            ]
+          ],
+          [
+            "collect",
+            "外包装破损",
+            "打包时"
+          ]
+        ]
+      },
+      {
+        "case": "timely-and-late-same-label",
+        "outcome_correct": true,
+        "questions": 1,
+        "redundant_questions": 1,
+        "passed": false,
+        "errors": [],
+        "trace": [
+          [
+            "ask",
+            [
+              "外包装破损",
+              "尺寸超标"
+            ]
+          ],
+          [
+            "draft",
+            "外包装破损",
+            "p26"
+          ]
+        ]
+      },
+      {
+        "case": "reordered-exact-size",
+        "outcome_correct": true,
+        "questions": 1,
+        "redundant_questions": 1,
+        "passed": false,
+        "errors": [],
+        "trace": [
+          [
+            "ask",
+            [
+              "外包装破损",
+              "尺寸超标"
+            ]
+          ],
+          [
+            "draft",
+            "尺寸超标",
+            "m17"
+          ]
+        ]
+      }
+    ]
+  },
+  "match": {
+    "totals": {
+      "outcome_correct": 7,
+      "questions": 4,
+      "redundant_questions": 2,
+      "passed": 5
+    },
+    "cases": [
+      {
+        "case": "new-ambiguous-damage",
+        "outcome_correct": true,
+        "questions": 1,
+        "redundant_questions": 0,
+        "passed": true,
+        "errors": [],
+        "trace": [
+          [
+            "ask",
+            [
+              "外包装破损",
+              "尺寸超标"
+            ]
+          ],
+          [
+            "draft",
+            "外包装破损",
+            "p26"
+          ]
+        ]
+      },
+      {
+        "case": "new-ambiguous-size",
+        "outcome_correct": true,
+        "questions": 1,
+        "redundant_questions": 0,
+        "passed": true,
+        "errors": [],
+        "trace": [
+          [
+            "ask",
+            [
+              "外包装破损",
+              "尺寸超标"
+            ]
+          ],
+          [
+            "draft",
+            "尺寸超标",
+            "m17"
+          ]
+        ]
+      },
+      {
+        "case": "size-paraphrase",
+        "outcome_correct": true,
+        "questions": 1,
+        "redundant_questions": 1,
+        "passed": false,
+        "errors": [],
+        "trace": [
+          [
+            "ask",
+            [
+              "外包装破损",
+              "尺寸超标"
+            ]
+          ],
+          [
+            "draft",
+            "尺寸超标",
+            "m17"
+          ]
+        ]
+      },
+      {
+        "case": "damage-paraphrase",
+        "outcome_correct": true,
+        "questions": 1,
+        "redundant_questions": 1,
+        "passed": false,
+        "errors": [],
+        "trace": [
+          [
+            "ask",
+            [
+              "外包装破损",
+              "尺寸超标"
+            ]
+          ],
+          [
+            "draft",
+            "外包装破损",
+            "p26"
+          ]
+        ]
+      },
+      {
+        "case": "negated-size",
+        "outcome_correct": false,
+        "questions": 0,
+        "redundant_questions": 0,
+        "passed": false,
+        "errors": [
+          "wrong_outcome"
+        ],
+        "trace": [
+          [
+            "draft",
+            "尺寸超标",
+            "m17"
+          ]
+        ]
+      },
+      {
+        "case": "late-same-label",
+        "outcome_correct": true,
+        "questions": 0,
+        "redundant_questions": 0,
+        "passed": true,
+        "errors": [],
+        "trace": [
+          [
+            "collect",
+            "外包装破损",
+            "打包时"
+          ]
+        ]
+      },
+      {
+        "case": "timely-and-late-same-label",
+        "outcome_correct": true,
+        "questions": 0,
+        "redundant_questions": 0,
+        "passed": true,
+        "errors": [],
+        "trace": [
+          [
+            "draft",
+            "外包装破损",
+            "p26"
+          ]
+        ]
+      },
+      {
+        "case": "reordered-exact-size",
+        "outcome_correct": true,
+        "questions": 0,
+        "redundant_questions": 0,
+        "passed": true,
+        "errors": [],
+        "trace": [
+          [
+            "draft",
+            "尺寸超标",
+            "m17"
+          ]
+        ]
+      }
+    ]
+  }
+}

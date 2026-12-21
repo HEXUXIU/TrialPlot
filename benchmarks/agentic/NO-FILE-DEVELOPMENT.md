@@ -36,3 +36,34 @@ generalization or SOTA claim follows. A future comparison should keep the
 same model, tools and budgets across planner arms, and add reserved
 paraphrases and catalogs with different terminology, order and IDs. If a
 simple matcher ties the planner there, keep the matcher.
+
+## Challenge the unchanged matcher
+
+We added eight cases before running the existing controls, with changed
+briefs and reordered/renamed catalog entries. They are additional
+development cases from the same fictional packing desk, not an
+independent dataset. The original four cases and policies are unchanged.
+
+| Deterministic control | Correct outcomes | Questions | Unnecessary | Full passes |
+| --- | ---: | ---: | ---: | ---: |
+| Guess damage on ambiguity | 5/8 | 0 | 0 | 4/8 |
+| Ask every time | 8/8 | 8 | 6 | 2/8 |
+| Exact phrase matcher | 7/8 | 4 | 2 | 5/8 |
+
+The matcher asked again for both explicit paraphrases, wasting one
+question each. Worse, it saw “尺寸超标” in “不管尺寸超标，只看箱子裂没裂”
+and drafted a **size** check even though the owner said to ignore size.
+That is a silent change to the owner's objective. By contrast, matching
+a confirmed target and decision time worked when a later source used
+the same label and appeared first. Keep that source check deterministic;
+the next comparison should test understanding the brief, not give
+extra credit for choosing a source from known metadata.
+
+```sh
+python benchmarks/agentic/no_file_variants.py
+```
+
+The [record](no-file-variants.json) replayed byte-for-byte. The simulator
+supplies a known answer even for an unnecessary question. No model was
+called; this shows where the exact phrase baseline breaks, not that a
+language model fixes it.
