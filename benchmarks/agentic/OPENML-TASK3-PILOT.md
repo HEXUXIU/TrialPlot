@@ -47,8 +47,9 @@ On the same development fold and inner seed 43, the launcher supplied
 only the 2,300 fit rows to a trusted subprocess. The saved one-hot plus
 Extra Trees pipeline was hashed. A second subprocess verified the exact
 model bytes before predicting on 320 unlabeled outer-test examples.
-A third process used the pinned reference and the prediction sheet to
-recompute balanced accuracy: **50,615/51,102 ≈ 99.0470%**, matching the
+The replay records the prediction digest from the predictor’s output
+before writing the sheet. A third process checks that digest and the
+pinned reference before recomputing balanced accuracy: **50,615/51,102 ≈ 99.0470%**, matching the
 earlier fixed-model score. The replay does not repeat validation model
 selection; it deliberately replays that one known preset.
 

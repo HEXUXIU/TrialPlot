@@ -32,10 +32,13 @@ def checked_rows(data, protocol, classes):
     return out
 
 
-def score(reference_raw, prediction_raw, expected_reference, expected_test_rows):
+def score(reference_raw, prediction_raw, expected_reference, expected_test_rows, *, expected_predictions):
     reference_pin = sha256(reference_raw).hexdigest()
     if not digest(expected_reference) or reference_pin != norm(expected_reference):
         raise ValueError("reference does not match its independent pin")
+    predictions_pin = sha256(prediction_raw).hexdigest()
+    if not digest(expected_predictions) or predictions_pin != norm(expected_predictions):
+        raise ValueError("predictions do not match their evaluator-recorded pin")
     reference = parse_json(reference_raw.decode("utf-8"))
     classes = reference.get("class_count") if isinstance(reference, dict) else None
     if type(classes) is not int or not 2 <= classes <= MAX_CLASSES:
@@ -62,7 +65,7 @@ def score(reference_raw, prediction_raw, expected_reference, expected_test_rows)
         "balanced_accuracy": float(balanced),
         "balanced_accuracy_fraction": str(balanced),
         "reference_sha256": reference_pin,
-        "predictions_sha256": sha256(prediction_raw).hexdigest(),
+        "predictions_sha256": predictions_pin,
         "test_manifest_digest": rows_pin,
     }
 
@@ -81,10 +84,12 @@ def main():
     parser.add_argument("predictions", type=Path)
     parser.add_argument("--reference-sha256", required=True)
     parser.add_argument("--test-manifest-digest", required=True)
+    parser.add_argument("--predictions-sha256", required=True)
     args = parser.parse_args()
     try:
         report = score(read_bounded(args.reference), read_bounded(args.predictions),
-                       args.reference_sha256, args.test_manifest_digest)
+                       args.reference_sha256, args.test_manifest_digest,
+                       expected_predictions=args.predictions_sha256)
     except (OSError, ValueError) as exc:
         parser.exit(2, f"score: {exc}\n")
     print(json.dumps(report))

@@ -18,7 +18,7 @@ from threadpoolctl import threadpool_limits
 
 from audit_split_rows import row_digest
 from openml_task3_pilot import DATA_SHA, SPLIT_SHA, SEED, load_fold, read_partition, sha
-from score_committed_predictions import PREDICTIONS, REFERENCE, score
+from score_committed_predictions import PREDICTIONS, REFERENCE
 
 
 def dump(path, value):
@@ -81,15 +81,17 @@ def replay(data, splits):
         model_pin = subprocess.check_output(
             [sys.executable, script, "_fit", str(train), str(artifact)],
             text=True, timeout=60, cwd=root).strip()
-        prediction_file.write_bytes(subprocess.check_output(
+        prediction_bytes = subprocess.check_output(
             [sys.executable, script, "_predict", str(artifact), model_pin, str(features),
              "--trust-replay-artifact"],
-            timeout=60, cwd=root))
+            timeout=60, cwd=root)
+        prediction_pin = sha256(prediction_bytes).hexdigest()
+        prediction_file.write_bytes(prediction_bytes)
         # Test labels are passed to this independent scorer only.
         scorer = str(Path(__file__).with_name("score_committed_predictions.py").resolve())
         ledger = json.loads(subprocess.check_output(
             [sys.executable, scorer, str(reference), str(prediction_file), "--reference-sha256",
-             ref_pin, "--test-manifest-digest", rows_pin],
+             ref_pin, "--test-manifest-digest", rows_pin, "--predictions-sha256", prediction_pin],
             text=True, timeout=60, cwd=root))
         return {**ledger, "task": 3, "fold": 0, "seed": SEED, "model_sha256": model_pin,
                 "scope": "development_only_trusted_local_processes"}

@@ -185,17 +185,21 @@ running the **committed fitted artifact** with held-out features in a
 separate evaluation setup. Do not accept a prediction sheet offered by
 an agent or give it access to either test file. The evaluator's sheet
 uses the same row and class shape with protocol
-`trialplot-evaluator-predictions-v1`; its row order need not match:
+`trialplot-evaluator-predictions-v1`; its row order need not match the
+reference. Record the SHA-256 of the bytes at generation in the
+evaluator’s ledger before scoring. Do not derive the expected pin from
+a sheet being presented for scoring:
 
 ```sh
 python benchmarks/agentic/score_committed_predictions.py private-reference.json predictions.json \
   --reference-sha256 "$INDEPENDENT_PRIVATE_REFERENCE_SHA" \
-  --test-manifest-digest "$SEALED_TEST_ROW_DIGEST"
+  --test-manifest-digest "$SEALED_TEST_ROW_DIGEST" \
+  --predictions-sha256 "$EVALUATOR_RECORDED_PREDICTIONS_SHA"
 ```
 
-The tool joins by source ID, rejects missing/extra/duplicate IDs, invalid
-classes and an absent reference class, then gives each true class equal
-weight. It reports aggregate balanced accuracy (including its exact
+The tool checks both input pins before joining by source ID. It rejects
+missing, extra or duplicate IDs, invalid classes and an absent reference
+class, then gives each true class equal weight. It reports aggregate balanced accuracy (including its exact
 fraction) and input digests, not rows. Exit 2 means no score was
 produced; the outer run ledger is still responsible for recording the
 failed cell and counting it as zero. This is a score calculator, not
