@@ -36,3 +36,32 @@ python benchmarks/agentic/steel_measurements_dev.py train-only.csv
 
 All [18 result records](steel-measurements-dev.json) reproduced
 byte-for-byte with scikit-learn 1.8.0 on single-threaded CPU.
+
+## Matched label acquisition
+
+On the same three inner partitions, a second probe held the ExtraTrees
+fit and label budget fixed. Each method started on the same seed-specific
+30 rows. Later batches of 30 used either seeded random order, highest
+prediction entropy, or 15 random followed by the 15 highest-entropy
+remaining rows. A separate acquisition permutation was used in this probe;
+compare across its arms, not to the prefixes in the table above. Proposed
+labels were revealed only after picking each batch. Validation was outside
+the acquisition pool; no identical measurement vectors crossed that split.
+
+| Acquired labels | Random | Entropy | Half random |
+| ---: | ---: | ---: | ---: |
+| 60 | 62.53% | 66.42% | 66.52% |
+| 240 | 72.33% | 72.07% | 72.93% |
+
+These are means of balanced accuracy, giving the two fault categories equal
+weight. Both adaptive methods beat random on all three inner splits at 60
+labels, but only on one of three each at 240 (different splits). This is
+evidence to investigate tiny-label budgets, not support for a new default.
+The 18 [decision records](steel-acquisition-dev.json), including batch
+fingerprints and confusion counts (label 2 positive), matched byte for
+byte on independent single-thread CPU runs with scikit-learn 1.8.0.
+The official test and new production runs were not evaluated.
+
+```sh
+python benchmarks/agentic/steel_acquisition_dev.py train-only.csv
+```
