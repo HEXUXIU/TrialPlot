@@ -1,0 +1,22 @@
+diff --git a/agentic_automl/core.py b/agentic_automl/core.py
+index 239bc7e..2798a1d 100644
+--- a/agentic_automl/core.py
++++ b/agentic_automl/core.py
+@@ -275,3 +275,8 @@ def canonical_rows(X, y, groups=None, *, typed=False):
+-    _, first, inverse = np.unique(X, axis=0, return_index=True, return_inverse=True)
+-    inverse = inverse.reshape(-1)
+-    if np.any(y != y[first[inverse]]):
++    first_by_bytes = {}
++    # Fixed-width finite rows have one representation after zero normalization.
++    # Insertion order preserves the earliest row and its original file order.
++    inverse = np.fromiter(
++        (first_by_bytes.setdefault(row.tobytes(), i) for i, row in enumerate(X)),
++        dtype=np.intp, count=len(X),
++    )
++    if np.any(y != y[inverse]):
+@@ -279 +284 @@ def canonical_rows(X, y, groups=None, *, typed=False):
+-    if groups is not None and np.any(groups != groups[first[inverse]]):
++    if groups is not None and np.any(groups != groups[inverse]):
+@@ -281 +286 @@ def canonical_rows(X, y, groups=None, *, typed=False):
+-    first.sort()
++    first = np.fromiter(first_by_bytes.values(), dtype=np.intp, count=len(first_by_bytes))

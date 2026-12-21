@@ -100,3 +100,54 @@ normal environment used scikit-learn 1.8.0 and verified the complete
 bundle plus predictions on two review examples. This is packaging
 evidence, not a recommendation to omit dependencies for normal use or
 a cross-platform compatibility claim.
+
+## Full check: faster exact grouping is not yet a faster product
+
+Candidate: on the existing finite float64 path, use fixed-width row bytes
+after the existing signed-zero normalization. Insertion order retains the
+first occurrence for each row; it also lets one validation pass keep label
+conflicts ahead of group conflicts. Typed inputs are outside this probe.
+The original path sorts row keys and reconstructs first indices.
+For tested finite inputs (including signed zero, subnormals and non-C
+layout), both return identical row bytes and first indices. No tolerance,
+quantization, cache or changed split is involved.
+
+[Kernel observations](canonical-kernel-paired.json), 24 in-process rounds per
+shape, alternating order. Input copies are made before timing. The memory
+column is peak traced allocation during the operator, excluding the
+pre-existing input, measured separately; it is not process RSS.
+
+| Rows × columns (distinct rows) | Sort median → bytes median | Peak traced MiB |
+| --- | ---: | ---: |
+| 16,000 × 64 (16,000) | 33.74 → 7.05 ms | 23.95 → 9.56 |
+| 16,000 × 64 (128) | 85.79 → 6.17 ms | 16.08 → 0.98 |
+| 50,000 × 2 (50,000) | 33.80 → 17.05 ms | 3.86 → 7.33 |
+| 2,000 × 2,048 (2,000) | 138.03 → 15.12 ms | 94.36 → 31.46 |
+
+The narrow, all-unique case pays for dictionary objects. The wide fresh CLI
+check showed no dependable gain: median of paired savings **35 ms**,
+candidate faster in **6/10** pairs; small check was faster in **5/10** pairs.
+The medians of the separate wide samples were 2,037 and 1,924 ms, with
+individual paired savings spanning −259 to +382 ms. All five stdout
+fingerprints agreed in the [paired CLI run](canonical-preflight-paired.json).
+That CLI session overlapped a separate short profiling run; its noisy
+results are exploratory. The kernel table was measured separately after
+the CLI run. Linux, CPython 3.12.16, NumPy 2.3.5, scikit-learn 1.8.0,
+one-thread math libraries.
+
+**Keep the product unchanged.** A specialized wide-input path could be
+worth revisiting, but the narrow memory tradeoff and absent reliable
+fresh-process gain do not justify switching the default. Nothing here
+changes the CSV parser, grouping warnings or released code.
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
+  python benchmarks/local-workflow/profile_canonical_rows.py
+python -m unittest discover -s benchmarks/local-workflow -q
+```
+
+To rerun the full-process comparison, apply
+[the prototype](canonical-bytes-prototype.diff) with
+`git apply --unidiff-zero` in a disposable checkout and use the existing
+`profile_preflight.py --compare` against an untouched checkout of
+`a40700ed42b7b4df532d0db15f25562df3ef9868`.
