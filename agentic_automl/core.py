@@ -377,6 +377,20 @@ def grouped_split(ids, y, groups, seed, labels):
                      "Check the group column or add examples from more groups.")
 
 
+def answer_code_columns(X, y, pool):
+    # Every answer must have one fixed value, distinct from the values for
+    # other answers. Compare in column blocks to bound temporary allocation.
+    _, first, inverse = np.unique(y[pool], return_index=True, return_inverse=True)
+    matches = []
+    for start in range(0, X.shape[1], 32):
+        block = slice(start, start + 32)
+        keys = X[pool[first], block]
+        equal = np.all(X[pool, block] == keys[inverse], axis=0)
+        matches.extend(start + int(i) + 1 for i in np.flatnonzero(equal)
+                       if len(set(keys[:, i])) == len(first))
+    return matches
+
+
 def check_csv(path: Path, target: str, *, group_column=None, seed=17, categorical_columns=(),
               pin_snapshot=False, positive_class=None, ignored_columns=()):
     if not 0 <= seed < 2**32:
@@ -386,7 +400,7 @@ def check_csv(path: Path, target: str, *, group_column=None, seed=17, categorica
                                   categorical_columns=categorical_columns, snapshot=snapshot,
                                   ignored_columns=ignored_columns)
     rows = len(y)
-    X, _, labels, counts, pool, val, test, grouping, _ = _prepare_splits(
+    X, y, labels, counts, pool, val, test, grouping, _ = _prepare_splits(
         X, y, seed, groups, typed=bool(categorical_columns)
     )
     validate_positive_class(labels, positive_class)
@@ -407,6 +421,16 @@ def check_csv(path: Path, target: str, *, group_column=None, seed=17, categorica
             "constant_training_pool_columns": constant,
             "note": "These input columns have the same value throughout the training pool. "
                     "Check whether that is expected. No columns have been removed.",
+        }
+    answer_codes = answer_code_columns(X, y, pool)
+    if answer_codes:
+        grouping.setdefault("feature_check", {})["exact_answer_codes"] = {
+            "count": len(answer_codes),
+            "first_input_column_positions": answer_codes[:20],
+            "note": "Each listed input column encodes the answers exactly in the training pool. "
+                    "Check that you would have this information before predicting. "
+                    "This does not prove leakage and does not remove columns. "
+                    "Positions start at 1 among inputs, not including the answer, group or ignored columns.",
         }
     return {
         "rows": rows, "duplicates_removed": rows - len(X), "features": len(cols),

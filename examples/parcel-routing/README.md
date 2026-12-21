@@ -238,3 +238,18 @@ It returns code 2 if the input cannot be read or parsed against the
 recorded schema. No predictions are run and the model is not deserialized.
 A format match does not check measurement units, learned categories,
 the origin of the file, or the accuracy of the model.
+
+### If an input seems to give away the answer
+
+Preflight can flag an input whose values match answers one-to-one in the
+training pool, even if the answers have been renamed. It reports the
+number of such columns and the first 20 positions in the ordered input
+list (starting at 1, excluding the target, group and ignored columns).
+The draft repeats the advisory without changing the run.
+
+For example, if a code is recorded only after the review, it cannot be
+an input for deciding which parcels to review. Check when a suspected
+field is available and use `--ignore-column` explicitly if the field
+should stay out. This check does not use held-back rows, inspect
+near-matches or combinations of fields, or establish leakage on its own.
+A missing warning does not establish that a table is suitable.
