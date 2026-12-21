@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600" role="img" aria-labelledby="title desc">
+  <title id="title">TrialPlot | Research table visual language</title>
+  <desc id="desc">A static reference sheet for the TrialPlot research table. Examples contrast a quiet progress note and a single explicit scope decision. Paper, cream, sage and ink swatches define their visual roles. Neither example performs an action.</desc>
+  <defs>
+    <pattern id="grain" width="7" height="7" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="2" r=".35" fill="#8b765f" opacity=".16"/>
+    </pattern>
+    <style>
+      text {font-family:"DejaVu Sans",sans-serif;fill:#30291f}
+      .serif {font-family:"DejaVu Serif",serif;fill:#263e30}
+      .muted {fill:#645447}
+      .small {font-size:11px;letter-spacing:1.35px}
+      .inverse {fill:#fffaf0}
+    </style>
+  </defs>
+  <rect width="960" height="600" fill="#f6f0e5"/>
+  <rect width="960" height="600" fill="url(#grain)"/>
+  <text x="42" y="52" class="serif" font-size="25">TrialPlot</text>
+  <text x="918" y="48" text-anchor="end" class="small muted">VISUAL LANGUAGE / 01</text>
+  <path d="M42 71h876" stroke="#cabcaa"/>
+  <text x="40" y="137" class="serif" font-size="43">A table, not a dashboard.</text>
+  <text x="42" y="168" font-size="15" class="muted">A place to lay out an idea, make one decision, and come back when you like.</text>
+
+  <rect x="42" y="202" width="426" height="241" rx="16" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text x="61" y="232" class="small muted">01 / WORK IN HAND</text>
+  <text x="60" y="269" class="serif" font-size="25">Checking your examples</text>
+  <rect x="61" y="289" width="388" height="53" rx="9" fill="#e5ecdf"/>
+  <circle cx="78" cy="316" r="4" fill="#335846"/>
+  <text x="92" y="321" font-size="13" style="fill:#335846">In progress · No answer needed</text>
+  <text x="61" y="372" font-size="14">I’ll leave the matches and misses here.</text>
+  <text x="61" y="404" class="muted" font-size="13">No button, badge, or countdown.</text>
+
+  <rect x="492" y="202" width="426" height="241" rx="16" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text x="511" y="232" class="small muted">02 / ONE CHOICE</text>
+  <text x="510" y="269" class="serif" font-size="25">One parcel or two?</text>
+  <text x="511" y="302" font-size="14">If these are from the same parcel, I’d keep</text>
+  <text x="511" y="324" font-size="14">them together when we set aside examples.</text>
+  <rect x="511" y="348" width="186" height="44" rx="10" fill="#335846"/>
+  <text x="604" y="375" text-anchor="middle" class="inverse" font-size="13">Keep together in draft</text>
+  <text x="721" y="375" class="muted" font-size="13">Edit the draft</text>
+  <text x="511" y="421" class="muted" font-size="13">Nothing starts. You can come back later.</text>
+
+  <path d="M42 470h876" stroke="#cabcaa"/>
+  <text x="42" y="501" class="small muted">MATERIALS / A ROLE FOR EVERY COLOR</text>
+  <rect x="42" y="519" width="28" height="28" rx="5" fill="#f6f0e5" stroke="#cabcaa"/>
+  <text x="81" y="538" font-size="13">Paper · canvas</text>
+  <rect x="253" y="519" width="28" height="28" rx="5" fill="#fffaf0" stroke="#cabcaa"/>
+  <text x="292" y="538" font-size="13">Cream · work surface</text>
+  <rect x="492" y="519" width="28" height="28" rx="5" fill="#e5ecdf" stroke="#cabcaa"/>
+  <text x="531" y="538" font-size="13">Sage · a quiet note</text>
+  <rect x="720" y="519" width="28" height="28" rx="5" fill="#335846"/>
+  <text x="759" y="538" font-size="13">Pine · a decision</text>
+  <text x="42" y="574" class="muted" font-size="12">Status is always written. Color helps reading, never replaces words.</text>
+</svg>

@@ -1,6 +1,8 @@
 # TrialPlot design drafts
 
 These are stills, not working screens. Examples are fictional and buttons have no action.
+Start with the [research table visual language](TABLE-STYLE.md) for palette, hierarchy, and quiet states.
+
 
 ## Before there is data · phone
 
