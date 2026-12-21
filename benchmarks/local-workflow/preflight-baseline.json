@@ -1,0 +1,268 @@
+{
+  "python": "3.12.16",
+  "machine": "x86_64",
+  "system": "Linux",
+  "fixture_sha256": {
+    "small": "3976f37eef4ed62dbe89bff4b0b09c164994191b9e0ac6e41a401dd4561054d8",
+    "wide": "af22c565924e366204412c8568d3f14098ea8afc2c8892722d555b26580b4073"
+  },
+  "stdout_sha256": {
+    "python_noop": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "header_small": "4c25f6c995226c2d681d2f44c362f48f731631a75dc6dd4cdfeaa2dc8982cff0",
+    "header_wide": "9c984c8888762df256bdc34650d15d4b44d86946049492c17da2720aec26b0f2",
+    "check_small": "94234d47c59ddf956b4b56d0d7c6fc15a250098ed7797cb1d22694b489507165",
+    "check_wide": "3f23fdc20ca763aa33ca197aa93330ba19a00ea7daa0ec7d673f70537cab45a0"
+  },
+  "observations": [
+    {
+      "round": 0,
+      "command": "python_noop",
+      "ns": 16781268
+    },
+    {
+      "round": 0,
+      "command": "header_small",
+      "ns": 1325560923
+    },
+    {
+      "round": 0,
+      "command": "header_wide",
+      "ns": 1557761346
+    },
+    {
+      "round": 0,
+      "command": "check_small",
+      "ns": 1596457286
+    },
+    {
+      "round": 0,
+      "command": "check_wide",
+      "ns": 1766798977
+    },
+    {
+      "round": 1,
+      "command": "check_wide",
+      "ns": 1584006461
+    },
+    {
+      "round": 1,
+      "command": "check_small",
+      "ns": 1292531844
+    },
+    {
+      "round": 1,
+      "command": "header_wide",
+      "ns": 1330500767
+    },
+    {
+      "round": 1,
+      "command": "header_small",
+      "ns": 1367851745
+    },
+    {
+      "round": 1,
+      "command": "python_noop",
+      "ns": 11817924
+    },
+    {
+      "round": 2,
+      "command": "header_small",
+      "ns": 1537314133
+    },
+    {
+      "round": 2,
+      "command": "header_wide",
+      "ns": 1432015697
+    },
+    {
+      "round": 2,
+      "command": "check_small",
+      "ns": 1291315445
+    },
+    {
+      "round": 2,
+      "command": "check_wide",
+      "ns": 1661777573
+    },
+    {
+      "round": 2,
+      "command": "python_noop",
+      "ns": 15632358
+    },
+    {
+      "round": 3,
+      "command": "python_noop",
+      "ns": 16531049
+    },
+    {
+      "round": 3,
+      "command": "check_wide",
+      "ns": 1633742255
+    },
+    {
+      "round": 3,
+      "command": "check_small",
+      "ns": 1276597406
+    },
+    {
+      "round": 3,
+      "command": "header_wide",
+      "ns": 1259647377
+    },
+    {
+      "round": 3,
+      "command": "header_small",
+      "ns": 1353080527
+    },
+    {
+      "round": 4,
+      "command": "header_wide",
+      "ns": 1226379588
+    },
+    {
+      "round": 4,
+      "command": "check_small",
+      "ns": 1691944263
+    },
+    {
+      "round": 4,
+      "command": "check_wide",
+      "ns": 1727462291
+    },
+    {
+      "round": 4,
+      "command": "python_noop",
+      "ns": 17729091
+    },
+    {
+      "round": 4,
+      "command": "header_small",
+      "ns": 1315381434
+    },
+    {
+      "round": 5,
+      "command": "header_small",
+      "ns": 1313461268
+    },
+    {
+      "round": 5,
+      "command": "python_noop",
+      "ns": 13502702
+    },
+    {
+      "round": 5,
+      "command": "check_wide",
+      "ns": 1790808344
+    },
+    {
+      "round": 5,
+      "command": "check_small",
+      "ns": 1351231888
+    },
+    {
+      "round": 5,
+      "command": "header_wide",
+      "ns": 1482568413
+    },
+    {
+      "round": 6,
+      "command": "check_small",
+      "ns": 1474983846
+    },
+    {
+      "round": 6,
+      "command": "check_wide",
+      "ns": 1743238908
+    },
+    {
+      "round": 6,
+      "command": "python_noop",
+      "ns": 13253642
+    },
+    {
+      "round": 6,
+      "command": "header_small",
+      "ns": 1282149217
+    },
+    {
+      "round": 6,
+      "command": "header_wide",
+      "ns": 1311021869
+    },
+    {
+      "round": 7,
+      "command": "header_wide",
+      "ns": 1413321786
+    },
+    {
+      "round": 7,
+      "command": "header_small",
+      "ns": 1497437438
+    },
+    {
+      "round": 7,
+      "command": "python_noop",
+      "ns": 11392990
+    },
+    {
+      "round": 7,
+      "command": "check_wide",
+      "ns": 1845580738
+    },
+    {
+      "round": 7,
+      "command": "check_small",
+      "ns": 1382057725
+    },
+    {
+      "round": 8,
+      "command": "check_wide",
+      "ns": 1994657489
+    },
+    {
+      "round": 8,
+      "command": "python_noop",
+      "ns": 12929004
+    },
+    {
+      "round": 8,
+      "command": "header_small",
+      "ns": 1533710531
+    },
+    {
+      "round": 8,
+      "command": "header_wide",
+      "ns": 1503917549
+    },
+    {
+      "round": 8,
+      "command": "check_small",
+      "ns": 1356280411
+    },
+    {
+      "round": 9,
+      "command": "check_small",
+      "ns": 1385914923
+    },
+    {
+      "round": 9,
+      "command": "header_wide",
+      "ns": 1651820281
+    },
+    {
+      "round": 9,
+      "command": "header_small",
+      "ns": 1648942454
+    },
+    {
+      "round": 9,
+      "command": "python_noop",
+      "ns": 19542902
+    },
+    {
+      "round": 9,
+      "command": "check_wide",
+      "ns": 1728404479
+    }
+  ]
+}

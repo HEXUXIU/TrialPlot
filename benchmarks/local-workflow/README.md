@@ -1,0 +1,42 @@
+# Time to inspect a local CSV
+
+This development baseline measures elapsed wall time from starting a fresh
+Python process to receiving its answer. It compares a no-op Python process,
+the header-only path, and the normal full preflight. For each preflight,
+the small file is the invented parcel example; the wide file is a generated
+16,000-row table with 64 numeric inputs and four answers. Neither path
+fits a model. The generated fixture gives a fixed load; it is not a realistic
+benchmark for model performance.
+
+```sh
+python benchmarks/local-workflow/profile_preflight.py
+```
+
+The script uses ten fresh processes per command, rotates command order
+and reverses each consecutive pair, checks that stdout stays byte-for-byte
+identical, and records timings and fixture digests. The sample is taken on
+a shared Linux AMD EPYC 9V74 machine with Python 3.12.16, scikit-learn 1.8.0,
+NumPy 2.3.5 and one-thread math settings. Timings are not an SLA, a
+comparison against another product, or a cold-disk measurement. The code
+under test is commit `2228843e97d14d51af48a1f4973d89e9ba0e808c`.
+
+The [50 raw observations](preflight-baseline.json) use the uninstrumented
+run. Every output digest matched an earlier run on the same fixtures.
+
+| Command | Median (ms) | Observed range (ms) |
+| --- | ---: | ---: |
+| `python_noop` | 14.6 | 11.4–19.5 |
+| `header_small` | 1360.5 | 1282.1–1648.9 |
+| `header_wide` | 1422.7 | 1226.4–1651.8 |
+| `check_small` | 1369.2 | 1276.6–1691.9 |
+| `check_wide` | 1735.8 | 1584.0–1994.7 |
+
+A separate Python import trace showed that the header-only command loads
+the full ML core even though it only parses column names. The core import
+alone was 1.13 seconds cumulative in that traced invocation. Import tracing
+changes timing, so this is attribution, not time to subtract from the wall
+clock. The next optimization to test is moving the unchanged header parser
+behind a lightweight CLI entry path. To count as a win, preserve exported
+names, argument validation, the byte read limit, the no-body-read behavior
+and the other commands. Compare the same fresh-process baseline rather
+than only timing an in-process function.
