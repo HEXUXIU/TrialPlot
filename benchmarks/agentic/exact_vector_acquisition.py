@@ -1,4 +1,4 @@
-"""Paired random and entropy acquisition on fixed development folds."""
+"""Paired acquisition on fixed development folds."""
 import argparse
 from collections import Counter
 from hashlib import sha256
@@ -20,6 +20,12 @@ def pick_remaining(policy, model, pool, remaining, batch):
         raise ValueError("batch exceeds remaining pool")
     if policy == "random":
         return remaining[:batch]
+    # Reserve half of each later batch from the seeded order. Rank only
+    # the remainder so the two halves can never request the same vector.
+    if policy == "half_random":
+        n = (batch + 1) // 2
+        return (remaining[:n] if n == batch else np.concatenate(
+            (remaining[:n], pick_remaining("entropy", model, pool, remaining[n:], batch - n))))
     if policy != "entropy":
         raise ValueError("unknown acquisition policy")
     p = model.predict_proba(pool[remaining])
@@ -48,7 +54,7 @@ def acquire(pool, reveal, policy, seed, *, batch=BATCH, rounds=ROUNDS, make_mode
     return model, requested, ledger
 
 
-def run(dataset, data):
+def run(dataset, data, *, include_half_random=False):
     digest, size, start = CONFIGS[dataset]
     expected = json.loads(Path(__file__).with_name(f"{dataset}-exact-vector-dev-folds.json")
                           .read_text(encoding="utf-8"))
@@ -70,6 +76,10 @@ def run(dataset, data):
             for seed in SEEDS:
                 arms = {}
                 order = ("random", "entropy") if (k + seed) % 2 == 0 else ("entropy", "random")
+                if include_half_random:
+                    # Rotate the extra arm without changing either control's selections.
+                    at = (k + seed) % 3
+                    order = order[:at] + ("half_random",) + order[at:]
                 for policy in order:
                     model, requested, ledger = acquire(X[train], lambda ids: y[train[ids]], policy, seed)
                     pred = model.predict(X[test])
@@ -77,7 +87,7 @@ def run(dataset, data):
                                         prediction_sha256=sha256(json.dumps(pred.tolist()).encode()).hexdigest(),
                                         acquired_class_counts=dict(sorted(Counter(y[train[requested]]).items())),
                                         balanced_accuracy=float(balanced_accuracy_score(y[test], pred)))
-                if arms["random"]["ledger"][0] != arms["entropy"]["ledger"][0]:
+                if any(a["ledger"][0] != arms["random"]["ledger"][0] for a in arms.values()):
                     raise ValueError("arms have different initial labels")
                 results.append(dict(fold=k, seed=seed, order=order, arms=arms))
     return dict(dataset=dataset, development_only=True, batch_size=BATCH, rounds=ROUNDS,
@@ -88,5 +98,6 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("dataset", choices=CONFIGS)
     p.add_argument("data", type=Path)
+    p.add_argument("--half-random", action="store_true")
     a = p.parse_args()
-    print(json.dumps(run(a.dataset, a.data), indent=2))
+    print(json.dumps(run(a.dataset, a.data, include_half_random=a.half_random), indent=2))

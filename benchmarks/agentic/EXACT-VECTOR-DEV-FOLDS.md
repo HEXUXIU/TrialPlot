@@ -114,3 +114,38 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
 [MAGIC ledger](magic-exact-vector-acquisition.json): counts and batch
 digests, final prediction digests and scores. Both records replayed
 byte-for-byte in separate processes under the same package versions.
+
+## Reserve half the requests for exploration
+
+This follow-up reuses the same six development pairs and adds a third
+arm. Start all three with the same 100 labeled examples. On each
+subsequent round, take the first 50 remaining vectors in the seeded
+random order, then the 50 most uncertain of the rest. This is a fixed
+exploration ratio chosen for this probe, not fitted on outcomes or a
+geometric diversity guarantee. The reserved prefix is not a fresh
+independent draw at each round. The label budget, model recipe, number
+of fits and test vectors are unchanged. The two original arms reproduce
+their prior records exactly.
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  python benchmarks/agentic/exact_vector_acquisition.py letter letter.arff --half-random
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  python benchmarks/agentic/exact_vector_acquisition.py magic magic.arff --half-random
+```
+
+| Dataset | Half random | vs random | vs entropy |
+| --- | ---: | ---: | ---: |
+| Letter | 69.96% | −1.24 pp (2/6 wins) | +7.92 pp (6/6 wins) |
+| MAGIC | 80.75% | +1.39 pp (6/6 wins) | −0.36 pp (2/6 wins) |
+
+The mixed rule falls between its two controls on both dataset means:
+it recovers most of entropy's loss on Letter and retains most of
+entropy's gain on MAGIC, but does not beat the better control on either
+mean. This is a tradeoff on reused development folds, not proof that
+the tradeoff will hold on new problems. Keep the product default and
+test on fresh datasets before adopting a selection policy.
+
+[Letter ledger](letter-exact-vector-half-random.json) and
+[MAGIC ledger](magic-exact-vector-half-random.json) match byte-for-byte
+across two runs each.

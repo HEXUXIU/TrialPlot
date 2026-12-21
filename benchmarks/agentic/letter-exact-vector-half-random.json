@@ -1,0 +1,1065 @@
+{
+  "dataset": "letter",
+  "development_only": true,
+  "batch_size": 100,
+  "rounds": 4,
+  "data_sha256": "a31f2d9ad119a53e182e7371d48981982dbb2b0a5e9f0aa7b73f373857b64e2e",
+  "pairs": [
+    {
+      "fold": 0,
+      "seed": 611,
+      "order": [
+        "entropy",
+        "random",
+        "half_random"
+      ],
+      "arms": {
+        "entropy": {
+          "ledger": [
+            {
+              "requests": 100,
+              "classes_seen": 26,
+              "batch_sha256": "eb8661498c980461aa8ed6409f1811d6bcf24bd78aa14479665aef8fc8ac27af"
+            },
+            {
+              "requests": 200,
+              "classes_seen": 26,
+              "batch_sha256": "d023d1a151bb474caa04b70acbf5c4a0840a0091a9759ef8253a8535e3b80d0b"
+            },
+            {
+              "requests": 300,
+              "classes_seen": 26,
+              "batch_sha256": "56a84568104dbb4325929e4e7b0629798bc436987c6716886c00162e4553f658"
+            },
+            {
+              "requests": 400,
+              "classes_seen": 26,
+              "batch_sha256": "9f6a9a41cfed4415c7aaf5ff849fed9f9969de379a78db00b274b8ab8f60a51b"
+            }
+          ],
+          "test_vectors": 6224,
+          "prediction_sha256": "ab459cc6b64e6428d69858d70c39424600178923d7690b4d5bcf4fa3f04c4f40",
+          "acquired_class_counts": {
+            "A": 20,
+            "B": 19,
+            "C": 25,
+            "D": 16,
+            "E": 16,
+            "F": 13,
+            "G": 19,
+            "H": 19,
+            "I": 12,
+            "J": 11,
+            "K": 16,
+            "L": 9,
+            "M": 12,
+            "N": 11,
+            "O": 17,
+            "P": 8,
+            "Q": 25,
+            "R": 16,
+            "S": 19,
+            "T": 11,
+            "U": 14,
+            "V": 8,
+            "W": 8,
+            "X": 23,
+            "Y": 26,
+            "Z": 7
+          },
+          "balanced_accuracy": 0.6345650355031425
+        },
+        "random": {
+          "ledger": [
+            {
+              "requests": 100,
+              "classes_seen": 26,
+              "batch_sha256": "eb8661498c980461aa8ed6409f1811d6bcf24bd78aa14479665aef8fc8ac27af"
+            },
+            {
+              "requests": 200,
+              "classes_seen": 26,
+              "batch_sha256": "77c8c2cb4f26cfb81d5f7903ab4edbaa00f80d3ce75bd6654b006a74ff1c2f24"
+            },
+            {
+              "requests": 300,
+              "classes_seen": 26,
+              "batch_sha256": "eb0ce6122fbc4a02b87a2e7e5abd068070500bdb478ccefee5c61e8a0ff7a6fd"
+            },
+            {
+              "requests": 400,
+              "classes_seen": 26,
+              "batch_sha256": "ddbb4b973bbbd6dcbdeb7aed97daab711f16b2382fd970a4a1949f0265527da4"
+            }
+          ],
+          "test_vectors": 6224,
+          "prediction_sha256": "8e8f6a7ccb80349f68d8e64cf13a1e860c3fbfff478a7fba2d59ac8663af55e3",
+          "acquired_class_counts": {
+            "A": 20,
+            "B": 8,
+            "C": 15,
+            "D": 16,
+            "E": 15,
+            "F": 18,
+            "G": 14,
+            "H": 18,
+            "I": 13,
+            "J": 19,
+            "K": 17,
+            "L": 17,
+            "M": 21,
+            "N": 10,
+            "O": 13,
+            "P": 12,
+            "Q": 15,
+            "R": 10,
+            "S": 21,
+            "T": 12,
+            "U": 18,
+            "V": 15,
+            "W": 20,
+            "X": 13,
+            "Y": 14,
+            "Z": 16
+          },
+          "balanced_accuracy": 0.703209848474802
+        },
+        "half_random": {
+          "ledger": [
+            {
+              "requests": 100,
+              "classes_seen": 26,
+              "batch_sha256": "eb8661498c980461aa8ed6409f1811d6bcf24bd78aa14479665aef8fc8ac27af"
+            },
+            {
+              "requests": 200,
+              "classes_seen": 26,
+              "batch_sha256": "f53cc581ce7fe7384cc25c827b52b6355f89e36c89bd6595fdef8dea2ef6f4cb"
+            },
+            {
+              "requests": 300,
+              "classes_seen": 26,
+              "batch_sha256": "4d993e6f6cb8a100a5930190d3e1cb0b0463cc0fcdcd4bbc472bb42ccdb92795"
+            },
+            {
+              "requests": 400,
+              "classes_seen": 26,
+              "batch_sha256": "cbf18574796cd3aa1f501049d5347aad3ceb338ab0d594982d84995e9de02a52"
+            }
+          ],
+          "test_vectors": 6224,
+          "prediction_sha256": "e67c100714a8d5d8c981b5ad657e4b599c789226884b36394aaaf201957111e2",
+          "acquired_class_counts": {
+            "A": 12,
+            "B": 14,
+            "C": 27,
+            "D": 24,
+            "E": 13,
+            "F": 19,
+            "G": 17,
+            "H": 23,
+            "I": 13,
+            "J": 15,
+            "K": 16,
+            "L": 12,
+            "M": 12,
+            "N": 12,
+            "O": 15,
+            "P": 12,
+            "Q": 10,
+            "R": 13,
+            "S": 18,
+            "T": 11,
+            "U": 19,
+            "V": 10,
+            "W": 13,
+            "X": 15,
+            "Y": 25,
+            "Z": 10
+          },
+          "balanced_accuracy": 0.6932683617070547
+        }
+      }
+    },
+    {
+      "fold": 0,
+      "seed": 612,
+      "order": [
+        "half_random",
+        "random",
+        "entropy"
+      ],
+      "arms": {
+        "half_random": {
+          "ledger": [
+            {
+              "requests": 100,
+              "classes_seen": 26,
+              "batch_sha256": "fc972385b7db12da6597ff1335da1e3b9fff32e9b79297ff1c480574407c76f4"
+            },
+            {
+              "requests": 200,
+              "classes_seen": 26,
+              "batch_sha256": "1e82a85fc7c2ed8e77dab62cb399f355a42c36dac566470100488b89b62074e2"
+            },
+            {
+              "requests": 300,
+              "classes_seen": 26,
+              "batch_sha256": "59882e70670e6a6783d957412fe7c4aaaaad6729a62dc0e71233ac7383df8742"
+            },
+            {
+              "requests": 400,
+              "classes_seen": 26,
+              "batch_sha256": "03a1ac9826057a4168d47f80b7dcc959b9a52c669fa2c9ed7e05df100bc575b7"
+            }
+          ],
+          "test_vectors": 6224,
+          "prediction_sha256": "2c04afe953eec744914baf4c80ded05bfdb503413fe8cbc744a46eee8181e165",
+          "acquired_class_counts": {
+            "A": 19,
+            "B": 20,
+            "C": 18,
+            "D": 14,
+            "E": 18,
+            "F": 14,
+            "G": 11,
+            "H": 15,
+            "I": 20,
+            "J": 14,
+            "K": 14,
+            "L": 13,
+            "M": 14,
+            "N": 23,
+            "O": 21,
+            "P": 18,
+            "Q": 18,
+            "R": 18,
+            "S": 15,
+            "T": 13,
+            "U": 12,
+            "V": 13,
+            "W": 8,
+            "X": 12,
+            "Y": 12,
+            "Z": 13
+          },
+          "balanced_accuracy": 0.7189311475822877
+        },
+        "random": {
+          "ledger": [
+            {
+              "requests": 100,
+              "classes_seen": 26,
+              "batch_sha256": "fc972385b7db12da6597ff1335da1e3b9fff32e9b79297ff1c480574407c76f4"
+            },
+            {
+              "requests": 200,
+              "classes_seen": 26,
+              "batch_sha256": "825937ffeb6c2164807bb3117af92733f6f44d26833c5ea67111db2c1f5eaff7"
+            },
+            {
+              "requests": 300,
+              "classes_seen": 26,
+              "batch_sha256": "2475c09d2a52fdf7e052dfce860644f0d138a3e0bb9dd046b9696b344efa709b"
+            },
+            {
+              "requests": 400,
+              "classes_seen": 26,
+              "batch_sha256": "8c5f398dc278218272282ba517a1b30eba92b9e3162907cbfd8660ce47b065ae"
+            }
+          ],
+          "test_vectors": 6224,
+          "prediction_sha256": "35103b6491f6fc84f6c8da07171aa9b06f990993537d18f55943f06af9133809",
+          "acquired_class_counts": {
+            "A": 18,
+            "B": 20,
+            "C": 20,
+            "D": 16,
+            "E": 16,
+            "F": 10,
+            "G": 14,
+            "H": 10,
+            "I": 13,
+            "J": 15,
+            "K": 15,
+            "L": 14,
+            "M": 21,
+            "N": 12,
+            "O": 19,
+            "P": 15,
+            "Q": 19,
+            "R": 15,
+            "S": 17,
+            "T": 18,
+            "U": 13,
+            "V": 15,
+            "W": 15,
+            "X": 13,
+            "Y": 12,
+            "Z": 15
+          },
+          "balanced_accuracy": 0.7121296022638316
+        },
+        "entropy": {
+          "ledger": [
+            {
+              "requests": 100,
+              "classes_seen": 26,
+              "batch_sha256": "fc972385b7db12da6597ff1335da1e3b9fff32e9b79297ff1c480574407c76f4"
+            },
+            {
+              "requests": 200,
+              "classes_seen": 26,
+              "batch_sha256": "8c5689c4c015b5ca1b6e559cf745844c9dd3ad7c27a8c87fe9d36f95ff790770"
+            },
+            {
+              "requests": 300,
+              "classes_seen": 26,
+              "batch_sha256": "4c4082b9a2469a982610d4f26547cd819eca31267b30b0c77cc1122d96b79a6f"
+            },
+            {
+              "requests": 400,
+              "classes_seen": 26,
+              "batch_sha256": "533ee880a51e88188623d81611f28c6a7696ae72f46bc16159f134c6e4e6624a"
+            }
+          ],
+          "test_vectors": 6224,
+          "prediction_sha256": "30febbd3c53bb4cad105baa2b5fb142291935f09a339859535f9e4c3488ab039",
+          "acquired_class_counts": {
+            "A": 20,
+            "B": 24,
+            "C": 15,
+            "D": 11,
+            "E": 13,
+            "F": 15,
+            "G": 16,
+            "H": 13,
+            "I": 20,
+            "J": 17,
+            "K": 16,
+            "L": 11,
+            "M": 10,
+            "N": 18,
+            "O": 21,
+            "P": 23,
+            "Q": 19,
+            "R": 16,
+            "S": 14,
+            "T": 10,
+            "U": 17,
+            "V": 7,
+            "W": 4,
+            "X": 14,
+            "Y": 26,
+            "Z": 10
+          },
+          "balanced_accuracy": 0.6398426652965828
+        }
+      }
+    },
+    {
+      "fold": 1,
+      "seed": 611,
+      "order": [
+        "half_random",
+        "random",
+        "entropy"
+      ],
+      "arms": {
+        "half_random": {
+          "ledger": [
+            {
+              "requests": 100,
+              "classes_seen": 25,
+              "batch_sha256": "cf8aa0f6fbab68b4a735a7e1a6f8e4835a2c37101b458e87b00d2ed4f56b3b96"
+            },
+            {
+              "requests": 200,
+              "classes_seen": 26,
+              "batch_sha256": "bccc572be65191a8fc405b896e706718aacc6f741772ec5936bc02ecdbdc6e30"
+            },
+            {
+              "requests": 300,
+              "classes_seen": 26,
+              "batch_sha256": "e5088c7d3e18d7ff2e413137823eb99802f80ddb4b37764c2e929e89b56b63f5"
+            },
+            {
+              "requests": 400,
+              "classes_seen": 26,
+              "batch_sha256": "586c7294fd8519cf0c5ae0484d98dfa3147a7028d4ec95b22dec19885c44cf37"
+            }
+          ],
+          "test_vectors": 6221,
+          "prediction_sha256": "48d6fda6b9e88c7f5f503da647768d21f8a65afc68eeea635e6ed22c3955120d",
+          "acquired_class_counts": {
+            "A": 16,
+            "B": 14,
+            "C": 11,
+            "D": 15,
+            "E": 13,
+            "F": 22,
+            "G": 15,
+            "H": 19,
+            "I": 6,
+            "J": 32,
+            "K": 13,
+            "L": 10,
+            "M": 12,
+            "N": 28,
+            "O": 21,
+            "P": 16,
+            "Q": 15,
+            "R": 14,
+            "S": 19,
+            "T": 12,
+            "U": 17,
+            "V": 13,
+            "W": 9,
+            "X": 15,
+            "Y": 14,
+            "Z": 9
+          },
+          "balanced_accuracy": 0.6724652401677379
+        },
+        "random": {
+          "ledger": [
+            {
+              "requests": 100,
+              "classes_seen": 25,
+              "batch_sha256": "cf8aa0f6fbab68b4a735a7e1a6f8e4835a2c37101b458e87b00d2ed4f56b3b96"
+            },
+            {
+              "requests": 200,
+              "classes_seen": 26,
+              "batch_sha256": "d90aad06b94f12776ce8f80fd14ee537b1887a26765c6118218c3196c5efb608"
+            },
+            {
+              "requests": 300,
+              "classes_seen": 26,
+              "batch_sha256": "91d38f77b264ee9d3a8840fb23a3cd31076e5bef05de7f1ea1aed8c4c376a2bb"
+            },
+            {
+              "requests": 400,
+              "classes_seen": 26,
+              "batch_sha256": "14cac8a96cf60022f1b0473ed18649e6b8150021c54a57644a4a82fbeecdf748"
+            }
+          ],
+          "test_vectors": 6221,
+          "prediction_sha256": "97788537b0838fa216a3b2040c5f7517bed85445450e08b73bd2645397abc77b",
+          "acquired_class_counts": {
+            "A": 16,
+            "B": 14,
+            "C": 14,
+            "D": 19,
+            "E": 19,
+            "F": 14,
+            "G": 10,
+            "H": 10,
+            "I": 7,
+            "J": 23,
+            "K": 19,
+            "L": 12,
+            "M": 9,
+            "N": 22,
+            "O": 21,
+            "P": 22,
+            "Q": 13,
+            "R": 20,
+            "S": 17,
+            "T": 11,
+            "U": 21,
+            "V": 12,
+            "W": 17,
+            "X": 14,
+            "Y": 14,
+            "Z": 10
+          },
+          "balanced_accuracy": 0.7005203826753786
+        },
+        "entropy": {
+          "ledger": [
+            {
+              "requests": 100,
+              "classes_seen": 25,
+              "batch_sha256": "cf8aa0f6fbab68b4a735a7e1a6f8e4835a2c37101b458e87b00d2ed4f56b3b96"
+            },
+            {
+              "requests": 200,
+              "classes_seen": 26,
+              "batch_sha256": "aeb81dd7ad4f24fd616a155e8c48b72f22777fc3ab3e1f8fd650e732df54a33e"
+            },
+            {
+              "requests": 300,
+              "classes_seen": 26,
+              "batch_sha256": "3e638d91c3758f171c4e6dd8bd9db0f222891bc941c01a5d7dcb93b00cd02cfa"
+            },
+            {
+              "requests": 400,
+              "classes_seen": 26,
+              "batch_sha256": "9cd0ae9d2580885da7d7641ac415a1fb600a3a8f796b76cbeca65cbf45a36d7c"
+            }
+          ],
+          "test_vectors": 6221,
+          "prediction_sha256": "89d9917e8a39729c23d46b4b88e3ad464d1dfe76c9ce781aa438f91ee33481e3",
+          "acquired_class_counts": {
+            "A": 15,
+            "B": 17,
+            "C": 11,
+            "D": 17,
+            "E": 11,
+            "F": 14,
+            "G": 14,
+            "H": 16,
+            "I": 7,
+            "J": 37,
+            "K": 18,
+            "L": 13,
+            "M": 12,
+            "N": 25,
+            "O": 21,
+            "P": 10,
+            "Q": 12,
+            "R": 19,
+            "S": 23,
+            "T": 12,
+            "U": 11,
+            "V": 14,
+            "W": 5,
+            "X": 21,
+            "Y": 17,
+            "Z": 8
+          },
+          "balanced_accuracy": 0.6095255461203224
+        }
+      }
+    },
+    {
+      "fold": 1,
+      "seed": 612,
+      "order": [
+        "entropy",
+        "half_random",
+        "random"
+      ],
+      "arms": {
+        "entropy": {
+          "ledger": [
+            {
+              "requests": 100,
+              "classes_seen": 26,
+              "batch_sha256": "4d6ef5798041ca95be8cd25694f21faf483084611a7c35b98bd60a838829d75b"
+            },
+            {
+              "requests": 200,
+              "classes_seen": 26,
+              "batch_sha256": "9b291b5a9671a7bd2babf22c55dc209c2a7e9a21a37650aaeb834103a6d6f71c"
+            },
+            {
+              "requests": 300,
+              "classes_seen": 26,
+              "batch_sha256": "753a89a184cf653abd1c30a2dbf9764832c79bb3a777a63da9f45ae8e1b57872"
+            },
+            {
+              "requests": 400,
+              "classes_seen": 26,
+              "batch_sha256": "b0b697ab72fc6c3782892481fbf70a6fe5e8b988c72c1f2bc119922fad1fe839"
+            }
+          ],
+          "test_vectors": 6221,
+          "prediction_sha256": "8355dcaa5f0936f469b94cdb68ed8a45da10cf75ae139d05093424582a27bdce",
+          "acquired_class_counts": {
+            "A": 15,
+            "B": 13,
+            "C": 15,
+            "D": 15,
+            "E": 11,
+            "F": 19,
+            "G": 25,
+            "H": 17,
+            "I": 17,
+            "J": 14,
+            "K": 19,
+            "L": 10,
+            "M": 13,
+            "N": 21,
+            "O": 17,
+            "P": 18,
+            "Q": 23,
+            "R": 8,
+            "S": 12,
+            "T": 9,
+            "U": 23,
+            "V": 8,
+            "W": 9,
+            "X": 22,
+            "Y": 19,
+            "Z": 8
+          },
+          "balanced_accuracy": 0.6353938048307906
+        },
+        "half_random": {
+          "ledger": [
+            {
+              "requests": 100,
+              "classes_seen": 26,
+              "batch_sha256": "4d6ef5798041ca95be8cd25694f21faf483084611a7c35b98bd60a838829d75b"
+            },
+            {
+              "requests": 200,
+              "classes_seen": 26,
+              "batch_sha256": "d7d676179a6d65a0c109221ee96cf770c2e7bfbee4edb8d24597ca2b9245888f"
+            },
+            {
+              "requests": 300,
+              "classes_seen": 26,
+              "batch_sha256": "ee28b980bb00f42b8e3ea7719926319426fe4589eb744e5b27ecef43b31348d8"
+            },
+            {
+              "requests": 400,
+              "classes_seen": 26,
+              "batch_sha256": "99f92354c9494b121dc16bc284e25fb2f7606c51d16eed65b7bb697cfe9b7da5"
+            }
+          ],
+          "test_vectors": 6221,
+          "prediction_sha256": "0533cd18c9ea7c94c03fa70bdd8c43eadda259af4146c96a6051c7878a95bb01",
+          "acquired_class_counts": {
+            "A": 17,
+            "B": 10,
+            "C": 15,
+            "D": 15,
+            "E": 9,
+            "F": 18,
+            "G": 25,
+            "H": 11,
+            "I": 11,
+            "J": 10,
+            "K": 19,
+            "L": 14,
+            "M": 8,
+            "N": 17,
+            "O": 15,
+            "P": 18,
+            "Q": 18,
+            "R": 13,
+            "S": 18,
+            "T": 18,
+            "U": 19,
+            "V": 10,
+            "W": 14,
+            "X": 21,
+            "Y": 14,
+            "Z": 23
+          },
+          "balanced_accuracy": 0.7114843618480676
+        },
+        "random": {
+          "ledger": [
+            {
+              "requests": 100,
+              "classes_seen": 26,
+              "batch_sha256": "4d6ef5798041ca95be8cd25694f21faf483084611a7c35b98bd60a838829d75b"
+            },
+            {
+              "requests": 200,
+              "classes_seen": 26,
+              "batch_sha256": "68d84de4abea3dddd38c27900a27c987dc5d5a5bd8b3012319d76bb427536c28"
+            },
+            {
+              "requests": 300,
+              "classes_seen": 26,
+              "batch_sha256": "feaaa20d297a97ef4d4feb9b5a545a494a5945fba87828cfbd133a87728cb29b"
+            },
+            {
+              "requests": 400,
+              "classes_seen": 26,
+              "batch_sha256": "e72533b8e8d11adcdffab988d031a334ed0f1ccc8e1abd2a143466c8e8af5f41"
+            }
+          ],
+          "test_vectors": 6221,
+          "prediction_sha256": "52337bd312f25700be7b88728daa57ee1ca6ce55ef45f8c1e3151d94728750b7",
+          "acquired_class_counts": {
+            "A": 20,
+            "B": 16,
+            "C": 15,
+            "D": 19,
+            "E": 14,
+            "F": 13,
+            "G": 16,
+            "H": 10,
+            "I": 11,
+            "J": 16,
+            "K": 16,
+            "L": 16,
+            "M": 13,
+            "N": 14,
+            "O": 17,
+            "P": 17,
+            "Q": 21,
+            "R": 12,
+            "S": 12,
+            "T": 15,
+            "U": 20,
+            "V": 14,
+            "W": 16,
+            "X": 17,
+            "Y": 16,
+            "Z": 14
+          },
+          "balanced_accuracy": 0.7095200327095494
+        }
+      }
+    },
+    {
+      "fold": 2,
+      "seed": 611,
+      "order": [
+        "entropy",
+        "half_random",
+        "random"
+      ],
+      "arms": {
+        "entropy": {
+          "ledger": [
+            {
+              "requests": 100,
+              "classes_seen": 25,
+              "batch_sha256": "eea387b5edc468244a84cf3e4a4be8187138eab1434d662ef4accd327ff9f13a"
+            },
+            {
+              "requests": 200,
+              "classes_seen": 26,
+              "batch_sha256": "ba63d4d829b3756d88e3cd681b5eb27471cd67ecb18e8153dad87f27deda82b0"
+            },
+            {
+              "requests": 300,
+              "classes_seen": 26,
+              "batch_sha256": "6d1f7af96e79444ef190d1cc7a9deaf0c81ecf499d505d756576d4e2e73df3d6"
+            },
+            {
+              "requests": 400,
+              "classes_seen": 26,
+              "batch_sha256": "0f1c189645f4419fe517e1885ea3f6ff55caf36f8472c71080be5d85ee329770"
+            }
+          ],
+          "test_vectors": 6223,
+          "prediction_sha256": "c35a9904fe3087bad979526e00fcd4b8b54dcc8c384f16d4b3e3fe9993a2e92d",
+          "acquired_class_counts": {
+            "A": 7,
+            "B": 20,
+            "C": 16,
+            "D": 25,
+            "E": 12,
+            "F": 14,
+            "G": 17,
+            "H": 17,
+            "I": 8,
+            "J": 9,
+            "K": 20,
+            "L": 8,
+            "M": 8,
+            "N": 25,
+            "O": 25,
+            "P": 11,
+            "Q": 17,
+            "R": 28,
+            "S": 21,
+            "T": 12,
+            "U": 13,
+            "V": 4,
+            "W": 7,
+            "X": 19,
+            "Y": 14,
+            "Z": 23
+          },
+          "balanced_accuracy": 0.5950170734768923
+        },
+        "half_random": {
+          "ledger": [
+            {
+              "requests": 100,
+              "classes_seen": 25,
+              "batch_sha256": "eea387b5edc468244a84cf3e4a4be8187138eab1434d662ef4accd327ff9f13a"
+            },
+            {
+              "requests": 200,
+              "classes_seen": 26,
+              "batch_sha256": "c64cc5f351a2b0f0ee58413811ad47d1aafc9a7c67287496bf5d01e20844f7da"
+            },
+            {
+              "requests": 300,
+              "classes_seen": 26,
+              "batch_sha256": "fea604e843d251f9ecd2062414bbc2ff4ccb749f82f325b60761da41fce9aebb"
+            },
+            {
+              "requests": 400,
+              "classes_seen": 26,
+              "batch_sha256": "ae82b1f5d1136f56d6003a984d14c0ca1a7504bc2010b1ffdd6b1f68eab044a2"
+            }
+          ],
+          "test_vectors": 6223,
+          "prediction_sha256": "6503a02ad8c4af6db39b13fff76e45c08ffacef5bbfcbd3d08a9781a06d47b79",
+          "acquired_class_counts": {
+            "A": 14,
+            "B": 12,
+            "C": 14,
+            "D": 24,
+            "E": 14,
+            "F": 20,
+            "G": 19,
+            "H": 18,
+            "I": 9,
+            "J": 10,
+            "K": 12,
+            "L": 13,
+            "M": 10,
+            "N": 19,
+            "O": 18,
+            "P": 16,
+            "Q": 20,
+            "R": 11,
+            "S": 18,
+            "T": 17,
+            "U": 15,
+            "V": 10,
+            "W": 12,
+            "X": 10,
+            "Y": 21,
+            "Z": 24
+          },
+          "balanced_accuracy": 0.6996266428012416
+        },
+        "random": {
+          "ledger": [
+            {
+              "requests": 100,
+              "classes_seen": 25,
+              "batch_sha256": "eea387b5edc468244a84cf3e4a4be8187138eab1434d662ef4accd327ff9f13a"
+            },
+            {
+              "requests": 200,
+              "classes_seen": 26,
+              "batch_sha256": "c23ded2a2f5f13d15c1092c8a6815221f4c72636b65bd7af17265d394d1597da"
+            },
+            {
+              "requests": 300,
+              "classes_seen": 26,
+              "batch_sha256": "5d86a4a8e7cd3848d515ccf86f5706899af1cb9330f168339679b8a8578ede60"
+            },
+            {
+              "requests": 400,
+              "classes_seen": 26,
+              "batch_sha256": "9fecf72d069b2fe4f7d01355d4c09fc4ae52bcff817feabf7ffc502adfdda06f"
+            }
+          ],
+          "test_vectors": 6223,
+          "prediction_sha256": "8c41ef472720060c07e68ab9d5fa4b5b7ef5fa4385e27d5062e9527c7375cbac",
+          "acquired_class_counts": {
+            "A": 16,
+            "B": 14,
+            "C": 17,
+            "D": 14,
+            "E": 17,
+            "F": 21,
+            "G": 17,
+            "H": 15,
+            "I": 14,
+            "J": 11,
+            "K": 9,
+            "L": 17,
+            "M": 17,
+            "N": 16,
+            "O": 18,
+            "P": 13,
+            "Q": 17,
+            "R": 10,
+            "S": 15,
+            "T": 16,
+            "U": 19,
+            "V": 13,
+            "W": 14,
+            "X": 11,
+            "Y": 20,
+            "Z": 19
+          },
+          "balanced_accuracy": 0.7130405340072797
+        }
+      }
+    },
+    {
+      "fold": 2,
+      "seed": 612,
+      "order": [
+        "random",
+        "entropy",
+        "half_random"
+      ],
+      "arms": {
+        "random": {
+          "ledger": [
+            {
+              "requests": 100,
+              "classes_seen": 25,
+              "batch_sha256": "fef70e962e804d3405d91f89681141876c3121b87a80aa49a2848b89a2db60e5"
+            },
+            {
+              "requests": 200,
+              "classes_seen": 26,
+              "batch_sha256": "de456422caaef0bb480ab86837781a9663d6e3bc467294abecf1152d961c1dd9"
+            },
+            {
+              "requests": 300,
+              "classes_seen": 26,
+              "batch_sha256": "e5359db4e105d464496b201e3ba66f4e89e61b779e9e8044ae56465e0c1750bd"
+            },
+            {
+              "requests": 400,
+              "classes_seen": 26,
+              "batch_sha256": "11f7fe41bfecbbf6cb9fedc6150456388f6cda326704f16115aef49e445b8c3b"
+            }
+          ],
+          "test_vectors": 6223,
+          "prediction_sha256": "ef042351070ab88f7bb0883b2187877519db66d26c64eb4cbb20719c61a837ef",
+          "acquired_class_counts": {
+            "A": 11,
+            "B": 19,
+            "C": 23,
+            "D": 21,
+            "E": 11,
+            "F": 13,
+            "G": 11,
+            "H": 14,
+            "I": 6,
+            "J": 11,
+            "K": 16,
+            "L": 16,
+            "M": 21,
+            "N": 18,
+            "O": 21,
+            "P": 17,
+            "Q": 17,
+            "R": 10,
+            "S": 15,
+            "T": 14,
+            "U": 17,
+            "V": 18,
+            "W": 13,
+            "X": 13,
+            "Y": 16,
+            "Z": 18
+          },
+          "balanced_accuracy": 0.7335910988964903
+        },
+        "entropy": {
+          "ledger": [
+            {
+              "requests": 100,
+              "classes_seen": 25,
+              "batch_sha256": "fef70e962e804d3405d91f89681141876c3121b87a80aa49a2848b89a2db60e5"
+            },
+            {
+              "requests": 200,
+              "classes_seen": 26,
+              "batch_sha256": "87f27a1e482e93f415c3c3282483ba52cb646bad6d1c6f4e36c990347470d3bf"
+            },
+            {
+              "requests": 300,
+              "classes_seen": 26,
+              "batch_sha256": "b5b0d95c35f1eb19322b23ed8699557cffd435bc90d5500648ded8c569598662"
+            },
+            {
+              "requests": 400,
+              "classes_seen": 26,
+              "batch_sha256": "b595b8057c58e869843b6ef62715637020c25e4bca09e34450c629b8952c6d68"
+            }
+          ],
+          "test_vectors": 6223,
+          "prediction_sha256": "3612c6745a22c318696f630369e9774492999fccf4e3db7184e8e494e70637a7",
+          "acquired_class_counts": {
+            "A": 13,
+            "B": 17,
+            "C": 9,
+            "D": 17,
+            "E": 12,
+            "F": 20,
+            "G": 46,
+            "H": 26,
+            "I": 13,
+            "J": 19,
+            "K": 14,
+            "L": 15,
+            "M": 7,
+            "N": 9,
+            "O": 11,
+            "P": 9,
+            "Q": 18,
+            "R": 14,
+            "S": 16,
+            "T": 12,
+            "U": 22,
+            "V": 13,
+            "W": 5,
+            "X": 23,
+            "Y": 13,
+            "Z": 7
+          },
+          "balanced_accuracy": 0.6075874114721033
+        },
+        "half_random": {
+          "ledger": [
+            {
+              "requests": 100,
+              "classes_seen": 25,
+              "batch_sha256": "fef70e962e804d3405d91f89681141876c3121b87a80aa49a2848b89a2db60e5"
+            },
+            {
+              "requests": 200,
+              "classes_seen": 26,
+              "batch_sha256": "1f455e62d654d5c9c847bbe8128660df890a47073b2d860969798bc8eacc34c4"
+            },
+            {
+              "requests": 300,
+              "classes_seen": 26,
+              "batch_sha256": "45a39f1c12a70e454a6f5ff0b308ac758b9e4c05a06751b88dc6bdde61c4052a"
+            },
+            {
+              "requests": 400,
+              "classes_seen": 26,
+              "batch_sha256": "41919e9f9af105ec9a4b93ce106c71e7506cdbba1319ed5d3dc854bb7766e26b"
+            }
+          ],
+          "test_vectors": 6223,
+          "prediction_sha256": "97798b8380ebc712c2b076ae8a7943b273182456814f7efa27405d6c0fb706da",
+          "acquired_class_counts": {
+            "A": 11,
+            "B": 15,
+            "C": 15,
+            "D": 17,
+            "E": 14,
+            "F": 16,
+            "G": 14,
+            "H": 19,
+            "I": 11,
+            "J": 14,
+            "K": 15,
+            "L": 15,
+            "M": 16,
+            "N": 19,
+            "O": 20,
+            "P": 24,
+            "Q": 14,
+            "R": 22,
+            "S": 12,
+            "T": 10,
+            "U": 15,
+            "V": 15,
+            "W": 5,
+            "X": 25,
+            "Y": 16,
+            "Z": 11
+          },
+          "balanced_accuracy": 0.7016315274570757
+        }
+      }
+    }
+  ]
+}
