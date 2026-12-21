@@ -334,14 +334,44 @@ def _prepare_splits(X, y, seed, groups=None, *, typed=False):
     return X, y, labels, counts, pool, val, test, grouping, first
 
 
+MIN_GROUPS, MIN_GROUPS_PER_CLASS = 5, 3
+
+
+def group_support(y, groups, labels):
+    return int(np.unique(groups).size), [int(np.unique(groups[y == label]).size) for label in labels]
+
+
+def summarize_csv_groups(path: Path, target: str, *, group_column=None,
+                         categorical_columns=(), ignored_columns=()):
+    if group_column is None:
+        raise ValueError("--group-summary requires --group-column")
+    X, y, _, groups = _read_csv(path, target, group_column=group_column,
+                                categorical_columns=categorical_columns, ignored_columns=ignored_columns)
+    _, keep = canonical_rows(X, y, groups, typed=bool(categorical_columns))
+    labels = np.unique(y[keep])
+    if len(labels) > MAX_CLASSES:
+        raise ValueError(f"found {len(labels)} answer categories; this trial supports at most {MAX_CLASSES}. "
+                         "Check that the answer column describes categories, not individual record IDs")
+    n_groups, support = group_support(y[keep], groups[keep], labels)
+    return {
+        "records": len(y), "distinct_examples": len(keep), "answer_categories": len(labels),
+        "distinct_groups": n_groups,
+        "fewest_groups_for_an_answer": min(support),
+        "answers_below_group_minimum": sum(n < MIN_GROUPS_PER_CLASS for n in support),
+        "minimum_groups_overall": MIN_GROUPS, "minimum_groups_per_answer": MIN_GROUPS_PER_CLASS,
+        "limits": "Counts use distinct inputs and do not reveal group IDs or answers. "
+                  "Meeting these group counts does not prove a split is possible. No split was attempted.",
+    }
+
+
 def grouped_split(ids, y, groups, seed, labels):
-    n_groups = int(np.unique(groups).size)
-    fewest = min(int(np.unique(groups[y == label]).size) for label in labels)
+    n_groups, support = group_support(y, groups, labels)
+    fewest = min(support)
     observed = (f"found {n_groups} distinct groups; the least represented answer "
                 f"appears in {fewest} distinct groups")
-    if n_groups < 5 or fewest < 3:
+    if n_groups < MIN_GROUPS or fewest < MIN_GROUPS_PER_CLASS:
         raise ValueError(f"could not split complete groups: {observed}. "
-                         "This split needs at least 5 groups overall and 3 per answer. "
+                         f"This split needs at least {MIN_GROUPS} groups overall and {MIN_GROUPS_PER_CLASS} per answer. "
                          "Check that the group column identifies the same sample across rows, "
                          "or add examples from more groups.")
     outer = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=seed)

@@ -17,7 +17,10 @@ def main():
                        description="Check data and split sizes before training. Pass an explicit --budget "
                                    "to run; the default of 400 may exceed this file's training pool.")
     c.add_argument("--csv", type=Path, required=True)
-    c.add_argument("--header-only", action="store_true", help="show only the ordered local CSV header")
+    modes = c.add_mutually_exclusive_group()
+    modes.add_argument("--header-only", action="store_true", help="show only the ordered local CSV header")
+    modes.add_argument("--group-summary", action="store_true",
+                       help="count groups and answer coverage without attempting a split")
     c.add_argument("--target", help="label column for full checks (default: target)")
     c.add_argument("--seed", type=int, help="split seed for full checks (default: 17)")
     c.add_argument("--group-column", help="keep matching CSV group IDs together; exclude this column from features")
@@ -95,6 +98,15 @@ def main():
                 if a.categorical_column or a.ignore_column or any(value is not None for value in (a.target, a.seed, a.group_column)):
                     raise ValueError("--header-only cannot be combined with --target, --seed, --group-column, --categorical-column, or --ignore-column")
                 result = {"columns": read_csv_header(a.csv)}
+            elif a.group_summary:
+                if a.seed is not None:
+                    raise ValueError("--group-summary cannot be combined with --seed; it does not split data")
+                from .core import summarize_csv_groups
+
+                result = summarize_csv_groups(a.csv, "target" if a.target is None else a.target,
+                                              group_column=a.group_column,
+                                              categorical_columns=a.categorical_column,
+                                              ignored_columns=a.ignore_column)
             else:
                 from .core import check_csv
 

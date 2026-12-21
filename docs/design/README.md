@@ -357,3 +357,8 @@ drawing is a static concept, not a labeling interface or a user test.
 画面用虚构陶艺样本。技术类比见
 [Shuttle 按时间值分组的审计](../../benchmarks/agentic/OPENML-SHUTTLE-AUDIT.md#can-a-different-split-keep-time-values-separate)；
 静态稿并不表示系统能识别窑次、自动推断分组、解读图像或持久化便签。
+
+已验证的命令行对应项：`check-csv --group-summary --group-column`
+可以本地统计每类答案最少来自几组，不必先做切分，也不输出组编号和标签。
+它不会知道某组代表一窑，或替用户决定后续怎么采样。详见
+[分组概览](../../examples/parcel-routing/README.md#count-groups-without-making-a-split)。

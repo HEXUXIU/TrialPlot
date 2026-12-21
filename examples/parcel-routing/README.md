@@ -144,6 +144,28 @@ only the feature columns listed in its manifest. Ignoring a column is not
 a substitute for using a group column to keep repeated measurements of the
 same item together. It does not detect other ways an answer could leak.
 
+### Count groups without making a split
+
+If your CSV has several readings from one physical sample or batch, you
+can ask how broadly each answer is represented before attempting a split:
+
+```sh
+python -m agentic_automl check-csv --csv my-readings.csv \
+  --target answer --group-column sample_id --group-summary
+```
+
+This counts distinct examples after removing exact copies and reports
+how many groups the least represented answer occurs in, plus the
+number of answers below the minimum. It prints no actual group IDs
+or answers. Use a column that really identifies batches or samples;
+the command cannot decide what a group means in your project.
+
+This is a read-only count, even if a full check cannot split the
+file. A large number of repeated readings in one group does not
+supply more groups. Clearing the count minimum is necessary but does
+not prove there is a usable split; run the normal check separately.
+No training, splitting, uploads, or writes are done by the summary.
+
 ### Compare two models on the same fresh examples
 
 If two versions use the same feature columns, order, types and target
