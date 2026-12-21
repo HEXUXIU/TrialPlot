@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="770" viewBox="0 0 360 770" xml:lang="zh-Hans" role="img" aria-labelledby="title desc">
+  <title id="title">试田｜这张新表，长度用什么量？</title>
+  <desc id="desc">包裹分流的手机静态设计。训练时的便签写着厘米，新表的列名相同但单位未说明。负责人请用户确认单位。选择只记进草稿，不改表，也不运行模型。</desc>
+  <defs>
+    <pattern id="paper" width="7" height="7" patternUnits="userSpaceOnUse">
+      <circle cx="1.5" cy="2" r=".35" fill="#8b765f" opacity=".2"/>
+    </pattern>
+    <style>
+      text{font-family:'Noto Sans CJK SC','Microsoft YaHei',sans-serif;fill:#30291f}
+      .serif{font-family:'Noto Serif CJK SC','Songti SC',serif;fill:#263e30}
+      .quiet{fill:#645447}.pine{fill:#335846}
+    </style>
+  </defs>
+  <rect width="360" height="770" fill="#f6f0e5"/>
+  <rect width="360" height="770" fill="url(#paper)"/>
+  <text id="brand" x="23" y="45" class="serif" font-weight="600" font-size="25">试田</text>
+  <text id="draft" x="337" y="43" class="quiet" text-anchor="end" font-size="12">手机设计稿</text>
+  <path d="M22 65h316" stroke="#cabcaa"/>
+  <text id="crumb" x="23" y="98" class="quiet" font-size="13">包裹分流 / 用模型看新表</text>
+  <text id="title-1" x="22" y="150" class="serif" font-weight="650" font-size="31">这张新表，</text>
+  <text id="title-2" x="22" y="192" class="serif" font-weight="650" font-size="31">长度用什么量？</text>
+  <text id="intro" x="23" y="225" class="quiet" font-size="14">列名对上了，旧模型还没有运行。</text>
+
+  <rect x="22" y="252" width="316" height="148" rx="15" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text id="known" x="41" y="281" class="pine" font-size="12">训练时的便签</text>
+  <text id="known-val" x="41" y="308" font-size="15">当时记录的包裹长度用厘米。</text>
+  <path d="M41 323h278" stroke="#d9cbb7"/>
+  <text id="unknown" x="41" y="350" class="pine" font-size="12">准备拿来用的新表</text>
+  <text id="unknown-val" x="41" y="378" font-size="15">列也叫「长度」，但没写单位。</text>
+
+  <rect x="22" y="418" width="316" height="268" rx="15" fill="#e5ecdf" stroke="#b6c1ae"/>
+  <text id="coord" x="41" y="449" class="pine" font-size="12">负责人留的话</text>
+  <text id="explain-1" x="41" y="478" font-size="14">同一个箱子，40 厘米也是 400 毫米。</text>
+  <text id="explain-2" x="41" y="502" font-size="14">光看数字，我不能替你判断是哪种。</text>
+  <rect x="40" y="520" width="280" height="44" rx="8" fill="#fffaf0" stroke="#acb7a7"/>
+  <text id="cm" x="56" y="547" font-size="14">新表用厘米</text>
+  <text id="cm-arrow" x="301" y="547" class="pine" text-anchor="end" font-size="15">›</text>
+  <rect x="40" y="572" width="280" height="44" rx="8" fill="#fffaf0" stroke="#acb7a7"/>
+  <text id="mm" x="56" y="599" font-size="14">新表用毫米</text>
+  <text id="mm-arrow" x="301" y="599" class="pine" text-anchor="end" font-size="15">›</text>
+  <rect x="40" y="629" width="136" height="44" rx="8" fill="none" stroke="#acb7a7"/>
+  <rect x="184" y="629" width="136" height="44" rx="8" fill="none" stroke="#acb7a7"/>
+  <text id="other" x="108" y="656" class="pine" text-anchor="middle" font-size="14">填写其他单位</text>
+  <text id="later" x="252" y="656" class="pine" text-anchor="middle" font-size="14">回头再确认</text>
+  <text id="safe-1" x="23" y="721" class="quiet" font-size="13">回答只记在草稿里，不换算、不改表。</text>
+  <text id="safe-2" x="23" y="743" class="quiet" font-size="13">需要怎么处理，确认后再说。</text>
+</svg>
