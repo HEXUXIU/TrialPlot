@@ -1,0 +1,49 @@
+from fractions import Fraction
+import random
+import unittest
+
+import numpy as np
+
+from agentic_automl.decision import fit_decision
+
+
+class DecisionLimitsTest(unittest.TestCase):
+    def test_capacity_fixture_has_one_choice_that_no_cost_can_select(self):
+        bins = [(0.8, 3, 5), (0.55, 5, 2), (0.2, 2, 13)]
+        scores = np.array([score for score, p, n in bins for _ in range(p + n)])
+        actual = np.array([value for _, p, n in bins for value in [True] * p + [False] * n])
+        bounds = dict(validation_max_misses=7, validation_max_false_alarms=5)
+        for cost in (0.1, 0.4, 1.0, 5 / 3, 3.0, 100.0):
+            with self.subTest(cost=cost):
+                self.assertNotEqual(fit_decision(scores, actual, 1, cost)["threshold"], 0.8)
+                self.assertEqual(fit_decision(scores, actual, 1, cost, **bounds)["threshold"], 0.8)
+        with self.assertRaisesRegex(ValueError, "no cutoff meets"):
+            fit_decision(scores, actual, 1, 1.0, **dict(bounds, validation_max_misses=6))
+
+    def test_one_pass_matches_exhaustive_oracle(self):
+        rng = random.Random(184)
+        for _ in range(320):
+            scores = np.array(rng.choices([0., 0.33, 0.66, 1.], k=rng.randrange(2, 22)))
+            actual = np.array(rng.choices([False, True], k=len(scores)))
+            cost = rng.choice([0.0001, 0.5, 1., 1.3, 2., 1e100])
+            caps = rng.choice([None, 0, 2, 6]), rng.choice([None, 0, 2, 6])
+            choices = []
+            for threshold in [None, *sorted(set(scores), reverse=True)]:
+                flags = np.zeros(len(scores), dtype=bool) if threshold is None else scores >= threshold
+                fn, fp = int((actual & ~flags).sum()), int((~actual & flags).sum())
+                if (caps[0] is not None and fn > caps[0]) or (caps[1] is not None and fp > caps[1]):
+                    continue
+                choices.append((Fraction(cost) * fn + fp, int(flags.sum()), threshold))
+            kwargs = dict(validation_max_misses=caps[0], validation_max_false_alarms=caps[1])
+            if not choices:
+                with self.assertRaisesRegex(ValueError, "no cutoff meets"):
+                    fit_decision(scores, actual, 1, cost, **kwargs)
+            else:
+                expected = min(choices, key=lambda row: row[:2])[2]
+                self.assertEqual(fit_decision(scores, actual, 1, cost, **kwargs)["threshold"], expected)
+
+    def test_rejects_invalid_limits(self):
+        for bad in (True, -1, 1.0, "2"):
+            with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, "nonnegative integers"):
+                fit_decision(np.array([0.3]), np.array([True]), 1, 1.0,
+                             validation_max_false_alarms=bad)

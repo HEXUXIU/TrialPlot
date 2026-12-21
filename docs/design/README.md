@@ -149,5 +149,7 @@ validation choices by feasibility first, explain when none qualify, and
 keep the final batch untouched until the rule has been chosen. The current
 CLI's two maximum flags **only grade the held-out result**. This drawing
 does not change that behavior, predict future capacity, or implement a
-control. For an ongoing workload, confirm the batch unit rather than
-scaling a count silently.
+control. The [isolated solver test](../../tests/test_decision_limits.py)
+checks the proposed filter, without connecting it to the training command.
+For an ongoing workload, confirm the batch unit rather than scaling a count
+silently.

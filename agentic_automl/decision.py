@@ -10,8 +10,21 @@ def positive_scores(model, X, class_index):
     return scores
 
 
-def fit_decision(scores, positive, class_index, false_negative_cost):
-    """Scan score plateaus; equal costs prefer fewer positive predictions."""
+def fit_decision(scores, positive, class_index, false_negative_cost, *,
+                 validation_max_misses=None, validation_max_false_alarms=None):
+    """Scan validation score plateaus; ties prefer fewer positive predictions.
+
+    Optional limits apply only to these labeled examples. If no cutoff is
+    feasible, raise instead of quietly relaxing an agreed limit.
+    """
+    caps = (validation_max_misses, validation_max_false_alarms)
+    if any(cap is not None and (type(cap) is not int or cap < 0) for cap in caps):
+        raise ValueError("validation error limits must be nonnegative integers")
+
+    def feasible(fn, fp):
+        return ((validation_max_misses is None or fn <= validation_max_misses)
+                and (validation_max_false_alarms is None or fp <= validation_max_false_alarms))
+
     order = np.argsort(-scores, kind="stable")
     scores, positive = scores[order], positive[order]
     starts = np.r_[0, np.flatnonzero(scores[1:] != scores[:-1]) + 1]
@@ -20,13 +33,16 @@ def fit_decision(scores, positive, class_index, false_negative_cost):
     # Compare costs exactly for the input float ratio, without overflow or epsilon ties.
     numerator, denominator = false_negative_cost.as_integer_ratio()
     fn = int(positive.sum())
-    fp, threshold, best = 0, None, fn * numerator
+    fp, threshold = 0, None
+    best = fn * numerator if feasible(fn, fp) else None
     for score, width, tp in zip(scores[starts], widths, true_positives):
         fn -= int(tp)
         fp += int(width - tp)
         cost = fn * numerator + fp * denominator
-        if cost < best:
+        if feasible(fn, fp) and (best is None or cost < best):
             threshold, best = float(score), cost
+    if best is None:
+        raise ValueError("no cutoff meets the error limits on these validation examples")
     return {"positive_class_index": class_index, "threshold": threshold,
             "false_negative_cost_relative_to_false_positive": false_negative_cost}
 
