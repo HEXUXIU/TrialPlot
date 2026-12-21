@@ -156,3 +156,25 @@ better. Repeated rows count separately; don't mistake repeated readings
 for independent evidence. A class with no examples tells you nothing about
 that class. Separate incompatible schemas or labels are rejected instead
 of silently comparing different inputs.
+
+### Check a copy of your exported folder
+
+If you move the folder to another environment with TrialPlot installed,
+check it before loading the model:
+
+```sh
+agentic-automl check-bundle --bundle runs/parcel-routing
+```
+
+The checker uses distribution versions installed in the current Python
+and the model fingerprint stored in the folder's manifest. It does not
+deserialize the model or run predictions. A changed fingerprint or a
+version difference exits with code 2 and explains which check failed.
+Older bundles can report `not_recorded` for the fingerprint: the file
+exists but there is no expected fingerprint to compare.
+
+Matching the manifest is not proof of origin or safe deserialization.
+Both files could have been replaced; the command also does not verify
+the machine platform or model accuracy. Never load a model you did not
+create and trust. If the TrialPlot environment itself cannot import its
+dependencies, start with `python -m agentic_automl.doctor`.

@@ -7,6 +7,7 @@ from pathlib import Path
 
 import joblib
 
+from .bundle_check import check_bundle
 from .decision import predict_bundle
 from .proposal import draft_csv_plan
 from .core import CATALOG, ESTIMATORS, STRATEGIES, check_csv, check_model_examples, compare_model_examples, from_goal, read_csv_header, read_prediction_csv, run
@@ -84,6 +85,8 @@ def main():
     compare.add_argument("--target", required=True, help="column containing the expected labels")
     compare.add_argument("--trust-local-models", action="store_true", required=True,
                          help="both model files were created by you and are trusted")
+    bundle_check = sub.add_parser("check-bundle", help="check a local model folder without loading the model")
+    bundle_check.add_argument("--bundle", type=Path, required=True, help="directory containing the exported model")
     a = p.parse_args()
     try:
         if a.command == "catalog":
@@ -109,6 +112,8 @@ def main():
         elif a.command == "check-model":
             result = check_model_examples(a.csv, a.target, joblib.load(a.model),
                                           locate_conflicts=a.locate_conflicts)
+        elif a.command == "check-bundle":
+            result = check_bundle(a.bundle)
         elif a.command == "compare-models":
             result = compare_model_examples(a.csv, a.target, joblib.load(a.first), joblib.load(a.second))
         elif a.command == "predict":
@@ -147,6 +152,8 @@ def main():
     except (OSError, ValueError, csv.Error) as exc:
         p.exit(2, f"error: {exc}\n")
     print(json.dumps(result, indent=2, ensure_ascii=False))
+    if a.command == "check-bundle" and (result["integrity"] == "mismatch" or result["installed_version_differences"]):
+        raise SystemExit(2)
 
 
 if __name__ == "__main__":

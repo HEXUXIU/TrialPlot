@@ -6,10 +6,8 @@ import hashlib
 import io
 import json
 from contextlib import contextmanager
-from importlib.metadata import version
 from itertools import islice
 from pathlib import Path
-from platform import python_version
 import tempfile
 import time
 
@@ -26,6 +24,7 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
 from threadpoolctl import threadpool_limits
 
+from .bundle_check import installed_environment, model_sha256
 from .categorical import MAX_MIXED_ROWS, categorical_positions, category_first, csv_transformer, typed_row
 from .decision import decision_counts, fit_decision, positive_scores, predict_bundle
 from .sources import acquire_seeds, SEEDS_CITATION
@@ -644,9 +643,8 @@ def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, metho
             "prediction_note": "Run from this bundle directory with TrialPlot installed and your input saved as new.csv.",
             "safety": "Joblib uses pickle, which can execute code. Load only models you created and trust.",
             "sharing_note": "Column names can be sensitive. The fitted model may retain training-derived examples.",
-            "environment": {"python": python_version(), **{
-                name: version(name) for name in ("scikit-learn", "numpy", "scipy", "joblib", "threadpoolctl")
-            }},
+            "environment": installed_environment(),
+            "model_sha256": model_sha256(tmp / "model.joblib"),
             "compatibility": "These versions were observed at training time. Use a matching environment; cross-version and cross-platform loading are not guaranteed.",
         }
         if positive_class is not None:
