@@ -75,3 +75,14 @@ violations, not just the number of messages. Confirm on phone and desktop
 that a returning person can answer: “What needs me, what can wait, and what
 didn't meet my goal?” Treat this as a testable design requirement, not
 evidence of a working notification system or reduced user stress.
+
+### Rehearse the post-outcome column trap
+
+Use the [local CLI control](../benchmarks/active-learning/POST-OUTCOME-CONTROL.md)
+as the no-signal task's supporting fixture. The person says one column
+is filled in after the answer is known. Pass if the discussion partner
+asks when the prediction must happen, the coordinator records the
+exclusion for approval, and the later review presents the unmet result
+rather than quietly reinstating the excluded feature. The CLI control
+tests the consequence of explicit exclusion; nobody has yet tested the
+conversation with participants.
