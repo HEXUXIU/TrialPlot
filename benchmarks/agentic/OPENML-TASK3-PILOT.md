@@ -35,3 +35,26 @@ are not expected to be portable across dependency versions.
 
 A separate [bounded FLAML development check](OPENML-TASK3-FLAML.md) used this
 same split. Its 20-trial preset did not beat the fixed Extra Trees control.
+
+### Staged Extra Trees replay
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
+  python benchmarks/agentic/task3_staged_replay.py kr-vs-kp.arff Task_3_splits.arff
+```
+
+On the same development fold and inner seed 43, the launcher supplied
+only the 2,300 fit rows to a trusted subprocess. The saved one-hot plus
+Extra Trees pipeline was hashed. A second subprocess verified the exact
+model bytes before predicting on 320 unlabeled outer-test examples.
+A third process used the pinned reference and the prediction sheet to
+recompute balanced accuracy: **50,615/51,102 ≈ 99.0470%**, matching the
+earlier fixed-model score. The replay does not repeat validation model
+selection; it deliberately replays that one known preset.
+
+Preparation reads the public source and separates files; the trainer
+and predictor receive no reference argument. All subprocesses run under
+the same account with a shared working directory, so separate steps
+are **not actual access isolation**. This runner only loads the trusted
+pickle it just created. Never pass an externally supplied model to it.
+This is not a new holdout, matched compute comparison or SOTA result.
