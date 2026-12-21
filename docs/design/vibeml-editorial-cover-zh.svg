@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 628" role="img" aria-labelledby="title desc">
+  <title id="title">TrialPlot 试田 · 把自己的点子，种成自己的模型</title>
+  <desc id="desc">米白与松绿的 TrialPlot 中文产品封面草稿。理念是聊清楚想做什么、拿没见过的例子验证、把模型带走。这不是工作界面；现有版本提供本地表格分类。</desc>
+  <defs>
+    <pattern id="paper" width="6" height="6" patternUnits="userSpaceOnUse">
+      <path d="M1 2h.8M4 5h.65" stroke="#9a8066" stroke-width=".7" opacity=".23"/>
+    </pattern>
+    <clipPath id="well"><rect x="734" y="102" width="400" height="419" rx="25"/></clipPath>
+    <style>
+      text{fill:#30291f;font-family:'Noto Sans CJK SC','Microsoft YaHei',sans-serif}
+      .ink{fill:#263e30}.quiet{fill:#645447}
+      .serif{font-family:'Noto Serif CJK SC','Songti SC',serif}
+    </style>
+  </defs>
+  <rect width="1200" height="628" fill="#f6f0e5"/>
+  <rect width="1200" height="628" fill="url(#paper)" opacity=".48"/>
+  <rect x="34" y="31" width="1132" height="566" rx="31" fill="none" stroke="#baa68e"/>
+  <g fill="none" stroke="#335846" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M71 110h30m-15-1V91c0-8 5-13 13-13-1 8-5 12-13 13-1-8-5-12-12-12 0 7 4 12 12 12"/>
+  </g>
+  <text id="wordmark" class="ink" x="113" y="103" font-size="19" font-weight="650">TrialPlot 试田</text>
+  <text id="subject" class="quiet" x="71" y="182" font-size="16" letter-spacing="2.2">给有点子的人，一张试验桌</text>
+  <text id="headline1" class="ink serif" x="66" y="275" font-size="68" font-weight="650">把自己的点子，</text>
+  <text id="headline2" class="ink serif" x="66" y="366" font-size="68" font-weight="650">种成自己的模型。</text>
+  <path d="M71 409h52" stroke="#9f815e" stroke-width="1.4"/>
+  <text id="body1" x="71" y="453" font-size="21">先聊你想解决什么，再用新例子看看它做得怎样。</text>
+  <text id="body2" x="71" y="487" font-size="21">模型做成了，可以带走。</text>
+  <text id="scope" class="quiet" x="71" y="552" font-size="15">产品愿景 · 现有版本支持本地表格分类</text>
+  <g clip-path="url(#well)">
+    <rect x="734" y="102" width="400" height="419" fill="#e5ecdf"/>
+    <g stroke="#77927d" fill="none" opacity=".46" stroke-width="1">
+      <path d="M694 453c143-104 262-113 484-46m-492 65c154-92 308-97 492-26m-491 49c172-74 331-67 494-4m-487 32c173-57 342-49 488 12"/>
+      <path d="M694 150c139-44 342-53 478-4m-483 30c154-51 334-57 485-12"/>
+    </g>
+    <g transform="rotate(-7 896 307)">
+      <rect x="790" y="192" width="202" height="259" rx="13" fill="#d2dacd"/>
+      <rect x="782" y="184" width="202" height="259" rx="13" fill="#fffaf0" stroke="#c7b9a4"/>
+      <text id="idea" class="ink" x="806" y="227" font-size="17" font-weight="650">想试的问题</text>
+      <path d="M806 248h146m-146 20h112m-112 20h128" stroke="#baaa93" stroke-width="1.4"/>
+      <path d="M806 379v-69m0 69h128" stroke="#baaa93" stroke-width="1.2"/>
+      <path d="M820 356c21-17 40-24 62-17 13 4 29-2 47-17" fill="none" stroke="#567761" stroke-width="2" stroke-linecap="round"/>
+    </g>
+    <g transform="rotate(9 1010 344)">
+      <rect x="933" y="251" width="166" height="203" rx="12" fill="#aebbab"/>
+      <rect x="928" y="244" width="166" height="203" rx="12" fill="#335846"/>
+      <path d="M954 272h22v25h-22zm5 8h12m-12 7h9" fill="none" stroke="#fffaf0" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round"/>
+      <text id="model" x="952" y="341" font-size="22" font-weight="650" style="fill:#fffaf0">我的模型</text>
+      <path d="M953 365h115m-115 20h81" fill="none" stroke="#b9c8b7" stroke-width="1.2"/>
+    </g>
+  </g>
+  <rect x="734" y="102" width="400" height="419" rx="25" fill="none" stroke="#a5b09e"/>
+  <text id="caption" class="quiet" x="734" y="552" font-size="15">TrialPlot · VibeML 视觉提案</text>
+</svg>
