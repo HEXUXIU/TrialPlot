@@ -362,3 +362,18 @@ drawing is a static concept, not a labeling interface or a user test.
 可以本地统计每类答案最少来自几组，不必先做切分，也不输出组编号和标签。
 它不会知道某组代表一窑，或替用户决定后续怎么采样。详见
 [分组概览](../../examples/parcel-routing/README.md#count-groups-without-making-a-split)。
+
+## 这几格，是没量吗？ · 中文手机稿
+
+![中文手机静态稿：48 块木样中有 7 块没填含水率，空格不等于实测为零](missing-measurement-mobile-zh.svg)
+
+围绕“晾干后会不会裂”只问一句领域内的问题，不要求用户决定怎么填表。
+计数按受影响的木样，而非按空格数；问题只指含水率，不展示样本内容。
+两个范例都不预选，也可说明这些记录混有不同原因、含水率不适用，
+或自己并不确定。回答只记便签；不自动填零、删样本或开训。不回答也不催。
+如果后续需要改变目标或处理数据，负责人先把新方案说清楚再等确认。
+
+48 和 7 都是虚构数字。场景动机来自
+[APSFailure 审计](../../benchmarks/agentic/OPENML-APS-AUDIT.md)：只保留
+完整行会改变样本分布；这并不表明木样有同样的偏差。此稿不是缺失值支持、
+样本存储或通知行为的实现。
