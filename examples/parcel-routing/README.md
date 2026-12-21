@@ -95,6 +95,21 @@ the run. The report checks the limits after training; an unmet limit does
 not trigger another try. The draft includes the selected label and file
 paths, so review it before sharing.
 
+### Make validation limits mandatory
+
+If the rule must meet both limits **on the examples used to choose it**,
+add `--validation-max-misses 1 --validation-max-false-alarms 2` together
+to the draft or run command, along with the positive class and cost ratio.
+TrialPlot fits the same model, then selects the lowest-cost cutoff among
+those meeting both counts on the validation batch. If none meets both,
+it stops without a final score or model bundle. It does not relax the
+limits, retry training, or turn the validation counts into a guarantee.
+
+Use `--max-misses` and `--max-false-alarms` separately if you want to check
+the final batch. Those flags remain report-only even when validation limits
+are set. Counts apply to their respective batches, not to arbitrary
+future workloads. A draft does not fit or check feasibility.
+
 ### Check a fresh installation
 
 From a checkout with TrialPlot installed, run `python scripts/smoke_installed.py`

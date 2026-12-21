@@ -5,9 +5,11 @@ from .core import ESTIMATORS, check_csv, validate_decision_options, validate_min
 def draft_csv_plan(path, goal, target, output, *, budget=None, seed=17,
                    group_column=None, categorical_columns=(), positive_class=None,
                    false_negative_cost=None, max_misses=None, max_false_alarms=None,
-                   min_balanced_accuracy=None, ignored_columns=()):
+                   min_balanced_accuracy=None, ignored_columns=(),
+                   validation_max_misses=None, validation_max_false_alarms=None):
     validate_min_balanced_accuracy(min_balanced_accuracy)
-    validate_decision_options(positive_class, false_negative_cost, max_misses, max_false_alarms)
+    validate_decision_options(positive_class, false_negative_cost, max_misses, max_false_alarms,
+                              validation_max_misses, validation_max_false_alarms)
     if not goal.strip() or len(goal) > 4096:
         raise ValueError("goal must be 1–4096 characters")
     if output.exists() or output.is_symlink():
@@ -49,6 +51,15 @@ def draft_csv_plan(path, goal, target, output, *, budget=None, seed=17,
             "label_to_flag": positive_class,
             "cost_of_a_miss_in_false_alarms": false_negative_cost,
         }
+        if validation_max_misses is not None:
+            args.extend((f"--validation-max-misses={validation_max_misses}",
+                         f"--validation-max-false-alarms={validation_max_false_alarms}"))
+            decision["validation_constraints"] = {
+                "maximum_misses": validation_max_misses,
+                "maximum_false_alarms": validation_max_false_alarms,
+                "note": "Use these counts only to choose the rule on the validation batch. "
+                        "If no rule fits both, stop without exporting or scoring the final batch.",
+            }
         if max_misses is not None:
             args.extend((f"--max-misses={max_misses}", f"--max-false-alarms={max_false_alarms}"))
             decision["final_batch_goals"] = {

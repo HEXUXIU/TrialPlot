@@ -147,9 +147,9 @@ The draft proposes asking once on the board, with no default choice. If
 the owner confirms a hard limit, a future selection mode would filter
 validation choices by feasibility first, explain when none qualify, and
 keep the final batch untouched until the rule has been chosen. The current
-CLI's two maximum flags **only grade the held-out result**. This drawing
-does not change that behavior, predict future capacity, or implement a
-control. The [isolated solver test](../../tests/test_decision_limits.py)
-checks the proposed filter, without connecting it to the training command.
+CLI's `--max-misses` and `--max-false-alarms` **only grade the held-out
+result**. Separate opt-in validation limits are available in the
+[local tutorial](../../examples/parcel-routing/README.md#make-validation-limits-mandatory).
+This drawing does not implement a control or predict future capacity.
 For an ongoing workload, confirm the batch unit rather than scaling a count
 silently.

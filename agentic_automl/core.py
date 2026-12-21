@@ -428,11 +428,16 @@ def per_class_scores(y_true, y_pred, classes):
     return rows
 
 
-def validate_decision_options(positive_class, false_negative_cost, max_misses, max_false_alarms):
-    error_limits = (max_misses, max_false_alarms)
-    if any(value is not None for value in error_limits):
+def validate_decision_options(positive_class, false_negative_cost, max_misses, max_false_alarms,
+                              validation_max_misses=None, validation_max_false_alarms=None):
+    for error_limits, prefix in (
+        ((max_misses, max_false_alarms), "--"),
+        ((validation_max_misses, validation_max_false_alarms), "--validation-"),
+    ):
+        if all(value is None for value in error_limits):
+            continue
         if any(value is None for value in error_limits):
-            raise ValueError("--max-misses and --max-false-alarms must be used together")
+            raise ValueError(f"{prefix}max-misses and {prefix}max-false-alarms must be used together")
         if positive_class is None or false_negative_cost is None:
             raise ValueError("error-count goals require --positive-class and --false-negative-cost")
         if any(type(value) is not int or value < 0 for value in error_limits):
@@ -459,8 +464,10 @@ def validate_min_balanced_accuracy(min_balanced_accuracy):
 def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, method, names,
         planner="offline", always_fit=False, allow_public_data=False, *, min_balanced_accuracy=None,
         group_column=None, positive_class=None, false_negative_cost=None, categorical_columns=(),
-        expected_csv_sha256=None, max_misses=None, max_false_alarms=None, ignored_columns=()):
-    validate_decision_options(positive_class, false_negative_cost, max_misses, max_false_alarms)
+        expected_csv_sha256=None, max_misses=None, max_false_alarms=None, ignored_columns=(),
+        validation_max_misses=None, validation_max_false_alarms=None):
+    validate_decision_options(positive_class, false_negative_cost, max_misses, max_false_alarms,
+                              validation_max_misses, validation_max_false_alarms)
     validate_min_balanced_accuracy(min_balanced_accuracy)
     if not isinstance(seed, int) or not 0 <= seed < 2**32:
         raise ValueError("seed must be between 0 and 4294967295")
@@ -550,11 +557,25 @@ def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, metho
         bundle = {"model": m, "features": cols, "sklearn_version": sklearn.__version__}
         if categorical:
             bundle["categorical_columns"] = [cols[i] for i in categorical]
+        validation_decision = None
         if positive_class is not None:
             ix = next(i for i, label in enumerate(m.classes_) if str(label) == positive_class)
-            bundle["binary_decision"] = fit_decision(
-                positive_scores(m, X[val], ix), y[val] == m.classes_[ix], ix, float(false_negative_cost)
+            scores_val = positive_scores(m, X[val], ix)
+            positive_val = y[val] == m.classes_[ix]
+            rule = bundle["binary_decision"] = fit_decision(
+                scores_val, positive_val, ix, float(false_negative_cost),
+                validation_max_misses=validation_max_misses,
+                validation_max_false_alarms=validation_max_false_alarms,
             )
+            if validation_max_misses is not None:
+                threshold = rule["threshold"]
+                flags = np.zeros(len(val), dtype=bool) if threshold is None else scores_val >= threshold
+                validation_decision = {
+                    **decision_counts(positive_val, flags),
+                    "maximum_misses": validation_max_misses,
+                    "maximum_false_alarms": validation_max_false_alarms,
+                    "limits": "Applies only to this validation batch. Does not guarantee future counts.",
+                }
         joblib.dump(bundle, tmp / "model.joblib")
         pred = predict_bundle(bundle, X[test])
         reloaded = joblib.load(tmp / "model.joblib")
@@ -645,6 +666,8 @@ def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, metho
                     "assumed calibrated. Test and acceptance metrics evaluate the exported rule."
                 ),
             }
+            if validation_decision is not None:
+                result["binary_decision"]["validation_constraints"] = validation_decision
             if max_misses is not None:
                 checks = {}
                 for key, total, maximum in (

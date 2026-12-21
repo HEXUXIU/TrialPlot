@@ -56,6 +56,10 @@ def main():
                        help="check this maximum missed positives on the held-out batch")
         parser.add_argument("--max-false-alarms", type=int, metavar="COUNT",
                        help="check this maximum false alarms on the held-out batch")
+        parser.add_argument("--validation-max-misses", type=int, metavar="COUNT",
+                            help="require at most this many misses when choosing the cutoff on validation")
+        parser.add_argument("--validation-max-false-alarms", type=int, metavar="COUNT",
+                            help="require at most this many false alarms on that same validation batch")
     r.add_argument("--budget", type=int, default=None)
     r.add_argument("--batch-size", type=int, default=None)
     r.add_argument("--seed", type=int, default=17)
@@ -92,6 +96,8 @@ def main():
                                     categorical_columns=a.categorical_column, positive_class=a.positive_class,
                                     false_negative_cost=a.false_negative_cost, max_misses=a.max_misses,
                                     max_false_alarms=a.max_false_alarms,
+                                    validation_max_misses=a.validation_max_misses,
+                                    validation_max_false_alarms=a.validation_max_false_alarms,
                                     min_balanced_accuracy=a.min_balanced_accuracy, ignored_columns=a.ignore_column)
         elif a.command == "check-model":
             result = check_model_examples(a.csv, a.target, joblib.load(a.model),
@@ -126,6 +132,8 @@ def main():
                          false_negative_cost=a.false_negative_cost, categorical_columns=a.categorical_column,
                          expected_csv_sha256=a.expected_csv_sha256,
                          max_misses=a.max_misses, max_false_alarms=a.max_false_alarms,
+                         validation_max_misses=a.validation_max_misses,
+                         validation_max_false_alarms=a.validation_max_false_alarms,
                          ignored_columns=a.ignore_column)
     except (OSError, ValueError, csv.Error) as exc:
         p.exit(2, f"error: {exc}\n")
