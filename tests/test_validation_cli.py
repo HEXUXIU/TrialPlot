@@ -46,5 +46,8 @@ class ValidationLimitsCLI(unittest.TestCase):
                          "--validation-max-misses", 0, "--validation-max-false-alarms", 0)
             self.assertEqual(result.returncode, 2)
             self.assertIn("no cutoff meets the error limits on these validation examples", result.stderr)
+            self.assertRegex(result.stderr, r"fewest misses [1-9]\d*/\d+")
+            self.assertRegex(result.stderr, r"fewest false alarms [1-9]\d*/\d+")
+            self.assertIn("Limits unchanged; no final score or model bundle.", result.stderr)
             self.assertEqual(result.stdout, "")
             self.assertFalse(dest.exists())

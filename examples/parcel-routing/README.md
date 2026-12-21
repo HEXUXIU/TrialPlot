@@ -102,8 +102,11 @@ add `--validation-max-misses 1 --validation-max-false-alarms 2` together
 to the draft or run command, along with the positive class and cost ratio.
 TrialPlot fits the same model, then selects the lowest-cost cutoff among
 those meeting both counts on the validation batch. If none meets both,
-it stops without a final score or model bundle. It does not relax the
-limits, retry training, or turn the validation counts into a guarantee.
+it stops without a final score or model bundle. It reports the fewest
+misses possible while keeping the false alarm limit, and the fewest
+false alarms possible while keeping the miss limit, for the selected
+model on this batch only. Neither is a recommendation to change a limit.
+It does not relax the limits, retry training, or guarantee future counts.
 
 Use `--max-misses` and `--max-false-alarms` separately if you want to check
 the final batch. Those flags remain report-only even when validation limits

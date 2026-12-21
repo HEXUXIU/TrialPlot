@@ -17,7 +17,7 @@ class DecisionLimitsTest(unittest.TestCase):
             with self.subTest(cost=cost):
                 self.assertNotEqual(fit_decision(scores, actual, 1, cost)["threshold"], 0.8)
                 self.assertEqual(fit_decision(scores, actual, 1, cost, **bounds)["threshold"], 0.8)
-        with self.assertRaisesRegex(ValueError, "no cutoff meets"):
+        with self.assertRaisesRegex(ValueError, r"fewest misses 7/10.*fewest false alarms 7/20"):
             fit_decision(scores, actual, 1, 1.0, **dict(bounds, validation_max_misses=6))
 
     def test_one_pass_matches_exhaustive_oracle(self):
@@ -27,16 +27,25 @@ class DecisionLimitsTest(unittest.TestCase):
             actual = np.array(rng.choices([False, True], k=len(scores)))
             cost = rng.choice([0.0001, 0.5, 1., 1.3, 2., 1e100])
             caps = rng.choice([None, 0, 2, 6]), rng.choice([None, 0, 2, 6])
-            choices = []
+            choices, errors = [], []
             for threshold in [None, *sorted(set(scores), reverse=True)]:
                 flags = np.zeros(len(scores), dtype=bool) if threshold is None else scores >= threshold
                 fn, fp = int((actual & ~flags).sum()), int((~actual & flags).sum())
+                errors.append((fn, fp))
                 if (caps[0] is not None and fn > caps[0]) or (caps[1] is not None and fp > caps[1]):
                     continue
                 choices.append((Fraction(cost) * fn + fp, int(flags.sum()), threshold))
             kwargs = dict(validation_max_misses=caps[0], validation_max_false_alarms=caps[1])
             if not choices:
-                with self.assertRaisesRegex(ValueError, "no cutoff meets"):
+                fn_min = min(fn for fn, fp in errors if fp <= caps[1])
+                fp_min = min(fp for fn, fp in errors if fn <= caps[0])
+                self.assertGreater(fn_min, caps[0])
+                self.assertGreater(fp_min, caps[1])
+                with self.assertRaisesRegex(
+                    ValueError,
+                    rf"fewest misses {fn_min}/{int(actual.sum())}.*"
+                    rf"fewest false alarms {fp_min}/{int((~actual).sum())}",
+                ):
                     fit_decision(scores, actual, 1, cost, **kwargs)
             else:
                 expected = min(choices, key=lambda row: row[:2])[2]

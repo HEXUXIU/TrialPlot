@@ -21,10 +21,6 @@ def fit_decision(scores, positive, class_index, false_negative_cost, *,
     if any(cap is not None and (type(cap) is not int or cap < 0) for cap in caps):
         raise ValueError("validation error limits must be nonnegative integers")
 
-    def feasible(fn, fp):
-        return ((validation_max_misses is None or fn <= validation_max_misses)
-                and (validation_max_false_alarms is None or fp <= validation_max_false_alarms))
-
     order = np.argsort(-scores, kind="stable")
     scores, positive = scores[order], positive[order]
     starts = np.r_[0, np.flatnonzero(scores[1:] != scores[:-1]) + 1]
@@ -32,17 +28,35 @@ def fit_decision(scores, positive, class_index, false_negative_cost, *,
     true_positives = np.add.reduceat(positive, starts)
     # Compare costs exactly for the input float ratio, without overflow or epsilon ties.
     numerator, denominator = false_negative_cost.as_integer_ratio()
-    fn = int(positive.sum())
+    positives = fn = int(positive.sum())
+    negatives = len(positive) - positives
     fp, threshold = 0, None
-    best = fn * numerator if feasible(fn, fp) else None
+    miss_ok = validation_max_misses is None or fn <= validation_max_misses
+    best = fn * numerator if miss_ok else None
+    fewest_misses_within_recheck_limit = fn
+    fewest_rechecks_within_miss_limit = 0 if miss_ok else None
     for score, width, tp in zip(scores[starts], widths, true_positives):
         fn -= int(tp)
         fp += int(width - tp)
+        miss_ok = validation_max_misses is None or fn <= validation_max_misses
+        recheck_ok = validation_max_false_alarms is None or fp <= validation_max_false_alarms
+        # Along this scan, misses never increase and false alarms never decrease.
+        if recheck_ok:
+            fewest_misses_within_recheck_limit = fn
+        if miss_ok and fewest_rechecks_within_miss_limit is None:
+            fewest_rechecks_within_miss_limit = fp
         cost = fn * numerator + fp * denominator
-        if feasible(fn, fp) and (best is None or cost < best):
+        if miss_ok and recheck_ok and (best is None or cost < best):
             threshold, best = float(score), cost
     if best is None:
-        raise ValueError("no cutoff meets the error limits on these validation examples")
+        raise ValueError(
+            "no cutoff meets the error limits on these validation examples. "
+            f"Keeping false alarms at {validation_max_false_alarms} or fewer: "
+            f"fewest misses {fewest_misses_within_recheck_limit}/{positives}. "
+            f"Keeping misses at {validation_max_misses} or fewer: "
+            f"fewest false alarms {fewest_rechecks_within_miss_limit}/{negatives}. "
+            "Limits unchanged; no final score or model bundle."
+        )
     return {"positive_class_index": class_index, "threshold": threshold,
             "false_negative_cost_relative_to_false_positive": false_negative_cost}
 
