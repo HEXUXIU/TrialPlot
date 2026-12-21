@@ -1,0 +1,47 @@
+{
+  "archive_sha256": "3ed56667f4b828242bd732d7d1dd7f2861e54432239d7fa63877014cbb0304d4",
+  "red": {
+    "at_least_7_counts": {
+      "0": 1382,
+      "1": 217
+    },
+    "conflicting_measurement_groups": 0,
+    "distinct_measurements": 1359,
+    "label_counts": {
+      "3": 10,
+      "4": 53,
+      "5": 681,
+      "6": 638,
+      "7": 199,
+      "8": 18
+    },
+    "rows": 1599,
+    "rows_in_repeated_measurement_groups": 460
+  },
+  "red_only_scores": [],
+  "shared_measurement_vectors": 2,
+  "shared_vectors_with_different_score_sets": 0,
+  "uci_doi": "10.24432/C56S3T",
+  "white": {
+    "at_least_7_counts": {
+      "0": 3838,
+      "1": 1060
+    },
+    "conflicting_measurement_groups": 0,
+    "distinct_measurements": 3961,
+    "label_counts": {
+      "3": 20,
+      "4": 163,
+      "5": 1457,
+      "6": 2198,
+      "7": 880,
+      "8": 175,
+      "9": 5
+    },
+    "rows": 4898,
+    "rows_in_repeated_measurement_groups": 1709
+  },
+  "white_only_scores": [
+    9
+  ]
+}

@@ -420,3 +420,10 @@ all 1,941 binary labels are already implied by six supplied outcome
 columns, despite unique measurements and disjoint row IDs. Do not
 admit this task unchanged or use its available-input scores as a benchmark
 for predicting from measurements alone.
+
+## Supplemental source audit: UCI Wine Quality
+
+The [Wine Quality audit](../UCI-WINE-QUALITY-AUDIT.md) keeps red and white
+in one family. Two identical measurements span both source tables and
+score 9 occurs only in white. No benchmark arm was run and neither table
+was admitted to confirmation.
