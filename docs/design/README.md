@@ -273,3 +273,16 @@ The numbers are fictional. The [copy-budget experiment](../../benchmarks/active-
 explains why confirmed copies should be collapsed before drawing
 requests. It does not establish that 16 answers are enough. This
 drawing is a static concept, not a labeling interface or a user test.
+
+## 这列编号是做什么的？ · 中文手机稿
+
+![中文手机稿：负责人请确认编号是查记录用，还是分拣时真的会用到的线索](record-id-mobile-zh.svg)
+
+先说观察，再问用途。“先列普通件，再列待检查件”比“检测到数据泄露”更容易判断。
+如果编号只是用来找记录，可以建议在草稿里排除；原表仍保留编号。
+如果编号有实际用途，继续问它在什么时候生成、换一批器材后还适不适用。
+先放着不会开始训练，也不发催办通知。
+
+卡片中的数据是虚构示例。实际 CSV 预检只给出列位置和提醒，
+不会展示这些原始行，更不会自动移除列。设计稿不是已上线的界面。
+对应的真实案例见[望远镜数据审计](../../benchmarks/agentic/OPENML-MAGIC-AUDIT.md)。

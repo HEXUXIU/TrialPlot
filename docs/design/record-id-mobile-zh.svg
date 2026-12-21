@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="746" viewBox="0 0 360 746" role="img" aria-labelledby="title desc" xml:lang="zh-Hans">
+  <title id="title">试田｜先确认这列编号</title>
+  <desc id="desc">手机静态设计稿。以虚构的器材分拣为例，用户确认编号是否只用来查记录。表中的号码刚好按答案分段，默认没有删掉任何列。修改只保存到草稿，不会启动训练。</desc>
+  <defs>
+    <pattern id="grain" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="1" cy="2" r=".35" fill="#8b765f" opacity=".16"/></pattern>
+    <style>
+      text {font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;fill:#30291f}
+      .serif {font-family:"Noto Serif CJK SC","Songti SC",serif;fill:#263e30}
+      .muted {fill:#645447}
+      .small {font-size:12px;letter-spacing:1px}
+      .inverse {fill:#fffaf0}
+    </style>
+  </defs>
+  <path d="M0 0h360v746H0z" fill="#f6f0e5"/>
+  <path d="M0 0h360v746H0z" fill="url(#grain)"/>
+  <text x="22" y="43" class="serif" font-size="23">试田</text>
+  <text x="338" y="41" text-anchor="end" class="small muted">设计稿</text>
+  <path d="M22 59h316" stroke="#cabcaa"/>
+  <text x="22" y="88" class="small muted">研究桌  /  器材分拣</text>
+
+  <circle cx="32" cy="122" r="10" fill="#e5ecdf"/>
+  <path d="M29 122h6" stroke="#335846" stroke-linecap="round"/>
+  <text x="51" y="127" class="muted" font-size="13">负责人的一条建议</text>
+  <text x="21" y="175" class="serif" font-size="27">这列是查记录用的，</text>
+  <text x="21" y="209" class="serif" font-size="27">还是分拣的线索？</text>
+  <text x="22" y="245" font-size="14">表里先列了普通件，再列待检查件。</text>
+  <text x="22" y="268" font-size="14">只看编号，模型就可能猜中答案。</text>
+
+  <rect x="22" y="294" width="316" height="124" rx="14" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text x="40" y="324" class="small muted">示例：编号顺着表格排</text>
+  <path d="M40 338h280M40 372h280" stroke="#e6dac9"/>
+  <text x="40" y="360" font-size="15">01–30</text>
+  <text x="319" y="360" text-anchor="end" font-size="14">普通件</text>
+  <text x="40" y="397" font-size="15">31–60</text>
+  <text x="319" y="397" text-anchor="end" font-size="14">待检查件</text>
+
+  <rect x="22" y="436" width="316" height="100" rx="14" fill="#e5ecdf" stroke="#c6cdb9"/>
+  <text x="40" y="465" font-size="13" style="fill:#335846">如果只是查记录</text>
+  <text x="40" y="492" font-size="14">我建议不让模型看这列，只用测量值。</text>
+  <text x="40" y="515" font-size="14">编号仍留在你的原表里。</text>
+
+  <rect x="22" y="558" width="316" height="48" rx="11" fill="#335846"/>
+  <text x="180" y="588" text-anchor="middle" class="inverse" font-size="15">在草稿中排除编号</text>
+  <rect x="22" y="614" width="316" height="48" rx="11" fill="none" stroke="#a4937e"/>
+  <text x="180" y="644" text-anchor="middle" font-size="15">这个编号有别的用途</text>
+  <text x="180" y="691" text-anchor="middle" class="muted" font-size="13">也可以先放着，回来再决定。</text>
+  <path d="M22 709h316" stroke="#cabcaa"/>
+  <text x="180" y="731" text-anchor="middle" class="muted" font-size="12">只改草稿。不改原表，不开始训练。</text>
+</svg>
