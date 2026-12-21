@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="698" viewBox="0 0 1080 698" role="img" aria-labelledby="title desc" xml:lang="zh-Hans">
+  <title id="title">试田｜同一窑的六件，不是六次验证</title>
+  <desc id="desc">虚构陶艺研究桌。能确认的六件针孔样本都来自同一窑，无法既学到针孔又在另一窑检查针孔。本轮保留为草稿，不自动训练；可以保存未来采样便签。</desc>
+  <defs>
+    <pattern id="paper" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".36" fill="#8b765f" opacity=".16"/></pattern>
+    <style>
+      text{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;fill:#30291f}
+      .serif{font-family:"Noto Serif CJK SC","Songti SC",serif;fill:#263e30}
+      .muted{fill:#645447}
+      .pine{fill:#335846}
+      .white{fill:#fffaf0}
+    </style>
+  </defs>
+  <path d="M0 0h1080v698H0z" fill="#f6f0e5"/>
+  <path d="M0 0h1080v698H0z" fill="url(#paper)"/>
+  <text x="50" y="51" class="serif" font-size="26">试田</text>
+  <text x="1030" y="47" class="muted" font-size="13" text-anchor="end">设计稿 · 陶艺课示例</text>
+  <path d="M50 72h980" stroke="#cabcaa"/>
+  <text x="50" y="108" class="muted" font-size="13">研究桌  /  釉面检查</text>
+  <text x="49" y="172" class="serif" font-size="42">想在下一窑也认得出针孔。</text>
+  <text x="51" y="212" class="muted" font-size="16">你的目标还是下一窑，而不只是认得这批作品。</text>
+
+  <rect x="50" y="256" width="570" height="322" rx="16" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text x="75" y="297" class="pine" font-size="13">目前能确认的例子</text>
+  <text x="75" y="346" class="serif" font-size="25">六件有针孔，都出在同一窑。</text>
+  <g fill="#e5ecdf">
+    <rect x="75" y="372" width="78" height="47" rx="8"/>
+    <rect x="163" y="372" width="78" height="47" rx="8"/>
+    <rect x="251" y="372" width="78" height="47" rx="8"/>
+    <rect x="339" y="372" width="78" height="47" rx="8"/>
+    <rect x="427" y="372" width="78" height="47" rx="8"/>
+    <rect x="515" y="372" width="78" height="47" rx="8" fill="#335846"/>
+  </g>
+  <g font-size="13" text-anchor="middle">
+    <text x="114" y="401" class="pine">第 1 窑</text><text x="202" y="401" class="pine">第 2 窑</text>
+    <text x="290" y="401" class="pine">第 3 窑</text><text x="378" y="401" class="pine">第 4 窑</text>
+    <text x="466" y="401" class="pine">第 5 窑</text><text x="554" y="401" class="white">第 6 窑</text>
+  </g>
+  <text x="75" y="451" class="muted" font-size="13">第 1～5 窑没记录到针孔；第 6 窑记录了 6 件。</text>
+  <path d="M75 474h520" stroke="#dfd2bd"/>
+  <text x="75" y="511" font-size="15">如果靠第 6 窑来学，别的窑就没有针孔例子可检查。</text>
+  <text x="75" y="542" class="muted" font-size="14">把同一窑拆开数，不能回答下一窑认不认得出。</text>
+
+  <rect x="648" y="256" width="382" height="322" rx="16" fill="#e5ecdf" stroke="#c6cdb9"/>
+  <text x="673" y="297" class="pine" font-size="13">负责人留的话</text>
+  <text x="673" y="345" class="serif" font-size="24">等原本要烧的下一窑。</text>
+  <text x="673" y="385" font-size="14">到时记下窑次和釉面有没有针孔；</text>
+  <text x="673" y="409" font-size="14">没看到针孔的作品也照样记下来。</text>
+  <text x="673" y="447" class="muted" font-size="13">有新记录后，再一起看够不够做检验。</text>
+  <rect x="673" y="475" width="147" height="44" rx="9" fill="#335846"/>
+  <text x="746.5" y="503" text-anchor="middle" class="white" font-size="14">留张采样便签</text>
+  <text x="673" y="548" class="muted" font-size="13">只留便签，不采集、不上传，也不开始训练。</text>
+
+  <path d="M50 622h980" stroke="#cabcaa"/>
+  <text x="50" y="653" class="muted" font-size="13">试验留在草稿里。现在不用回复。</text>
+  <text x="1030" y="653" text-anchor="end" class="muted" font-size="13">不会安排提醒</text>
+</svg>
