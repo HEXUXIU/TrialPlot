@@ -71,6 +71,12 @@ what you want, start the reviewed trial with:
 python -m agentic_automl run --goal "Route invented parcels" --csv examples/parcel-routing/training.csv --target route --output runs/parcel-first --budget 18 --batch-size 18 --seed 17 --strategy critic --learners logistic,extra_trees,rbf_svm,hist_gradient --expected-csv-sha256 3976f37eef4ed62dbe89bff4b0b09c164994191b9e0ac6e41a401dd4561054d8
 ```
 
+If a draft stops for too few examples, the message says how many answer
+categories are short and how many distinct labeled examples would clear
+that minimum. It does not print the answers. Clearing the minimum is
+not evidence that the model will work, and grouped data may have
+additional requirements.
+
 For another CSV, use the settings from its own draft. The `run_arguments`
 array can also be passed as individual arguments without running a shell.
 The draft's run arguments include the exact bytes' checksum. If the file

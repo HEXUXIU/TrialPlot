@@ -41,6 +41,7 @@ MAX_CELLS = 5_000_000
 MAX_ROWS = 50_000
 MAX_CSV_BYTES = 25_000_000
 MAX_CLASSES = 32
+MIN_DISTINCT_PER_CLASS = 8
 
 
 def from_goal(goal: str) -> dict:
@@ -331,8 +332,21 @@ def _prepare_splits(X, y, seed, groups=None, *, typed=False):
         groups = np.asarray([group_codes.setdefault(group, len(group_codes)) for group in groups[first]],
                             dtype="<i8")
     labels, counts = np.unique(y, return_counts=True)
-    if not 2 <= len(labels) <= MAX_CLASSES or int(counts.min()) < 8:
-        raise ValueError("classification requires 2–32 classes with at least 8 unique samples each")
+    if len(labels) < 2:
+        raise ValueError("only one answer category is present. Check the answer column; "
+                         "if it is correct, add examples with a different answer before training")
+    if len(labels) > MAX_CLASSES:
+        raise ValueError(f"found {len(labels)} answer categories; this trial supports at most {MAX_CLASSES}. "
+                         "Check that the answer column describes categories, not individual record IDs")
+    shortfalls = MIN_DISTINCT_PER_CLASS - counts[counts < MIN_DISTINCT_PER_CLASS]
+    if len(shortfalls):
+        raise ValueError(
+            f"this trial needs at least {MIN_DISTINCT_PER_CLASS} unique samples per answer category "
+            "after combining repeated inputs. "
+            f"{len(shortfalls)} of {len(labels)} categories are below that minimum. "
+            f"At least {int(shortfalls.sum())} additional distinct labeled examples "
+            "across those categories are needed to clear this check"
+        )
     ids = np.arange(len(y))
     if groups is None:
         pt, test = train_test_split(ids, test_size=.2, stratify=y, random_state=seed)
