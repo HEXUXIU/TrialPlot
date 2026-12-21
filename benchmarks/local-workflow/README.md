@@ -75,3 +75,28 @@ of commit `7f34bb2e02c10415be050b6a4b91c9306cbf14b3`:
 PYTHONNOUSERSITE=1 python benchmarks/local-workflow/profile_preflight.py \
   --compare /path/to/unchanged/checkout
 ```
+
+### Verify the wheel, not the checkout
+
+From the repository with TrialPlot installed in a separate environment:
+
+```sh
+python -I scripts/smoke_installed.py --header-only
+python -I scripts/smoke_installed.py
+```
+
+The first command runs the installed CLI in a fresh working directory with
+Python-level socket calls blocked. It verifies a quoted header above an
+invalid UTF-8 body, incompatible-argument refusal, and no file changes.
+The second also exercises the approved local draft through training,
+export, prediction and review. The block is a regression guard, not a
+network sandbox.
+
+Verified on Linux/CPython 3.13.5 using a locally built wheel, installed
+offline into two fresh environments. The preview-only environment had
+no NumPy, scikit-learn, Joblib, or threadpoolctl installed; both the
+isolated module and installed console command previewed a header. The
+normal environment used scikit-learn 1.8.0 and verified the complete
+bundle plus predictions on two review examples. This is packaging
+evidence, not a recommendation to omit dependencies for normal use or
+a cross-platform compatibility claim.

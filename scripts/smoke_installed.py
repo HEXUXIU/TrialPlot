@@ -1,4 +1,5 @@
 """Exercise the installed TrialPlot package from a fresh directory, with no user data."""
+import argparse
 import json
 import os
 from pathlib import Path
@@ -20,10 +21,14 @@ runpy.run_module("agentic_automl", run_name="__main__", alter_sys=True)
 FIXTURE = Path(__file__).resolve().parents[1] / "examples" / "parcel-routing"
 
 
-def cli(cwd, *flags):
+def cli(cwd, *flags, expected_error=None):
     env = dict(os.environ, OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1")
     proc = subprocess.run([sys.executable, "-I", "-c", OFFLINE, *flags], cwd=cwd, env=env,
                           capture_output=True, text=True, check=False, timeout=40)
+    if expected_error is not None:
+        require(proc.returncode == 2 and not proc.stdout and expected_error in proc.stderr,
+                f"expected a local validation error for {flags[0]}")
+        return None
     if proc.returncode:
         raise RuntimeError(f"{flags[0]} exited {proc.returncode}: {proc.stderr.strip()}")
     return json.loads(proc.stdout)
@@ -34,9 +39,32 @@ def require(condition, message):
         raise RuntimeError(message)
 
 
+def smoke_header(cwd):
+    path = cwd / "invented.csv"
+    original = b'\xef\xbb\xbf"width, cm","notes\rline",answer\r\xffmalformed body'
+    path.write_bytes(original)
+    args = ("check-csv", "--header-only", "--csv", str(path))
+    result = cli(cwd, *args)
+    require(result == {"columns": ["width, cm", "notes\rline", "answer"]},
+            "header preview decoded more than the header or returned different column names")
+    cli(cwd, *args, "--target", "answer", expected_error="--header-only cannot be combined")
+    require(path.read_bytes() == original and list(cwd.iterdir()) == [path],
+            "header preview wrote or changed a local file")
+    path.unlink()
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--header-only", action="store_true",
+                        help="verify the installed preview without exercising the training stack")
+    flags = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="trialplot-installed-") as tmp:
         cwd = Path(tmp)
+        smoke_header(cwd)
+        if flags.header_only:
+            print(json.dumps({"header_preview": "verified", "body_decoded": False,
+                              "incompatible_arguments_rejected": True}))
+            return
         output = cwd / "installed demo"
         proposed = cli(cwd, "draft-csv", "--csv", str(FIXTURE / "training.csv"),
                        "--goal", "Flag fictional oversized parcels", "--target", "route", "--output", str(output),
