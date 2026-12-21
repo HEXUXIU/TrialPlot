@@ -32,7 +32,7 @@ class AnswerCodes(unittest.TestCase):
             with path.open("w", newline="") as handle:
                 writer = csv.writer(handle)
                 writer.writerow(["measurement", "answer", "secret-code", "note"])
-                writer.writerows((i, label, label if i in train else f"held-{i}", "extra")
+                writer.writerows(((7 * i) % 37, label, label if i in train else f"held-{i}", "extra")
                                  for i, label in enumerate(labels))
             config = dict(categorical_columns=("secret-code",), ignored_columns=("note",))
             check = check_csv(path, "answer", **config)

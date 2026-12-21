@@ -38,3 +38,11 @@ python benchmarks/agentic/audit_openml_magic.py magic.arff magic-splits.arff mag
 
 All three digests are pinned. Two runs returned identical
 [aggregate counts](openml-magic-audit.json).
+
+The CSV preview now warns about this narrow pattern: a numeric input
+matches original record numbers in the training pool and the observed
+answers occur in separate contiguous blocks. The warning is advisory. It
+does not silently discard columns, identify every ID, or prove that a
+sequential value has no predictive meaning. On the pinned OpenML file
+converted to CSV in its original order, the import warns about input
+position 1. Explicitly excluding `ID` removes that warning.

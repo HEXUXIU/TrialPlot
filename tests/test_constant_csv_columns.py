@@ -44,5 +44,5 @@ class ConstantColumns(unittest.TestCase):
     def test_no_advisory_when_all_inputs_vary_in_training_pool(self):
         with tempfile.TemporaryDirectory() as td:
             table = Path(td) / "sample.csv"
-            table.write_text("x,answer\n" + "".join(f"{i},{i // 16}\n" for i in range(32)))
+            table.write_text("x,answer\n" + "".join(f"{(7 * i) % 37},{i // 16}\n" for i in range(32)))
             self.assertNotIn("feature_check", check_csv(table, "answer"))

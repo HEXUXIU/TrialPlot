@@ -367,6 +367,22 @@ def answer_code_columns(X, y, pool):
     return matches
 
 
+def row_order_proxy_columns(eligible, answers, file_positions):
+    """Find exact row counters only if each answer occupies one observed block."""
+    labels_in_order = answers[np.argsort(file_positions)]
+    blocks = 1 + int(np.count_nonzero(labels_in_order[1:] != labels_in_order[:-1]))
+    if blocks != len(np.unique(answers)) or blocks < 2:
+        return []
+    zero_based = file_positions[:, None]
+    one_based = zero_based + 1
+    matches = []
+    for start in range(0, eligible.shape[1], 32):
+        block = eligible[:, start:start + 32]
+        match = np.all(block == zero_based, axis=0) | np.all(block == one_based, axis=0)
+        matches.extend(start + int(i) + 1 for i in np.flatnonzero(match))
+    return matches
+
+
 def check_csv(path: Path, target: str, *, group_column=None, seed=17, categorical_columns=(),
               pin_snapshot=False, positive_class=None, ignored_columns=()):
     if not 0 <= seed < 2**32:
@@ -376,7 +392,7 @@ def check_csv(path: Path, target: str, *, group_column=None, seed=17, categorica
                                   categorical_columns=categorical_columns, snapshot=snapshot,
                                   ignored_columns=ignored_columns)
     rows = len(y)
-    X, y, labels, counts, pool, val, test, grouping, _ = _prepare_splits(
+    X, y, labels, counts, pool, val, test, grouping, source_positions = _prepare_splits(
         X, y, seed, groups, typed=bool(categorical_columns)
     )
     validate_positive_class(labels, positive_class)
@@ -407,6 +423,16 @@ def check_csv(path: Path, target: str, *, group_column=None, seed=17, categorica
                     "Check that you would have this information before predicting. "
                     "This does not prove leakage and does not remove columns. "
                     "Positions start at 1 among inputs, not including the answer, group or ignored columns.",
+        }
+    proxy = row_order_proxy_columns(eligible, y[pool], source_positions[pool])
+    if proxy:
+        grouping.setdefault("feature_check", {})["row_order_proxies"] = {
+            "count": len(proxy),
+            "first_input_column_positions": proxy[:20],
+            "note": "These columns match the original record numbers in the training pool, "
+                    "where answers appear in separate blocks. A model might learn the order "
+                    "of your file instead of the measurements. Check whether these are just "
+                    "identifiers. No inputs have been removed. Positions start at 1 among model inputs.",
         }
     return {
         "rows": rows, "duplicates_removed": rows - len(X), "features": len(cols),
