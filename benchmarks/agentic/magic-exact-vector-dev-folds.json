@@ -1,0 +1,35 @@
+{
+  "dataset": "magic",
+  "openml_data_sha256": "ff35972a47140925b0b698b3f0de8471d3d2f0ede19a553b2d3c58ba7caa19ee",
+  "rows": 19020,
+  "development_only": true,
+  "folds": [
+    {
+      "test_rows": 6340,
+      "distinct_test_vectors": 6302,
+      "class_counts": {
+        "g": 4111,
+        "h": 2229
+      },
+      "test_ids_sha256": "2fa0339a5a56e41da6d6b8e615592ab13545c17d87f4b421e9fb3da1e4c4a7b1"
+    },
+    {
+      "test_rows": 6340,
+      "distinct_test_vectors": 6302,
+      "class_counts": {
+        "g": 4111,
+        "h": 2229
+      },
+      "test_ids_sha256": "98e49e44eb2227bcda1d7ea2fad725cb6ef26dcb2fd6327c1081963e1f3e518d"
+    },
+    {
+      "test_rows": 6340,
+      "distinct_test_vectors": 6301,
+      "class_counts": {
+        "g": 4110,
+        "h": 2230
+      },
+      "test_ids_sha256": "0e7b750f100f246422e9f3cfc980aea77b2fa4575bb32232c20cb55bec341df2"
+    }
+  ]
+}
