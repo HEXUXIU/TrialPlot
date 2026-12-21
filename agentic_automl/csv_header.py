@@ -59,8 +59,12 @@ def _csv_records(stream):
             raise ValueError("CSV is not valid UTF-8; export it as UTF-8 and try again") from exc
 
 
-def count_csv_blanks(path: Path, column: str):
+def count_csv_blanks(path: Path, column: str, *, marker=None):
     """Count source records, not unique examples or training-ready rows."""
+    if marker is not None:
+        marker = marker.strip()
+        if not marker:
+            raise ValueError("--also-count-marker requires nonblank text")
     if not path.is_file():
         raise ValueError("CSV must be a local file")
     with path.open("rb") as f:
@@ -73,10 +77,15 @@ def count_csv_blanks(path: Path, column: str):
         if column not in cols:
             raise ValueError("--blank-column must name an existing CSV column")
         ix = cols.index(column)
-        rows = blank = 0
+        rows = blank = marked = 0
         for n, row in enumerate(reader, 2):
             if len(row) != len(cols):
                 raise ValueError(f"row {n}: wrong field count")
             rows += 1
-            blank += not row[ix].strip()
-    return {"rows": rows, "blank_rows": blank}
+            value = row[ix].strip()
+            blank += not value
+            marked += marker is not None and value == marker
+    result = {"rows": rows, "blank_rows": blank}
+    if marker is not None:
+        result["marker_rows"] = marked
+    return result

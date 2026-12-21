@@ -27,6 +27,32 @@ class BlankColumnTest(unittest.TestCase):
             self.assertEqual(p.read_bytes(), raw)
             self.assertEqual(list(Path(d).iterdir()), [p])
 
+    def test_explicit_marker_is_counted_but_not_classified_as_blank(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "marker.csv"
+            raw = b'x,notes\n-999,private\n" -999 ",private\n-999.0,private\n0,private\nNA,private\nna,private\n,private\n'
+            p.write_bytes(raw)
+            args = ("--csv", p, "--blank-column", "x")
+            baseline = cli(*args)
+            self.assertEqual(json.loads(baseline.stdout), {"rows": 7, "blank_rows": 1})
+            for option, expected in [("--also-count-marker=-999", 2), ("--also-count-marker=na", 1)]:
+                marked = cli(*args, option)
+                self.assertEqual(marked.returncode, 0, marked.stderr)
+                self.assertEqual(json.loads(marked.stdout),
+                                 {"rows": 7, "blank_rows": 1, "marker_rows": expected})
+                self.assertNotIn("private", marked.stdout)
+                self.assertNotIn(option.split("=", 1)[1], marked.stdout)
+            self.assertEqual(p.read_bytes(), raw)
+
+    def test_marker_needs_a_blank_column_and_nonempty_value(self):
+        args = ("--csv", "not-opened.csv", "--also-count-marker")
+        for extra, msg in [(("NA", "--header-only"), "requires --blank-column"),
+                           ((" ", "--blank-column", "x"), "requires nonblank")]:
+            proc = cli(*args, *extra)
+            self.assertEqual(proc.returncode, 2)
+            self.assertEqual(proc.stdout, "")
+            self.assertIn(msg, proc.stderr)
+
     def test_no_partial_report_on_invalid_records(self):
         with tempfile.TemporaryDirectory() as d:
             p = Path(d) / "test.csv"

@@ -23,6 +23,8 @@ def main():
                        help="count groups and answer coverage without attempting a split")
     modes.add_argument("--blank-column", metavar="COLUMN",
                        help="count empty or whitespace-only cells in one named column")
+    c.add_argument("--also-count-marker", metavar="TEXT",
+                   help="also count cells equal to a named text marker; requires --blank-column")
     c.add_argument("--target", help="label column for full checks (default: target)")
     c.add_argument("--seed", type=int, help="split seed for full checks (default: 17)")
     c.add_argument("--group-column", help="keep matching CSV group IDs together; exclude this column from features")
@@ -96,16 +98,18 @@ def main():
         if a.command == "catalog":
             result = CATALOG_DESCRIPTIONS
         elif a.command == "check-csv":
+            if a.also_count_marker is not None and a.blank_column is None:
+                raise ValueError("--also-count-marker requires --blank-column")
             if a.header_only:
                 if a.categorical_column or a.ignore_column or any(value is not None for value in (a.target, a.seed, a.group_column)):
                     raise ValueError("--header-only cannot be combined with --target, --seed, --group-column, --categorical-column, or --ignore-column")
                 result = {"columns": read_csv_header(a.csv)}
             elif a.blank_column is not None:
                 if a.categorical_column or a.ignore_column or any(value is not None for value in (a.target, a.seed, a.group_column)):
-                    raise ValueError("--blank-column only takes --csv and a column name")
+                    raise ValueError("--blank-column cannot use training or split settings")
                 from .csv_header import count_csv_blanks
 
-                result = count_csv_blanks(a.csv, a.blank_column)
+                result = count_csv_blanks(a.csv, a.blank_column, marker=a.also_count_marker)
             elif a.group_summary:
                 if a.seed is not None:
                     raise ValueError("--group-summary cannot be combined with --seed; it does not split data")

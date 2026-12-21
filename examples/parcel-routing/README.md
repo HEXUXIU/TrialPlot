@@ -342,3 +342,15 @@ It does not deduplicate, split, train, or change the file. Zero and written
 markers such as `na` and `?` are not blank cells. If your equipment writes
 its own marker for “not measured,” check what the marker means before
 deciding how to train. A count is not a training-readiness check.
+
+If you recognize a written marker, you can count it **separately** without
+changing what training accepts:
+
+```sh
+agentic-automl check-csv --csv examples/parcel-routing/training.csv --blank-column length_cm --also-count-marker=-999
+```
+
+The optional third number, `marker_rows`, counts text matches, after
+trimming whitespace. Matching is case-sensitive and does not convert
+text to numbers: `-999` and `-999.0` are different. The count doesn't
+imply any meaning for either value or change a sample's eligibility.
