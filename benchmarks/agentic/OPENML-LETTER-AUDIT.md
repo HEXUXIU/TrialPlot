@@ -38,3 +38,7 @@ python benchmarks/agentic/audit_openml_letter.py letter.arff letter-splits.arff 
 
 All three input digests are pinned. Independent reruns produce the same
 [aggregate JSON](openml-letter-audit.json); source rows are not included.
+
+A separate [matched-size development ablation](LETTER-OVERLAP-DEVELOPMENT.md)
+tests how scores move after excluding the known matches. It does not make
+either original split eligible for the primary unseen-vector comparison.
