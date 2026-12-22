@@ -1,0 +1,56 @@
+# TrialPlot verification checkpoint · 23 Dec 2026
+
+**The local workflow passes regression checks. No comparative SOTA claim is supported.**
+
+## What ran
+
+On Linux x86-64, CPython 3.12.16 and scikit-learn 1.8.0, with numerical
+libraries limited to one thread:
+
+| Check | Result | Tested revision |
+| --- | ---: | --- |
+| Product tests | 101 passed, 310.172 s | `156a18443a486f266aac6648bb55a10c237618b8` |
+| Agent benchmark tools | 144 passed | `d350c07011a62af8938e74c09b3f864fb1dc7629` |
+| Active-learning benchmark tools | 13 passed | same |
+| Local workflow probe tests | 3 passed | same |
+
+Between these two revisions no product code changed. The later revision
+adds the installed categorical smoke and its documentation. That smoke
+passed in each of two Linux environments, scikit-learn 1.5.2 and 1.8.0:
+each trained and reloaded its own model. It did not test cross-version
+loading or user-facing browser interactions.
+
+```sh
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=.
+python -m unittest discover -s tests -q
+for suite in agentic active-learning local-workflow; do
+  python -m unittest discover -s "benchmarks/$suite" -q
+done
+```
+
+## What those checks do not prove
+
+- **Local workflow:** The same toy parcel model scored 7/7 on the tutorial
+  holdback and 4/8 on a deliberately hard boundary table. These scores
+  should not be pooled or read as future accuracy. The
+  [desktop draft](../design/parcel-research-table-desktop-zh.svg) shows
+  the difference without claiming a new run is needed.
+- **Added value from an agent:** On three explored Car Evaluation folds,
+  both the scaffold and the simple highest-validation-score rule picked
+  the same artifact bytes. Mean balanced accuracy was 90.47% for each;
+  the scaffold used nine planner calls and the fixed rule used none.
+  That is evidence for keeping the fixed selection rule here, not for
+  general agent superiority. [Methods and failure cases](../../benchmarks/agentic/CAR-SEARCH-DEV.md).
+- **Label budget:** On one writer-separated development cohort, a
+  writer-balanced second batch averaged +0.71 points vs uniform with
+  the same 40 labels, but lost on two of five folds. No default changed
+  and the official test was not opened.
+  [Paired records](../../benchmarks/agentic/PENDIGITS-HOLDOUT.md#balancing-writers-as-well-as-labels).
+
+Before a comparative claim, complete an independent suite with the
+[frozen benchmark gate](../../benchmarks/agentic/BENCHMARK.md): same-model
+bare control, strong fixed baseline, sealed evaluator and all failed runs
+retained. The [original inventory](../../benchmarks/agentic/openml-candidates/README.md)
+admitted none of its eight candidates; it is not the required suite.
+Before a usability claim, test with intended users. No deployed
+interactive workspace or human usability result is covered here.
