@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="720" viewBox="0 0 360 720" role="img" aria-labelledby="title desc" xml:lang="zh-Hans">
+  <title id="title">试田｜开始前，先看一眼草稿</title>
+  <desc id="desc">手机静态设计。包裹尺寸试验尚未开始。三十二条带答案的例子里，用十六条学习，七条比较做法，七条只留在最后做检查，还有两条这轮不用。确认才开始，可以改目标或先留在研究桌。</desc>
+  <defs>
+    <pattern id="paper" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".34" fill="#8b765f" opacity=".17"/></pattern>
+    <style>
+      text{font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;fill:#30291f}
+      .serif{font-family:"Noto Serif CJK SC","Songti SC",serif;fill:#263e30}
+      .muted{fill:#645447}.pine{fill:#335846}.cream{fill:#fffaf0}
+    </style>
+  </defs>
+  <path d="M0 0h360v720H0z" fill="#f6f0e5"/>
+  <path d="M0 0h360v720H0z" fill="url(#paper)"/>
+  <text x="22" y="43" class="serif" font-size="23">试田</text>
+  <text x="338" y="40" text-anchor="end" class="muted" font-size="12">静态设计</text>
+  <path d="M22 58h316" stroke="#cabcaa"/>
+  <text x="22" y="88" class="muted" font-size="12">研究桌  /  包裹分流</text>
+  <rect x="259" y="72" width="79" height="27" rx="13.5" fill="#e5ecdf"/>
+  <text x="298.5" y="90" class="pine" text-anchor="middle" font-size="12">还没开始</text>
+  <text x="22" y="144" class="serif" font-size="25">开始前，先看一眼草稿。</text>
+  <text x="22" y="180" font-size="14">想做的事：认出该走大件通道的包裹。</text>
+
+  <rect x="22" y="213" width="316" height="250" rx="16" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text x="42" y="247" class="pine" font-size="12">表里有 32 条带答案的例子</text>
+  <text x="42" y="284" font-size="14">给模型学</text>
+  <text x="318" y="284" text-anchor="end" font-size="14">16 条</text>
+  <path d="M42 297h276 M42 336h276 M42 375h276" stroke="#e2d5c1"/>
+  <text x="42" y="323" font-size="14">比较不同做法</text>
+  <text x="318" y="323" text-anchor="end" font-size="14">7 条</text>
+  <text x="42" y="362" font-size="14">留到最后才检查</text>
+  <text x="318" y="362" text-anchor="end" font-size="14">7 条</text>
+  <text x="42" y="401" class="muted" font-size="14">这轮不用</text>
+  <text x="318" y="401" class="muted" text-anchor="end" font-size="14">2 条</text>
+  <text x="42" y="438" class="muted" font-size="12">最后 7 条不参与选择哪一种做法。</text>
+
+  <text x="22" y="501" class="pine" font-size="12">负责人留的话</text>
+  <text x="22" y="531" font-size="14">文件留在这台电脑，不需要补写答案。</text>
+  <rect x="22" y="558" width="316" height="46" rx="10" fill="#335846"/>
+  <text x="180" y="587" class="cream" text-anchor="middle" font-size="14">按这个草稿开始</text>
+  <rect x="22" y="616" width="316" height="44" rx="10" fill="none" stroke="#a49885"/>
+  <text x="180" y="644" class="pine" text-anchor="middle" font-size="14">调整草稿</text>
+  <text x="180" y="692" class="muted" text-anchor="middle" font-size="12">也可以先留在研究桌，晚点再决定。</text>
+</svg>
