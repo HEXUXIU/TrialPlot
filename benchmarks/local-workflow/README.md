@@ -349,3 +349,42 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 timeout 240s \
   python benchmarks/local-workflow/flat_parser_cli.py \
   /path/to/unchanged /path/to/candidate
 ```
+
+### Address-space cap: a narrow interval where the command completes
+
+Use the identical 16,000 × 64 wide CSV from the fresh CLI experiment,
+one thread and the same two sources. Start each actual `check-csv`
+command with a Linux per-process `prlimit --as` cap. This bounds
+**virtual address space**, including mapped libraries and virtual
+reservations; it is not an RSS cap or a general minimum RAM requirement.
+No machine or system-wide setting was changed.
+
+A one-pair exploratory grid at 160, 192, 224, 256, 288, 320 and 384 MiB
+found that both completed at 384 MiB; neither completed at the lower
+grid points. Both at 192 MiB timed out at the 12-second cap. Low-limit
+errors that do not identify a parser or grouping allocation are
+left unclassified. A follow-up examined the upper transition:
+
+| Address-space cap | Original, 3 runs | Flat-buffer prototype, 3 runs |
+| --- | --- | --- |
+| 336 MiB | Parse allocation failure ×3 | Parse allocation failure ×3 |
+| 352 MiB | Parse allocation failure ×3 | Grouping allocation failure ×3 |
+| 368 MiB | Parse allocation failure ×3 | Completed ×3 |
+| 384 MiB | Completed ×3 | Completed ×3 |
+
+Every completion had the original CLI's exact stdout, including the
+[previous wide-fixture digest](flat-parser-cli.json); no failure returned
+a partial report. These results show a useful improvement at 368 MiB
+on this environment and the next bottleneck at 352 MiB. They do not
+establish a portable cutoff or fix the small-table timing concern.
+No product default changed.
+
+[Grid ledger](flat-parser-limit-grid.json) ·
+[Repeated transition ledger](flat-parser-limit-repeat.json). Use the
+same baseline and patch as the fresh CLI follow-up:
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 timeout 230s \
+  python benchmarks/local-workflow/flat_parser_limit.py \
+  /path/to/unchanged /path/to/candidate --caps 336 352 368 384 --repeats 3
+```

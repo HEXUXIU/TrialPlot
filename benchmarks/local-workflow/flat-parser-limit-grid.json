@@ -1,0 +1,113 @@
+{
+  "fixture_sha256": "87bb308225096f943ff4ad5449e46ec1717f0a0d86f133c79531c19d6ab66344",
+  "control_stdout_sha256": "3f23fdc20ca763aa33ca197aa93330ba19a00ea7daa0ec7d673f70537cab45a0",
+  "address_space_caps_mib": [
+    160,
+    192,
+    224,
+    256,
+    288,
+    320,
+    384
+  ],
+  "trials": [
+    {
+      "round": 0,
+      "cap_mib": 160,
+      "arm": "baseline",
+      "result": "other_failure",
+      "exit_code": 1
+    },
+    {
+      "round": 0,
+      "cap_mib": 160,
+      "arm": "flat",
+      "result": "other_failure",
+      "exit_code": 1
+    },
+    {
+      "round": 0,
+      "cap_mib": 192,
+      "arm": "flat",
+      "result": "timeout",
+      "exit_code": null
+    },
+    {
+      "round": 0,
+      "cap_mib": 192,
+      "arm": "baseline",
+      "result": "timeout",
+      "exit_code": null
+    },
+    {
+      "round": 0,
+      "cap_mib": 224,
+      "arm": "baseline",
+      "result": "other_failure",
+      "exit_code": 1
+    },
+    {
+      "round": 0,
+      "cap_mib": 224,
+      "arm": "flat",
+      "result": "other_failure",
+      "exit_code": 1
+    },
+    {
+      "round": 0,
+      "cap_mib": 256,
+      "arm": "flat",
+      "result": "other_failure",
+      "exit_code": 1
+    },
+    {
+      "round": 0,
+      "cap_mib": 256,
+      "arm": "baseline",
+      "result": "other_failure",
+      "exit_code": 1
+    },
+    {
+      "round": 0,
+      "cap_mib": 288,
+      "arm": "baseline",
+      "result": "other_failure",
+      "exit_code": 1
+    },
+    {
+      "round": 0,
+      "cap_mib": 288,
+      "arm": "flat",
+      "result": "allocation_elsewhere",
+      "exit_code": 1
+    },
+    {
+      "round": 0,
+      "cap_mib": 320,
+      "arm": "flat",
+      "result": "other_failure",
+      "exit_code": 1
+    },
+    {
+      "round": 0,
+      "cap_mib": 320,
+      "arm": "baseline",
+      "result": "other_failure",
+      "exit_code": 1
+    },
+    {
+      "round": 0,
+      "cap_mib": 384,
+      "arm": "baseline",
+      "result": "completed",
+      "exit_code": 0
+    },
+    {
+      "round": 0,
+      "cap_mib": 384,
+      "arm": "flat",
+      "result": "completed",
+      "exit_code": 0
+    }
+  ]
+}
