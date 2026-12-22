@@ -693,3 +693,36 @@ PYTHONPATH=. python benchmarks/local-workflow/parcel_code_roles.py
 
 [Recorded run](parcel-code-roles.json). Two runs reproduced it byte for
 byte on the same environment. No product defaults changed.
+
+### Take a simple model outside its training environment
+
+[Portable linear probe](portable_linear_probe.py) trains the fictional
+parcel example with one numeric binary logistic estimator. It copies
+the fitted means, scales, weights, intercept and labels into JSON.
+A separate standard-library-only process (`python -I -S`) reads this
+JSON and the input table, not the joblib file. This is an experiment
+with internally generated files, not a portable export format or
+a general-purpose loader for received models.
+
+| Inputs, same model | Label differences |
+| --- | ---: |
+| Tutorial held-back examples | 0 / 7 |
+| Random lengths and widths in [1, 40] | 0 / 4,096 |
+| Synthetic points at or one representable step around the computed boundary | 3 / 120 |
+
+The prototype JSON was 215 bytes, versus 1,532 bytes for this fixture's
+joblib file (which stores more metadata). These are not equivalent
+formats or a compression benchmark. The boundary failures rule out
+calling the prediction behavior exact: the two paths can round a
+nearly-zero margin differently. No products, defaults, accuracy claims
+or external compatibility guarantees changed. Trees, multiclass,
+categorical inputs, optional decision thresholds and probabilities
+were not tested.
+
+```bash
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=. \
+  python benchmarks/local-workflow/portable_linear_probe.py
+```
+
+Two runs on the same environment produced the same
+[recorded result](portable-linear-probe.json).

@@ -1,0 +1,20 @@
+{
+  "development_only": true,
+  "isolated_stdlib_reader": true,
+  "joblib_bytes": 1532,
+  "prototype_json_bytes": 215,
+  "comparison": {
+    "held_out": {
+      "rows": 7,
+      "label_mismatches": 0
+    },
+    "ordinary": {
+      "rows": 4096,
+      "label_mismatches": 0
+    },
+    "near_boundary": {
+      "rows": 120,
+      "label_mismatches": 3
+    }
+  }
+}
