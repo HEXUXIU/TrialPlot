@@ -65,3 +65,30 @@ The official test and new production runs were not evaluated.
 ```sh
 python benchmarks/agentic/steel_acquisition_dev.py train-only.csv
 ```
+
+### What the early gain trades away
+
+The same 18 records count false negatives (misses of **label 2**) and
+false positives (label 2 flagged on a label 1 example). Each budget/policy
+combination counts 363 positives and 687 negatives across the three
+validation splits. Examples can recur across splits: these are aggregated
+validation decisions, not 1,050 independent parts.
+
+| Labels | Random: misses / false alarms | Entropy | Half random |
+| ---: | ---: | ---: | ---: |
+| 60 | 244 / 53 | 182 / 117 | 204 / 74 |
+| 240 | 166 / 66 | 160 / 81 | 159 / 71 |
+
+At 60 labels, entropy missed 62 fewer cases than random but added 64 false
+alarms. If a false alarm costs one unit and a miss costs *r* units, the
+lowest recorded linear loss is random below *r* = 21/40, half random
+between 21/40 and 43/22, and entropy above 43/22. At 240 labels, half
+random had both fewer misses and fewer false alarms than pure entropy;
+random and half random tie at *r* = 5/7. The adjacent policies tie at
+the stated cutoffs. These are **post-hoc sensitivity checks**, not cost
+estimates, operational thresholds, or evidence about new production runs.
+A false alarm here is not a count of actual physical retests.
+
+```sh
+python benchmarks/agentic/steel_acquisition_tradeoff.py benchmarks/agentic/steel-acquisition-dev.json
+```
