@@ -312,3 +312,40 @@ python benchmarks/local-workflow/profile_flat_numeric_parser.py \
 
 Before adopting, isolate the real CLI cold start and exercise a
 representative numeric workload and memory-capped setup.
+
+### Fresh CLI follow-up: lower memory, no blanket speedup
+
+In a separate paired run we launched the public `check-csv` command
+directly, once per process with no earlier parse. The workload adds all
+1,797 real Digits records (64 pixel inputs) to the invented 32-row
+parcel fixture and a generated 16,000 × 64 numeric table. The wide
+table here is a different deterministic workload from the earlier
+parser test. Every stdout matched byte-for-byte within its workload
+across ten pairs, with five baseline-first and five candidate-first.
+
+| Workload | Whole command median (ms), old → flat | Median paired time saved (ms) | Flat faster | Median paired peak RSS saved |
+| --- | ---: | ---: | ---: | ---: |
+| Parcel | 2,095 → 2,163 | −84 | 2/10 | −0.1 MiB |
+| Digits | 1,947 → 1,820 | +63 | 8/10 | 2.2 MiB |
+| Generated wide | 2,480 → 2,358 | +115 | 8/10 | 17.7 MiB |
+
+Peak RSS comes from the completed Linux process (`wait4`), not an
+allocator profile. Digits and wide saved memory in all ten pairs.
+The small-input timing was worse in this run; these samples do not
+establish that the buffer itself caused the small-input gap. The
+whole-command memory gain for large tables is smaller than the earlier
+parse-stage reduction, and no memory cap was enforced. Keep the
+prototype separate from the product pending a small-input rerun and
+a constrained-memory check. This compares two local builds, not
+competing products.
+
+[Actual CLI process ledger](flat-parser-cli.json). Same platform and
+package versions as above. Use the same two clean checkouts and
+[patch](flat-numeric-parser.diff), with the candidate changed only
+by that patch. From the branch containing the runner:
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 timeout 240s \
+  python benchmarks/local-workflow/flat_parser_cli.py \
+  /path/to/unchanged /path/to/candidate
+```
