@@ -1,0 +1,258 @@
+{
+  "synthetic": true,
+  "same_records_within_seed": true,
+  "pairs": [
+    {
+      "seed": 511,
+      "package_codes": {
+        "envelope": 1,
+        "carton": 2,
+        "tube": 3
+      },
+      "test_records": 36,
+      "training_records": 72,
+      "balanced_accuracy": {
+        "numeric": 1.0,
+        "categorical": 1.0
+      }
+    },
+    {
+      "seed": 511,
+      "package_codes": {
+        "envelope": 1,
+        "carton": 3,
+        "tube": 2
+      },
+      "test_records": 36,
+      "training_records": 72,
+      "balanced_accuracy": {
+        "numeric": 0.5,
+        "categorical": 1.0
+      }
+    },
+    {
+      "seed": 511,
+      "package_codes": {
+        "envelope": 2,
+        "carton": 1,
+        "tube": 3
+      },
+      "test_records": 36,
+      "training_records": 72,
+      "balanced_accuracy": {
+        "numeric": 1.0,
+        "categorical": 1.0
+      }
+    },
+    {
+      "seed": 511,
+      "package_codes": {
+        "envelope": 2,
+        "carton": 3,
+        "tube": 1
+      },
+      "test_records": 36,
+      "training_records": 72,
+      "balanced_accuracy": {
+        "numeric": 1.0,
+        "categorical": 1.0
+      }
+    },
+    {
+      "seed": 511,
+      "package_codes": {
+        "envelope": 3,
+        "carton": 1,
+        "tube": 2
+      },
+      "test_records": 36,
+      "training_records": 72,
+      "balanced_accuracy": {
+        "numeric": 0.5,
+        "categorical": 1.0
+      }
+    },
+    {
+      "seed": 511,
+      "package_codes": {
+        "envelope": 3,
+        "carton": 2,
+        "tube": 1
+      },
+      "test_records": 36,
+      "training_records": 72,
+      "balanced_accuracy": {
+        "numeric": 1.0,
+        "categorical": 1.0
+      }
+    },
+    {
+      "seed": 512,
+      "package_codes": {
+        "envelope": 1,
+        "carton": 2,
+        "tube": 3
+      },
+      "test_records": 36,
+      "training_records": 72,
+      "balanced_accuracy": {
+        "numeric": 1.0,
+        "categorical": 1.0
+      }
+    },
+    {
+      "seed": 512,
+      "package_codes": {
+        "envelope": 1,
+        "carton": 3,
+        "tube": 2
+      },
+      "test_records": 36,
+      "training_records": 72,
+      "balanced_accuracy": {
+        "numeric": 0.5,
+        "categorical": 1.0
+      }
+    },
+    {
+      "seed": 512,
+      "package_codes": {
+        "envelope": 2,
+        "carton": 1,
+        "tube": 3
+      },
+      "test_records": 36,
+      "training_records": 72,
+      "balanced_accuracy": {
+        "numeric": 1.0,
+        "categorical": 1.0
+      }
+    },
+    {
+      "seed": 512,
+      "package_codes": {
+        "envelope": 2,
+        "carton": 3,
+        "tube": 1
+      },
+      "test_records": 36,
+      "training_records": 72,
+      "balanced_accuracy": {
+        "numeric": 1.0,
+        "categorical": 1.0
+      }
+    },
+    {
+      "seed": 512,
+      "package_codes": {
+        "envelope": 3,
+        "carton": 1,
+        "tube": 2
+      },
+      "test_records": 36,
+      "training_records": 72,
+      "balanced_accuracy": {
+        "numeric": 0.5,
+        "categorical": 1.0
+      }
+    },
+    {
+      "seed": 512,
+      "package_codes": {
+        "envelope": 3,
+        "carton": 2,
+        "tube": 1
+      },
+      "test_records": 36,
+      "training_records": 72,
+      "balanced_accuracy": {
+        "numeric": 1.0,
+        "categorical": 1.0
+      }
+    },
+    {
+      "seed": 513,
+      "package_codes": {
+        "envelope": 1,
+        "carton": 2,
+        "tube": 3
+      },
+      "test_records": 36,
+      "training_records": 72,
+      "balanced_accuracy": {
+        "numeric": 1.0,
+        "categorical": 1.0
+      }
+    },
+    {
+      "seed": 513,
+      "package_codes": {
+        "envelope": 1,
+        "carton": 3,
+        "tube": 2
+      },
+      "test_records": 36,
+      "training_records": 72,
+      "balanced_accuracy": {
+        "numeric": 0.5,
+        "categorical": 1.0
+      }
+    },
+    {
+      "seed": 513,
+      "package_codes": {
+        "envelope": 2,
+        "carton": 1,
+        "tube": 3
+      },
+      "test_records": 36,
+      "training_records": 72,
+      "balanced_accuracy": {
+        "numeric": 1.0,
+        "categorical": 1.0
+      }
+    },
+    {
+      "seed": 513,
+      "package_codes": {
+        "envelope": 2,
+        "carton": 3,
+        "tube": 1
+      },
+      "test_records": 36,
+      "training_records": 72,
+      "balanced_accuracy": {
+        "numeric": 1.0,
+        "categorical": 1.0
+      }
+    },
+    {
+      "seed": 513,
+      "package_codes": {
+        "envelope": 3,
+        "carton": 1,
+        "tube": 2
+      },
+      "test_records": 36,
+      "training_records": 72,
+      "balanced_accuracy": {
+        "numeric": 0.5,
+        "categorical": 1.0
+      }
+    },
+    {
+      "seed": 513,
+      "package_codes": {
+        "envelope": 3,
+        "carton": 2,
+        "tube": 1
+      },
+      "test_records": 36,
+      "training_records": 72,
+      "balanced_accuracy": {
+        "numeric": 1.0,
+        "categorical": 1.0
+      }
+    }
+  ]
+}

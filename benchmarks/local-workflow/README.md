@@ -664,3 +664,32 @@ PYTHONPATH=. python benchmarks/local-workflow/after_review_codes.py --with-excep
 [Recorded exception run](after-review-codes-exceptions.json). Two
 replays matched byte for byte; the original run also reproduced its
 prior JSON byte for byte. No product heuristic or default changed.
+
+### A package code is a name, not necessarily a quantity
+
+In this fictional routing task, tubes always go to special handling.
+The other two packages go to regular handling. Only the names change:
+all six assignments of 1/2/3 to the three package types are tested on each
+of three seeds. Each seed uses the same source records for fitting,
+validation and evaluation across every assignment and both readings.
+The only other input is an independent, unique length. Each fit uses
+72 records; each final check uses 36. Both arms fit a single logistic
+model after the same random sample selection, with either numeric or
+categorical handling of the code.
+
+When tubes have the middle code (six runs), numeric scores **50%**
+balanced accuracy, versus **100%** categorical. When tubes have an
+endpoint code (12 runs), both score **100%**. The categorical model
+separates each seen type independently; for this fixture, one numeric
+coefficient can't separate just the middle code. This is a constructed
+effect of recoding, not an accuracy forecast, unseen-category test or
+comparison across learner families. Keep quantities numeric when the
+order matters. Ask what an ambiguous number means rather than converting
+it from a lookup rule or replacing the user's draft.
+
+```bash
+PYTHONPATH=. python benchmarks/local-workflow/parcel_code_roles.py
+```
+
+[Recorded run](parcel-code-roles.json). Two runs reproduced it byte for
+byte on the same environment. No product defaults changed.
