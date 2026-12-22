@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="747" viewBox="0 0 360 747" role="img" aria-labelledby="title desc" xml:lang="zh-Hans">
+  <title id="title">试田｜先记下原表里的位置</title>
+  <desc id="desc">手机静态稿。美术练习读表时，原文件第4行开始的记录第5列折痕数无法按数字读。不显示原值，不把这次发现说成全表只有一个问题，不修改文件也不启动训练。可看定位说明或回研究桌。</desc>
+  <defs>
+    <pattern id="paper" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="1" r=".4" fill="#8b765f" opacity=".15"/></pattern>
+    <style>
+      text {font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;fill:#30291f}
+      .serif {font-family:"Noto Serif CJK SC","Songti SC",serif;fill:#263e30}
+      .quiet {fill:#645447}.pine {fill:#335846}.cream {fill:#fffaf0}
+    </style>
+  </defs>
+  <rect width="360" height="747" fill="#f6f0e5"/>
+  <rect width="360" height="747" fill="url(#paper)"/>
+  <text x="22" y="43" class="serif" font-size="24">试田</text>
+  <text x="338" y="40" text-anchor="end" class="quiet" font-size="12">美术练习 · 静态稿</text>
+  <path d="M22 60h316" stroke="#cabcaa"/>
+
+  <text x="22" y="99" class="pine" font-size="12">负责人留的便签</text>
+  <text x="22" y="150" class="serif" font-size="27">先记下原表里的位置。</text>
+  <text x="22" y="183" font-size="14">训练还没开始，原表没有改动。</text>
+
+  <rect x="22" y="213" width="316" height="218" rx="16" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text x="41" y="245" class="quiet" font-size="12">读到这里暂时停下 · 不是全表检查结果</text>
+  <text x="41" y="282" class="serif" font-size="23">折痕数</text>
+  <text x="41" y="312" font-size="14">这次按数字读，这个格子读不出来。</text>
+  <path d="M41 329h278" stroke="#d9cbb7"/>
+  <text x="41" y="358" class="pine" font-size="12">这条记录从原文件第几行开始</text>
+  <text x="319" y="358" class="serif" text-anchor="end" font-size="19">第 4 行</text>
+  <text x="41" y="394" class="pine" font-size="12">原表里的列</text>
+  <text x="319" y="394" class="serif" text-anchor="end" font-size="19">第 5 列</text>
+
+  <rect x="22" y="451" width="316" height="91" rx="15" fill="#e5ecdf"/>
+  <text x="41" y="484" font-size="14">不用现在处理。</text>
+  <text x="41" y="513" class="quiet" font-size="13">备注跨了两行，表格行号可能不同。</text>
+
+  <rect id="review" x="22" y="565" width="316" height="48" rx="10" fill="#335846"/>
+  <text x="180" y="595" text-anchor="middle" class="cream" font-size="15">怎么看原文件里的位置</text>
+  <rect id="later" x="22" y="624" width="316" height="48" rx="10" fill="none" stroke="#82927d"/>
+  <text x="180" y="654" text-anchor="middle" class="pine" font-size="15">先回研究桌</text>
+  <path d="M22 701h316" stroke="#cabcaa"/>
+  <text x="22" y="727" class="quiet" font-size="12">这张便签不显示格子里写了什么。</text>
+</svg>
