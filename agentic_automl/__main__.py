@@ -198,10 +198,16 @@ def main():
         p.exit(130, "Trial interrupted. Check the output folder before starting another run. "
                     "No retry was started.\n")
     except MemoryError:
-        if a.command != "check-csv":
-            raise
-        p.exit(2, "error: Not enough memory to finish checking this file. No training was started. "
-                  "Try again with more available memory, or check a smaller copy as a separate trial.\n")
+        if a.command == "check-csv":
+            p.exit(2, "error: Not enough memory to finish checking this file. No training was started. "
+                      "Try again with more available memory, or check a smaller copy as a separate trial.\n")
+        if a.command == "draft-csv":
+            p.exit(2, "error: Not enough memory to prepare the draft. No training was started. "
+                      "Try again with more available memory.\n")
+        if a.command == "run":
+            p.exit(2, "error: Not enough memory to finish the trial. Check the output folder before "
+                      "starting another run. No retry was started.\n")
+        raise
     except (OSError, ValueError, csv.Error) as exc:
         p.exit(2, f"error: {exc}\n")
     print(json.dumps(result, indent=2, ensure_ascii=False))
