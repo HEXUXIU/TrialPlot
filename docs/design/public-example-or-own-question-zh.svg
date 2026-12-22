@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="694" viewBox="0 0 1080 694" role="img" aria-labelledby="title desc" xml:lang="zh-Hans">
+  <title id="title">试田｜用公开小麦样例练手，还是先聊你的发芽问题？</title>
+  <desc id="desc">静态设计稿。站在同一张桌上的两条可选路径。一边是只演示已有品种分类的公开样例，另一边保留用户关于发芽前后辨认的原问题。两条都不自动选、不下载、不训练。</desc>
+  <defs>
+    <pattern id="paper" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r=".37" fill="#92785c" opacity=".16"/></pattern>
+    <style>
+      text{font-family:'Noto Sans CJK SC','Microsoft YaHei',sans-serif;fill:#30291f}
+      .serif{font-family:'Noto Serif CJK SC','Songti SC',serif;fill:#263e30}
+      .quiet{fill:#5d4e42}.pine{fill:#335846}
+    </style>
+  </defs>
+  <rect width="1080" height="694" fill="#f6f0e5"/>
+  <rect width="1080" height="694" fill="url(#paper)"/>
+  <text id="brand" x="48" y="53" class="serif" font-size="27" font-weight="600">试田</text>
+  <text id="draft" x="1032" y="49" text-anchor="end" class="quiet" font-size="13">研究桌 · 桌面设计稿</text>
+  <path d="M48 73h984" stroke="#cabcaa"/>
+  <text id="quote" x="49" y="116" class="quiet" font-size="15">你的原问题：「能不能认出哪些麦粒已经发芽？」</text>
+  <text id="headline" x="46" y="180" class="serif" font-size="43" font-weight="650">可以先练手，也可以继续聊你的问题。</text>
+  <text id="sub" x="49" y="218" class="quiet" font-size="16">手边有一份公开样例，但它的答案不是「发芽了没有」。</text>
+
+  <rect x="48" y="257" width="472" height="297" rx="15" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text id="example-label" x="73" y="291" class="pine" font-size="13">只想体验一次</text>
+  <g transform="translate(447 282)" fill="none" stroke="#6d755c" stroke-width="1.5" stroke-linecap="round">
+    <path d="M0 78c6-21 14-43 25-71M12 46c-16-4-18-16-17-25 15 2 22 10 17 25Zm6-16C7 23 9 11 12 4c11 6 14 14 6 26Zm-6 23C23 43 34 43 41 48c-5 11-15 14-29 5Zm8-21C26 21 37 19 45 22c-3 11-11 17-25 10Z"/>
+  </g>
+  <text id="example-title" x="72" y="342" class="serif" font-size="27" font-weight="620">看看模型怎么分品种</text>
+  <text id="example-line1" x="73" y="387" font-size="15">这份公开表的答案是三个小麦品种。</text>
+  <text id="example-line2" x="73" y="415" font-size="15">可以拿来走一遍流程，不能检验发芽。</text>
+  <path d="M73 443h422" stroke="#dfd2bd"/>
+  <rect x="73" y="465" width="191" height="44" rx="8" fill="none" stroke="#93a08c"/>
+  <text id="details" x="91" y="493" class="pine" font-size="14">先看看样例说明 <tspan dx="12">›</tspan></text>
+  <text id="example-note" x="73" y="532" class="quiet" font-size="12">先看来源和使用条件，是否下载另行确认。</text>
+
+  <rect x="544" y="257" width="488" height="297" rx="15" fill="#e5ecdf" stroke="#bdc8b5"/>
+  <text id="idea-label" x="569" y="291" class="pine" font-size="13">继续自己的点子</text>
+  <text id="idea-title" x="568" y="342" class="serif" font-size="27" font-weight="620">聊聊怎样算「已经发芽」</text>
+  <text id="idea-line1" x="569" y="387" font-size="15">比如种皮刚裂开，还没看到芽尖，</text>
+  <text id="idea-line2" x="569" y="415" font-size="15">你会把它记在哪一边？现在不用给文件。</text>
+  <path d="M569 443h438" stroke="#c4cebd"/>
+  <rect x="569" y="465" width="191" height="44" rx="8" fill="#fffaf0" stroke="#93a08c"/>
+  <text id="idea-action" x="587" y="493" class="pine" font-size="14">继续聊发芽问题 <tspan dx="12">›</tspan></text>
+  <text id="idea-note" x="569" y="532" class="quiet" font-size="12">只是讨论，先不假定用照片还是用表格。</text>
+
+  <path d="M48 594h984" stroke="#cabcaa"/>
+  <text id="saved" x="49" y="631" class="quiet" font-size="14">原问题留在桌上，不会被样例替换。两条路都还没有开始。</text>
+  <text id="leave" x="1031" y="631" text-anchor="end" class="quiet" font-size="13">可以下次再来</text>
+</svg>
