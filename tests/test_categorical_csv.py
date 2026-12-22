@@ -99,6 +99,27 @@ class CategoricalCSV(unittest.TestCase):
         del bundle["categorical_columns"]
         self.assertEqual(unseen_category_report(bundle, [[0, 1]]), {"status": "no_categorical_columns"})
 
+    def test_mixed_parse_failure_points_to_source_column_without_values(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            data, out = root / "mixed.csv", root / "unused"
+            args = ("draft-csv", "--csv", data, "--goal", "Check examples", "--output", out,
+                    "--group-column", "group", "--ignore-column", "notes", "--categorical-column", "kind")
+            prefix = 'group,notes,kind,target,length\nrow-1,"private\nnotes",paper,a,1\n'
+            for row, message in (
+                ("row-2,x,cloth,b,private-reading", "line 4, column 5: expected a finite number"),
+                ("row-2,x,cloth,b,inf", "line 4, column 5: expected a finite number"),
+                ("row-2,x, ,b,2", "line 4, column 3: categories must be nonblank"),
+            ):
+                with self.subTest(row=row):
+                    data.write_text(prefix + row + "\n")
+                    result = cli(*args)
+                    self.assertEqual(result.returncode, 2, result.stderr)
+                    self.assertEqual(result.stdout, "")
+                    self.assertIn(message, result.stderr)
+                    self.assertNotIn("private", result.stderr)
+                    self.assertFalse(out.exists())
+
     def test_typed_exact_ambiguity_and_bounds(self):
         with tempfile.TemporaryDirectory() as td:
             data = Path(td) / "data.csv"

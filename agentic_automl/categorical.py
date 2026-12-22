@@ -22,20 +22,26 @@ def categorical_positions(features, names):
     return tuple(i for i, name in enumerate(features) if name in names)
 
 
+class InvalidInputCell(ValueError):
+    def __init__(self, position, message):
+        super().__init__(message)
+        self.position = position
+
+
 def typed_row(values, categorical):
     row = []
     for i, value in enumerate(values):
         if i in categorical:
             if not value.strip() or len(value) > 128 or "\0" in value:
-                raise ValueError("categorical values must be nonblank, NUL-free, and at most 128 characters")
+                raise InvalidInputCell(i, "categories must be nonblank, NUL-free, and at most 128 characters")
             row.append(value)
         else:
             try:
                 number = float(value)
             except ValueError:
-                raise ValueError("numeric features must be finite numbers") from None
+                raise InvalidInputCell(i, "expected a finite number") from None
             if not math.isfinite(number):
-                raise ValueError("numeric features must be finite numbers")
+                raise InvalidInputCell(i, "expected a finite number")
             row.append(0.0 if number == 0 else number)
     return row
 

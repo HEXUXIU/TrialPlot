@@ -20,7 +20,8 @@ from sklearn.model_selection import StratifiedGroupKFold, train_test_split
 from threadpoolctl import threadpool_limits
 
 from .bundle_check import installed_environment, model_sha256
-from .categorical import MAX_MIXED_ROWS, categorical_positions, category_first, csv_transformer, typed_row
+from .categorical import (InvalidInputCell, MAX_MIXED_ROWS, categorical_positions,
+                          category_first, csv_transformer, typed_row)
 from .csv_header import MAX_CSV_BYTES, _csv_records, _validated_columns, read_csv_header
 from .options import CATALOG_DESCRIPTIONS, ESTIMATORS, STRATEGIES
 from .decision import decision_counts, fit_decision, positive_scores, predict_bundle
@@ -115,9 +116,11 @@ def _read_csv(path: Path, target: str, *, training: bool = True,
                     rows.append(typed_row(values, categorical))
                 else:
                     numeric.extend(map(float, values))
+            except InvalidInputCell as exc:
+                column = feature_indices[exc.position] + 1
+                raise ValueError(f"CSV record starting at line {line}, column {column}: {exc}") from None
             except ValueError as exc:
-                message = str(exc) if categorical else "feature values must be finite numbers"
-                raise ValueError(f"CSV record starting at line {line}: {message}") from exc
+                raise ValueError(f"CSV record starting at line {line}: feature values must be finite numbers") from exc
             if ix is not None:
                 label = row[ix].strip()
                 if not label or len(label) > 128:
