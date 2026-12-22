@@ -17,7 +17,7 @@ Give participants one task card, not a walkthrough. Recruit across domain resear
 
 - **First usable model:** count completion without facilitator intervention for the two positive tasks. A download alone does not count. Rerun the export on a clean offline environment with the supplied input schema; verify the agreed metrics or assertions on unseen examples. Log setup from the first action, time to export and time to verified rerun. Report timeouts and failures separately from the median among successes.
 - **Faithfulness to the idea:** before training, record the user's intended input and prediction, representative examples, the worse type of mistake and a testable acceptance condition. The evaluator keeps final inputs and labels out of discussion, fitting and tuning. For repeated observations, split by the relevant group or time boundary. A miss is visible as a miss, not hidden behind an average.
-- **Cost in attention:** record the number of user decisions and distinguish necessary decisions from avoidable questions. A necessary decision changes the goal, permission or meaningful resource tradeoff and could not be inferred from prior answers. Log the reason, not private message content. Record missed necessary decisions as well as interruptions.
+- **Cost in attention:** record the number of user decisions and distinguish necessary decisions from avoidable questions. A necessary decision changes the goal, permission or meaningful resource tradeoff and could not be inferred from prior answers. Log the reason, not private message content. Record missed necessary decisions as well as interruptions. Count [owner effort separately from training labels](#owner-effort-is-not-the-size-of-the-training-set).
 - **Ownership:** verify that the export includes the model, input/output schema, run instructions, dependency versions and known limits. It must not include raw training data by default or require an ongoing platform subscription or network call for inference.
 - **Calm interface:** progress, next step and saved ideas live on one board with one accountable lead, not in task tabs or worker messages. Routine completions are silent. Check the desktop and narrow phone drafts: find what is running, whether a decision is needed, and where to leave a thought. Use text labels rather than color alone; check readable contrast and ensure no sideways scrolling or chopped actions. In an implemented build, repeat with a keyboard and enlarged text, including focus order and visible focus. Do not count a static drawing as an accessibility or usability test.
 
@@ -75,6 +75,51 @@ violations, not just the number of messages. Confirm on phone and desktop
 that a returning person can answer: “What needs me, what can wait, and what
 didn't meet my goal?” Treat this as a testable design requirement, not
 evidence of a working notification system or reduced user stress.
+
+### Owner effort is not the size of the training set
+
+Score the entire attempt, not just the branch that shipped. Start from the
+answers already available when the participant arrives. For each new answer,
+record a stable example ID, who supplied it, its purpose, and whether it was
+a first judgment or a correction. Count distinct examples separately from
+judgment events. An agent reusing an unchanged answer costs no new judgment;
+the owner reopening it to correct it does. Include answers for abandoned
+trials and keep evaluation-only judgments separate. Do not treat labels
+revealed from a pre-labeled benchmark as work a participant did.
+
+Record owner-required visits after the initial session separately from
+judgments and push alerts. One visit can resolve several decisions; a
+voluntary read-only visit doesn't count. If a decision hasn't been answered,
+record it as unresolved, not a completed visit. Critical decisions that were
+never requested count as missed, not saved effort.
+
+**Parcel rehearsal (fictional, no user study).** The owner starts with
+answers for parcels A–L and approves the initial plan. On the first
+required return they label M–P. On the second they correct C and label Q
+and R for a separate, approved experiment that is later abandoned. The owner
+also opens the board once just to look. The delivered model used A–P,
+including the correction. An independent evaluator judges S–X; no training
+worker or discussion turn sees those evaluation answers. No push is sent.
+
+| What to count | Expected |
+| --- | --- |
+| Examples used in the delivered model | 16 distinct |
+| Already answered at the start, used again | 12, of which 1 was corrected |
+| First-time judgments by the owner | 6 (4 used in delivery, 2 in the abandoned trial) |
+| Corrections by the owner | 1 |
+| Total owner labeling effort | 7 judgment events, including the 2 for the abandoned trial |
+| Evaluation-only effort | 6 judgments by the evaluator, excluded from owner effort |
+| Returns required after the initial session | 2 (plus 1 voluntary visit, not charged) |
+| Unsolicited pushes | 0 |
+
+In a shipped board, show the owner only what bears on their next choice.
+For example, before the first return: “已有 12 条答案。这一轮还需要您
+判断 4 件包裹。现在不做也可以，方案会留在这里。” After delivery,
+attribute the two discarded judgments to the separate trial, rather than
+showing them as productive labels on the delivered model. Detailed counts
+are for the reviewer, not badges or chores. This paper rehearsal tests
+accounting rules only; it does not measure minutes of work, prove reduced
+stress, or imply that the current CLI collects answers.
 
 ### Rehearse the post-outcome column trap
 
