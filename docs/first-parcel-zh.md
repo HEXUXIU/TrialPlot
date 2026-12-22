@@ -106,3 +106,7 @@ python -I -m agentic_automl predict \
 只是说明该去哪找模型
 可能判断不准的例子。如果业务本来就有这样一条清楚的规则，直接用规则。
 [难例表与复跑步骤](../examples/parcel-routing/README.md#a-perfect-small-result-can-miss-the-decision-boundary)
+
+如果自己的表不只填数字，可以接着试
+[美术教室的中文示例](../examples/art-materials/README.md)：一列文字材质、
+一列折痕数，以及一种训练表里没见过的新材质。

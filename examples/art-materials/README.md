@@ -1,0 +1,45 @@
+# 不只有数字：美术教室的小试验
+
+这是一份虚构的旧材料清单。你想先看看，能不能根据「材质」和
+「折痕数」判断一件材料要不要整理。材质不是数字：不用自己给纸板、
+布料和细绳编数字，直接告诉试田「材质」是一列类别。
+真实项目中，先和实际使用这些材料的人确定什么叫「可直接用」。
+
+从仓库根目录开始。用已安装 TrialPlot 的 Python，选一个尚不存在的
+输出目录。先看看草稿，这一步不会训练。
+
+```sh
+python -m agentic_automl draft-csv \
+  --csv examples/art-materials/training.csv --target 处理方式 \
+  --categorical-column 材质 --goal '看看旧材料要不要先整理' \
+  --budget 12 --output runs/art-first > art-draft.json
+```
+
+打开自己刚生成的 `art-draft.json`。这张表已有 24 条答案：12 条给模型学，
+5 条挑做法，5 条最后查，另外 2 条没用。只运行自己刚生成并审核过的草稿。
+
+```sh
+python - <<'PYTHON'
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+draft = json.loads(Path("art-draft.json").read_text(encoding="utf-8"))
+subprocess.run([sys.executable, "-m", "agentic_automl",
+                *draft["run_arguments"]], check=True)
+PYTHON
+```
+
+新表只保留「材质」和「折痕数」，顺序与模型清单一致。只加载自己生成且信任的模型。
+
+```sh
+python -m agentic_automl predict --model runs/art-first/model.joblib \
+  --csv examples/art-materials/new.csv --trust-local-model
+```
+
+你会收到两条预测。第二条是训练表里完全没有的软木，程序仍能给一个
+答案，**但能给答案不等于测准了**。把这种材料留给人工判断，或单独
+准备有答案的软木样例再核对。预测不会偷偷学习新材质。这份小表仅供
+练习，不是美术教室的使用建议。分享模型前也要留意：训练中见过的
+类别名称可能保存在模型里。
