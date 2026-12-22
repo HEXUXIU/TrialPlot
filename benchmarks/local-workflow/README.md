@@ -249,3 +249,21 @@ unit check is established. Compare the
 [static handoff design](../../docs/design/same-columns-different-units-mobile-zh.svg).
 [Aggregate output](parcel-unit-handoff.json) matched byte for byte in two
 single-thread runs with scikit-learn 1.8.0.
+
+## 中文 CSV：另存格式后，先重看草稿
+
+[重跑脚本](chinese_csv_handoff.py)用 48 条虚构包裹记录、12 个批次，
+涵盖中文目标和答案，以及含逗号、换行的带引号材质名称。先写 UTF‑8/LF，
+再写 UTF‑8 BOM/CRLF。原草稿发现字节变了，在训练前拒绝执行；
+给两种文件分别确认草稿后，批次分法（训练池 6、验证 3、最终检查 3）
+和导出的模型指纹一致，两条新记录的回答也一样。
+
+复跑只把模型和清单拷到第二个本地目录，用副本进行核对和预测，没拷原始表。
+[结果记录](chinese-csv-handoff.json)中的两个回答都是「普通」；这验证的是
+读取与交接，不是准确性。是在同一 Linux 环境中用虚构数据实测，
+没有在 Excel、Windows 或另一台电脑上验证。一次复跑用 Python 审计钩子
+拒绝连接和 DNS 查询；不是操作系统级网络隔离。
+
+```sh
+python benchmarks/local-workflow/chinese_csv_handoff.py
+```

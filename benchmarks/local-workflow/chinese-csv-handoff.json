@@ -1,0 +1,19 @@
+{
+  "records": 48,
+  "groups_in_fixture": 12,
+  "format_changed_old_draft": "refused",
+  "same_after_review": {
+    "groups": {
+      "training_pool": 6,
+      "validation": 3,
+      "test": 3
+    },
+    "partition": "9af37c5687d7dcdf8c6db96bc35f1853a3b3c012c2872e720740ca55c76aa263",
+    "model": "e65910cbac6396b1610c1b094f6da0fae841d466f36517e8802e4222bc0f0f20",
+    "predictions": [
+      "普通",
+      "普通"
+    ]
+  },
+  "synthetic": true
+}
