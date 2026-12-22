@@ -267,3 +267,48 @@ single-thread runs with scikit-learn 1.8.0.
 ```sh
 python benchmarks/local-workflow/chinese_csv_handoff.py
 ```
+
+## Flat numeric parsing: lower peak memory in a prototype
+
+Replace the intermediate list of lists of boxed Python floats with a
+contiguous `array('d')` and a NumPy view. The same CSV reader, `float`
+conversion, shape checks and finite-value check still run; the mixed
+numeric/categorical path is unchanged. This is an executable
+[prototype patch](flat-numeric-parser.diff), **not** a product change.
+
+Ten adjacent pairs per fixture, exactly five in each order. Both
+versions share deterministic CSV bytes, including decimals, negative
+zero and the smallest positive float64 subnormal. All 40 processes
+matched the parsed float bytes, label bytes, columns and canonicalized
+full-check reports. Eight separate boundary cases agreed on results
+or exact errors, including empty data and multiline invalid cells.
+All 86 product tests passed with the prototype applied.
+
+| Fixture | Parser median (ms) | Parser high-water RSS (MiB, median) | Subsequent full-check function median (ms) |
+| --- | ---: | ---: | ---: |
+| 49,999 × 8 numeric inputs | 194.3 → 163.5 | 146.1 → 125.7 | 338.8 → 225.1 |
+| 16,000 × 64 numeric inputs | 453.6 → 313.8 | 171.6 → 130.5 | 449.5 → 350.3 |
+
+Peak RSS includes imports and allocations before the first report, not
+just the numeric array. Each fresh process imports the stack, parses
+once, hashes the output, then times a **second** read through
+`check_csv`; the latter is not a fresh CLI invocation. The paired
+median first-parse savings were 27.8 ms and 119.8 ms; first parse
+was faster in 8/10 and 9/10 pairs. Both RSS reductions held in 10/10
+pairs. Linux x86-64, AMD EPYC 9V74, CPython 3.12.16, NumPy 2.3.5,
+scikit-learn 1.8.0, one math thread. This synthetic run does not
+establish an end-to-end product speedup or a cross-platform gain.
+
+[Measurements and fixture/report digests](flat-numeric-parser-paired.json).
+To recreate from two clean copies of the measured baseline
+`1f362a1bd0b3a53a7a6b4d3dcb79bdd819a173c5`, apply the patch to
+the candidate copy only. Run from the branch containing the script:
+
+```sh
+git -C /path/to/candidate apply /absolute/path/to/flat-numeric-parser.diff
+python benchmarks/local-workflow/profile_flat_numeric_parser.py \
+  /path/to/unchanged /path/to/candidate
+```
+
+Before adopting, isolate the real CLI cold start and exercise a
+representative numeric workload and memory-capped setup.

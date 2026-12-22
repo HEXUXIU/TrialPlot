@@ -1,0 +1,26 @@
+--- a/agentic_automl/core.py
++++ b/agentic_automl/core.py
+@@ -6,2 +6,3 @@
+ import json
++from array import array
+ from contextlib import contextmanager
+@@ -104,2 +105,3 @@
+         rows, labels, groups = [], [], []
++        numeric = None if categorical else array("d")
+         for n, (line, row) in enumerate(islice(reader, row_limit + 1), 2):
+@@ -111,3 +113,6 @@
+             try:
+-                rows.append(typed_row(values, categorical) if categorical else [float(v) for v in values])
++                if categorical:
++                    rows.append(typed_row(values, categorical))
++                else:
++                    numeric.extend(map(float, values))
+             except ValueError as exc:
+@@ -125,4 +130,5 @@
+                 groups.append(group)
+-    arr = np.asarray(rows, dtype=object if categorical else float)
+-    if arr.ndim != 2 or (not categorical and not np.isfinite(arr).all()):
++    arr = (np.asarray(rows, dtype=object) if categorical else
++           np.frombuffer(numeric, dtype=np.float64).reshape(-1, len(features)))
++    if arr.ndim != 2 or not len(arr) or (not categorical and not np.isfinite(arr).all()):
+         raise ValueError("CSV must contain nonempty rows with finite numeric values")
