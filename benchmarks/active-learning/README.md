@@ -49,3 +49,7 @@ selection changes when scale changes, even with identical physical measurements.
 
 See also [native-class first-batch coverage](NATIVE-CLASS-COVERAGE.md),
 a fixed-pool probe with an exact uniform-sampling reference and no model scoring.
+
+[First-batch coverage versus downstream fit](NATIVE-FIRST-BATCH-FIT.md):
+fixed-development-split follow-up; full class coverage did not imply
+a good score on either task.
