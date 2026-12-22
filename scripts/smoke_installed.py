@@ -53,6 +53,32 @@ def smoke_header(cwd):
     path.unlink()
 
 
+def smoke_categorical(cwd):
+    art = FIXTURE.parent / "art-materials"
+    output = cwd / "art demo"
+    draft = cli(cwd, "draft-csv", "--csv", str(art / "training.csv"),
+                "--target", "处理方式", "--categorical-column", "材质",
+                "--goal", "看看旧材料要不要先整理", "--budget", "12",
+                "--output", str(output))
+    require(draft["state"] == "draft_not_started" and not output.exists(),
+            "categorical draft should not write a bundle")
+    cli(cwd, *draft["run_arguments"])
+    csv = str(art / "new.csv")
+    checked = cli(cwd, "check-bundle", "--bundle", str(output), "--csv", csv)
+    require(checked["prediction_input"]["status"] == "matches_recorded_input_schema",
+            "bundle did not recognize the categorical input schema")
+    model = output / "model.joblib"
+    before = model.read_bytes()
+    flags = ("predict", "--model", str(model), "--csv", csv, "--trust-local-model")
+    normal = cli(cwd, *flags)
+    diagnostics = cli(cwd, *flags, "--locate-unseen-categories")
+    require(diagnostics.pop("category_check") == {
+        "status": "checked", "unseen": [{"column": "材质", "records": [2]}],
+    }, "the installed model should flag only the previously unseen category in record 2")
+    require(len(normal["predictions"]) == 2 and diagnostics == normal and model.read_bytes() == before,
+            "checking unfamiliar categories must preserve answers and model bytes")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--header-only", action="store_true",
@@ -89,8 +115,10 @@ def main():
         require(len(predicted) == len(labels) and set(predicted) <= set(labels), "unexpected predictions")
         require(review["matched"] == sum(p == y for p, y in zip(predicted, labels))
                 and review["examples"] == len(labels), "review does not match the exported predictions")
+        smoke_categorical(cwd)
         print(json.dumps({"draft": "not_started", "bundle": "verified", "reviewed_examples": len(labels),
-                          "review_matches_prediction_counts": True}))
+                          "review_matches_prediction_counts": True,
+                          "categorical_install_and_unseen_check": "verified"}))
 
 
 if __name__ == "__main__":

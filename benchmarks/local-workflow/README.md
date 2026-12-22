@@ -600,3 +600,19 @@ and no output directory on every run.
 2,223 → 49 ms and median peak RSS 122 → 11.5 MiB. This is a single machine,
 a small invalid plan, and no training. The change is faster feedback,
 not a fitter or inference speedup.
+
+### Installed categorical CSV round-trip
+
+The full installed smoke test now also drafts the fictional Chinese
+art-materials table, trains only after replaying that draft, verifies the
+bundle's input schema, and checks the supplied prediction file. That
+file contains paperboard and cork; only record 2 uses a category missing
+from the fitted vocabulary. Enabling the diagnostic preserves both
+predictions and the saved model bytes.
+
+Verified from a local wheel in two separate Linux x86-64 / CPython 3.12.16
+environments with scikit-learn 1.5.2 and 1.8.0 (NumPy 1.26.4, Joblib 1.4.2
+in both). Each environment trained and reloaded its own model. Each
+command ran with checkout imports excluded from the CLI and Python socket
+operations denied by the smoke harness. This does not assert compatible
+model files across releases or test the accuracy of either prediction.
