@@ -1,7 +1,8 @@
 # TrialPlot design drafts
 
 These are stills, not working screens. Examples are fictional and buttons have no action.
-Start with the [research table visual language](TABLE-STYLE.md) for palette, hierarchy, and quiet states.
+For a short Chinese review, start with [第一次来试田，先看这五张](first-look-zh.md).
+For design specifications, see the [research table visual language](TABLE-STYLE.md) for palette, hierarchy, and quiet states.
 
 
 ## Before there is data · phone
