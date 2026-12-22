@@ -64,3 +64,30 @@ main()
         self.assertEqual(r.stderr, "error: Not enough memory to finish checking this file. "
                          "No training was started. Try again with more available memory, "
                          "or check a smaller copy as a separate trial.\n")
+
+    def test_invalid_goal_or_plan_needs_no_training_imports(self):
+        program = """
+import sys
+class BlockML:
+    def find_spec(self, name, *args):
+        if name == "agentic_automl.core" or name.split(".")[0] in {
+            "numpy", "scipy", "sklearn", "joblib", "pandas", "threadpoolctl",
+        }:
+            raise AssertionError(f"unnecessary import: {name}")
+sys.meta_path.insert(0, BlockML())
+from agentic_automl.__main__ import main
+main()
+"""
+        with tempfile.TemporaryDirectory() as td:
+            plan = Path(td) / "plan.json"
+            out = Path(td) / "never"
+            plan.write_text('{"dataset":"digits","strategy":"critic","strategy":"random"}')
+            for args, message in ((["--goal", " "], "goal must be"),
+                                  (["--goal", "test", "--plan", str(plan)], "plan repeats a field")):
+                with self.subTest(message=message):
+                    r = subprocess.run([sys.executable, "-c", program, "run", "--output", str(out), *args],
+                                       text=True, capture_output=True, timeout=10)
+                    self.assertEqual(r.returncode, 2, r.stderr)
+                    self.assertIn(message, r.stderr)
+                    self.assertEqual(r.stdout, "")
+                    self.assertFalse(out.exists())

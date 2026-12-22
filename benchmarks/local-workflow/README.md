@@ -583,3 +583,20 @@ then run from this checkout:
 ```sh
 python benchmarks/local-workflow/split_version_probe.py /path/to/old/bin/python /path/to/new/bin/python
 ```
+
+### Invalid plan feedback before importing training code
+
+Measured 12 paired fresh processes on Linux, CPython 3.12.16, with BLAS
+and OpenMP thread counts pinned to one. Each tries the same plan
+`{"dataset":"digits","strategy":"critic","strategy":"random"}` via
+`python -m agentic_automl run --goal test --plan bad.json --output unused`,
+before vs after moving the training imports behind validation. Each pair
+runs both variants in shuffled order (seed 433). Wall time runs from
+before subprocess launch to process exit, and Linux `wait4` records the
+child's peak RSS. Both versions returned code 2 with the exact same error
+and no output directory on every run.
+
+[Paired observations](rejected-plan-startup.json): median startup
+2,223 → 49 ms and median peak RSS 122 → 11.5 MiB. This is a single machine,
+a small invalid plan, and no training. The change is faster feedback,
+not a fitter or inference speedup.

@@ -194,19 +194,21 @@ def main():
 
                 result["category_check"] = unseen_category_report(b, X)
         else:
-            from .core import from_goal, run
-
             if not a.goal.strip() or len(a.goal) > 4096:
                 raise ValueError("goal must be 1–4096 characters")
             if a.plan:
                 plan = _read_plan(a.plan)
             elif not (a.dataset or a.csv):
+                from .core import from_goal
+
                 plan = from_goal(a.goal)
             else:
                 plan = {}
             dataset = a.dataset or plan.get("dataset")
             budget = a.budget if a.budget is not None else {"wine": 90, "uci_seeds": 100, "breast_cancer": 200}.get(dataset, 400)
             batch = a.batch_size if a.batch_size is not None else min(50, budget)
+            from .core import run
+
             result = run(a.goal, dataset, a.csv, a.target, a.output, budget, batch, a.seed,
                          a.strategy or plan.get("strategy", "critic"), tuple(a.learners.split(",")),
                          planner="external validated plan" if a.plan else "offline catalog", always_fit=a.search_every_round,
