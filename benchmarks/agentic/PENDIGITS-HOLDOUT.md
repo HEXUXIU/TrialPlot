@@ -111,3 +111,39 @@ The ledger was reproduced twice. No classifier was run and no new metric
 was calculated in this preparation pass. The independent 14-writer
 official challenge remains separate. Source: [UCI dataset documentation
 and CC BY 4.0 attribution](https://archive.ics.uci.edu/dataset/81/pen%2Bbased%2Brecognition%2Bof%2Bhandwritten%2Bdigits).
+
+## Development replay: same label budget, unseen writers
+
+The [predeclared replay](pendigits_first_batch_replay.py) checked the frozen
+fold ledger before fitting. It used eight starts in each of the five
+folds. Each arm labeled only its own first batch and fit the same logistic
+classifier once per seed and budget. Its fit scaling was learned on its
+labeled rows only; the scaled ordering used unlabeled pool features only.
+Folds from the official training cohort share one dataset family.
+
+| Unique training labels per arm | Uniform | Fixed mixture | Raw farthest (diagnostic) | Mixture minus uniform | Mixture wins out of 40 pairs |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 10 | 40.95% | 33.75% | 36.66% | −7.19 pp | 9 |
+| 20 | 56.76% | 48.19% | 50.47% | −8.57 pp | 10 |
+| 40 | 71.44% | 63.89% | 61.08% | −7.54 pp | 8 |
+
+Scores are balanced accuracy averaged over eight starts within each
+fold, then equally over folds. Fixed mixture was lower in 14 of the 15
+fold-budget comparisons; the exception was +0.99 points at budget 40
+on the first fold. All 360 fits completed. A fit that failed due to
+invalid values, floating-point errors, or nonconvergence would remain
+in the paired summary with score zero. The table does not establish an
+independent-dataset effect or a ranking of AutoML agents. It does give
+another reason not to switch to the mixture by default.
+
+[Machine-readable ledger](pendigits-first-batch-replay.json) was byte-identical
+on two executions (Python 3.12.16, NumPy 2.3.5, scikit-learn 1.8.0, one
+numerical thread). Only the two official training members were opened.
+There was no run on the official 14-writer challenge and no change to
+product defaults.
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  python benchmarks/agentic/pendigits_first_batch_replay.py pendigits.zip \
+  | cmp - benchmarks/agentic/pendigits-first-batch-replay.json
+```
