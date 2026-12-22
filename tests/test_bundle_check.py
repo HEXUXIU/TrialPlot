@@ -125,6 +125,24 @@ class BundleCheckTest(unittest.TestCase):
                     self.assertIn(error, result.stderr)
                     self.assertNotIn("alternative.joblib", result.stderr)
 
+    def test_changed_model_is_reported_before_opening_prediction_csv(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / MODEL).write_bytes(b"changed")
+            manifest = {"schema": 1, "model": MODEL, "environment": installed_environment(),
+                        "model_sha256": sha256(b"original").hexdigest(), "input_columns": ["size"]}
+            (root / MANIFEST).write_text(json.dumps(manifest))
+            csv_path = root / "not present.csv"
+            with patch("agentic_automl.bundle_check.check_prediction_input",
+                       side_effect=AssertionError("must not use the next table")):
+                report = check_bundle(root, csv_path=csv_path)
+            self.assertEqual(report["integrity"], "mismatch")
+            self.assertEqual(report["prediction_input"]["status"], "skipped_bundle_mismatch")
+            result = cli("check-bundle", "--bundle", root, "--csv", csv_path)
+            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertEqual(json.loads(result.stdout), report)
+            self.assertNotIn(str(csv_path), result.stderr)
+
     def test_unsupported_model_path_is_rejected(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)

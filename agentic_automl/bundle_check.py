@@ -103,10 +103,19 @@ def check_bundle(root: Path, *, csv_path: Path | None = None):
         if not isinstance(expected, str) or not re.fullmatch(r"[0-9a-f]{64}", expected):
             raise ValueError("invalid model fingerprint in manifest")
         integrity = "matches_manifest" if model_sha256(path) == expected else "mismatch"
+    input_report = {}
+    if csv_path is not None:
+        if integrity == "mismatch":
+            input_report["prediction_input"] = {
+                "status": "skipped_bundle_mismatch",
+                "next_step": "Restore the matching model and manifest from the original export, then check again.",
+            }
+        else:
+            input_report["prediction_input"] = check_prediction_input(csv_path, manifest)
     return {
         "integrity": integrity,
         "installed_version_differences": differences,
-        **({"prediction_input": check_prediction_input(csv_path, manifest)} if csv_path is not None else {}),
+        **input_report,
         "limits": "Did not load the model. Matching bytes and versions do not prove trust, "
                   "compatibility, or reliable prediction. Load only models you created and trust.",
     }
