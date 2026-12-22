@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="746" viewBox="0 0 360 746" role="img" aria-labelledby="title desc" xml:lang="zh-Hans">
+  <title id="title">试田｜表没变，留到最后的例子变了</title>
+  <desc id="desc">手机静态设计。两次都留了十六条例子给最后检查，其中八条相同，八条被换掉。原表不变，训练没有启动。责任人建议先看一份新草稿；也可以返回研究桌，原草稿保留，不自动重试。</desc>
+  <defs>
+    <pattern id="paper" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r=".35" fill="#8b765f" opacity=".16"/></pattern>
+    <style>
+      text{font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;fill:#30291f}
+      .serif{font-family:"Noto Serif CJK SC","Songti SC",serif;fill:#263e30}
+      .muted{fill:#645447}.pine{fill:#335846}.cream{fill:#fffaf0}
+    </style>
+    <g id="same-eight" fill="#335846">
+      <circle cx="0" cy="0" r="4"/><circle cx="14" cy="0" r="4"/><circle cx="28" cy="0" r="4"/><circle cx="42" cy="0" r="4"/>
+      <circle cx="56" cy="0" r="4"/><circle cx="70" cy="0" r="4"/><circle cx="84" cy="0" r="4"/><circle cx="98" cy="0" r="4"/>
+    </g>
+    <path id="tiles" d="M0 0h7v7H0z M14 0h7v7h-7z M28 0h7v7h-7z M42 0h7v7h-7z M56 0h7v7h-7z M70 0h7v7h-7z M84 0h7v7h-7z M98 0h7v7h-7z"/>
+  </defs>
+  <path d="M0 0h360v746H0z" fill="#f6f0e5"/>
+  <path d="M0 0h360v746H0z" fill="url(#paper)"/>
+  <text x="22" y="43" class="serif" font-size="23">试田</text>
+  <text x="338" y="40" text-anchor="end" class="muted" font-size="12">静态设计</text>
+  <path d="M22 58h316" stroke="#cabcaa"/>
+  <text x="22" y="88" class="muted" font-size="12">研究桌  /  包裹分流</text>
+
+  <text x="22" y="138" class="serif" font-size="25">表没变，</text>
+  <text x="22" y="174" class="serif" font-size="25">留到最后的例子变了。</text>
+  <text x="22" y="209" font-size="14">原表和目标都还在，训练没有开始。</text>
+
+  <rect x="22" y="238" width="316" height="252" rx="16" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text x="42" y="271" class="pine" font-size="12">最后才看的例子</text>
+  <text x="42" y="305" font-size="13">上次确认</text>
+  <text x="318" y="305" font-size="13" text-anchor="end">16 条</text>
+  <use href="#same-eight" x="46" y="326"/>
+  <use href="#tiles" x="182" y="322.5" fill="none" stroke="#8e5e36" stroke-width="1.2"/>
+  <text x="42" y="360" font-size="13">这次安排</text>
+  <text x="318" y="360" font-size="13" text-anchor="end">16 条</text>
+  <use href="#same-eight" x="46" y="381"/>
+  <use href="#tiles" x="182" y="377.5" fill="#8e5e36"/>
+  <path d="M42 403h276" stroke="#dfd2bd"/>
+  <text x="42" y="434" class="serif" font-size="18">8 条没变，另外 8 条换了。</text>
+  <text x="42" y="461" class="muted" font-size="12">这里对的是记录，不是检查结果。</text>
+
+  <rect x="22" y="513" width="316" height="171" rx="16" fill="#e5ecdf" stroke="#c6cdb9"/>
+  <text x="42" y="546" class="pine" font-size="12">负责人留的话</text>
+  <text x="42" y="576" font-size="14">先看看新草稿，再决定要不要开始。</text>
+  <rect x="42" y="608" width="117" height="44" rx="9" fill="#335846"/>
+  <text x="100.5" y="636" class="cream" text-anchor="middle" font-size="14">看新草稿</text>
+  <rect x="174" y="608" width="124" height="44" rx="9" fill="none" stroke="#9caa97"/>
+  <text x="236" y="636" class="pine" text-anchor="middle" font-size="14">回研究桌</text>
+  <text x="22" y="720" class="muted" font-size="12">旧草稿留着作参考。可以晚点再看。</text>
+</svg>
