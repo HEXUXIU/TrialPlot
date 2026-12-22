@@ -1,5 +1,6 @@
 """Matched-budget second-batch acquisition in the PenDigits training cohort."""
 import argparse
+from collections import Counter, deque
 import json
 from pathlib import Path
 from statistics import mean
@@ -61,7 +62,26 @@ def geometry(seed_features, remaining, uniform, entropy):
     return {"reference_rows": int(reference.sum()), "mean_nearest_distance": mean_distance}
 
 
-def run(archive, *, coverage_diagnostic=False, geometry_diagnostic=False):
+def pick_writer_balanced(start_groups, remaining_groups, batch=BATCH):
+    """Use collection metadata only; least represented writers get first pick."""
+    counts = Counter(start_groups)
+    queues = {}
+    for i, writer in enumerate(remaining_groups):
+        queues.setdefault(writer, deque()).append(i)
+    if not 0 <= batch <= len(remaining_groups):
+        raise ValueError("batch exceeds remaining records")
+    selected = []
+    for _ in range(batch):
+        writer = min(queues, key=lambda w: (counts[w], queues[w][0]))
+        queue = queues[writer]
+        selected.append(queue.popleft())
+        counts[writer] += 1
+        if not queue:
+            del queues[writer]
+    return np.asarray(selected, dtype=np.intp)
+
+
+def run(archive, *, coverage_diagnostic=False, geometry_diagnostic=False, writer_balance=False):
     registry = json.loads(PROTOCOL.read_text())
     if build(archive) != registry:
         raise ValueError("development folds differ from frozen ledger")
@@ -95,6 +115,18 @@ def run(archive, *, coverage_diagnostic=False, geometry_diagnostic=False):
                     }
                 if geometry_diagnostic:
                     row["geometry"] = geometry(data[start, :-1], data[rest, :-1], keep, uncertain)
+                if writer_balance:
+                    seed_writers = [writers[i] for i in start]
+                    pool_writers = [writers[i] for i in rest]
+                    extra = pick_writer_balanced(seed_writers, pool_writers)
+                    chosen = np.r_[start, rest[extra]]
+                    if len(chosen) != 2 * BATCH or len(set(chosen)) != len(chosen):
+                        raise ValueError("non-matching unique annotation budget")
+                    row["writer_balanced"] = score(data[:, :-1], data[:, -1], chosen, test[:, :-1], test[:, -1])
+                    row["writer_coverage"] = {
+                        arm: len(set(seed_writers) | {pool_writers[i] for i in offsets})
+                        for arm, offsets in (("uniform", keep), ("writer_balanced", extra))
+                    }
                 records.append(row)
     return {"scope": "writer_separated_development_official_training_cohort",
             "archive_sha256": registry["source_archive_sha256"], "labels_per_batch": BATCH,
@@ -121,7 +153,9 @@ if __name__ == "__main__":
                         help="record class coverage after selection; never used as a selection input")
     parser.add_argument("--geometry-diagnostic", action="store_true",
                         help="compare coverage of the same unselected feature rows after selection")
+    parser.add_argument("--writer-balance", action="store_true",
+                        help="add an arm using writer metadata but no additional preselection labels")
     args = parser.parse_args()
     out = run(args.archive, coverage_diagnostic=args.coverage_diagnostic,
-              geometry_diagnostic=args.geometry_diagnostic)
+              geometry_diagnostic=args.geometry_diagnostic, writer_balance=args.writer_balance)
     print(json.dumps(out, separators=(",", ":")))

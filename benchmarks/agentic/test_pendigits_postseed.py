@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 import numpy as np
 
-from pendigits_postseed import BATCH, coverage, geometry, pick_continuations, summarize
+from pendigits_postseed import BATCH, coverage, geometry, pick_continuations, pick_writer_balanced, summarize
 
 
 class PostSeedTest(unittest.TestCase):
@@ -13,6 +13,13 @@ class PostSeedTest(unittest.TestCase):
         self.assertEqual(coverage(np.array([0, 0, 3]), np.array([3, 7, 7, 8])),
                          {"classes_total": 4, "classes_new": 2})
         self.assertEqual(coverage([0, 3], []), {"classes_total": 2, "classes_new": 0})
+
+    def test_writer_balance_uses_seed_counts_then_shuffled_record_order(self):
+        groups = ["seen", "new-1", "new-1", "new-2", "seen"]
+        self.assertEqual(pick_writer_balanced(["seen", "seen"], groups, 5).tolist(), [1, 3, 2, 0, 4])
+        self.assertEqual(pick_writer_balanced([], groups, 0).tolist(), [])
+        with self.assertRaisesRegex(ValueError, "batch exceeds"):
+            pick_writer_balanced([], groups, 6)
 
     def test_geometry_uses_common_reference_and_seed_scale(self):
         seed = np.array([[0], [2]])
@@ -47,3 +54,12 @@ class PostSeedTest(unittest.TestCase):
         self.assertEqual(new["summary"], summarize(new["records"]))
         old = [(r["fold"], r["seed"], r["uniform"]) for r in replay["records"] if r["budget"] == 2 * BATCH]
         self.assertEqual(old, [(r["fold"], r["seed"], r["uniform"]) for r in new["records"]])
+
+    def test_writer_ledger_matches_frozen_uniform_pairs(self):
+        p = Path(__file__).parent
+        earlier = json.loads((p / "pendigits-postseed.json").read_text())["records"]
+        recorded = json.loads((p / "pendigits-writer-balance.json").read_text())["rows"]
+        self.assertEqual(len(recorded), 40)
+        self.assertEqual([(r[0], r[1], r[2]) for r in recorded],
+                         [(r["fold"], r["seed"], r["uniform"]["balanced_accuracy"]) for r in earlier])
+        self.assertTrue(all(0 <= r[3] <= 1 and r[4] is None and r[5] <= r[6] == 24 for r in recorded))

@@ -241,3 +241,29 @@ leaves the old score ledger unchanged.
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
   python benchmarks/agentic/pendigits_postseed.py pendigits.zip --geometry-diagnostic
 ```
+
+### Balancing writers as well as labels
+
+If the collection already says who produced each record, an inexpensive
+continuation is to pick from the writer with the fewest selected examples
+so far. Break ties by the already shuffled record order. Here writer IDs
+are available for the pool, but are never model features. The selector has
+no access to the 20 additional answers or the evaluation. Both arms use
+the same initial 20 labels, then 20 distinct additional labels, fit the
+same logistic model, and score on the same disjoint writers per fold.
+
+On these 40 paired development starts, the balanced arm covered all 24
+pool writers every time, vs 19.875 on average for uniform. Balanced accuracy
+went from 71.44% to 72.15% (+0.71 points); the new arm won 26/40 starts and
+3/5 fold means, with no failures. Individual fold effects ranged from
+−0.93 to +2.59 points. The [compact ledger](pendigits-writer-balance.json)
+retains every pair. This is one reused development cohort with metadata;
+it does not establish a reliable improvement, does not generalize to
+unknown writers or groups, and does not change TrialPlot's default. The
+official PenDigits test set was not read. Two runs produced identical
+JSON, and the shared baseline and entropy results match the earlier ledger.
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  python benchmarks/agentic/pendigits_postseed.py pendigits.zip --writer-balance
+```
