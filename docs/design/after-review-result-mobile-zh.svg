@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="776" viewBox="0 0 360 776" role="img" aria-labelledby="title desc" xml:lang="zh-Hans">
+  <title id="title">试田｜满分，为什么不能用？</title>
+  <desc id="desc">中文手机静态稿。虚构包裹五次本地对照：同一组检查分别用检查后才填的状态与只用打包时就有的长度，平均答对 100% 与 52.5%。这个满分不能用于打包时预测。记录保留，不会重训或通知。</desc>
+  <defs>
+    <pattern id="paper" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="1" cy="2" r=".35" fill="#8b765f" opacity=".16"/></pattern>
+    <style>
+      text{font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;fill:#30291f}
+      .serif{font-family:"Noto Serif CJK SC","Songti SC",serif;fill:#263e30}
+      .quiet{fill:#645447}.pine{fill:#335846}.light{fill:#fffaf0}
+    </style>
+  </defs>
+  <rect width="360" height="776" fill="#f6f0e5"/>
+  <rect width="360" height="776" fill="url(#paper)"/>
+  <text x="22" y="42" class="serif" font-size="24">试田</text>
+  <text x="338" y="40" text-anchor="end" class="quiet" font-size="12">包裹练习 · 设计稿</text>
+  <path d="M22 59h316" stroke="#cabcaa"/>
+  <text x="22" y="89" class="pine" font-size="12">负责人 · 两种做法的复核</text>
+  <text x="22" y="140" class="serif" font-size="28">满分，为什么不能用？</text>
+  <text x="22" y="172" font-size="14">因为打包时，还看不到那一栏。</text>
+
+  <rect x="22" y="201" width="316" height="144" rx="15" fill="#fffaf0" stroke="#d9cbb7"/>
+  <path d="M50 243v61" stroke="#cabcaa" stroke-width="1.4"/>
+  <circle cx="50" cy="247" r="5" fill="#335846"/>
+  <circle cx="50" cy="300" r="5" fill="#fffaf0" stroke="#335846"/>
+  <text x="68" y="243" font-size="15">打包时</text>
+  <text x="68" y="265" class="quiet" font-size="12">长度已知，要决定是否复检。</text>
+  <text x="68" y="296" font-size="15">复检后</text>
+  <text x="68" y="318" class="quiet" font-size="12">这时才填状态，不能回头当输入。</text>
+
+  <rect x="22" y="363" width="316" height="143" rx="15" fill="#e5ecdf"/>
+  <text x="41" y="394" class="pine" font-size="12">同样的样本 · 五次练习平均</text>
+  <text x="41" y="430" font-size="14">用了事后状态</text>
+  <text x="318" y="430" text-anchor="end" class="serif" font-size="20">100%</text>
+  <path d="M41 446h278" stroke="#b9c3b1"/>
+  <text x="41" y="478" font-size="14">只用当时知道的长度</text>
+  <text x="318" y="478" text-anchor="end" class="serif" font-size="20">52.5%</text>
+
+  <text x="22" y="543" font-size="14">先把两份结果都留在桌上。</text>
+  <text x="22" y="570" class="quiet" font-size="13">想继续时，可以聊聊当时还看得到什么。</text>
+  <rect id="think" x="22" y="596" width="316" height="48" rx="11" fill="#335846"/>
+  <text x="180" y="626" text-anchor="middle" class="light" font-size="14">聊聊打包时能看到的线索</text>
+  <rect id="later" x="22" y="654" width="316" height="48" rx="11" fill="none" stroke="#a4937e"/>
+  <text x="180" y="684" text-anchor="middle" font-size="14">先放着，下次再看</text>
+  <path d="M22 730h316" stroke="#cabcaa"/>
+  <text x="22" y="756" class="quiet" font-size="12">继续讨论不会改表或训练，也不会发提醒。</text>
+</svg>

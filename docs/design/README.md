@@ -601,3 +601,9 @@ python -m agentic_automl run --csv examples/parcel-routing/training.csv \
 ![中文桌面静态稿：同一版模型在常规留出例上对 7/7、在另挑的边界例上对 4/8，另一个想法单独留在备忘。](parcel-research-table-desktop-zh.svg)
 
 两块结果来自[同一份本地包裹练习](../../examples/parcel-routing/README.md#a-perfect-small-result-can-miss-the-decision-boundary)，不是两版模型比赛，也不把两组样本混成一个分数。负责人先说此刻不需要做什么；「看分界处错了哪些」只会打开结果，「接着聊这个想法」只会恢复讨论。不存在一键重训或发提醒。这是桌面静态图，不代表界面已上线。
+
+## 满分，为什么不能用？ · 手机
+
+![中文手机静态稿：打包时只有长度，复检状态随后才有；同样样本的练习统计分别是 100% 和 52.5%。](after-review-result-mobile-zh.svg)
+
+这里不是让用户判断谁赢了，而是把「什么时候知道」排在分数前面。数字来自[五组虚构包裹的本地对照](../../benchmarks/local-workflow/README.md#a-held-out-score-can-still-use-tomorrows-answer)：每组两种做法使用相同记录，两个类别在留出集各半，所以图上的分数也等于答对比例。用户确认过字段记录时间才可用这段结论；只看到提示时，应先问何时能拿到该字段。两份结果都保留，讨论与训下一版分开。这是静态图，不是会自动暂停或重训的功能。
