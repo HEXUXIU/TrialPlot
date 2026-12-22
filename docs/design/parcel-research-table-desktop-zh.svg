@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="790" viewBox="0 0 1200 790" xml:lang="zh-Hans" role="img" aria-labelledby="title desc">
+  <title id="title">试田｜包裹分拣研究桌</title>
+  <desc id="desc">桌面静态稿。虚构包裹示例的一次真实本地试验：专门留给最后检查的七件全对，单独挑出的八件边界难例只对四件。两组不混算。负责人没开新一轮试验，包装破损的另一个想法只在备忘。</desc>
+  <defs>
+    <pattern id="paper" width="7" height="7" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="2" r=".35" fill="#8b765f" opacity=".17"/>
+    </pattern>
+    <style>
+      text {font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;fill:#30291f}
+      .serif {font-family:"Noto Serif CJK SC","Songti SC",serif;fill:#263e30}
+      .quiet {fill:#645447}
+      .pine {fill:#335846}
+      .cream {fill:#fffaf0}
+    </style>
+  </defs>
+  <rect width="1200" height="790" fill="#f6f0e5"/>
+  <rect width="1200" height="790" fill="url(#paper)"/>
+  <text x="70" y="55" class="serif" font-size="27">试田</text>
+  <text x="1130" y="53" class="quiet" font-size="13" text-anchor="end">研究桌  /  设计稿</text>
+  <path d="M70 76H1130" stroke="#cabcaa"/>
+
+  <text x="70" y="122" class="pine" font-size="13" letter-spacing="1">你的想法 · 包裹分拣</text>
+  <text x="67" y="186" class="serif" font-size="43">哪些包裹要走大件通道？</text>
+  <text x="70" y="224" class="quiet" font-size="16">第一轮只用长、宽两项来试。不着急决定下一轮。</text>
+  <g transform="translate(994 108)" fill="none" stroke="#967654" stroke-linejoin="round">
+    <ellipse cx="66" cy="100" rx="66" ry="17" opacity=".28"/>
+    <path d="M18 45 62 22l55 20v43l-48 24-51-21zM18 45l51 20 48-23M69 65v44" stroke-width="1.4"/>
+    <path d="m43 33 53 20v16l-13 7V60L30 40" stroke-width="1.25"/>
+    <path d="m28 71 20 8m-20-2 14 6" opacity=".65"/>
+  </g>
+
+  <rect x="70" y="258" width="1060" height="66" rx="12" fill="#e5ecdf"/>
+  <text x="92" y="297" class="pine" font-size="13">负责人</text>
+  <text x="164" y="297" font-size="15">两组检查都在桌上。没有开新一轮训练，也没有需要现在回答的问题。</text>
+
+  <text x="70" y="366" class="quiet" font-size="13" letter-spacing="1">01  /  已完成</text>
+  <text x="808" y="366" class="quiet" font-size="13" letter-spacing="1">02  /  另一个想法</text>
+  <rect x="70" y="384" width="710" height="310" rx="16" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text x="94" y="427" class="serif" font-size="22">同一版模型，两组不同的检查</text>
+  <path d="M94 448H756M412 460v98" stroke="#e0d3c2"/>
+  <text x="94" y="482" class="quiet" font-size="14">专门留到最后的例子</text>
+  <text x="94" y="535" class="serif" font-size="32">对了 7 / 7 件</text>
+  <text x="438" y="482" class="quiet" font-size="14">另挑的分界难例</text>
+  <text x="438" y="535" class="serif" font-size="32">对了 4 / 8 件</text>
+  <path d="M94 567H756" stroke="#e0d3c2"/>
+  <text x="94" y="596" font-size="14">留出的 7 件全对，分界附近却有错。两组不混成一个分数。</text>
+  <rect id="review" x="94" y="620" width="205" height="48" rx="11" fill="#335846"/>
+  <text x="196.5" y="650" text-anchor="middle" class="cream" font-size="14">看分界处错了哪些</text>
+  <text x="316" y="650" class="quiet" font-size="13">只看结果，不重训。</text>
+
+  <rect x="808" y="384" width="322" height="230" rx="16" fill="#f0e5d2" stroke="#d9cbb7"/>
+  <text x="832" y="421" class="quiet" font-size="13">记录在这里 · 还不是任务</text>
+  <text x="832" y="465" class="serif" font-size="21">也能找出破损外箱吗？</text>
+  <text x="832" y="498" font-size="14">这是另一件事，不改尺寸试验。</text>
+  <rect id="discuss" x="832" y="533" width="156" height="48" rx="10" fill="#fffaf0" stroke="#a4937e"/>
+  <text x="910" y="563" text-anchor="middle" class="pine" font-size="14">接着聊这个想法</text>
+  <text x="808" y="654" class="quiet" font-size="13">想先放着，下次回来也在这里。</text>
+
+  <path d="M70 723H1130" stroke="#cabcaa"/>
+  <text x="70" y="757" class="quiet" font-size="13">虚构包裹 · 本地实跑结果 · 静态设计</text>
+  <text x="1130" y="757" class="quiet" font-size="13" text-anchor="end">不自动换版、重训或发提醒。</text>
+</svg>
