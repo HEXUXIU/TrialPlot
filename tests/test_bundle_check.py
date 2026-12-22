@@ -39,6 +39,26 @@ class BundleCheckTest(unittest.TestCase):
             self.assertEqual(changed.returncode, 2, changed.stderr)
             self.assertEqual(json.loads(changed.stdout)["integrity"], "mismatch")
 
+    def test_bundle_checker_keeps_exact_column_spelling_from_real_export(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            train, future, out = (root / name for name in ("train.csv", "future.csv", "run"))
+            for path, example in ((train, "training.csv"), (future, "unlabeled.csv")):
+                original = (Path("examples/parcel-routing") / example).read_text()
+                # Distinct CSV headers, even if some editors visually trim them.
+                path.write_text(original.replace("length_cm,width_cm", " length_cm ,length_cm", 1))
+            result = cli("run", "--goal", "Route parcels", "--csv", train, "--target", "route",
+                         "--budget", 16, "--learners", "logistic", "--output", out)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            manifest = json.loads((out / MANIFEST).read_text())
+            self.assertEqual(manifest["input_columns"], [" length_cm ", "length_cm"])
+            with patch("joblib.load", side_effect=AssertionError("must not deserialize")):
+                checked = check_bundle(out, csv_path=future)
+                self.assertEqual(checked["prediction_input"]["rows"], 2)
+                future.write_text(future.read_text().replace(" length_cm ,", "length_cm,", 1))
+                with self.assertRaisesRegex(ValueError, "unique column names"):
+                    check_bundle(out, csv_path=future)
+
     def test_missing_hash_reports_unknown_and_version_mismatch_is_not_ignored(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)

@@ -36,9 +36,10 @@ def check_prediction_input(path: Path, manifest):
 
     names = manifest.get("input_columns")
     categories = manifest.get("categorical_columns", [])
+    # The CSV reader preserves nonblank column names exactly, including spaces.
     for fields, limit in ((names, 2048), (categories, 4)):
         if (not isinstance(fields, list) or len(fields) > limit
-                or any(not isinstance(f, str) or not f or f != f.strip() for f in fields)
+                or any(not isinstance(f, str) or not f.strip() for f in fields)
                 or len(set(fields)) != len(fields)):
             raise ValueError("manifest has no valid ordered prediction input schema")
     if not names or not set(categories) <= set(names):
