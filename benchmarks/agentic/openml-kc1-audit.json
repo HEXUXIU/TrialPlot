@@ -1,0 +1,82 @@
+{
+  "task_id": 3917,
+  "openml_dataset_id": 1067,
+  "version": 1,
+  "rows": 2109,
+  "predictor_columns": 21,
+  "class_counts": {
+    "false": 1783,
+    "true": 326
+  },
+  "test_occurrences_with_identical_training_features": 1076,
+  "unique_predictor_rows": 1192,
+  "repeated_predictor_signatures": 177,
+  "rows_with_repeated_predictors": 1094,
+  "predictor_signatures_with_conflicting_labels": 20,
+  "folds": [
+    {
+      "fold": 0,
+      "train": 1898,
+      "test": 211,
+      "test_rows_with_identical_training_features": 106
+    },
+    {
+      "fold": 1,
+      "train": 1898,
+      "test": 211,
+      "test_rows_with_identical_training_features": 102
+    },
+    {
+      "fold": 2,
+      "train": 1898,
+      "test": 211,
+      "test_rows_with_identical_training_features": 110
+    },
+    {
+      "fold": 3,
+      "train": 1898,
+      "test": 211,
+      "test_rows_with_identical_training_features": 118
+    },
+    {
+      "fold": 4,
+      "train": 1898,
+      "test": 211,
+      "test_rows_with_identical_training_features": 102
+    },
+    {
+      "fold": 5,
+      "train": 1898,
+      "test": 211,
+      "test_rows_with_identical_training_features": 105
+    },
+    {
+      "fold": 6,
+      "train": 1898,
+      "test": 211,
+      "test_rows_with_identical_training_features": 103
+    },
+    {
+      "fold": 7,
+      "train": 1898,
+      "test": 211,
+      "test_rows_with_identical_training_features": 109
+    },
+    {
+      "fold": 8,
+      "train": 1898,
+      "test": 211,
+      "test_rows_with_identical_training_features": 108
+    },
+    {
+      "fold": 9,
+      "train": 1899,
+      "test": 210,
+      "test_rows_with_identical_training_features": 113
+    }
+  ],
+  "payload_sha256": {
+    "data": "fe0ea9ab3977bf3d2411dc72eefed2462ef4bf750a77668bdcf2acbb351c521d",
+    "splits": "c7fa86d84d36f08c1eb3183a649dce8f7ab7c7d626095c27034e2fb010f767ad"
+  }
+}

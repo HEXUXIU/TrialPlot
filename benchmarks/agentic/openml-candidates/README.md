@@ -9,8 +9,10 @@ Before a task becomes eligible: verify source license beyond vague OpenML “Pub
 ## Read the screening decisions before setting up a run
 
 The [decision ledger](screening-decisions.json) covers the eight original
-candidates only. Five are unsuitable **as supplied**, one has already
-been scored for development, one is blocked, and one is still unreviewed.
+candidates only. Six are unsuitable **as supplied**, one has already
+been scored for development, and one is blocked. The last completed
+screen is [KC1](../OPENML-KC1-AUDIT.md): 51.0% of test occurrences
+share an identical predictor vector with their own training fold.
 **None of the eight is admitted to confirmation.** Even if all eight
 were eligible, the original inventory would still be four families short
 of the protocol minimum. Supplemental audits below are not additions to
