@@ -34,7 +34,13 @@ def pick_continuations(x_seed, y_seed, unlabeled):
     return uniform, np.argsort(-entropy, kind="stable")[:BATCH], None
 
 
-def run(archive):
+def coverage(seed_labels, extra_labels):
+    """Diagnostic only: count support after the selection has been made."""
+    initial, extra = set(seed_labels), set(extra_labels)
+    return {"classes_total": len(initial | extra), "classes_new": len(extra - initial)}
+
+
+def run(archive, *, coverage_diagnostic=False):
     registry = json.loads(PROTOCOL.read_text())
     if build(archive) != registry:
         raise ValueError("development folds differ from frozen ledger")
@@ -61,6 +67,11 @@ def run(archive):
                     if len(chosen) != 2 * BATCH or len(set(chosen)) != len(chosen):
                         raise ValueError("non-matching unique annotation budget")
                     row[name] = score(data[:, :-1], data[:, -1], chosen, test[:, :-1], test[:, -1])
+                if coverage_diagnostic:
+                    row["coverage"] = {
+                        arm: coverage(data[start, -1], data[rest[selection], -1])
+                        for arm, selection in (("uniform", keep), ("entropy", uncertain))
+                    }
                 records.append(row)
     return {"scope": "writer_separated_development_official_training_cohort",
             "archive_sha256": registry["source_archive_sha256"], "labels_per_batch": BATCH,
@@ -83,4 +94,7 @@ def summarize(records):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
-    print(json.dumps(run(parser.parse_args().archive), separators=(",", ":")))
+    parser.add_argument("--coverage-diagnostic", action="store_true",
+                        help="record class coverage after selection; never used as a selection input")
+    args = parser.parse_args()
+    print(json.dumps(run(args.archive, coverage_diagnostic=args.coverage_diagnostic), separators=(",", ":")))

@@ -184,3 +184,30 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
   python benchmarks/agentic/pendigits_postseed.py pendigits.zip \
   | cmp - benchmarks/agentic/pendigits-postseed.json
 ```
+
+### Coverage is not the whole gap
+
+After selecting both batches, count distinct classes among the final 40
+labels. The score ledger was unchanged after removing the diagnostic
+fields; two diagnostic runs yielded byte-identical output. Uniform ended
+with 9.80 distinct digit classes on average and added 1.325 to the shared
+seed; entropy ended with 9.40 and added 0.925.
+
+| Entropy's final coverage vs uniform | Paired starts | Mean entropy minus uniform balanced accuracy | Entropy wins |
+| --- | ---: | ---: | ---: |
+| Fewer classes | 15 | −12.31 pp | 1/15 |
+| Same number | 20 | −5.76 pp | 4/20 |
+| More classes | 5 | −1.91 pp | 2/5 |
+
+In **17 starts where both had all ten classes**, entropy was still down
+**5.91 points** on average (4/17 wins). Missing classes alone cannot
+explain the observed gap. These are overlapping or post-selection
+subsets of earlier development runs, not a causal estimate: sample
+counts within a class and which handwriting examples were seen can
+differ. It is not a rule to choose the next batch, and no official
+holdout or new model comparison was used.
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  python benchmarks/agentic/pendigits_postseed.py pendigits.zip --coverage-diagnostic
+```

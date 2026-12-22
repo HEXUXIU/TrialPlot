@@ -5,10 +5,15 @@ from unittest.mock import patch
 
 import numpy as np
 
-from pendigits_postseed import BATCH, pick_continuations, summarize
+from pendigits_postseed import BATCH, coverage, pick_continuations, summarize
 
 
 class PostSeedTest(unittest.TestCase):
+    def test_coverage_counts_distinct_new_classes_only(self):
+        self.assertEqual(coverage(np.array([0, 0, 3]), np.array([3, 7, 7, 8])),
+                         {"classes_total": 4, "classes_new": 2})
+        self.assertEqual(coverage([0, 3], []), {"classes_total": 2, "classes_new": 0})
+
     def test_one_class_in_seed_uses_identical_continuations(self):
         a, b, reason = pick_continuations(np.zeros((BATCH, 1)), np.zeros(BATCH), np.zeros((50, 1)))
         np.testing.assert_array_equal(a, b)
