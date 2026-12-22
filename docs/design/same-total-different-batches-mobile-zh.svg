@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="725" viewBox="0 0 360 725" role="img" aria-labelledby="title desc" xml:lang="zh-Hans">
+  <title id="title">试田｜总数相同，两窑结果不同</title>
+  <desc id="desc">虚构静态手机样稿。旧版和新版在同样二十件陶样上都认对十五件。第七窑旧版八新版九，第八窑旧版七新版六。暂不换模型；可保存下次复查便签，不启动训练。</desc>
+  <defs>
+    <pattern id="paper" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r=".3" fill="#92785c" opacity=".15"/></pattern>
+    <style>
+      text{font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;fill:#30291f}
+      .serif{font-family:"Noto Serif CJK SC","Songti SC",serif;fill:#263e30}
+      .quiet{fill:#645447}.pine{fill:#335846}.light{fill:#fffaf0}
+    </style>
+  </defs>
+  <rect width="360" height="725" fill="#f6f0e5"/>
+  <rect width="360" height="725" fill="url(#paper)"/>
+  <text x="23" y="37" class="serif" font-size="20">试田</text>
+  <text x="337" y="34" class="quiet" text-anchor="end" font-size="12">设计稿 · 釉面检查</text>
+  <path d="M23 54h314" stroke="#cabcaa"/>
+  <text x="23" y="83" class="quiet" font-size="12">研究桌  /  新旧模型核对</text>
+  <text x="22" y="125" class="serif" font-size="26">总数相同，</text>
+  <text x="22" y="162" class="serif" font-size="26">两窑结果却不一样。</text>
+  <text x="23" y="195" class="quiet" font-size="13">同样 20 件新样本，两版各认对 15 件。</text>
+
+  <rect x="23" y="222" width="314" height="201" rx="14" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text x="40" y="254" font-size="12" class="pine">每一窑认对了几件</text>
+  <text x="218" y="254" font-size="12" class="quiet" text-anchor="middle">旧版</text>
+  <text x="296" y="254" font-size="12" class="quiet" text-anchor="middle">新版</text>
+  <path d="M39 269h282m-282 51h282m-282 51h282" stroke="#dfd2bd"/>
+  <text x="40" y="299" font-size="14">第 7 窑</text>
+  <text x="218" y="299" font-size="15" text-anchor="middle">8 / 10</text>
+  <text x="296" y="299" font-size="15" text-anchor="middle">9 / 10</text>
+  <text x="40" y="350" font-size="14">第 8 窑</text>
+  <text x="218" y="350" font-size="15" text-anchor="middle">7 / 10</text>
+  <text x="296" y="350" font-size="15" text-anchor="middle">6 / 10</text>
+  <text x="40" y="398" font-size="12" class="quiet">新版一窑多认对 1 件，另一窑少 1 件。</text>
+
+  <rect x="23" y="444" width="314" height="119" rx="14" fill="#e5ecdf" stroke="#c6cdb9"/>
+  <text x="40" y="475" class="serif" font-size="18">先留着现在这版。</text>
+  <text x="40" y="510" class="quiet" font-size="13">两窑还看不出哪版更稳。等原本要烧的</text>
+  <text x="40" y="533" class="quiet" font-size="13">下一窑，用同一批作品再比。两版都留着。</text>
+
+  <rect x="23" y="583" width="314" height="47" rx="9" fill="#335846"/>
+  <text x="180" y="613" text-anchor="middle" class="light" font-size="14">写张下次复查的便签</text>
+  <rect x="23" y="638" width="314" height="44" rx="9" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text x="180" y="665" text-anchor="middle" class="pine" font-size="14">回研究桌</text>
+  <text x="180" y="705" text-anchor="middle" class="quiet" font-size="11">静态预览 · 不训练、不换版、不提醒</text>
+</svg>
