@@ -59,3 +59,6 @@ the same account with a shared working directory, so separate steps
 are **not actual access isolation**. This runner only loads the trusted
 pickle it just created. Never pass an externally supplied model to it.
 This is not a new holdout, matched compute comparison or SOTA result.
+
+For a separate mount-view control on this same fold, see the
+[development replay with separate file views](TASK3-MOUNT-REPLAY.md).
