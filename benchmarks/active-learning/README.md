@@ -43,3 +43,6 @@ See also: [copied rows and the annotation budget](COPY-BUDGET-PROBE.md).
 
 [Cold start versus a privileged known-answer start](KNOWN-LABEL-START.md):
 paired Digits development control; same count does not mean same start information.
+
+[Wine cold-start unit sensitivity](WINE-COLD-START-UNITS.md): same-budget
+selection changes when scale changes, even with identical physical measurements.
