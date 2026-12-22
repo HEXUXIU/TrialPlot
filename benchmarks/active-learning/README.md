@@ -56,3 +56,6 @@ a good score on either task.
 
 [First-batch policy selection at its actual label cost](NATIVE-FIRST-BATCH-SELECT.md):
 counting all labeled candidates changes the comparison with a simple uniform draw.
+
+[A fixed mixture without extra labels](NATIVE-FIRST-BATCH-MIX.md): round-robin
+sample choices did not reliably improve a single equal-budget first fit.
