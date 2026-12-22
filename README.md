@@ -6,6 +6,14 @@
 
 [中文速览](docs/zh-CN.md) · [Paired results](benchmarks/active-learning/CLI-BENCHMARK.md) · [Design notes](docs/product-positioning.md)
 
+## Start here
+
+- **Try the whole journey without your own data.** Follow the [fictional parcel walkthrough](examples/parcel-routing/README.md) ([中文](docs/first-parcel-zh.md)). Review a draft before training, keep the model, and try it on two new examples.
+- **Try a table with words as well as numbers.** The [art materials example (中文)](examples/art-materials/README.md) uses material and crease count. It shows how to spot an unfamiliar value without changing the fitted model.
+- **Just look around.** [Five screens from the research table (中文)](docs/design/first-look-zh.md) is a tour of the design. These are static mockups, not screens you can use to train.
+
+The working preview runs in a terminal and trains classifiers on small tables. It doesn't require a hosted model. A conversation-led workspace is the product direction, not part of this preview.
+
 ## First run
 
 Git and Python 3.10+ with `venv` and `pip`; no GPU, API key or model subscription. Cloning and installation normally require internet. Run from macOS/Linux (or WSL):
