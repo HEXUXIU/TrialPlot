@@ -51,6 +51,7 @@ class CSVProposalTest(unittest.TestCase):
             self.assertEqual(report["goal"], goal)
             self.assertEqual(report["source"]["csv_snapshot_sha256"], digest)
             self.assertEqual(report["source"]["csv_split_sha256"], proposal["csv_split_sha256"])
+            self.assertEqual(report["source"]["csv_schema_sha256"], proposal["csv_schema_sha256"])
             self.assertEqual(report["label_budget"], proposal["training_labels"])
             self.assertEqual(report["validation_labels"], proposal["validation_examples"])
             self.assertEqual(report["test"]["size"], proposal["final_test_examples"])
@@ -81,6 +82,37 @@ class CSVProposalTest(unittest.TestCase):
             self.assertIn("No training was started", result.stderr)
             self.assertNotIn(first["csv_split_sha256"], result.stderr)
             self.assertEqual(list(Path(tmp).iterdir()), [])
+
+    def test_unchanged_partitions_do_not_hide_changed_input_roles(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            table, output = folder / "measurement.csv", folder / "run"
+            table.write_text("length,stage,answer\n" + "".join(
+                f"{i},{(i // 2) % 3},{i % 2}\n" for i in range(36)))
+            args = ("draft-csv", "--csv", table, "--target", "answer", "--goal", "Demo",
+                    "--output", output)
+            draft = json.loads(cli(*args).stdout)
+            for option in ("--ignore-column=stage", "--categorical-column=stage"):
+                with self.subTest(option=option):
+                    revised = cli(*args, option)
+                    self.assertEqual(revised.returncode, 0, revised.stderr)
+                    fresh = json.loads(revised.stdout)
+                    self.assertEqual(draft["csv_snapshot_sha256"], fresh["csv_snapshot_sha256"])
+                    self.assertEqual(draft["csv_split_sha256"], fresh["csv_split_sha256"])
+                    self.assertNotEqual(draft["csv_schema_sha256"], fresh["csv_schema_sha256"])
+                    rejected = cli(*draft["run_arguments"], option)
+                    self.assertEqual(rejected.returncode, 2, rejected.stderr)
+                    self.assertEqual(rejected.stdout, "")
+                    self.assertIn("No training was started", rejected.stderr)
+                    self.assertFalse(output.exists())
+            old_args = [v for v in draft["run_arguments"] if not v.startswith("--expected-schema-sha256=")]
+            legacy = cli(*old_args)
+            self.assertEqual(legacy.returncode, 0, legacy.stderr)
+            amended = cli(*(v if not v.startswith("--output=") else f"--output={folder / 'checked'}"
+                            for v in draft["run_arguments"]))
+            self.assertEqual(amended.returncode, 0, amended.stderr)
+            for name in ("model.joblib", "model-manifest.json", "split.npz"):
+                self.assertEqual((output / name).read_bytes(), (folder / "checked" / name).read_bytes())
 
     def test_explicit_split_digest_requires_snapshot_and_correct_format(self):
         with tempfile.TemporaryDirectory() as tmp:
