@@ -4,6 +4,7 @@ import math
 
 import numpy as np
 from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import FunctionTransformer, OneHotEncoder
 
 MAX_MIXED_ROWS = 20_000
@@ -59,3 +60,33 @@ def csv_transformer(width, categorical):
         ("categorical", OneHotEncoder(handle_unknown="ignore", max_categories=16,
                                       sparse_output=False), list(categorical)),
     ], sparse_threshold=0)
+
+def unseen_category_report(bundle, X):
+    """Check fitted vocabularies only; never echo category values or change predictions."""
+    positions = categorical_positions(bundle["features"], bundle.get("categorical_columns", ()))
+    if not positions:
+        return {"status": "no_categorical_columns"}
+
+    unavailable = {"status": "vocabulary_unavailable"}
+    model = bundle["model"]
+    if type(model) is not Pipeline:
+        return unavailable
+    transform = model.steps[0][1]
+    if type(transform) is not ColumnTransformer or not hasattr(transform, "transformers_"):
+        return unavailable
+    for name, encoder, columns in transform.transformers_:
+        if name == "categorical" and type(encoder) is OneHotEncoder:
+            categories = getattr(encoder, "categories_", ())
+            if tuple(columns) != positions or len(categories) != len(positions):
+                return unavailable
+            break
+    else:
+        return unavailable
+
+    unseen = []
+    for pos, values in zip(positions, categories):
+        vocabulary = set(values)
+        records = [i for i, row in enumerate(X, 1) if row[pos] not in vocabulary]
+        if records:
+            unseen.append({"column": bundle["features"][pos], "records": records})
+    return {"status": "checked", "unseen": unseen}

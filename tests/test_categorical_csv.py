@@ -9,7 +9,7 @@ import unittest
 import joblib
 import numpy as np
 
-from agentic_automl.categorical import categorical_positions, typed_row
+from agentic_automl.categorical import categorical_positions, typed_row, unseen_category_report
 from agentic_automl.core import check_csv
 from agentic_automl.decision import predict_bundle
 
@@ -74,7 +74,30 @@ class CategoricalCSV(unittest.TestCase):
                 writer.writerows(sample)
             pred = cli("predict", "--csv", unseen, "--model", out / "model.joblib", "--trust-local-model")
             self.assertEqual(pred.returncode, 0, pred.stderr)
-            self.assertEqual(json.loads(pred.stdout)["predictions"], predict_bundle(bundle, sample).tolist())
+            self.assertEqual(json.loads(pred.stdout), {"predictions": predict_bundle(bundle, sample).tolist()})
+            seen = records[acquired[0]][1]
+            with unseen.open("a") as f:
+                f.write(f"18,{seen}\n")
+            prediction_args = ("predict", "--csv", unseen, "--model", out / "model.joblib")
+            before = (out / "model.joblib").read_bytes()
+            without_trust = cli(*prediction_args, "--locate-unseen-categories")
+            self.assertEqual(without_trust.returncode, 2)
+            pred = cli(*prediction_args, "--trust-local-model")
+            checked = cli(*prediction_args, "--trust-local-model", "--locate-unseen-categories")
+            self.assertEqual(checked.returncode, 0, checked.stderr)
+            details = json.loads(checked.stdout)
+            self.assertEqual(details.pop("category_check"), {
+                "status": "checked", "unseen": [{"column": "kind", "records": [1, 2]}]})
+            self.assertEqual(details, json.loads(pred.stdout))
+            self.assertNotIn("invented-kind-", checked.stdout)
+            self.assertNotIn("brand-new-category", checked.stdout)
+            self.assertEqual((out / "model.joblib").read_bytes(), before)
+
+    def test_vocabulary_unavailable_is_not_an_empty_success(self):
+        bundle = {"features": ["n", "kind"], "categorical_columns": ["kind"], "model": object()}
+        self.assertEqual(unseen_category_report(bundle, [[0, "new"]]), {"status": "vocabulary_unavailable"})
+        del bundle["categorical_columns"]
+        self.assertEqual(unseen_category_report(bundle, [[0, 1]]), {"status": "no_categorical_columns"})
 
     def test_typed_exact_ambiguity_and_bounds(self):
         with tempfile.TemporaryDirectory() as td:

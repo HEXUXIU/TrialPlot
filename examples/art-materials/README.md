@@ -38,8 +38,13 @@ python -m agentic_automl predict --model runs/art-first/model.joblib \
   --csv examples/art-materials/new.csv --trust-local-model
 ```
 
-你会收到两条预测。第二条是训练表里完全没有的软木，程序仍能给一个
-答案，**但能给答案不等于测准了**。把这种材料留给人工判断，或单独
+你会收到两条预测。给上面的命令加上 `--locate-unseen-categories`，
+可同时看到 `category_check`：这份新表的第 2 条（不算表头），在
+「材质」列里用了模型拟合时没见过的值。报告只列列名和记录号，
+不复述材质；如果无法核对拟合过的类别，报告会写
+`vocabulary_unavailable`，意思是没法确认，而不是全都见过。
+
+第二条软木仍能得到一个答案，**但能给答案不等于测准了**。把这种材料留给人工判断，或单独
 准备有答案的软木样例再核对。预测不会偷偷学习新材质。这份小表仅供
 练习，不是美术教室的使用建议。分享模型前也要留意：训练中见过的
 类别名称可能保存在模型里。

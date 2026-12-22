@@ -74,6 +74,8 @@ def main():
     r.add_argument("--allow-public-data", action="store_true", help="allow the selected pinned catalog snapshot to be downloaded")
     r.add_argument("--search-every-round", action="store_true")
     pr = sub.add_parser("predict", help="predict from a model you generated and trust")
+    pr.add_argument("--locate-unseen-categories", action="store_true",
+                    help="report record numbers with categories absent from the fitted model")
     review = sub.add_parser("check-model", help="check a model you own against your own labeled examples")
     review.add_argument("--target", required=True, help="column containing the expected labels")
     review.add_argument("--locate-conflicts", action="store_true",
@@ -161,6 +163,10 @@ def main():
             b = joblib.load(a.model)
             X = read_prediction_csv(a.csv, b)
             result = {"predictions": predict_bundle(b, X).tolist()}
+            if a.locate_unseen_categories:
+                from .categorical import unseen_category_report
+
+                result["category_check"] = unseen_category_report(b, X)
         else:
             from .core import from_goal, run
 
