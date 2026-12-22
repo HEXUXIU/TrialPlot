@@ -6,6 +6,7 @@ from pathlib import Path
 import random
 from statistics import mean
 
+from audit_family_roster import audit_family_roster
 from audit_split_rows import audit
 from validate_manifest import TEMPLATE, parse_json, validate
 
@@ -87,10 +88,14 @@ def main():
     parser.add_argument("--registry", type=Path, required=True, help="evaluator-held frozen pair registry")
     parser.add_argument("--ledger", type=Path, help="private evaluator row ledger")
     parser.add_argument("--ledger-sha256", help="independently saved pre-run ledger digest")
+    parser.add_argument("--family-roster", type=Path, help="evaluator's dataset-family admission list")
+    parser.add_argument("--family-roster-sha256", help="independently saved pre-run family roster digest")
     args = parser.parse_args()
     if (args.ledger is None) != (args.ledger_sha256 is None):
         parser.error("--ledger and --ledger-sha256 must be supplied together")
-    row_audit = None
+    if (args.family_roster is None) != (args.family_roster_sha256 is None):
+        parser.error("--family-roster and --family-roster-sha256 must be supplied together")
+    row_audit = family_audit = None
     try:
         data = parse_json(args.manifest.read_text(encoding="utf-8"))
         registry = args.registry.read_bytes()
@@ -101,12 +106,17 @@ def main():
             errors = validate(data, template, registry)
             if errors:
                 raise ValueError("\n".join(errors))
+        if args.family_roster is not None:
+            family_audit = audit_family_roster(
+                data["cells"], args.family_roster.read_bytes(), args.family_roster_sha256)
         report = paired_summary(data["cells"])
     except (OSError, ValueError) as exc:
         parser.exit(1, f"{exc}\n")
     report["validation"] = "registry_and_row_membership" if row_audit is not None else "registry_coverage"
     if row_audit is not None:
         report["row_audit"] = row_audit
+    if family_audit is not None:
+        report["family_roster_audit"] = family_audit
     print(json.dumps(report, indent=2, allow_nan=False))
 
 

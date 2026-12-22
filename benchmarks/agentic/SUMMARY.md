@@ -39,3 +39,15 @@ The JSON distinguishes `registry_and_row_membership` from
 must come from the evaluator’s independent pre-run record, not be
 recomputed from the file during review. This check does not recompute
 scores or establish which rows were actually used.
+
+For a confirmatory run, also check an evaluator-held admission roster:
+add `--family-roster admitted.json --family-roster-sha256 "$FROZEN_ROSTER_SHA256"`.
+The JSON uses protocol `trialplot-family-roster-v1` and a `datasets` list
+of `dataset_id`, `dataset_version`, `family` and `role`. Use one canonical
+lowercase family identifier per source family and the role `confirmatory`.
+A development entry, two datasets from the same declared family, or missing
+or extra dataset versions withholds the summary. Leave this option off for
+development and structural checks. The digest comes from a separate
+pre-run record. This checks the recorded admission decisions, not whether
+the manually assigned families really are independent or have never been
+seen by the model. A checked roster is not an evaluation result.
