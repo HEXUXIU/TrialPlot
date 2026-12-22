@@ -87,7 +87,7 @@ def main():
     compare.add_argument("--csv", type=Path, required=True)
     compare.add_argument("--target", required=True, help="column containing the expected labels")
     compare.add_argument("--locate-differences", action="store_true",
-                         help="locate different answers and shared mistakes by record number only")
+                         help="locate different answers, which version alone matched, and shared mistakes by record number only")
     compare.add_argument("--trust-local-models", action="store_true", required=True,
                          help="both model files were created by you and are trusted")
     bundle_check = sub.add_parser("check-bundle", help="check a local model folder without loading the model")

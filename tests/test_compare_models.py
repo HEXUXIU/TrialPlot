@@ -42,6 +42,8 @@ class CompareModelTests(unittest.TestCase):
             detailed = json.loads(located.stdout)
             records = detailed.pop("review_locations")
             self.assertEqual(records["different_answers"], {"total": 3, "first_record_numbers": [1, 2, 3]})
+            self.assertEqual(records["first_only_matched"], {"total": 2, "first_record_numbers": [1, 2]})
+            self.assertEqual(records["second_only_matched"], {"total": 1, "first_record_numbers": [3]})
             self.assertEqual(records["both_incorrect"], {"total": 0, "first_record_numbers": []})
             self.assertNotIn("private-", located.stdout)
             self.assertEqual(detailed, data)
@@ -82,5 +84,9 @@ class CompareModelTests(unittest.TestCase):
             "total": 26, "first_record_numbers": list(range(1, 21))})
         self.assertEqual(locations["both_incorrect"], {
             "total": 25, "first_record_numbers": list(range(2, 22))})
+        self.assertEqual(locations["first_only_matched"], {
+            "total": 1, "first_record_numbers": [1]})
+        self.assertEqual(locations["second_only_matched"], {
+            "total": 0, "first_record_numbers": []})
         self.assertEqual(data["neither_matched"], 25)
         self.assertNotIn("private-", json.dumps(data))

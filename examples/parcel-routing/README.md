@@ -191,9 +191,10 @@ of silently comparing different inputs.
 
 Add `--locate-differences` if you want to find examples in your own file.
 The report gives totals and up to 20 record numbers for each list: where
-the models gave different answers, and where both missed the expected
-answer. An example can appear in both lists if the two wrong answers
-differ. Record 1 is the first record after the header, not necessarily
+the models gave different answers, where only the first matched,
+where only the second matched, and where both missed the expected
+answer. The different-answers list can overlap any of the other lists.
+The two one-sided lists and the shared-mistakes list are disjoint. Record 1 is the first record after the header, not necessarily
 a physical line number. No row contents, expected labels, or model
 answers are printed. Leave the flag out for the aggregate-only report.
 
@@ -228,8 +229,9 @@ real parcel routing performance.
 In two Linux reruns (NumPy 2.3.5, scikit-learn 1.8.0), both models used
 the same 16 training records and the comparison report matched
 byte-for-byte. The two answers disagreed on records 4, 7, 8, 9 and 12.
-Both missed record 10, which would never appear in a list of
-disagreements alone. To find it, count from the first data record,
+Only logistic matched record 7; only Extra Trees matched records
+4, 8, 9 and 12. Both missed record 10, which would never appear
+in a list of disagreements alone. To find it, count from the first data record,
 not the header. The two model files and review CSV were unchanged
 by the checks.
 

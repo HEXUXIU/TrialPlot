@@ -229,9 +229,11 @@ def compare_model_examples(path: Path, target: str, first, second, *, locate_dif
 
         locations["review_locations"] = {
             "different_answers": locate(first_answers != second_answers),
+            "first_only_matched": locate(a & ~b),
+            "second_only_matched": locate(~a & b),
             "both_incorrect": locate(~a & ~b),
             "record_numbering": ("Starts at 1 after the header; numbers are records, not physical lines. "
-                                 "The lists can overlap when both answers differ from the expected answer."),
+                                 "Different answers includes both one-sided lists and can also include shared mistakes."),
         }
 
     def paired_counts(a, b):
