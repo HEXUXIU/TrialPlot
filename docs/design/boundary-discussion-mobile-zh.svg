@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="768" viewBox="0 0 360 768" xml:lang="zh-Hans" role="img" aria-labelledby="title desc">
+  <title id="title">试田 · 大件有明确的分界吗？</title>
+  <desc id="desc">静态手机稿。原来预留的七件全对，另查分界附近八件只对四件。讨论者询问是否本来就有明确的业务规则。没有选项被选中，不改模型或训练。</desc>
+  <defs>
+    <pattern id="paper" width="7" height="7" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="2" r=".4" fill="#8b765f" opacity=".15"/>
+    </pattern>
+    <style>
+      text {font-family:"Noto Sans CJK SC",sans-serif;fill:#30291f}
+      .serif {font-family:"Noto Serif CJK SC",serif;fill:#263e30}
+      .muted {fill:#645447}
+      .pine {fill:#335846}
+    </style>
+  </defs>
+  <rect width="360" height="768" fill="#f6f0e5"/>
+  <rect width="360" height="768" fill="url(#paper)"/>
+  <text x="23" y="41" class="serif" font-size="24">试田</text>
+  <text x="337" y="39" class="muted" text-anchor="end" font-size="12">包裹分拣 · 看板</text>
+  <path d="M23 58h314" stroke="#cabcaa"/>
+  <text x="23" y="90" class="muted" font-size="12">一起想想 · 不用现在回答</text>
+  <text x="23" y="140" class="serif" font-size="27">大件有明确的分界吗？</text>
+  <text x="23" y="174" font-size="14">先说清怎么分，再决定要不要重试。</text>
+  <text x="23" y="198" class="muted" font-size="13">你们现在是怎么决定走哪条通道的？</text>
+
+  <rect x="23" y="228" width="314" height="111" rx="16" fill="#e5ecdf"/>
+  <text x="42" y="262" class="pine" font-size="13">之前留给最后检查的样例</text>
+  <text x="317" y="264" class="serif" font-size="17" text-anchor="end">对 7／7 件</text>
+  <path d="M42 281h276" stroke="#c6cdb9"/>
+  <text x="42" y="312" class="pine" font-size="13">另查的分界附近样例</text>
+  <text x="317" y="314" class="serif" font-size="17" text-anchor="end">对 4／8 件</text>
+
+  <text x="23" y="381" class="serif" font-size="19">你们平时更像哪一种？</text>
+  <rect id="clear-rule" x="23" y="404" width="314" height="73" rx="13" fill="#fffaf0" stroke="#a4937e"/>
+  <text x="42" y="432" font-size="15">有条明确的规则</text>
+  <text x="42" y="456" class="muted" font-size="13">先照规则跑一遍，不急着训练模型。</text>
+  <rect id="human-rule" x="23" y="488" width="314" height="73" rx="13" fill="#fffaf0" stroke="#a4937e"/>
+  <text x="42" y="516" font-size="15">得看具体包裹</text>
+  <text x="42" y="540" class="muted" font-size="13">一起看看哪几个例子最难决定。</text>
+  <rect id="own-words" x="23" y="572" width="314" height="48" rx="13" fill="none" stroke="#a4937e"/>
+  <text x="42" y="602" font-size="15">我想用自己的话说</text>
+  <text x="23" y="652" class="muted" font-size="13">留在看板上，想起来再说也可以。</text>
+  <path d="M23 682h314" stroke="#cabcaa"/>
+  <text x="23" y="712" class="muted" font-size="12">这里只记录想法，不更改方案或模型。</text>
+  <text x="23" y="734" class="muted" font-size="12">下一步由负责人整理好，再给你确认。</text>
+</svg>

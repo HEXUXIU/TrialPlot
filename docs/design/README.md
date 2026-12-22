@@ -572,3 +572,15 @@ python -m agentic_automl run --csv examples/parcel-routing/training.csv \
   --target route --goal 'Route parcels' --budget 16 --batch-size 8 \
   --learners logistic --output new-parcel-result
 ```
+
+## 大件有明确的分界吗？ · 手机
+
+![中文手机静态稿：把原来预留的七件和另查的八件分开，问用户现场是否已有明确规则。](boundary-discussion-mobile-zh.svg)
+
+接在[首轮结果](parcel-first-result-zh.svg)之后：同一次固定配置中
+预留样例 7/7，另查的分界样例 4/8，两项不混成准确率。数字可按
+[包裹难例教程](../../examples/parcel-routing/README.md#a-perfect-small-result-can-miss-the-decision-boundary)复跑。
+讨论者不擅自把这个虚构规则套进用户的项目。有明确规则就先核对规则；
+需要看现场才知道，就先请用户指出难例。两条都只发起讨论，不预选，
+不改先前试验，不重训。负责人仍需单独确认下一份方案。
+这是静态稿，不是已实现的复核、训练或通知功能。
