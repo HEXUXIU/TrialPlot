@@ -54,7 +54,7 @@ exclude the header and count a quoted multi-line record once.
 ## Review a proposal before starting
 
 ```sh
-python -m agentic_automl draft-csv --goal "Route invented parcels" --csv examples/parcel-routing/training.csv --target route --output runs/parcel-first
+python -m agentic_automl draft-csv --goal "Route invented parcels" --csv examples/parcel-routing/training.csv --target route --output runs/parcel-first > parcel-draft.json
 ```
 
 The draft tells you how many existing labels the trial would use and how many
@@ -64,11 +64,22 @@ pool records not covered by the chosen budget. Records are not necessarily
 separate parcels; if you specified a group column, the draft also shows how
 many groups are in each split. It neither trains a model nor creates an
 output directory. For this example the proposal uses 18 training labels
-and holds back 7 examples for validation and 7 for the final check. If that's
-what you want, start the reviewed trial with:
+and holds back 7 examples for validation and 7 for the final check. Open
+`parcel-draft.json` to review. Only run a draft you just created locally and
+reviewed; don't use a draft sent to you by someone else. If it matches the
+trial you want, run its exact arguments using the same Python:
 
 ```sh
-python -m agentic_automl run --goal "Route invented parcels" --csv examples/parcel-routing/training.csv --target route --output runs/parcel-first --budget 18 --batch-size 18 --seed 17 --strategy critic --learners logistic,extra_trees,rbf_svm,hist_gradient --expected-csv-sha256 3976f37eef4ed62dbe89bff4b0b09c164994191b9e0ac6e41a401dd4561054d8
+python - <<'PYTHON'
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+draft = json.loads(Path("parcel-draft.json").read_text(encoding="utf-8"))
+subprocess.run([sys.executable, "-m", "agentic_automl",
+                *draft["run_arguments"]], check=True)
+PYTHON
 ```
 
 If a draft stops for too few examples, the message says how many answer
@@ -77,13 +88,12 @@ that minimum. It does not print the answers. Clearing the minimum is
 not evidence that the model will work, and grouped data may have
 additional requirements.
 
-For another CSV, use the settings from its own draft. The `run_arguments`
-array can also be passed as individual arguments without running a shell.
-The draft's run arguments include the exact bytes' checksum. If the file
-changes (even just its line endings), make a fresh draft and review it before
-running. The checksum detects changes, not authorship or consent. Keep the
-draft local if it contains private goals or paths.
-
+For another CSV or a new output folder, make a new draft. The command above
+keeps both checks from the reviewed draft: the exact CSV bytes and which
+records are set aside for training, validation, and final checking. If either
+changes, make a fresh draft and review it before running. Matching checks
+do not prove authorship, consent, or identical training across environments.
+Keep the draft local if it contains private goals or paths.
 
 ### Agree on what counts as good enough
 
