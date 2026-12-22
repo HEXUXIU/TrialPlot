@@ -1,5 +1,6 @@
 """Human-reviewable local CSV proposals; no execution, uploads or file writes."""
-from .core import ESTIMATORS, check_csv, validate_decision_options, validate_min_balanced_accuracy
+from .core import (ESTIMATORS, check_csv, validate_decision_options,
+                   validate_min_balanced_accuracy, validate_new_run_path)
 
 
 def draft_csv_plan(path, goal, target, output, *, budget=None, seed=17,
@@ -14,8 +15,7 @@ def draft_csv_plan(path, goal, target, output, *, budget=None, seed=17,
         raise ValueError("goal must be 1–4096 characters")
     # Keep the reviewed input and destination if the draft is run from another directory.
     path, output = path.absolute(), output.absolute()
-    if output.exists() or output.is_symlink():
-        raise ValueError("choose a new output directory; existing paths are not overwritten")
+    validate_new_run_path(output)
     shape = check_csv(path, target, seed=seed, group_column=group_column,
                       categorical_columns=categorical_columns, pin_snapshot=True, positive_class=positive_class,
                       ignored_columns=ignored_columns)

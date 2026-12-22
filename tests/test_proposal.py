@@ -58,6 +58,33 @@ class CSVProposalTest(unittest.TestCase):
             self.assertIn("existing paths are not overwritten", rejected.stderr)
 
 
+    def test_non_folder_parent_is_rejected_before_reading_a_csv(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            occupied = folder / "notes"
+            occupied.write_text("keep me")
+            data = folder / "not-read.csv"
+            args = ("--csv", data, "--goal", "Demo", "--target", "route",
+                    "--output", occupied / "child" / "model")
+            for command in ("draft-csv", "run"):
+                with self.subTest(command=command):
+                    result = cli(command, *args)
+                    self.assertEqual(result.returncode, 2)
+                    self.assertIn("a parent is not a folder", result.stderr)
+                    self.assertEqual(occupied.read_text(), "keep me")
+                    self.assertEqual(list(folder.iterdir()), [occupied])
+
+    def test_new_nested_destination_is_only_created_after_review(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "new" / "here" / "model"
+            proposal = cli("draft-csv", "--csv", "examples/parcel-routing/training.csv",
+                           "--goal", "Demo", "--target", "route", "--output", output)
+            self.assertEqual(proposal.returncode, 0, proposal.stderr)
+            self.assertEqual(list(Path(tmp).iterdir()), [])
+            result = cli(*json.loads(proposal.stdout)["run_arguments"])
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertTrue((output / "model.joblib").is_file())
+
     def test_reviewed_paths_stay_fixed_if_run_from_another_directory(self):
         root = Path(__file__).resolve().parents[1]
         template = (root / "examples/parcel-routing/training.csv").read_bytes()

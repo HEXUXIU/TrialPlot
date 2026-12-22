@@ -7,6 +7,7 @@ import json
 from contextlib import contextmanager
 from itertools import islice
 from pathlib import Path
+import stat
 import tempfile
 import time
 
@@ -519,10 +520,34 @@ def query(model, U, V, vy, method, size, rng):
     return np.argsort(-scores, kind="stable")[:size]
 
 
+def validate_new_run_path(output: Path):
+    """Reject known path conflicts without creating directories or probing writes."""
+    try:
+        output.lstat()
+    except FileNotFoundError:
+        pass
+    except NotADirectoryError:
+        raise ValueError("choose another output location; a parent is not a folder") from None
+    else:
+        raise ValueError("output directory already exists; choose a new one, existing paths are not overwritten")
+
+    for parent in output.absolute().parents:
+        try:
+            mode = parent.stat().st_mode
+        except FileNotFoundError:
+            if parent.is_symlink():
+                raise ValueError("choose another output location; a parent link points to a missing location") from None
+            continue
+        except NotADirectoryError:
+            raise ValueError("choose another output location; a parent is not a folder") from None
+        if not stat.S_ISDIR(mode):
+            raise ValueError("choose another output location; a parent is not a folder")
+        break
+
+
 @contextmanager
 def new_run(output: Path):
-    if output.exists() or output.is_symlink():
-        raise ValueError("output directory already exists")
+    validate_new_run_path(output)
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".automl-", dir=output.parent) as td:
         path = Path(td) / "bundle"
@@ -598,6 +623,7 @@ def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, metho
         raise ValueError("--categorical-column requires --csv")
     if ignored_columns and csv_path is None:
         raise ValueError("--ignore-column requires --csv")
+    validate_new_run_path(output)
     snapshot = None
     if expected_csv_sha256 is not None:
         if csv_path is None:
