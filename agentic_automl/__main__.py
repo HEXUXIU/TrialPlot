@@ -9,6 +9,32 @@ from .csv_header import read_csv_header
 from .options import CATALOG_DESCRIPTIONS, ESTIMATORS, STRATEGIES
 
 
+def _read_plan(path):
+    with path.open("rb") as handle:
+        raw = handle.read(4097)
+    if len(raw) > 4096:
+        raise ValueError("plan exceeds 4096 bytes")
+
+    def unique_fields(pairs):
+        fields = {}
+        for key, value in pairs:
+            if key in fields:
+                raise ValueError("plan repeats a field; keep one dataset and one strategy")
+            fields[key] = value
+        return fields
+
+    try:
+        plan = json.loads(raw.decode("utf-8"), object_pairs_hook=unique_fields)
+    except (UnicodeError, json.JSONDecodeError, RecursionError):
+        raise ValueError("plan must be a UTF-8 JSON object with dataset and strategy") from None
+    if not isinstance(plan, dict) or set(plan) != {"dataset", "strategy"}:
+        raise ValueError("plan must contain exactly dataset and strategy")
+    if (not isinstance(plan["dataset"], str) or plan["dataset"] not in CATALOG_DESCRIPTIONS
+            or plan["strategy"] not in STRATEGIES):
+        raise ValueError("invalid catalog dataset or strategy in plan")
+    return plan
+
+
 def main():
     p = argparse.ArgumentParser(prog="agentic-automl")
     sub = p.add_subparsers(dest="command", required=True)
@@ -173,13 +199,7 @@ def main():
             if not a.goal.strip() or len(a.goal) > 4096:
                 raise ValueError("goal must be 1–4096 characters")
             if a.plan:
-                if a.plan.stat().st_size > 4096:
-                    raise ValueError("plan exceeds 4096 bytes")
-                plan = json.loads(a.plan.read_text(encoding="utf-8"))
-                if not isinstance(plan, dict) or set(plan) != {"dataset", "strategy"}:
-                    raise ValueError("plan must contain exactly dataset and strategy")
-                if not isinstance(plan["dataset"], str) or plan["dataset"] not in CATALOG_DESCRIPTIONS or plan["strategy"] not in STRATEGIES:
-                    raise ValueError("invalid catalog dataset or strategy in plan")
+                plan = _read_plan(a.plan)
             elif not (a.dataset or a.csv):
                 plan = from_goal(a.goal)
             else:

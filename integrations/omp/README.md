@@ -13,6 +13,11 @@ python -m agentic_automl run --goal "Train a handwritten digit classifier" --pla
 
 Use Bun >=1.4.4 and configure the exact provider/model in [OMP](https://github.com/can1357/oh-my-pi/blob/main/docs/sdk.md). `AUTOML_OMP_AGENT_DIR` can select a separate authorized OMP configuration directory. This session is not an operating-system sandbox; trust the OMP SDK and the chosen provider. The training runner is a separate local process and always validates the plan. A planner failure is explicit; it does not silently switch to another model.
 
+The local runner accepts one `dataset` field and one `strategy` field in an
+UTF-8 JSON file of at most 4096 bytes. Repeated fields are refused before
+training, even if the values agree. Fix the plan rather than relying on
+which value a JSON parser would keep.
+
 On a runner with a read-only home directory, run the smoke test with a temporary writable home. The SDK may initialize local state even when no live prompt is sent. The loopback procedure below does this automatically.
 
 ## No-network-provider smoke test
