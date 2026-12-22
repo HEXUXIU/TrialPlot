@@ -211,3 +211,33 @@ holdout or new model comparison was used.
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
   python benchmarks/agentic/pendigits_postseed.py pendigits.zip --coverage-diagnostic
 ```
+
+### Continuation coverage in feature space
+
+On the same 40 starts, compare both arms against the **same** reference
+rows: pool rows not picked by either arm, excluding the common seed.
+That leaves 5,934–5,939 rows per start. Standardize coordinates using
+only the 20 seed features, then for each reference row measure Euclidean
+distance to its nearest selected row. No reference or evaluation labels
+enter this diagnostic. Compare the average distance to the 20-row seed
+alone and to each completed 40-row batch.
+
+| Examples available as references' neighbors | Mean nearest distance | Mean reduction from seed, paired by start |
+| --- | ---: | ---: |
+| Seed only | 2.750 | — |
+| Seed + uniform | 2.222 | 19.1% |
+| Seed + entropy | 2.572 | 6.5% |
+
+Uniform reduced the average distance more in all 40 paired starts.
+This supports a narrow observation: uncertainty selection covered less
+of the remaining pool under this fixed distance. Geometric proximity is
+not a proxy for correct labels or a causal explanation of test accuracy.
+The geometry is measured after selection, on the development cohort;
+it does not enter training, and the official holdout stays unopened.
+Two diagnostic runs matched byte for byte. Removing the geometry field
+leaves the old score ledger unchanged.
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  python benchmarks/agentic/pendigits_postseed.py pendigits.zip --geometry-diagnostic
+```

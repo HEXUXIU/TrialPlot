@@ -40,7 +40,28 @@ def coverage(seed_labels, extra_labels):
     return {"classes_total": len(initial | extra), "classes_new": len(extra - initial)}
 
 
-def run(archive, *, coverage_diagnostic=False):
+def closest_mean(reference, chosen):
+    distance = np.linalg.norm(reference[:, None, :] - chosen[None, :, :], axis=-1)
+    return float(distance.min(axis=1).mean())
+
+
+def geometry(seed_features, remaining, uniform, entropy):
+    """Compare both arms on exactly the same unselected feature rows."""
+    reference = np.ones(len(remaining), dtype=bool)
+    reference[np.union1d(uniform, entropy)] = False
+    if not reference.any():
+        raise ValueError("geometry needs common unselected rows")
+    transform = StandardScaler().fit(seed_features)
+    seed = transform.transform(seed_features)
+    features = transform.transform(remaining)
+    common = features[reference]
+    mean_distance = {"seed": closest_mean(common, seed)}
+    for arm, offsets in (("uniform", uniform), ("entropy", entropy)):
+        mean_distance[arm] = closest_mean(common, np.vstack((seed, features[offsets])))
+    return {"reference_rows": int(reference.sum()), "mean_nearest_distance": mean_distance}
+
+
+def run(archive, *, coverage_diagnostic=False, geometry_diagnostic=False):
     registry = json.loads(PROTOCOL.read_text())
     if build(archive) != registry:
         raise ValueError("development folds differ from frozen ledger")
@@ -72,6 +93,8 @@ def run(archive, *, coverage_diagnostic=False):
                         arm: coverage(data[start, -1], data[rest[selection], -1])
                         for arm, selection in (("uniform", keep), ("entropy", uncertain))
                     }
+                if geometry_diagnostic:
+                    row["geometry"] = geometry(data[start, :-1], data[rest, :-1], keep, uncertain)
                 records.append(row)
     return {"scope": "writer_separated_development_official_training_cohort",
             "archive_sha256": registry["source_archive_sha256"], "labels_per_batch": BATCH,
@@ -96,5 +119,9 @@ if __name__ == "__main__":
     parser.add_argument("archive", type=Path)
     parser.add_argument("--coverage-diagnostic", action="store_true",
                         help="record class coverage after selection; never used as a selection input")
+    parser.add_argument("--geometry-diagnostic", action="store_true",
+                        help="compare coverage of the same unselected feature rows after selection")
     args = parser.parse_args()
-    print(json.dumps(run(args.archive, coverage_diagnostic=args.coverage_diagnostic), separators=(",", ":")))
+    out = run(args.archive, coverage_diagnostic=args.coverage_diagnostic,
+              geometry_diagnostic=args.geometry_diagnostic)
+    print(json.dumps(out, separators=(",", ":")))

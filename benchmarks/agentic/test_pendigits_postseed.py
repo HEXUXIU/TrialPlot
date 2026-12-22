@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 import numpy as np
 
-from pendigits_postseed import BATCH, coverage, pick_continuations, summarize
+from pendigits_postseed import BATCH, coverage, geometry, pick_continuations, summarize
 
 
 class PostSeedTest(unittest.TestCase):
@@ -13,6 +13,16 @@ class PostSeedTest(unittest.TestCase):
         self.assertEqual(coverage(np.array([0, 0, 3]), np.array([3, 7, 7, 8])),
                          {"classes_total": 4, "classes_new": 2})
         self.assertEqual(coverage([0, 3], []), {"classes_total": 2, "classes_new": 0})
+
+    def test_geometry_uses_common_reference_and_seed_scale(self):
+        seed = np.array([[0], [2]])
+        x = np.array([[4], [10], [6], [8]])
+        result = geometry(seed, x, [0], [1])
+        self.assertEqual(result["reference_rows"], 2)
+        self.assertEqual(result["mean_nearest_distance"], {"seed": 5.0, "uniform": 3.0, "entropy": 3.0})
+        np.testing.assert_array_equal(seed, [[0], [2]])
+        with self.assertRaisesRegex(ValueError, "common unselected"):
+            geometry(seed, x[:2], [0], [1])
 
     def test_one_class_in_seed_uses_identical_continuations(self):
         a, b, reason = pick_continuations(np.zeros((BATCH, 1)), np.zeros(BATCH), np.zeros((50, 1)))
