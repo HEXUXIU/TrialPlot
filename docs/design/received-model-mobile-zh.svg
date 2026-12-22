@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="716" viewBox="0 0 360 716" role="img" aria-labelledby="title desc" xml:lang="zh-Hans">
+  <title id="title">试田｜收到的模型，先不打开</title>
+  <desc id="desc">静态手机稿。用户收到同事的演示模型，负责人说明文件和说明对得上不是可运行证明。不打开收到的模型，不影响其他工作。可只看单独提供的纯文本输入说明，或回研究桌。</desc>
+  <defs>
+    <pattern id="paper" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r=".33" fill="#92785c" opacity=".16"/></pattern>
+    <style>
+      text{font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;fill:#30291f}
+      .serif{font-family:"Noto Serif CJK SC","Songti SC",serif;fill:#263e30}
+      .quiet{fill:#645447}.pine{fill:#335846}.light{fill:#fffaf0}
+    </style>
+  </defs>
+  <rect width="360" height="716" fill="#f6f0e5"/>
+  <rect width="360" height="716" fill="url(#paper)"/>
+  <text x="23" y="38" class="serif" font-size="21">试田</text>
+  <text x="337" y="35" text-anchor="end" class="quiet" font-size="12">设计稿 · 模型交接</text>
+  <path d="M23 55h314" stroke="#cabcaa"/>
+  <text x="23" y="83" class="quiet" font-size="12">研究桌  /  收到一个模型</text>
+  <text x="22" y="126" class="serif" font-size="25">收到的模型，先不打开。</text>
+  <text x="23" y="163" class="quiet" font-size="13">这只是你研究桌上的一张便签。</text>
+  <text x="23" y="185" class="quiet" font-size="13">别的试验照常，不必现在处理。</text>
+
+  <rect x="23" y="213" width="314" height="198" rx="14" fill="#fffaf0" stroke="#d9cbb7"/>
+  <rect x="39" y="231" width="42" height="42" rx="8" fill="#e5ecdf"/>
+  <g fill="none" stroke="#335846" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="48" y="244" width="24" height="16" rx="2"/>
+    <path d="M49 245l11 8 11-8"/>
+  </g>
+  <text x="94" y="248" class="serif" font-size="15">同事发来的模型</text>
+  <text x="94" y="268" class="pine" font-size="12">没有打开，也没有运行</text>
+  <path d="M39 292h282" stroke="#dfd2bd"/>
+  <text x="39" y="326" font-size="14">即使文件和清单对得上，</text>
+  <text x="39" y="352" font-size="14">也不表示打开它不会执行代码。</text>
+  <text x="39" y="382" class="quiet" font-size="12">别把这项核对当成安全检查。</text>
+
+  <rect x="23" y="431" width="314" height="107" rx="14" fill="#e5ecdf" stroke="#c6cdb9"/>
+  <text x="39" y="462" class="serif" font-size="17">只想知道要填什么？</text>
+  <text x="39" y="493" class="quiet" font-size="13">可以用对方单独给的纯文字输入说明。</text>
+  <text x="39" y="516" class="quiet" font-size="13">不用打开模型，也不用交自己的表。</text>
+
+  <rect x="23" y="556" width="314" height="47" rx="9" fill="#335846"/>
+  <text x="180" y="586" text-anchor="middle" class="light" font-size="14">用单独提供的文字说明</text>
+  <rect x="23" y="612" width="314" height="44" rx="9" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text x="180" y="639" text-anchor="middle" class="pine" font-size="14">回研究桌</text>
+  <text x="180" y="692" text-anchor="middle" class="quiet" font-size="11">静态预览 · 不加载、不上传、不提醒</text>
+</svg>
