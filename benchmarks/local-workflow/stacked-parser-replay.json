@@ -1,0 +1,47 @@
+{
+  "digits": {
+    "input_sha256": "879d675cd2edfd65118b7ff5383222094622ef45338b7d18738ddf1e7230e57c",
+    "artifact_sha256": {
+      "model-manifest.json": "25ae1c85cc4f0908edc11f543a65eed8e56a2bb82c13b3ea2846cecfe48d6a1a",
+      "model.joblib": "c71cbf1bafba981ac7b2d7f4bc297b2e9366d74b4c7a9a37f2b38e7bfdf81ded",
+      "split.npz": "ca86166c0c6cd06bcb06262c5aa7caf90120cec1a675955e124a544c95fe2eb6"
+    },
+    "prediction_stdout_sha256": "9d8a8d67fc0ac0dc09b866e42b7b37a246fc5d2dba8b9e63600f644ec2bcce98",
+    "prediction_rows": 1797,
+    "training_label_budget": 40,
+    "test_rows": 360,
+    "duplicates_removed": 0,
+    "saved_binary_rule": false,
+    "exact_match_excluding_destination_and_timings": true
+  },
+  "numeric_grouped": {
+    "input_sha256": "a20cd5aa2d8ff740823aeb931de5cebf64f07f609be61cfe7a91e4cd3993f6a1",
+    "artifact_sha256": {
+      "model-manifest.json": "578cf60292b796295e7a30efadbf5c62647bd6e007ebc70550a159c6a196c255",
+      "model.joblib": "706586bb58cfcf7ea783f3b13c9ff4e9a7c9ad39520c771c7a23972561a53faa",
+      "split.npz": "a1f976c569964be0d71713ed87adc8bf03ba9ba36e66b75a9c7694ae0d2c5f1e"
+    },
+    "prediction_stdout_sha256": "6947c8fe8156963026332aee8bbdb1250748eb9c4aad01f4b66aa8d2b7df779d",
+    "prediction_rows": 65,
+    "training_label_budget": 20,
+    "test_rows": 16,
+    "duplicates_removed": 1,
+    "saved_binary_rule": true,
+    "exact_match_excluding_destination_and_timings": true
+  },
+  "mixed_grouped": {
+    "input_sha256": "9d5d672b46604e6128e94e434b861c15d241f000e3ae2308f825a10b706d359d",
+    "artifact_sha256": {
+      "model-manifest.json": "ec77e2ac38ff46a1936f4f11721ead2ec53b06eb212f5d9ab7841034560b8e9b",
+      "model.joblib": "a8db530ffefc5c4a26ef553948c08ef9e6ecad120bb69ff337c8abf3a28c69c2",
+      "split.npz": "a1f976c569964be0d71713ed87adc8bf03ba9ba36e66b75a9c7694ae0d2c5f1e"
+    },
+    "prediction_stdout_sha256": "b2dbd74555cc30e31b157eb74ac9d8818ab2f4f94ac8ef128c15e8da6656aba8",
+    "prediction_rows": 65,
+    "training_label_budget": 20,
+    "test_rows": 16,
+    "duplicates_removed": 1,
+    "saved_binary_rule": false,
+    "exact_match_excluding_destination_and_timings": true
+  }
+}

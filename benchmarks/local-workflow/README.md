@@ -431,3 +431,39 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 timeout 360s \
   /path/to/original /path/to/flat --bytes-candidate /path/to/bytes \
   --combined /path/to/both --caps 336 352 368 384 --repeats 3
 ```
+
+### Train and reload with both changes
+
+The memory-limit probe ends at preflight. This separate comparison
+runs the unmodified code and the combined prototype (both patches,
+same order as above) through the actual CLI: draft, run, and predict
+from the reloaded model. Both builds read exactly the same CSV using
+the same budget and seed. The only exclusions from equality checks
+were the different destination arguments and measured total and
+per-round times. Model, model manifest, split archive (including the
+original-record map), and prediction stdout were compared byte for byte.
+
+| Fixture | Labels for training | Final test examples | Rows passed to reloaded model |
+| --- | ---: | ---: | ---: |
+| Digits, numeric | 40 | 360 | 1,797 |
+| Invented grouped numeric, saved binary rule | 20 | 16 | 65 |
+| Invented grouped mixed data, quoted comma and newline | 20 | 16 | 65 |
+
+Each of the two grouped fixtures includes one signed-zero repeat,
+removed by both builds. Prediction uses the fixture inputs with
+answers and group columns omitted to exercise the exported model; it
+is not an independent accuracy test. All comparisons matched on two
+complete replays (12 real training runs). This does not measure
+training time or memory, qualify the patches for all environments, or
+change a product default.
+
+[Replay ledger](stacked-parser-replay.json). Check out
+`7d4cd223577e1a1bcebe93d7fcaf98a2f7e6e3b2` twice and apply the two
+patches only to the combined checkout. Run from this documentation
+revision (Linux, Python 3.12.16, NumPy 2.3.5, scikit-learn 1.8.0,
+Joblib 1.5.3 used in the replay):
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  python benchmarks/local-workflow/stacked_parser_replay.py /path/to/original /path/to/both
+```
