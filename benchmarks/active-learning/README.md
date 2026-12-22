@@ -53,3 +53,6 @@ a fixed-pool probe with an exact uniform-sampling reference and no model scoring
 [First-batch coverage versus downstream fit](NATIVE-FIRST-BATCH-FIT.md):
 fixed-development-split follow-up; full class coverage did not imply
 a good score on either task.
+
+[First-batch policy selection at its actual label cost](NATIVE-FIRST-BATCH-SELECT.md):
+counting all labeled candidates changes the comparison with a simple uniform draw.
