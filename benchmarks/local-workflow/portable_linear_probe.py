@@ -31,7 +31,7 @@ def read_table(path, columns):
         return [tuple(float(v) for v in line) for line in reader]
 
 
-def probe():
+def probe(*, guard=None):
     import joblib
     import numpy as np
     from agentic_automl.core import run
@@ -80,6 +80,11 @@ def probe():
             baseline = saved["model"].predict(np.asarray(points)).tolist()
             mismatches = sum(a != b for a, b in zip(labels, baseline, strict=True))
             scores[name] = {"rows": len(points), "label_mismatches": mismatches}
+            if guard is not None:
+                guarded = [guard(spec, point) for point in points]
+                scores[name]["abstentions"] = sum(a is None for a in guarded)
+                scores[name]["guarded_mismatches"] = sum(
+                    a is not None and a != b for a, b in zip(guarded, baseline, strict=True))
         return {"development_only": True, "isolated_stdlib_reader": True,
                 "joblib_bytes": (bundle / "model.joblib").stat().st_size,
                 "prototype_json_bytes": encoded.stat().st_size, "comparison": scores}

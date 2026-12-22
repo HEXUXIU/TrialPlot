@@ -726,3 +726,39 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=. \
 
 Two runs on the same environment produced the same
 [recorded result](portable-linear-probe.json).
+
+### Leave the closest calls unanswered
+
+[Margin probe](portable_margin_probe.py) uses the same fitted parcel model
+and points, but gives a label only if a conservative rounding interval
+entirely misses zero. It compares against the existing library on this
+machine; it is not a new exporter or runnable production prediction rule.
+
+| Inputs | Answered | Left unanswered | Differences among answers |
+| --- | ---: | ---: | ---: |
+| Tutorial held-back examples | 7 | 0 | 0 |
+| Ordinary synthetic points | 4,096 | 0 | 0 |
+| Constructed boundary points | 14 | 106 | 0 |
+
+The original reader returned labels for all 120 boundary points and
+disagreed on three. The guarded probe left those points unanswered rather
+than claiming it recovered the original answers. All standard-library-only
+reader measurements are for the previous path; the guard itself runs in
+the comparison process and uses exact rational arithmetic, not a timed
+inference kernel.
+
+The bound assumes round-to-nearest binary64, no flush-to-zero,
+bounded input and coefficients, and the two-feature arithmetic shown in
+the probe (standardize each feature, take the dot product, then add bias).
+Each term can encounter up to five roundings. The bound multiplies the
+sum of the magnitudes of the unrounded terms by six unit roundoffs and
+adds a separate allowance for subnormal absolute error. This does not
+establish an equivalence guarantee for other BLAS implementations,
+models, input conversions or arithmetic policies.
+
+```sh
+PYTHONPATH=. OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python benchmarks/local-workflow/portable_margin_probe.py
+```
+
+[Recorded run](portable-margin-probe.json). Two replays matched byte for
+byte, and the original unguarded result file still reproduces unchanged.
