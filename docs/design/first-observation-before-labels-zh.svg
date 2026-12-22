@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="660" viewBox="0 0 1080 660" role="img" aria-labelledby="title desc" xml:lang="zh-Hans">
+  <title id="title">试田｜观察有了，答案还没到</title>
+  <desc id="desc">静态桌面设计稿。虚构育苗例子，已有24片叶子的初次观察，还没有次日是否卷曲的答案。负责人邀请先约定怎么算卷曲，再给几片叶子做复查便签。可以先留在研究桌，不创建标签、不训练、不发提醒。</desc>
+  <defs>
+    <pattern id="paper" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r=".33" fill="#92785c" opacity=".17"/></pattern>
+    <style>
+      text{font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;fill:#30291f}
+      .serif{font-family:"Noto Serif CJK SC","Songti SC",serif;fill:#263e30}
+      .quiet{fill:#645447}.pine{fill:#335846}.light{fill:#fffaf0}
+    </style>
+  </defs>
+  <rect width="1080" height="660" fill="#f6f0e5"/>
+  <rect width="1080" height="660" fill="url(#paper)"/>
+  <text x="50" y="51" class="serif" font-size="25">试田 · 研究桌</text>
+  <text x="1030" y="47" text-anchor="end" class="quiet" font-size="13">设计稿 · 虚构育苗观察</text>
+  <path d="M50 73h980" stroke="#cabcaa"/>
+  <text x="50" y="113" class="quiet" font-size="14">育苗笔记  /  开始之前</text>
+  <text x="48" y="176" class="serif" font-size="43">观察有了，答案还没到。</text>
+  <text x="51" y="214" class="quiet" font-size="16">你想试的是：从今天的记录，判断同一片叶子明天会不会卷起来。</text>
+
+  <rect x="50" y="252" width="418" height="275" rx="16" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text x="74" y="289" class="pine" font-size="13">目前这份记录</text>
+  <text x="74" y="339" class="serif" font-size="24">24 片叶子，记了今天。</text>
+  <path d="M74 363h370m-370 49h370m-370 49h370" stroke="#dfd2bd"/>
+  <text x="74" y="394" font-size="14">今天的观察</text>
+  <text x="442" y="394" text-anchor="end" class="pine" font-size="14">已有 24 份</text>
+  <text x="74" y="443" font-size="14">次日是否卷曲</text>
+  <text x="442" y="443" text-anchor="end" class="quiet" font-size="14">还没复查</text>
+  <text x="74" y="498" class="quiet" font-size="13">空着的是未知，不是「没有卷曲」。</text>
+
+  <rect x="491" y="252" width="539" height="275" rx="16" fill="#e5ecdf" stroke="#c6cdb9"/>
+  <text x="517" y="289" class="pine" font-size="13">负责人留的话</text>
+  <text x="516" y="339" class="serif" font-size="25">叶尖翘一点，也算卷吗？</text>
+  <text x="518" y="385" font-size="15">先用你平常看叶子的方式，定一句判断标准。</text>
+  <text x="518" y="414" font-size="15">有空时挑几片叶子复查；没卷的也照样记下来。</text>
+  <path d="M518 443h485" stroke="#bdc8b6"/>
+  <text x="518" y="480" class="quiet" font-size="13">先记一张便签，不会自动填答案，也不会开始训练。</text>
+  <text x="518" y="502" class="quiet" font-size="13">复查几片只用来弄清标准，不代表例子已经够了。</text>
+
+  <path d="M50 558h980" stroke="#cabcaa"/>
+  <rect x="50" y="581" width="197" height="45" rx="9" fill="#335846"/>
+  <text x="148" y="610" text-anchor="middle" class="light" font-size="15">先约定怎么算卷曲</text>
+  <text x="270" y="610" class="pine" font-size="14">留在研究桌，晚点再说</text>
+  <text x="1030" y="610" text-anchor="end" class="quiet" font-size="13">静态预览 · 不训练 · 不催办</text>
+</svg>
