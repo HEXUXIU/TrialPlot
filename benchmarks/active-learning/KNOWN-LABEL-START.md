@@ -34,3 +34,33 @@ information and keep any discovery cost distinct from training-label count.
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
   python benchmarks/active-learning/known_label_start_probe.py
 ```
+
+## Follow-up: pick different-looking examples without reading answers
+
+On the **same already-developed splits**, compare the same random prefix to
+a feature-only prefix. Both start with the same random digit. For each
+subsequent pick, choose the digit farthest from its nearest selected digit
+using squared Euclidean distance on the 64 unscaled pixel values. Break
+ties by the pre-shuffled pool order. The geometry gets the unlabeled pool
+but no answers or validation vectors. It is committed before revealing
+any answers; the final fit and one-class fallback are unchanged.
+
+| Training labels | Random starts without a 9 | Diverse starts without a 9 | Random BA | Diverse BA |
+| ---: | ---: | ---: | ---: | ---: |
+| 5 | 24/40 | 15/40 | 57.27% | 62.56% |
+| 10 | 18/40 | 10/40 | 62.27% | 68.17% |
+| 20 | 6/40 | 1/40 | 68.66% | 69.89% |
+
+Both runs matched the [120 follow-up records](no-peek-diversity-start-results.json)
+byte for byte. Random matched all prior controls exactly. Diversity won
+18/40, 23/40 and 25/40 paired splits at the three budgets; a gain in the
+mean is not a win on every split. At five labels, it recovers about half
+of the privileged-start gain here, not the full gain. Distances also
+prefer unusual samples; the result does not transfer automatically to
+tables with nuisance columns or differing units. No default, agent rank,
+or confirmatory claim changes.
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  python benchmarks/active-learning/no_peek_diversity_start.py
+```
