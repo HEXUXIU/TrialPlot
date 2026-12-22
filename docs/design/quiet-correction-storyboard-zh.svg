@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="654" viewBox="0 0 1200 654" role="img" aria-labelledby="title desc" xml:lang="zh-Hans">
+  <title id="title">试田｜理解错了，改一处就好</title>
+  <desc id="desc">四格静态分镜。用户只想查外箱裂口，负责人却写成超尺寸。用户在原卡改正，旧确认不再生效，另一项运费分区仍在核对。无需重复问答、没有通知、没有开始训练。</desc>
+  <defs>
+    <pattern id="paper" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r=".37" fill="#92785c" opacity=".16"/></pattern>
+    <style>
+      text{font-family:'Noto Sans CJK SC','Microsoft YaHei',sans-serif;fill:#30291f}
+      .serif,.serif text{font-family:'Noto Serif CJK SC','Songti SC',serif;fill:#263e30}
+      .quiet,.quiet text{fill:#5d4e42}.pine,.pine text{fill:#335846}
+    </style>
+  </defs>
+  <rect width="1200" height="654" fill="#f6f0e5"/>
+  <rect width="1200" height="654" fill="url(#paper)"/>
+  <text id="brand" x="47" y="55" class="serif" font-size="25" font-weight="650">试田 · 研究桌</text>
+  <text id="kind" x="1153" y="52" text-anchor="end" class="quiet" font-size="13">流程分镜 · 不是实拍</text>
+  <path d="M47 77h1106" stroke="#cabcaa"/>
+  <text id="heading" x="45" y="148" class="serif" font-size="46" font-weight="650">理解错了，改一处就好。</text>
+  <text id="lede" x="48" y="190" class="quiet" font-size="16">同一个草稿里纠正目标。旧的确认不能替新的做主，其他工作照常。</text>
+  <g stroke="#d9cbb7" stroke-width="1">
+    <rect x="47" y="225" width="262" height="326" rx="15" fill="#fffaf0"/>
+    <rect x="328" y="225" width="262" height="326" rx="15" fill="#fffaf0"/>
+    <rect x="609" y="225" width="262" height="326" rx="15" fill="#e5ecdf"/>
+    <rect x="890" y="225" width="263" height="326" rx="15" fill="#e5ecdf"/>
+  </g>
+  <g font-size="13" class="pine">
+    <text id="label1" x="66" y="257">01 · 说清楚</text>
+    <text id="label2" x="347" y="257">02 · 原话和理解并排</text>
+    <text id="label3" x="628" y="257">03 · 改原卡</text>
+    <text id="label4" x="909" y="257">04 · 回到桌上</text>
+  </g>
+  <g font-size="22" class="serif" font-weight="650">
+    <text id="head1" x="66" y="304">只查裂口</text>
+    <text id="head2" x="347" y="304">负责人理解错了</text>
+    <text id="head3" x="628" y="304">改回「打包时查裂口」</text>
+    <text id="head4" x="909" y="304">原来的工作照常</text>
+  </g>
+  <g stroke="#cec3ae">
+    <path d="M66 326h224m57 0h224m57 0h224m57 0h225"/>
+  </g>
+  <g font-size="15">
+    <text id="quote1" x="66" y="366">「不管尺寸超标，</text>
+    <text id="quote2" x="66" y="395">只看箱子裂没裂。」</text>
+    <text id="original" x="347" y="366">你的原话：只查裂口。</text>
+    <text id="bad" x="347" y="395">错误草稿：找出超尺寸。</text>
+    <text id="correct" x="628" y="366">只看打包时看得到的裂口。</text>
+    <text id="excluded" x="628" y="395">不拿尺寸当裂口的依据。</text>
+    <text id="other" x="909" y="366">运费分区 · 仍在核对</text>
+    <text id="state" x="909" y="395">外箱裂口 · 已改草稿</text>
+  </g>
+  <g font-size="13" class="quiet">
+    <text id="next1" x="66" y="478">不用再问「尺寸还是破损」。</text>
+    <text id="next2" x="347" y="478">在这张卡改，不用重说一遍。</text>
+    <text id="next3" x="628" y="478">旧尺寸确认失效，不能开跑。</text>
+    <text id="next4" x="909" y="478">接下来可讨论怎么验证裂口。</text>
+    <text id="next4b" x="909" y="505">没训练，也没发通知。</text>
+  </g>
+  <path d="M47 587h1106" stroke="#cabcaa"/>
+  <text id="foot" x="48" y="619" class="quiet" font-size="13">这是要验证的交互，不是已实现的功能。用户随时可以离开，回来从原卡接着聊。</text>
+</svg>
