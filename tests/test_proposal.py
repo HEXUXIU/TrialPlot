@@ -58,6 +58,8 @@ class CSVProposalTest(unittest.TestCase):
             self.assertTrue((output / "model.joblib").is_file())
             manifest = json.loads((output / "model-manifest.json").read_text())
             self.assertEqual(proposal["input_columns"], manifest["input_columns"])
+            self.assertEqual(proposal["input_fields"],
+                             [{"column": name, "read_as": "number"} for name in manifest["input_columns"]])
             rejected = cli(*args)
             self.assertEqual(rejected.returncode, 2)
             self.assertIn("existing paths are not overwritten", rejected.stderr)
@@ -100,6 +102,10 @@ class CSVProposalTest(unittest.TestCase):
                     self.assertEqual(draft["csv_snapshot_sha256"], fresh["csv_snapshot_sha256"])
                     self.assertEqual(draft["csv_split_sha256"], fresh["csv_split_sha256"])
                     self.assertNotEqual(draft["csv_schema_sha256"], fresh["csv_schema_sha256"])
+                    expect = [{"column": "length", "read_as": "number"}]
+                    if option.startswith("--categorical-column="):
+                        expect.append({"column": "stage", "read_as": "category"})
+                    self.assertEqual(fresh["input_fields"], expect)
                     rejected = cli(*draft["run_arguments"], option)
                     self.assertEqual(rejected.returncode, 2, rejected.stderr)
                     self.assertEqual(rejected.stdout, "")
@@ -195,6 +201,8 @@ class CSVProposalTest(unittest.TestCase):
                                   budget=8, group_column="group",
                                   categorical_columns=("材质",), ignored_columns=("after_review",))
             self.assertEqual(plan["input_columns"], ["材质", "measurement"])
+            self.assertEqual(plan["input_fields"], [{"column": "材质", "read_as": "category"},
+                                                    {"column": "measurement", "read_as": "number"}])
             self.assertNotIn("later-private", json.dumps(plan))
             counts = plan["example_accounting"]
             self.assertEqual(counts["labeled_csv_records"], 41)

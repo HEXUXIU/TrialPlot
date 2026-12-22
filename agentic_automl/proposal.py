@@ -84,11 +84,15 @@ def draft_csv_plan(path, goal, target, output, *, budget=None, seed=17,
     }
     if "group_counts" in shape:
         accounting["groups_by_split"] = shape["group_counts"]
+    input_columns = shape["input_columns"]
+    categories = set(categorical_columns)
     return {
         "state": "draft_not_started",
         "goal": goal,
         "training_labels": budget,
-        "input_columns": shape["input_columns"],
+        "input_columns": input_columns,
+        "input_fields": [{"column": name, "read_as": "category" if name in categories else "number"}
+                         for name in input_columns],
         "input_review": "Will you have each of these inputs when you need the answer? "
                         "No warning does not tell us when a column becomes available.",
         "example_accounting": accounting,
