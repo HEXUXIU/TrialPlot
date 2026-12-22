@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="740" viewBox="0 0 360 740" role="img" aria-labelledby="title desc" xml:lang="zh-Hans">
+  <title id="title">试田｜检查停下，草稿留在桌上</title>
+  <desc id="desc">手机静态设计稿。电脑没有足够内存检查包裹表格，没有开始训练，也没有得到完整检查结果。草稿保留。换环境仍检查原表，用更小的副本则另开试验，不替换、不上传、不自动重试。</desc>
+  <defs>
+    <pattern id="paper" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r=".35" fill="#8b765f" opacity=".16"/></pattern>
+    <style>
+      text{font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;fill:#30291f}
+      .serif{font-family:"Noto Serif CJK SC","Songti SC",serif;fill:#263e30}
+      .muted{fill:#645447}.pine{fill:#335846}.cream{fill:#fffaf0}
+    </style>
+  </defs>
+  <path d="M0 0h360v740H0z" fill="#f6f0e5"/>
+  <path d="M0 0h360v740H0z" fill="url(#paper)"/>
+  <text x="22" y="43" class="serif" font-size="23">试田</text>
+  <text x="338" y="40" text-anchor="end" class="muted" font-size="12">静态设计</text>
+  <path d="M22 58h316" stroke="#cabcaa"/>
+  <text x="22" y="88" class="muted" font-size="12">研究桌  /  包裹分流</text>
+
+  <text x="22" y="143" class="serif" font-size="26">表格没查完，</text>
+  <text x="22" y="180" class="serif" font-size="26">草稿还在桌上。</text>
+  <text x="22" y="215" font-size="14">这次检查可用的内存不够。</text>
+  <text x="22" y="241" class="muted" font-size="13">没有开始训练，也没有完整的检查结果。</text>
+
+  <rect x="22" y="272" width="316" height="96" rx="15" fill="#fffaf0" stroke="#d9cbb7"/>
+  <path d="M42 292h11v16l-5.5-4-5.5 4z" fill="none" stroke="#335846" stroke-width="1.2"/>
+  <text x="64" y="303" class="pine" font-size="12">留在桌上 · 原试验草稿</text>
+  <text x="42" y="341" font-size="14">认出需要走大件通道的包裹。</text>
+
+  <rect x="22" y="392" width="316" height="228" rx="15" fill="#e5ecdf" stroke="#c6cdb9"/>
+  <text x="42" y="425" class="pine" font-size="12">负责人留的话</text>
+  <text x="42" y="459" class="serif" font-size="17">想查完原表</text>
+  <text x="42" y="485" class="muted" font-size="13">等有更多可用内存，再检查同一张表。</text>
+  <path d="M42 504h276" stroke="#b8c3ae"/>
+  <text x="42" y="539" class="serif" font-size="17">只想先试一小批</text>
+  <text x="42" y="565" class="muted" font-size="13">拿一份更小的副本，单独做个试验。</text>
+  <text x="42" y="588" class="muted" font-size="13">副本查通过，也不代表原表通过。</text>
+
+  <rect x="22" y="645" width="111" height="44" rx="9" fill="#335846"/>
+  <text x="77.5" y="672" class="cream" text-anchor="middle" font-size="14">回到研究桌</text>
+  <text x="22" y="715" class="muted" font-size="12">可以晚点回来。不替换文件，也不会自动重试。</text>
+</svg>
