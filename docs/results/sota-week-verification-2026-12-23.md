@@ -95,3 +95,29 @@ before parsing a deliberately absent prediction table. No prediction
 or model loading was attempted in that environment. A deliberately
 changed copy also failed the fingerprint check. This tests handoff
 behavior, not how a model performs under different dependency versions.
+
+## 07:15 Taipei regression and installed-example rerun
+
+All four suites ran on `1bfcb003ba21bee653ee08285f1f00f4fadbb561`
+(Linux x86-64, CPython 3.12.16, scikit-learn 1.8.0, NumPy 2.3.5,
+SciPy 1.17.0, joblib 1.5.3):
+
+| Check | Passed |
+| --- | ---: |
+| Product | 107 |
+| Agent benchmark tools | 149 |
+| Active-learning benchmark tools | 13 |
+| Local workflow probe tests | 3 |
+
+The product suite completed in 239.065 s after restarting an incomplete
+run following a connection interruption. This is not a speed benchmark.
+The agent suite includes the optional pre-run family roster guard; the
+product suite includes withholding input checks for a legacy bundle
+whose model fingerprint was never recorded.
+
+A newly built wheel from this commit was installed without network
+dependency resolution in a fresh virtual environment using the same
+host dependencies. From outside the checkout directory, the socket-blocked
+smoke passed the parcel draft, model export, two-example review, and
+Chinese input with a previously unseen category. This does not test
+cross-platform use, human workflows, or comparative model quality.
