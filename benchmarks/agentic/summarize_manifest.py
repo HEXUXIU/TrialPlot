@@ -1,6 +1,7 @@
 """Report paired dataset-level balanced accuracy from a completed manifest."""
 import argparse
 from collections import defaultdict
+from hashlib import sha256
 import json
 from pathlib import Path
 import random
@@ -90,15 +91,27 @@ def main():
     parser.add_argument("--ledger-sha256", help="independently saved pre-run ledger digest")
     parser.add_argument("--family-roster", type=Path, help="evaluator's dataset-family admission list")
     parser.add_argument("--family-roster-sha256", help="independently saved pre-run family roster digest")
+    parser.add_argument("--require-frozen-evidence", action="store_true",
+                        help="require the v2 schedule, independent registry pin, rows and family roster")
+    parser.add_argument("--registry-sha256", help="independently saved pre-run registry digest")
     args = parser.parse_args()
     if (args.ledger is None) != (args.ledger_sha256 is None):
         parser.error("--ledger and --ledger-sha256 must be supplied together")
     if (args.family_roster is None) != (args.family_roster_sha256 is None):
         parser.error("--family-roster and --family-roster-sha256 must be supplied together")
+    if args.require_frozen_evidence and (
+            args.ledger is None or args.family_roster is None or args.registry_sha256 is None):
+        parser.error("--require-frozen-evidence needs the registry pin, row ledger and family roster")
     row_audit = family_audit = None
     try:
         data = parse_json(args.manifest.read_text(encoding="utf-8"))
         registry = args.registry.read_bytes()
+        if args.registry_sha256 is not None and sha256(registry).hexdigest() != args.registry_sha256:
+            raise ValueError("pair registry digest differs from the independent pre-run record")
+        if args.require_frozen_evidence:
+            schedule = parse_json(registry.decode("utf-8"))
+            if not isinstance(schedule, dict) or schedule.get("protocol") != "trialplot-frozen-pair-registry-v2":
+                raise ValueError("frozen evidence requires the v2 registry with a planned execution order")
         template = parse_json(TEMPLATE.read_text(encoding="utf-8"))
         if args.ledger is not None:
             row_audit = audit(data, template, registry, args.ledger.read_bytes(), args.ledger_sha256)
@@ -117,6 +130,8 @@ def main():
         report["row_audit"] = row_audit
     if family_audit is not None:
         report["family_roster_audit"] = family_audit
+    if args.require_frozen_evidence:
+        report["frozen_evidence_records_checked"] = True
     print(json.dumps(report, indent=2, allow_nan=False))
 
 

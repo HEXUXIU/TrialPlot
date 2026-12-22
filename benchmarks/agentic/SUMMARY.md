@@ -51,3 +51,19 @@ development and structural checks. The digest comes from a separate
 pre-run record. This checks the recorded admission decisions, not whether
 the manually assigned families really are independent or have never been
 seen by the model. A checked roster is not an evaluation result.
+
+To make these checks mandatory for a particular invocation, use:
+
+```sh
+python benchmarks/agentic/summarize_manifest.py completed.json \
+  --require-frozen-evidence --registry frozen-pairs.json --registry-sha256 "$FROZEN_PAIRS_SHA256" \
+  --ledger sealed-rows.json --ledger-sha256 "$FROZEN_ROWS_SHA256" \
+  --family-roster admitted.json --family-roster-sha256 "$FROZEN_ROSTER_SHA256"
+```
+
+This mode requires a v2 pair registry with planned execution order and
+independent pre-run pins for all three evidence files. No score is output
+if any required check fails. A successful report marks
+`frozen_evidence_records_checked`; that field does not attest that the
+evaluator held the files privately, that the pins were created before
+training, or that the reported scores were computed correctly.

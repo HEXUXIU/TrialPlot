@@ -9,6 +9,7 @@ import unittest
 from audit_split_rows import KEY, PARTS, PROTOCOL, row_digest
 from summarize_manifest import paired_summary
 from test_validate_manifest import fixture
+from validate_manifest import stratum_schedule
 
 HERE = Path(__file__).parent
 
@@ -136,6 +137,37 @@ class SummaryTest(unittest.TestCase):
                 (run("--ledger-sha256", pin), "must be supplied together"),
                 (run("--ledger", str(ledger), "--ledger-sha256", "0" * 64), "independent pin"),
             ]
+            roster = root / "family-roster.json"
+            roster.write_text(json.dumps({"protocol": "trialplot-family-roster-v1", "datasets": [
+                dict(dataset_id=i, dataset_version=1, family=f"family-{i}", role="confirmatory")
+                for i in range(12)
+            ]}))
+            evidence = ("--ledger", str(ledger), "--ledger-sha256", pin,
+                        "--family-roster", str(roster), "--family-roster-sha256",
+                        hashlib.sha256(roster.read_bytes()).hexdigest())
+            attempts.append((run("--require-frozen-evidence", *evidence), "needs the registry pin"))
+            attempts.append((run("--require-frozen-evidence", *evidence, "--registry-sha256",
+                                 trial["dataset_registry_digest"]), "requires the v2 registry"))
+            plan = [dict({k: p[k] for k in KEY}, stratum="small") for p in pairs]
+            order = dict(stratum_schedule([tuple(p[k] for k in KEY) for p in plan],
+                                          "small", trial["order_seed"]))
+            for cell in trial["cells"]:
+                cell["pair_order"] = order[tuple(cell[k] for k in KEY)]
+            registry.write_text(json.dumps({"protocol": "trialplot-frozen-pair-registry-v2",
+                                            "order_seed": trial["order_seed"], "pairs": plan}))
+            trial["dataset_registry_digest"] = hashlib.sha256(registry.read_bytes()).hexdigest()
+            self.assertEqual(bind(), pin)
+            strict = run("--require-frozen-evidence", *evidence, "--registry-sha256",
+                         trial["dataset_registry_digest"])
+            self.assertEqual(strict.returncode, 0, strict.stderr)
+            strict_report = json.loads(strict.stdout)
+            self.assertIs(strict_report.pop("frozen_evidence_records_checked"), True)
+            self.assertEqual(strict_report.pop("family_roster_audit")["distinct_listed_families"], 12)
+            strict_report.pop("row_audit")
+            strict_report.pop("validation")
+            self.assertEqual(legacy_report, strict_report)
+            attempts.append((run("--require-frozen-evidence", *evidence, "--registry-sha256",
+                                 "0" * 64), "pair registry digest differs"))
             pairs[0]["validation"].extend(pairs[0]["test"])
             attempts.append((run("--ledger", str(ledger), "--ledger-sha256", bind()), "validation and test overlap"))
             for failed, why in attempts:
