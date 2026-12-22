@@ -4,10 +4,22 @@
 推理。这次只做一件事：根据包裹的长度和宽度，判断它走普通通道还是
 超尺寸通道。
 
-如果还没装好，看[安装说明](../README.md#first-run)。要在另一台没网
-的电脑上装，先准备好[兼容的离线安装包](offline-wheel-transfer.md)。
-下面在仓库根目录运行，`python` 要指向已经装好 TrialPlot 的虚拟环境。
+如果还没装好，看[安装说明](../README.md#first-run)。下面的 `python` 要指向
+已装好 TrialPlot 的虚拟环境。可以在仓库根目录跑；没有仓库也可以按下面的方法跑。
 `runs/first-parcels` 应当还不存在；已做过一次就换个新目录。
+
+### 没网、没有源码，也可以先试虚构包裹
+
+在有网的电脑上准备[离线安装包](offline-wheel-transfer.md)，另存这页和两张示例表：
+[`training.csv`](../examples/parcel-routing/training.csv)、
+[`unlabeled.csv`](../examples/parcel-routing/unlabeled.csv)。
+保存 CSV 原文件，不要存成网页。离线电脑装好后，在新目录里建
+`examples/parcel-routing/`，把两张表放进去，回到这个新目录执行下面的三段命令。
+如果还没启用虚拟环境，把每段开头的 `python` 换成离线安装时创建的
+`.venv/bin/python` 的完整路径。中间那段会自动沿用同一个 Python。
+
+不用复制源码、安装缓存或自己的数据。仅在 Linux x86-64、Python 3.12
+和兼容离线安装包上验证过；不是跨系统安装或模型兼容保证。
 
 ## 先看草稿，不训练
 
