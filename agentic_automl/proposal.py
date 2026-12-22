@@ -12,6 +12,8 @@ def draft_csv_plan(path, goal, target, output, *, budget=None, seed=17,
                               validation_max_misses, validation_max_false_alarms)
     if not goal.strip() or len(goal) > 4096:
         raise ValueError("goal must be 1–4096 characters")
+    # Keep the reviewed input and destination if the draft is run from another directory.
+    path, output = path.absolute(), output.absolute()
     if output.exists() or output.is_symlink():
         raise ValueError("choose a new output directory; existing paths are not overwritten")
     shape = check_csv(path, target, seed=seed, group_column=group_column,

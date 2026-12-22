@@ -1,6 +1,9 @@
 import hashlib
 import json
 from pathlib import Path
+import os
+import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -54,6 +57,32 @@ class CSVProposalTest(unittest.TestCase):
             self.assertEqual(rejected.returncode, 2)
             self.assertIn("existing paths are not overwritten", rejected.stderr)
 
+
+    def test_reviewed_paths_stay_fixed_if_run_from_another_directory(self):
+        root = Path(__file__).resolve().parents[1]
+        template = (root / "examples/parcel-routing/training.csv").read_bytes()
+        env = os.environ | {"PYTHONPATH": str(root)}
+
+        def invoke(cwd, *args):
+            return subprocess.run([sys.executable, "-m", "agentic_automl", *args],
+                                  cwd=cwd, env=env, capture_output=True, text=True, timeout=30)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            first, second = (Path(tmp) / part for part in ("reviewed", "other"))
+            for work in (first, second):
+                work.mkdir()
+                (work / "my samples.csv").write_bytes(template)
+            planned = invoke(first, "draft-csv", "--csv", "my samples.csv", "--goal", "Demo",
+                             "--target", "route", "--budget", "16", "--output", "my model")
+            self.assertEqual(planned.returncode, 0, planned.stderr)
+            self.assertFalse((first / "my model").exists())
+            args = json.loads(planned.stdout)["run_arguments"]
+            run = invoke(second, *args)
+            self.assertEqual(run.returncode, 0, run.stderr)
+            self.assertFalse((second / "my model").exists())
+            self.assertTrue((first / "my model/model.joblib").is_file())
+            self.assertIn("--csv=" + str(first / "my samples.csv"), args)
+            self.assertIn("--output=" + str(first / "my model"), args)
 
     def test_accounting_reconciles_existing_records_without_showing_sample_ids(self):
         from agentic_automl.proposal import draft_csv_plan
