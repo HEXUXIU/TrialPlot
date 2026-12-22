@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="822" viewBox="0 0 360 822" role="img" aria-labelledby="title desc" xml:lang="zh-Hans">
+  <title id="title">试田｜先看清这一件</title>
+  <desc id="desc">虚构静态手机设计稿。在同一批包裹的七处分歧中，查看一件实际完好的包裹。第一版判完好，第二版建议复检。它只是多复检的一个例子，不能据此推断理由或换版。可回比较，也有三件两版都判错的包裹可另看。</desc>
+  <defs>
+    <pattern id="paper" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".33" fill="#8b765f" opacity=".17"/></pattern>
+    <style>
+      text{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;fill:#30291f}
+      .serif{font-family:"Noto Serif CJK SC","Songti SC",serif;fill:#263e30}
+      .quiet{fill:#645447}.pine{fill:#335846}.inverse{fill:#fffaf0}
+    </style>
+  </defs>
+  <rect width="360" height="822" fill="#f6f0e5"/>
+  <rect width="360" height="822" fill="url(#paper)"/>
+  <text x="22" y="43" class="serif" font-size="23">试田</text>
+  <text x="338" y="42" text-anchor="end" class="quiet" font-size="12">设计稿</text>
+  <path d="M22 59h316" stroke="#cabcaa"/>
+  <text x="22" y="88" class="quiet" font-size="12">研究桌  /  包裹破损  /  两版比较</text>
+  <text x="21" y="140" class="serif" font-size="30">先看清这一件</text>
+  <text x="22" y="177" font-size="14">7 件分歧里的一个例子。</text>
+
+  <rect x="22" y="205" width="316" height="276" rx="15" fill="#fffaf0" stroke="#d9cbb7"/>
+  <g aria-hidden="true" fill="none" stroke="#335846" stroke-width="1.35" stroke-linejoin="round">
+    <path d="m42 244 15-8 15 8v16l-15 8-15-8zM42 244l15 8 15-8m-15 8v16m-7-28 15 8"/>
+  </g>
+  <text x="88" y="244" class="quiet" font-size="12">人工复核</text>
+  <text x="88" y="272" class="serif" font-size="22">外箱完好</text>
+  <path d="M42 296h276m-276 54h276m-276 54h276" stroke="#dfd2bd"/>
+  <text x="42" y="330" font-size="14">第一版</text>
+  <text x="318" y="330" text-anchor="end" class="pine" font-size="15">判完好</text>
+  <text x="42" y="384" font-size="14">第二版</text>
+  <text x="318" y="384" text-anchor="end" font-size="15">建议复检</text>
+  <text x="42" y="434" class="quiet" font-size="12">这一件是多复检的 4 件之一。</text>
+  <text x="42" y="456" class="quiet" font-size="12">只知道两版怎么判，不知道它们为什么。</text>
+
+  <rect x="22" y="505" width="316" height="119" rx="15" fill="#e5ecdf" stroke="#c6cdb9"/>
+  <text x="42" y="535" class="pine" font-size="12">负责人留的话</text>
+  <text x="42" y="568" class="serif" font-size="19">单看这一件，不用决定换版。</text>
+  <text x="42" y="595" class="quiet" font-size="12">另有 3 件两版都错，也留在原记录里。</text>
+
+  <rect x="22" y="649" width="316" height="46" rx="10" fill="#335846"/>
+  <text x="180" y="678" text-anchor="middle" class="inverse" font-size="14">回到两版比较</text>
+  <rect x="22" y="707" width="316" height="44" rx="10" fill="none" stroke="#a89b83"/>
+  <text x="180" y="735" text-anchor="middle" class="pine" font-size="14">另看两版都错的 3 件</text>
+  <path d="M22 775h316" stroke="#cabcaa"/>
+  <text x="22" y="799" class="quiet" font-size="12">只是查看。没有换版，也没有开始训练。</text>
+</svg>
