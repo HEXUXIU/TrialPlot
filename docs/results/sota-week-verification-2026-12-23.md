@@ -28,6 +28,24 @@ for suite in agentic active-learning local-workflow; do
 done
 ```
 
+## 04:15 Taipei regression rerun
+
+On revision `29d217169b6f0cb666b572890694023756070324`, **104 product
+tests passed in 276.161 s**. The benchmark tool suites passed **144,
+13 and 3** tests respectively using the commands above. Environment:
+Linux x86-64, CPython 3.12.16, scikit-learn 1.8.0, NumPy 2.3.5
+and joblib 1.5.3; numerical libraries limited to one thread.
+
+The product run includes the draft column-role check: changing how a
+column is read is rejected even when the file and split stay unchanged.
+A separate fresh wheel, built from that revision with existing
+dependencies, passed `scripts/smoke_installed.py` outside the source
+tree. The smoke trained and reviewed the parcel and Chinese
+categorical examples with Python socket calls blocked. This is a
+Python-level check, not OS isolation. The new installed smoke used
+only scikit-learn 1.8.0; the earlier checks above used two environments.
+These reruns do not add benchmark scores or usability evidence.
+
 ## What those checks do not prove
 
 - **Local workflow:** The same toy parcel model scored 7/7 on the tutorial
