@@ -30,6 +30,7 @@ class CheckModelTest(unittest.TestCase):
             self.assertEqual(first_score["distinct_inputs"], 2)
             self.assertEqual(first_score["repeated_input_records"], 0)
             self.assertEqual(first_score["inputs_with_conflicting_expectations"], 0)
+            self.assertNotIn("identical_input_limit", first_score)
             self.assertNotIn("oversize", p.stdout)
             self.assertNotIn("standard", p.stdout)
 
@@ -53,6 +54,8 @@ class CheckModelTest(unittest.TestCase):
             details = json.loads(on.stdout)
             self.assertEqual(details.pop("first_conflicting_record_pairs"), [[1, 3]])
             self.assertEqual(details, json.loads(off.stdout))
+            self.assertEqual(details["identical_input_limit"]["max_matching_records"], 2)
+            self.assertEqual(details["identical_input_limit"]["unavoidable_mismatches"], 1)
             self.assertNotIn("oversize", on.stdout)
             for content, error in [
                 ("length_cm,width_cm,expected\n10,9,private-unknown\n", "not a saved model class"),
@@ -96,6 +99,8 @@ class CheckModelTest(unittest.TestCase):
             self.assertEqual(score["first_conflicting_record_pairs"], [[1, 3]])
             self.assertEqual(score["matched"], 1)
             self.assertEqual(score["first_mismatch_records"], [2, 3, 4, 5])
+            self.assertEqual(score["identical_input_limit"]["max_matching_records"], 4)
+            self.assertEqual(score["identical_input_limit"]["unavoidable_mismatches"], 1)
             self.assertEqual(score["distinct_inputs"], 2)
             self.assertEqual(score["repeated_input_records"], 3)
             self.assertEqual(score["inputs_with_conflicting_expectations"], 1)
@@ -119,6 +124,22 @@ class CheckModelTest(unittest.TestCase):
             self.assertEqual(score["repeated_input_records"], 1)
             self.assertEqual(score["inputs_with_conflicting_expectations"], 1)
             self.assertEqual(score["first_mismatch_records"], [2])
+
+    def test_ceiling_uses_all_answers_in_each_conflicting_group(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        import numpy as np
+        from agentic_automl.core import check_model_examples
+
+        with tempfile.TemporaryDirectory() as temp:
+            review = Path(temp) / "review.csv"
+            review.write_text("x,answer\n1,a\n1,b\n1,c\n1,c\n2,a\n2,b\n3,c\n3,c\n")
+            bundle = {"features": ["x"], "model": SimpleNamespace(classes_=np.array(["a", "b", "c"]))}
+            with patch("agentic_automl.core.predict_bundle", return_value=np.array(list("cccccccc"))):
+                score = check_model_examples(review, "answer", bundle)
+            self.assertEqual(score["matched"], 4)
+            self.assertEqual(score["identical_input_limit"]["max_matching_records"], 5)
+            self.assertEqual(score["identical_input_limit"]["unavoidable_mismatches"], 3)
 
     def test_conflict_locations_are_capped_logical_record_numbers(self):
         from types import SimpleNamespace

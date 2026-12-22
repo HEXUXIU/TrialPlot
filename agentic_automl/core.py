@@ -181,15 +181,38 @@ def check_model_examples(path: Path, target: str, bundle, *, locate_conflicts=Fa
     conflicts = set()
     pairs = []
     typed = X.dtype == object
-    for i, (row, label) in enumerate(zip(X, expected)):
+
+    def key_for(row):
         # Bytes keep wide numeric rows compact. Adding positive zero only
         # changes the representation of negative zero among finite inputs.
-        key = tuple(row) if typed else (row + 0.0).tobytes()
+        return tuple(row) if typed else (row + 0.0).tobytes()
+
+    for i, (row, label) in enumerate(zip(X, expected)):
+        key = key_for(row)
         first = first_records.setdefault(key, i)
         if expected[first] != label and key not in conflicts:
             conflicts.add(key)
             if locate_conflicts and len(pairs) < 20:
                 pairs.append([first + 1, i + 1])
+    limit = {}
+    if conflicts:
+        # Only conflicting groups need label histograms; all rows in each
+        # other group could be matched by the same answer.
+        group_counts = {key: {} for key in conflicts}
+        for row, label in zip(X, expected):
+            counts = group_counts.get(key_for(row))
+            if counts is not None:
+                counts[label] = counts.get(label, 0) + 1
+        unavoidable = sum(sum(counts.values()) - max(counts.values())
+                          for counts in group_counts.values())
+        limit["identical_input_limit"] = {
+            "max_matching_records": len(expected) - unavoidable,
+            "unavoidable_mismatches": unavoidable,
+            "note": "Some identical recorded inputs have different expected answers. "
+                    "A rule giving the same answer to the same inputs cannot match all these rows. "
+                    "Check the expected answers or look for a missing measurement. "
+                    "This ceiling is for this table, not an estimate of future performance.",
+        }
     predicted = _review_predictions(bundle, X, classes)
     wrong = np.flatnonzero(predicted != expected)
     return {
@@ -197,6 +220,7 @@ def check_model_examples(path: Path, target: str, bundle, *, locate_conflicts=Fa
         "distinct_inputs": len(first_records),
         "repeated_input_records": len(expected) - len(first_records),
         "inputs_with_conflicting_expectations": len(conflicts),
+        **limit,
         **({"first_conflicting_record_pairs": pairs} if locate_conflicts else {}),
         "matched": len(expected) - len(wrong),
         "mismatched": len(wrong),

@@ -44,7 +44,10 @@ is 1). It checks the actual exported rule without refitting or writing files.
 It also counts distinct inputs, extra copies of an input, and distinct inputs with
 conflicting expected labels. Repeated examples still count in the score; if the
 same input has two expected answers, check the labels or look for a missing
-measurement that would distinguish them. This does not compare the examples to
+measurement that would distinguish them. When answers conflict,
+`identical_input_limit` shows the most rows that any rule giving identical
+inputs the same answer could match. It is a ceiling for this table, not a
+score or a guarantee. This does not compare the examples to
 the training data or establish future performance. Add `--locate-conflicts`
 to find up to 20 conflicting pairs in your own file: each pair is the first
 record for those measurements and the first record that disagrees with it.
