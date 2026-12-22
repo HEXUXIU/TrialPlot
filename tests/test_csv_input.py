@@ -47,14 +47,14 @@ class CSVInputTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp) / "diagnostic.csv"
             for tail, reason in (
-                (b"3\r\n", "wrong field count"),
-                (b"private,g,X\r\n", "feature values must be finite numbers"),
-                (b"3,g,\r\n", "missing label"),
-                (b"3,,X\r\n", "missing group ID"),
+                (b"3\r\n", ": wrong field count"),
+                (b"private,g,X\r\n", ", column 1: feature values must be finite numbers"),
+                (b"3,g,\r\n", ": missing label"),
+                (b"3,,X\r\n", ": missing group ID"),
             ):
                 with self.subTest(reason=reason):
                     p.write_bytes(prefix + tail)
-                    with self.assertRaisesRegex(ValueError, f"starting at line 6: {reason}") as error:
+                    with self.assertRaisesRegex(ValueError, f"starting at line 6{reason}") as error:
                         _read_csv(p, "target", group_column="group")
                     self.assertNotIn("private", str(error.exception))
             p.write_bytes(prefix + b"3\r\n")

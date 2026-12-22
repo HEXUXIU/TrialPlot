@@ -5,7 +5,7 @@ import unittest
 
 import numpy as np
 
-from agentic_automl.core import canonical_rows, read_csv
+from agentic_automl.core import _read_csv, canonical_rows, read_csv
 
 
 class NumericStorageTests(unittest.TestCase):
@@ -48,5 +48,24 @@ class NumericStorageTests(unittest.TestCase):
             path = Path(td) / "numeric.csv"
             for suffix in ("", "nan,w\n", "+inf,w\n", "1e10000,w\n"):
                 path.write_text("x,answer\n" + suffix, encoding="ascii")
-                with self.assertRaisesRegex(ValueError, "nonempty rows with finite numeric values"):
+                message = ("nonempty rows" if not suffix else
+                           r"data record 1 \(excluding the header\), column 1")
+                with self.assertRaisesRegex(ValueError, message):
                     read_csv(path, "answer")
+
+    def test_numeric_error_coordinates_use_original_columns_and_do_not_echo(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "numeric.csv"
+            prefix = 'group,note,x,answer,y\nA,"private\nnotes",1,a,2\n'
+            for token, coordinate in (
+                ("private-measurement", "starting at line 4, column 5"),
+                ("NaN", "data record 2 (excluding the header), column 5"),
+                ("1e10000", "data record 2 (excluding the header), column 5"),
+            ):
+                with self.subTest(token=token):
+                    path.write_text(prefix + f"B,notes,1,b,{token}\n", encoding="ascii")
+                    with self.assertRaises(ValueError) as caught:
+                        _read_csv(path, "answer", group_column="group", ignored_columns=("note",))
+                    self.assertIn(coordinate, str(caught.exception))
+                    self.assertNotIn(token, str(caught.exception))
+                    self.assertNotIn("private", str(caught.exception))

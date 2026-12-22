@@ -119,8 +119,16 @@ def _read_csv(path: Path, target: str, *, training: bool = True,
             except InvalidInputCell as exc:
                 column = feature_indices[exc.position] + 1
                 raise ValueError(f"CSV record starting at line {line}, column {column}: {exc}") from None
-            except ValueError as exc:
-                raise ValueError(f"CSV record starting at line {line}: feature values must be finite numbers") from exc
+            except ValueError:
+                # Keep the vector-free fast conversion above. Locate the bad
+                # source cell only after conversion fails, without echoing it.
+                for column_index, value in zip(feature_indices, values, strict=True):
+                    try:
+                        float(value)
+                    except ValueError:
+                        raise ValueError(f"CSV record starting at line {line}, column {column_index + 1}: "
+                                         "feature values must be finite numbers") from None
+                raise
             if ix is not None:
                 label = row[ix].strip()
                 if not label or len(label) > 128:
@@ -133,8 +141,15 @@ def _read_csv(path: Path, target: str, *, training: bool = True,
                 groups.append(group)
     arr = (np.asarray(rows, dtype=object) if categorical else
            np.frombuffer(numeric, dtype=np.float64).reshape(-1, len(features)))
-    if arr.ndim != 2 or not len(arr) or (not categorical and not np.isfinite(arr).all()):
+    if arr.ndim != 2 or not len(arr):
         raise ValueError("CSV must contain nonempty rows with finite numeric values")
+    if not categorical:
+        finite = np.isfinite(arr)
+        if not finite.all():
+            record, feature = divmod(int(finite.argmin()), arr.shape[1])
+            column = feature_indices[feature] + 1
+            raise ValueError(f"CSV data record {record + 1} (excluding the header), column {column}: "
+                             "feature values must be finite numbers")
     return arr, np.asarray(labels), features, np.asarray(groups) if group_ix is not None else None
 
 
