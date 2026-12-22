@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="754" viewBox="0 0 360 754" role="img" aria-labelledby="title desc">
+  <title id="title">试田 · 包裹分拣的第一次结果</title>
+  <desc id="desc">手机静态稿。单次包裹示例留出了七件供最后检查，模型答对七件，总猜大件答对三件。这个结果不保证下一批正确。已有答案用于训练十六条、挑选方案七条，最后检查七条。没有请求补标。</desc>
+  <defs>
+    <pattern id="paper" width="7" height="7" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="2" r=".4" fill="#8b765f" opacity=".15"/>
+    </pattern>
+    <style>
+      text {font-family:"Noto Sans CJK SC",sans-serif;fill:#30291f}
+      .serif {font-family:"Noto Serif CJK SC",serif;fill:#263e30}
+      .muted {fill:#645447}
+      .inverse {fill:#fffaf0}
+      .fill {fill:#335846}
+      .empty {fill:#fffaf0;stroke:#8b7966;stroke-width:1.2}
+    </style>
+  </defs>
+  <rect width="360" height="754" fill="#f6f0e5"/>
+  <rect width="360" height="754" fill="url(#paper)"/>
+  <text x="23" y="41" class="serif" font-size="24">试田</text>
+  <text x="337" y="39" class="muted" text-anchor="end" font-size="12">包裹分拣 · 看板</text>
+  <path d="M23 58h314" stroke="#cabcaa"/>
+  <text x="23" y="90" class="muted" font-size="12">负责人 · 首轮试验</text>
+  <text x="23" y="141" class="serif" font-size="28">这批 7 件，都判对了</text>
+  <text x="23" y="174" font-size="14">这是专门留给最后检查的 7 件。</text>
+
+  <rect x="23" y="204" width="314" height="145" rx="16" fill="#fffaf0" stroke="#d9cbb7"/>
+  <path d="M41 278h278" stroke="#e0d3c2"/>
+  <text x="42" y="235" font-size="14">这次的模型</text>
+  <text x="317" y="236" text-anchor="end" class="serif" font-size="18">对 7 件</text>
+  <g class="fill">
+    <circle cx="48" cy="255" r="5"/><circle cx="67" cy="255" r="5"/><circle cx="86" cy="255" r="5"/><circle cx="105" cy="255" r="5"/><circle cx="124" cy="255" r="5"/><circle cx="143" cy="255" r="5"/><circle cx="162" cy="255" r="5"/>
+  </g>
+  <text x="42" y="308" font-size="14">如果一律猜「大件」</text>
+  <text x="317" y="309" text-anchor="end" class="serif" font-size="18">对 3 件</text>
+  <g class="fill">
+    <circle cx="48" cy="328" r="5"/><circle cx="67" cy="328" r="5"/><circle cx="86" cy="328" r="5"/>
+  </g>
+  <g class="empty">
+    <circle cx="105" cy="328" r="5"/><circle cx="124" cy="328" r="5"/><circle cx="143" cy="328" r="5"/><circle cx="162" cy="328" r="5"/>
+  </g>
+
+  <rect x="23" y="369" width="314" height="103" rx="16" fill="#e5ecdf"/>
+  <text x="42" y="402" class="serif" font-size="17">下一批不能打包票</text>
+  <text x="42" y="429" font-size="13">这里只试了 7 件。拿另一批包裹试试，</text>
+  <text x="42" y="450" font-size="13">也可以先把这次的模型留着。</text>
+
+  <text x="23" y="514" class="muted" font-size="13">已有答案：训练 16 条，挑方案 7 条，</text>
+  <text x="23" y="537" class="muted" font-size="13">最后检查 7 条。本轮没有请您补标。</text>
+
+  <rect id="primary" x="23" y="570" width="314" height="49" rx="12" fill="#335846"/>
+  <text x="180" y="601" text-anchor="middle" class="inverse" font-size="15">看看怎么拿自己的包裹试</text>
+  <rect id="secondary" x="23" y="630" width="314" height="49" rx="12" fill="none" stroke="#a4937e"/>
+  <text x="180" y="661" text-anchor="middle" font-size="15">先留在看板上</text>
+  <path d="M23 705h314" stroke="#cabcaa"/>
+  <text x="23" y="732" class="muted" font-size="12">查看结果不会重新训练。</text>
+</svg>

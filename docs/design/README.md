@@ -556,3 +556,19 @@ drawing is a static concept, not a labeling interface or a user test.
 其他试验的劳动或独立评估的判断；这些留在试验记录里。
 这是看板上的一张便笺，不是推送。查看并不提交答案；填完仍需另行决定
 是否开始训练。静态稿不能验证实际交互或减轻了多少负担。
+
+## 这批 7 件，都判对了 · 手机
+
+![中文手机静态稿：模型在留出的七条例子中答对七条，画面也给出固定猜大件的三条和只试了七件的限制。](parcel-first-result-zh.svg)
+
+数字来自包裹示例的一次本地试验，不是占位数字。训练集有普通与
+大件各八条，此时默认对照按标签排序，固定猜大件，所以在同一批
+七条里对三条；若反过来一律猜普通件，则对四条。它不是强对照。
+只报告这批样例；真实人用的新批次、交互和后续训练都未验证。
+复现这组数字（默认种子 17，使用一个新目录）：
+
+```sh
+python -m agentic_automl run --csv examples/parcel-routing/training.csv \
+  --target route --goal 'Route parcels' --budget 16 --batch-size 8 \
+  --learners logistic --output new-parcel-result
+```
