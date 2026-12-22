@@ -46,3 +46,6 @@ paired Digits development control; same count does not mean same start informati
 
 [Wine cold-start unit sensitivity](WINE-COLD-START-UNITS.md): same-budget
 selection changes when scale changes, even with identical physical measurements.
+
+See also [native-class first-batch coverage](NATIVE-CLASS-COVERAGE.md),
+a fixed-pool probe with an exact uniform-sampling reference and no model scoring.
