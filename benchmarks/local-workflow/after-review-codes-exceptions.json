@@ -1,0 +1,76 @@
+{
+  "synthetic": true,
+  "same_records_per_pair": true,
+  "pairs": [
+    {
+      "seed": 401,
+      "held_out": 32,
+      "labels_used_for_training": 64,
+      "with_later_status": {
+        "balanced_accuracy": 0.875,
+        "lookup_columns": []
+      },
+      "measure_only": {
+        "balanced_accuracy": 0.4375,
+        "lookup_columns": []
+      }
+    },
+    {
+      "seed": 402,
+      "held_out": 32,
+      "labels_used_for_training": 64,
+      "with_later_status": {
+        "balanced_accuracy": 0.90625,
+        "lookup_columns": []
+      },
+      "measure_only": {
+        "balanced_accuracy": 0.59375,
+        "lookup_columns": []
+      }
+    },
+    {
+      "seed": 403,
+      "held_out": 32,
+      "labels_used_for_training": 64,
+      "with_later_status": {
+        "balanced_accuracy": 0.90625,
+        "lookup_columns": []
+      },
+      "measure_only": {
+        "balanced_accuracy": 0.59375,
+        "lookup_columns": []
+      }
+    },
+    {
+      "seed": 404,
+      "held_out": 32,
+      "labels_used_for_training": 64,
+      "with_later_status": {
+        "balanced_accuracy": 0.9375,
+        "lookup_columns": []
+      },
+      "measure_only": {
+        "balanced_accuracy": 0.5,
+        "lookup_columns": []
+      }
+    },
+    {
+      "seed": 405,
+      "held_out": 32,
+      "labels_used_for_training": 64,
+      "with_later_status": {
+        "balanced_accuracy": 0.96875,
+        "lookup_columns": []
+      },
+      "measure_only": {
+        "balanced_accuracy": 0.5,
+        "lookup_columns": []
+      }
+    }
+  ],
+  "mean_balanced_accuracy": {
+    "with_later_status": 0.91875,
+    "measure_only": 0.525
+  },
+  "later_code_exceptions_per_fixture": 16
+}

@@ -643,3 +643,24 @@ The higher score cannot be used at the packing desk because that input
 does not exist yet. A split cannot fix when a field is recorded. This
 demonstrates a failure mode, not how common it is; removing a field
 requires the owner's knowledge of the task, not just a statistical flag.
+
+#### The same warning can miss an imperfect proxy
+
+The exact-lookup check does not establish when an input exists. In a
+second synthetic run, 16 of 160 records (eight per answer) intentionally
+get a later status from the other answer's code family. Status still
+arrives after the packing decision. With status, mean held-out balanced
+accuracy is **91.875%** (87.5–96.875% across five runs); with length alone
+it is **52.5%**, unchanged. Each pair still uses identical training,
+validation, and test record IDs. The exact lookup warning is absent in
+all five status preflights. This is a constructed limitation, not a
+measured false-negative rate and not a reason to auto-remove correlated
+fields: ask when the field is available, even when no warning appears.
+
+```bash
+PYTHONPATH=. python benchmarks/local-workflow/after_review_codes.py --with-exceptions
+```
+
+[Recorded exception run](after-review-codes-exceptions.json). Two
+replays matched byte for byte; the original run also reproduced its
+prior JSON byte for byte. No product heuristic or default changed.
