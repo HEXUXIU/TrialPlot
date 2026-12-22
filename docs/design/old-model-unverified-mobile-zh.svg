@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="703" viewBox="0 0 360 703" role="img" aria-labelledby="title desc" xml:lang="zh-Hans">
+  <title id="title">试田｜旧模型还没核对</title>
+  <desc id="desc">静态手机稿。自己以前导出的旧模型缺少当时的核对记录，不能判断副本是否和原版相同，也不表示文件坏了。模型和待预测的表都没有打开。可以回到研究桌，也可以看要找哪两件原始文件。没有重训或通知。</desc>
+  <defs>
+    <pattern id="paper" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r=".33" fill="#92785c" opacity=".16"/></pattern>
+    <style>
+      text{font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;fill:#30291f}
+      .serif{font-family:"Noto Serif CJK SC","Songti SC",serif;fill:#263e30}
+      .quiet{fill:#645447}.pine{fill:#335846}.light{fill:#fffaf0}
+    </style>
+  </defs>
+  <rect width="360" height="703" fill="#f6f0e5"/>
+  <rect width="360" height="703" fill="url(#paper)"/>
+  <text id="brand" x="23" y="38" class="serif" font-size="21">试田</text>
+  <text id="mode" x="337" y="35" text-anchor="end" class="quiet" font-size="12">设计稿 · 模型交接</text>
+  <path d="M23 55h314" stroke="#cabcaa"/>
+  <text id="crumb" x="23" y="87" class="quiet" font-size="12">研究桌  /  带走你的模型</text>
+  <text id="heading" x="22" y="133" class="serif" font-size="29">旧模型还没核对。</text>
+  <text id="lead1" x="23" y="168" class="quiet" font-size="14">这份旧导出没有留下核对记录。</text>
+  <text id="lead2" x="23" y="192" class="quiet" font-size="14">不能确认是原版，也不等于文件坏了。</text>
+
+  <rect x="23" y="221" width="314" height="181" rx="15" fill="#fffaf0" stroke="#d9cbb7"/>
+  <rect x="40" y="240" width="43" height="43" rx="9" fill="#e5ecdf"/>
+  <g fill="none" stroke="#335846" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M51 250h14l6 6v16H51z M65 250v6h6 M55 262h11 M55 267h8"/>
+  </g>
+  <text id="card" x="96" y="257" class="serif" font-size="16">你先前存下的那一版</text>
+  <text id="state" x="96" y="278" class="pine" font-size="12">未核对 · 没有加载</text>
+  <path d="M40 300h280" stroke="#dfd2bd"/>
+  <text id="model" x="40" y="331" font-size="14">模型没运行，准备检查的新表没读。</text>
+  <text id="unchanged" x="40" y="359" class="quiet" font-size="13">这不会改动你原来的试验或结果。</text>
+
+  <rect x="23" y="425" width="314" height="105" rx="14" fill="#e5ecdf" stroke="#c6cdb9"/>
+  <text id="note" x="40" y="455" class="serif" font-size="17">下次需要用时再找。</text>
+  <text id="note1" x="40" y="484" class="quiet" font-size="13">从有核对记录的原导出里，</text>
+  <text id="note2" x="40" y="507" class="quiet" font-size="13">一起拿回模型和它原配的说明。</text>
+
+  <rect x="23" y="550" width="314" height="48" rx="9" fill="#335846"/>
+  <text id="back" x="180" y="580" text-anchor="middle" class="light" font-size="14">回研究桌</text>
+  <rect x="23" y="608" width="314" height="46" rx="9" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text id="files" x="180" y="637" text-anchor="middle" class="pine" font-size="14">看看要找哪两个文件</text>
+  <text id="footer" x="180" y="681" text-anchor="middle" class="quiet" font-size="11">静态预览 · 不自动重训，也不提醒</text>
+</svg>
