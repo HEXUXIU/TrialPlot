@@ -350,6 +350,13 @@ number of such columns and the first 20 positions in the ordered input
 list (starting at 1, excluding the target, group and ignored columns).
 The draft repeats the advisory without changing the run.
 
+The separate `repeated_answer_lookups` advisory covers a small set of
+repeated codes that each point to one answer, even when several codes
+point to the same answer. For example, two different return statuses can
+both mean “review required.” The check only flags columns with at most
+16 values, each seen at least twice in the training pool. It does not
+flag a unique order ID as a lookup or expose the values.
+
 For example, if a code is recorded only after the review, it cannot be
 an input for deciding which parcels to review. Check when a suspected
 field is available and use `--ignore-column` explicitly if the field

@@ -449,6 +449,27 @@ def answer_code_columns(X, y, pool):
     return matches
 
 
+def repeated_answer_lookup_columns(eligible, answers, label_count):
+    """Find small repeated code lists, not unique IDs or 1:1 answer codes."""
+    matches = []
+    for pos, column in enumerate(eligible.T, 1):
+        mapping = {}
+        repeated = set()
+        for value, answer in zip(column, answers):
+            if value in mapping:
+                if mapping[value] != answer:
+                    break
+                repeated.add(value)
+            else:
+                if len(mapping) == 16:
+                    break
+                mapping[value] = answer
+        else:
+            if label_count < len(repeated) == len(mapping):
+                matches.append(pos)
+    return matches
+
+
 def row_order_proxy_columns(eligible, answers, file_positions):
     """Find exact row counters only if each answer occupies one observed block."""
     labels_in_order = answers[np.argsort(file_positions)]
@@ -515,6 +536,16 @@ def check_csv(path: Path, target: str, *, group_column=None, seed=17, categorica
                     "Check that you would have this information before predicting. "
                     "This does not prove leakage and does not remove columns. "
                     "Positions start at 1 among inputs, not including the answer, group or ignored columns.",
+        }
+    lookups = repeated_answer_lookup_columns(eligible, y[pool], len(labels))
+    if lookups:
+        grouping.setdefault("feature_check", {})["repeated_answer_lookups"] = {
+            "count": len(lookups),
+            "first_input_column_positions": lookups[:20],
+            "note": "Each listed input has at most 16 distinct values and each value appears at least "
+                    "twice and points to one answer in the training pool. Several values can point to "
+                    "the same answer. Check whether this information exists before predicting. "
+                    "This does not prove leakage or remove inputs. Positions start at 1 among model inputs.",
         }
     proxy = row_order_proxy_columns(eligible, y[pool], source_positions[pool])
     if proxy:
