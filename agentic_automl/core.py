@@ -429,6 +429,15 @@ def row_order_proxy_columns(eligible, answers, file_positions):
     return matches
 
 
+def _split_digest(first, pool, val, test):
+    """Pin ordered original CSV record indices in each reviewed partition."""
+    digest = hashlib.sha256(b"trialplot-csv-split-v1\0")
+    for rows in (pool, val, test):
+        digest.update(len(rows).to_bytes(8, "little"))
+        digest.update(np.asarray(first[rows], dtype="<i8").tobytes())
+    return digest.hexdigest()
+
+
 def check_csv(path: Path, target: str, *, group_column=None, seed=17, categorical_columns=(),
               pin_snapshot=False, positive_class=None, ignored_columns=()):
     if not 0 <= seed < 2**32:
@@ -450,6 +459,7 @@ def check_csv(path: Path, target: str, *, group_column=None, seed=17, categorica
         grouping["ignored_column_count"] = len(ignored_columns)
     if digest is not None:
         grouping["csv_snapshot_sha256"] = digest
+        grouping["csv_split_sha256"] = _split_digest(source_positions, pool, val, test)
     # Descriptive only. Use only rows eligible for fitting; do not use the
     # held-back sets to suggest changes to the feature list.
     eligible = X[pool]
@@ -627,7 +637,7 @@ def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, metho
         planner="offline", always_fit=False, allow_public_data=False, *, min_balanced_accuracy=None,
         group_column=None, positive_class=None, false_negative_cost=None, categorical_columns=(),
         expected_csv_sha256=None, max_misses=None, max_false_alarms=None, ignored_columns=(),
-        validation_max_misses=None, validation_max_false_alarms=None):
+        validation_max_misses=None, validation_max_false_alarms=None, expected_split_sha256=None):
     validate_decision_options(positive_class, false_negative_cost, max_misses, max_false_alarms,
                               validation_max_misses, validation_max_false_alarms)
     validate_min_balanced_accuracy(min_balanced_accuracy)
@@ -643,6 +653,11 @@ def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, metho
         raise ValueError("--categorical-column requires --csv")
     if ignored_columns and csv_path is None:
         raise ValueError("--ignore-column requires --csv")
+    if expected_split_sha256 is not None:
+        if expected_csv_sha256 is None:
+            raise ValueError("--expected-split-sha256 requires --expected-csv-sha256")
+        if len(expected_split_sha256) != 64 or any(c not in "0123456789abcdef" for c in expected_split_sha256):
+            raise ValueError("--expected-split-sha256 requires 64 lowercase hexadecimal characters")
     validate_new_run_path(output)
     snapshot = None
     if expected_csv_sha256 is not None:
@@ -682,6 +697,11 @@ def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, metho
     X, y, labels, _, pool, val, test, grouping, first = _prepare_splits(
         X, y, seed, groups, typed=bool(categorical), finite_csv=csv_path is not None
     )
+    if expected_split_sha256 is not None:
+        if _split_digest(first, pool, val, test) != expected_split_sha256:
+            raise ValueError("The examples set aside for training or checking changed since this draft. "
+                             "No training was started. Review a fresh draft in this environment.")
+        source["csv_split_sha256"] = expected_split_sha256
     if groups is not None:
         grouping["group_column"] = group_column
     validate_positive_class(labels, positive_class)

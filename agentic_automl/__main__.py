@@ -48,6 +48,7 @@ def main():
         parser.add_argument("--ignore-column", action="append", default=[],
                             help="leave this local CSV column out of the model (repeat if needed)")
     r.add_argument("--expected-csv-sha256", help="refuse changed CSV bytes when running a reviewed draft")
+    r.add_argument("--expected-split-sha256", help="refuse changed partitions when running a reviewed CSV draft")
     r.add_argument("--goal", required=True)
     r.add_argument("--output", required=True, type=Path)
     for parser in (draft, r):
@@ -186,7 +187,7 @@ def main():
                          allow_public_data=a.allow_public_data, min_balanced_accuracy=a.min_balanced_accuracy,
                          group_column=a.group_column, positive_class=a.positive_class,
                          false_negative_cost=a.false_negative_cost, categorical_columns=a.categorical_column,
-                         expected_csv_sha256=a.expected_csv_sha256,
+                         expected_csv_sha256=a.expected_csv_sha256, expected_split_sha256=a.expected_split_sha256,
                          max_misses=a.max_misses, max_false_alarms=a.max_false_alarms,
                          validation_max_misses=a.validation_max_misses,
                          validation_max_false_alarms=a.validation_max_false_alarms,

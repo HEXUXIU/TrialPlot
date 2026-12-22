@@ -29,7 +29,8 @@ def draft_csv_plan(path, goal, target, output, *, budget=None, seed=17,
     args = ["run", f"--goal={goal}", f"--csv={path}", f"--target={target}", f"--output={output}",
             f"--budget={budget}", f"--batch-size={batch}", f"--seed={seed}", "--strategy=critic",
             "--learners=" + ",".join(ESTIMATORS),
-            "--expected-csv-sha256=" + shape["csv_snapshot_sha256"]]
+            "--expected-csv-sha256=" + shape["csv_snapshot_sha256"],
+            "--expected-split-sha256=" + shape["csv_split_sha256"]]
     if group_column is not None:
         args.append(f"--group-column={group_column}")
     args.extend(f"--categorical-column={name}" for name in categorical_columns)
@@ -91,6 +92,7 @@ def draft_csv_plan(path, goal, target, output, *, budget=None, seed=17,
         "final_test_examples": shape["test_rows"],
         "possible_training_label_budget": limits,
         "csv_snapshot_sha256": shape["csv_snapshot_sha256"],
+        "csv_split_sha256": shape["csv_split_sha256"],
         "run_arguments": args,
         **({"feature_check": shape["feature_check"]} if "feature_check" in shape else {}),
         **({"ignored_columns": list(ignored_columns)} if ignored_columns else {}),
@@ -99,7 +101,7 @@ def draft_csv_plan(path, goal, target, output, *, budget=None, seed=17,
         "next_step": "Review this proposal. Only start the run if it matches what you want to try.",
         "limits": (
             "Uses existing labels to compare models, not new labels or newly acquired data. "
-            "The supplied run arguments refuse a changed CSV. This draft runs nothing "
+            "The supplied run arguments refuse changes to the CSV or which examples are set aside. This draft runs nothing "
             "and cannot tell whether your idea will work."
         ),
         "sharing_note": "This local draft contains your goal, file paths, column names, and any label you chose to flag. Review before sharing.",

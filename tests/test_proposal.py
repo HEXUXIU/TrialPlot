@@ -49,6 +49,7 @@ class CSVProposalTest(unittest.TestCase):
             report = json.loads(result.stdout)
             self.assertEqual(report["goal"], goal)
             self.assertEqual(report["source"]["csv_snapshot_sha256"], digest)
+            self.assertEqual(report["source"]["csv_split_sha256"], proposal["csv_split_sha256"])
             self.assertEqual(report["label_budget"], proposal["training_labels"])
             self.assertEqual(report["validation_labels"], proposal["validation_examples"])
             self.assertEqual(report["test"]["size"], proposal["final_test_examples"])
@@ -57,6 +58,38 @@ class CSVProposalTest(unittest.TestCase):
             self.assertEqual(rejected.returncode, 2)
             self.assertIn("existing paths are not overwritten", rejected.stderr)
 
+
+    def test_reviewed_partition_cannot_silently_change_on_same_csv(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path("examples/parcel-routing/training.csv")
+            output = Path(tmp) / "not_created" / "model"
+            common = ("draft-csv", "--csv", source, "--target", "route", "--goal", "Demo",
+                      "--output", output)
+            first = json.loads(cli(*common, "--seed", 17).stdout)
+            second = json.loads(cli(*common, "--seed", 23).stdout)
+            for key in ("csv_snapshot_sha256", "validation_examples", "final_test_examples"):
+                self.assertEqual(first[key], second[key])
+            self.assertNotEqual(first["csv_split_sha256"], second["csv_split_sha256"])
+            changed = [a if not a.startswith("--seed=") else "--seed=23"
+                       for a in first["run_arguments"]]
+            result = cli(*changed)
+            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertEqual(result.stdout, "")
+            self.assertIn("No training was started", result.stderr)
+            self.assertNotIn(first["csv_split_sha256"], result.stderr)
+            self.assertEqual(list(Path(tmp).iterdir()), [])
+
+    def test_explicit_split_digest_requires_snapshot_and_correct_format(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            args = ("run", "--csv", Path(tmp) / "not-opened.csv", "--goal", "Demo",
+                    "--output", Path(tmp) / "not-created", "--expected-split-sha256=bad")
+            missing = cli(*args)
+            self.assertEqual(missing.returncode, 2)
+            self.assertIn("requires --expected-csv-sha256", missing.stderr)
+            bad = cli(*args, "--expected-csv-sha256=" + "0" * 64)
+            self.assertEqual(bad.returncode, 2)
+            self.assertIn("requires 64 lowercase hexadecimal characters", bad.stderr)
+            self.assertEqual(list(Path(tmp).iterdir()), [])
 
     def test_non_folder_parent_is_rejected_before_reading_a_csv(self):
         with tempfile.TemporaryDirectory() as tmp:
