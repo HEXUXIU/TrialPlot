@@ -520,3 +520,33 @@ Its report matched the original uncapped stdout. The
 compares these versions directly by using the trial branch in place
 of the patched checkout. This is specific to the tested environment,
 not a portable memory threshold or a claim of universal acceleration.
+
+### Repeat on scikit-learn 1.5.2 and NumPy 1.26.4
+
+Compare the pre-change source (`3b40187315c3e72a8f2e9f5f6f0d9f86974d7202`)
+and trial-branch implementation (`d4b4bcea015337aaf619d3842b8303b30835525d`)
+in one separate Linux x86-64, CPython 3.12.16 environment. Six real
+fits and reloads matched between implementations for all three
+fixtures, including raw model, manifest, split archive and prediction
+stdout. The [older-environment ledger](stacked-parser-replay-sklearn152.json)
+uses the same input bytes as the [1.8.0 ledger](stacked-parser-replay.json).
+
+This is an **in-environment** equivalence result, not a promise of
+the same training output across dependency versions. Comparing the two
+environments, the grouped split archives differed, and the numeric
+grouped fixture's prediction stdout differed as well. Several
+dependency versions changed, so the comparison does not assign this
+to a specific library. No model was loaded across environments.
+
+Use a fresh environment for this reproduction; the pinned old
+versions are test inputs, not install recommendations.
+
+```sh
+python3.12 -m venv replay-env
+replay-env/bin/python -m pip install --only-binary=:all: \
+  'numpy==1.26.4' 'scipy==1.13.1' 'scikit-learn==1.5.2' \
+  'joblib==1.4.2' 'threadpoolctl==3.5.0'
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  replay-env/bin/python benchmarks/local-workflow/stacked_parser_replay.py \
+  /path/to/pre-change /path/to/integrated
+```
