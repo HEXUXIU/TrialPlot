@@ -69,7 +69,8 @@ def _read_csv(path: Path, target: str, *, training: bool = True,
               io.TextIOWrapper(io.BytesIO(snapshot), newline="", encoding="utf-8-sig"))
     with stream as f:
         reader = _csv_records(f)
-        cols = _validated_columns(next(reader, None))
+        _, header = next(reader, (1, None))
+        cols = _validated_columns(header)
         if training and target not in cols:
             raise ValueError(f"target column not present: {target}")
         ix = cols.index(target) if training else None
@@ -100,26 +101,26 @@ def _read_csv(path: Path, target: str, *, training: bool = True,
         categorical = categorical_positions(features, categorical_columns)
         row_limit = MAX_MIXED_ROWS if categorical else MAX_ROWS
         rows, labels, groups = [], [], []
-        for n, row in enumerate(islice(reader, row_limit + 1), 2):
+        for n, (line, row) in enumerate(islice(reader, row_limit + 1), 2):
             if n > row_limit + 1 or n * len(cols) > MAX_CELLS:
                 raise ValueError("CSV exceeds the bounded sample or cell limit")
             if len(row) != len(cols):
-                raise ValueError(f"row {n}: wrong field count")
+                raise ValueError(f"CSV record starting at line {line}: wrong field count")
             values = [row[i] for i in feature_indices]
             try:
                 rows.append(typed_row(values, categorical) if categorical else [float(v) for v in values])
             except ValueError as exc:
                 message = str(exc) if categorical else "feature values must be finite numbers"
-                raise ValueError(f"row {n}: {message}") from exc
+                raise ValueError(f"CSV record starting at line {line}: {message}") from exc
             if ix is not None:
                 label = row[ix].strip()
                 if not label or len(label) > 128:
-                    raise ValueError(f"row {n}: missing label or label exceeds 128 characters")
+                    raise ValueError(f"CSV record starting at line {line}: missing label or label exceeds 128 characters")
                 labels.append(label)
             if group_ix is not None:
                 group = row[group_ix].strip()
                 if not group or len(group) > 128:
-                    raise ValueError(f"row {n}: missing group ID or group ID exceeds 128 characters")
+                    raise ValueError(f"CSV record starting at line {line}: missing group ID or group ID exceeds 128 characters")
                 groups.append(group)
     arr = np.asarray(rows, dtype=object if categorical else float)
     if arr.ndim != 2 or (not categorical and not np.isfinite(arr).all()):

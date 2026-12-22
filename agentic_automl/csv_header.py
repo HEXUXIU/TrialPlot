@@ -45,7 +45,7 @@ def _csv_records(stream):
     while True:
         start_line = reader.line_num + 1
         try:
-            yield next(reader)
+            yield start_line, next(reader)
         except StopIteration:
             return
         except csv.Error as exc:
@@ -73,14 +73,15 @@ def count_csv_blanks(path: Path, column: str, *, marker=None):
         raise ValueError(f"CSV must be a local file of at most {MAX_CSV_BYTES} bytes")
     with io.TextIOWrapper(io.BytesIO(raw), newline="", encoding="utf-8-sig") as stream:
         reader = _csv_records(stream)
-        cols = _validated_columns(next(reader, None))
+        _, header = next(reader, (1, None))
+        cols = _validated_columns(header)
         if column not in cols:
             raise ValueError("--blank-column must name an existing CSV column")
         ix = cols.index(column)
         rows = blank = marked = 0
-        for n, row in enumerate(reader, 2):
+        for line, row in reader:
             if len(row) != len(cols):
-                raise ValueError(f"row {n}: wrong field count")
+                raise ValueError(f"CSV record starting at line {line}: wrong field count")
             rows += 1
             value = row[ix].strip()
             blank += not value

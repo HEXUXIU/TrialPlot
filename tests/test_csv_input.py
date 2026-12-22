@@ -3,7 +3,8 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from agentic_automl.core import read_csv
+from agentic_automl.core import _read_csv, read_csv
+from agentic_automl.csv_header import count_csv_blanks
 from test_workflow import cli
 
 
@@ -40,6 +41,25 @@ class CSVInputTest(unittest.TestCase):
                         self.assertNotIn("private", proc.stderr)
                         self.assertFalse(out.exists())
                         self.assertEqual(proc.stdout, "")
+
+    def test_diagnostics_use_physical_line_after_quoted_records(self):
+        prefix = b'x,group,target\r\n1,g,"first\r\nsecond"\r\n2,g,"third\r\nfourth"\r\n'
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / "diagnostic.csv"
+            for tail, reason in (
+                (b"3\r\n", "wrong field count"),
+                (b"private,g,X\r\n", "feature values must be finite numbers"),
+                (b"3,g,\r\n", "missing label"),
+                (b"3,,X\r\n", "missing group ID"),
+            ):
+                with self.subTest(reason=reason):
+                    p.write_bytes(prefix + tail)
+                    with self.assertRaisesRegex(ValueError, f"starting at line 6: {reason}") as error:
+                        _read_csv(p, "target", group_column="group")
+                    self.assertNotIn("private", str(error.exception))
+            p.write_bytes(prefix + b"3\r\n")
+            with self.assertRaisesRegex(ValueError, "starting at line 6: wrong field count"):
+                count_csv_blanks(p, "target")
 
     def test_non_utf8_gets_export_hint(self):
         with tempfile.TemporaryDirectory() as tmp:
