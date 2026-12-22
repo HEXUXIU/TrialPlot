@@ -533,5 +533,6 @@ drawing is a static concept, not a labeling interface or a user test.
 
 [中文五张上手路线](first-look-zh.md)最后一张，桌面稿仍见
 [模型交接](handoff-copy-zh.svg)。把「带走」和「留在研究桌」分开，先看清再决定。
+此包裹示例只填长度和宽度（厘米），与实际导出的输入列一致。
 功能上目前只有本地命令导出和重载；照着中文终端示例可以另外检查两件虚构包裹，
 不会把它们自动附给副本，也不代表准确率。图上没有发送入口。
