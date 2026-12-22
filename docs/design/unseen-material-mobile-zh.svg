@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="724" viewBox="0 0 360 724" xml:lang="zh-Hans" role="img" aria-labelledby="title desc">
+  <title id="title">试田 · 模型以前没见过软木</title>
+  <desc id="desc">静态中文手机稿。虚构美术教室的纸板和软木都得到先整理的预测，但模型从未见过软木。提示先靠人判断。只留下便笺，不自动发消息、发布结果或训练。</desc>
+  <defs>
+    <pattern id="paper" width="7" height="7" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="2" r=".35" fill="#8b765f" opacity=".16"/>
+    </pattern>
+    <style>
+      text {font-family:"Noto Sans CJK SC",sans-serif;fill:#30291f}
+      .serif {font-family:"Noto Serif CJK SC",serif;fill:#263e30}
+      .muted {fill:#645447}
+      .pine {fill:#335846}
+      .light {fill:#fffaf0}
+    </style>
+  </defs>
+  <rect width="360" height="724" fill="#f6f0e5"/>
+  <rect width="360" height="724" fill="url(#paper)"/>
+  <text x="23" y="40" class="serif" font-size="24">试田</text>
+  <text x="337" y="38" class="muted" text-anchor="end" font-size="12">美术教室 · 看板</text>
+  <path d="M23 58h314" stroke="#cabcaa"/>
+  <text x="23" y="89" class="muted" font-size="12">负责人 · 两条试算</text>
+  <text x="23" y="141" class="serif" font-size="27">软木，模型没见过</text>
+  <text x="23" y="173" font-size="14">两条都给了答案，但不必一样信。</text>
+
+  <rect x="23" y="206" width="314" height="107" rx="15" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text x="42" y="243" class="serif" font-size="19">纸板</text>
+  <text x="317" y="242" text-anchor="end" font-size="14">模型猜：先整理</text>
+  <text x="42" y="281" class="muted" font-size="13">学过这种材质。这条还没人工核对。</text>
+
+  <rect x="23" y="329" width="314" height="130" rx="15" fill="#e5ecdf" stroke="#c6cdb9"/>
+  <text x="42" y="367" class="serif" font-size="19">软木</text>
+  <text x="317" y="366" text-anchor="end" font-size="14">模型猜：先整理</text>
+  <text x="42" y="406" class="pine" font-size="14">这条先靠人判断。</text>
+  <text x="42" y="430" class="muted" font-size="13">能猜一个答案，不代表它懂软木。</text>
+
+  <text x="23" y="503" font-size="13">如果软木常用，再挑几块来单独核对。</text>
+  <rect id="note" x="23" y="530" width="314" height="48" rx="11" fill="#335846"/>
+  <text x="180" y="560" class="light" text-anchor="middle" font-size="15">记下：软木先人工看</text>
+  <rect id="later" x="23" y="589" width="314" height="48" rx="11" fill="none" stroke="#a4937e"/>
+  <text x="180" y="619" text-anchor="middle" font-size="15">先放着，稍后再看</text>
+  <path d="M23 664h314" stroke="#cabcaa"/>
+  <text x="23" y="693" class="muted" font-size="12">便笺不更改模型，也不会提醒别人。</text>
+</svg>
