@@ -80,6 +80,31 @@ class BundleCheckTest(unittest.TestCase):
             self.assertIsNone(changed["installed_version_differences"][0]["recorded_version"])
             self.assertNotIn("private path", json.dumps(changed))
 
+    def test_legacy_bundle_cannot_pass_without_a_recorded_fingerprint(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / MODEL).write_bytes(b"legacy model copy")
+            (root / MANIFEST).write_text(json.dumps({
+                "schema": 1, "model": MODEL, "environment": installed_environment(),
+                "input_columns": ["size"],
+            }))
+            before = {p.name: p.read_bytes() for p in root.iterdir()}
+            csv_path = root / "not present.csv"
+            for args in ((), ("--csv", csv_path)):
+                with self.subTest(needs_table=bool(args)):
+                    result = cli("check-bundle", "--bundle", root, *args)
+                    self.assertEqual(result.returncode, 2, result.stderr)
+                    self.assertEqual(result.stderr, "")
+                    report = json.loads(result.stdout)
+                    self.assertEqual(report["integrity"], "not_recorded")
+                    self.assertEqual(report["installed_version_differences"], [])
+                    if args:
+                        self.assertEqual(report["prediction_input"]["status"],
+                                         "skipped_bundle_unverified")
+                    else:
+                        self.assertNotIn("prediction_input", report)
+            self.assertEqual({p.name: p.read_bytes() for p in root.iterdir()}, before)
+
     def test_mixed_input_uses_manifest_order_and_exact_parser_without_loading(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)

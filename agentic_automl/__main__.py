@@ -244,7 +244,8 @@ def main():
     except (OSError, ValueError, csv.Error) as exc:
         p.exit(2, f"error: {exc}\n")
     print(json.dumps(result, indent=2, ensure_ascii=False))
-    if a.command == "check-bundle" and (result["integrity"] == "mismatch" or result["installed_version_differences"]):
+    if a.command == "check-bundle" and (
+            result["integrity"] != "matches_manifest" or result["installed_version_differences"]):
         raise SystemExit(2)
 
 

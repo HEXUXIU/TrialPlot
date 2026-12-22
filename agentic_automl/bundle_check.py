@@ -116,6 +116,11 @@ def check_bundle(root: Path, *, csv_path: Path | None = None):
                 "status": "skipped_bundle_mismatch",
                 "next_step": "Restore the matching model and manifest from the original export, then check again.",
             }
+        elif integrity == "not_recorded":
+            input_report["prediction_input"] = {
+                "status": "skipped_bundle_unverified",
+                "next_step": "Use an original export with a recorded fingerprint to verify the copy.",
+            }
         elif differences:
             input_report["prediction_input"] = {
                 "status": "skipped_environment_mismatch",

@@ -275,7 +275,10 @@ No packages are installed or changed.
 If you also supplied `--csv`, the bundle report still appears but the
 table stays unopened until the model copy and environment checks pass.
 Older bundles can report `not_recorded` for the fingerprint: the file
-exists but there is no expected fingerprint to compare.
+exists but there is no expected fingerprint to compare. This also exits
+with code 2, without opening the next table. Use the original export
+with a recorded fingerprint if you want to verify your copy. The checker
+does not create a fingerprint for an old model or change the model.
 
 Matching the manifest is not proof of origin or safe deserialization.
 Both files could have been replaced; the command also does not verify
