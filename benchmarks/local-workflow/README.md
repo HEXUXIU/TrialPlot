@@ -616,3 +616,30 @@ in both). Each environment trained and reloaded its own model. Each
 command ran with checkout imports excluded from the CLI and Python socket
 operations denied by the smoke harness. This does not assert compatible
 model files across releases or test the accuracy of either prediction.
+
+### A held-out score can still use tomorrow's answer
+
+In a fictional workflow, a length is known at the packing desk, but
+a status is written only after inspection. Make the answer independent
+of length by shuffling a balanced answer list; assign two different
+repeated statuses to each answer. This is an intentional test of
+leakage through feature timing, not a real data distribution.
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=. \
+  python benchmarks/local-workflow/after_review_codes.py
+```
+
+For each of five fixed seeds, train a logistic model twice, with and
+without the later status. Verify that the 64 training examples, all
+validation examples and 32 held-out examples have exactly the same
+original record indices in both arms. With the later status, all five
+held-out scores are **100%** balanced accuracy. With length alone, scores
+range from **43.75% to 59.38%**, mean **52.5%**. The preflight flags only the
+status column, and the two runs produce identical [ledgers](after-review-codes.json)
+on Linux with scikit-learn 1.8.0.
+
+The higher score cannot be used at the packing desk because that input
+does not exist yet. A split cannot fix when a field is recorded. This
+demonstrates a failure mode, not how common it is; removing a field
+requires the owner's knowledge of the task, not just a statistical flag.
