@@ -47,6 +47,8 @@ agentic-automl predict --model runs/returns/model.joblib --csv new.csv --trust-l
 
 The first command checks the format and split sizes, and reports class counts and the training-label budget range without training or writing files. It does not measure how useful the data is for prediction. Set an explicit run budget inside that range; the default of 400 may be too large. Training features must be finite numbers; prediction columns must match the training feature names and order. Only load model files you created and trust: Joblib uses pickle. Reports include your goal text; review before sharing. For CSV runs, `split.npz` includes `canonical_to_csv_record`: index it by an acquired, validation or test index to get the zero-based data record in the original CSV (header excluded, first occurrence kept). These are parsed records, not physical line numbers.
 
+If the check says it ran out of memory, no training started and no partial check was reported. Retry with more memory available to the process, or check a smaller copy as a separate trial. A successful check of the copy does not validate the full file.
+
 For the one remote catalog entry, UCI Seeds, downloading is opt-in: run `agentic-automl run --goal "Classify wheat kernels" --allow-public-data --budget 100 --output runs/seeds`. The runner checks a pinned checksum. [Dataset and attribution](https://doi.org/10.24432/C5H30K).
 
 ### Explicit categorical columns

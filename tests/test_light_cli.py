@@ -44,3 +44,23 @@ main()
                            text=True, capture_output=True, check=True)
         self.assertEqual(json.loads(r.stdout)["rows"], 32)
         self.assertEqual(r.stderr, "")
+
+    def test_preflight_memory_failure_is_actionable_and_has_no_partial_report(self):
+        program = """
+import sys
+import types
+def check_csv(*args, **kwargs):
+    raise MemoryError("private-input.csv: allocation of 8192000 bytes")
+sys.modules["agentic_automl.core"] = types.SimpleNamespace(check_csv=check_csv)
+from agentic_automl.__main__ import main
+main()
+"""
+        r = subprocess.run(
+            [sys.executable, "-c", program, "check-csv", "--csv", "private-input.csv"],
+            text=True, capture_output=True, timeout=10,
+        )
+        self.assertEqual(r.returncode, 2)
+        self.assertEqual(r.stdout, "")
+        self.assertEqual(r.stderr, "error: Not enough memory to finish checking this file. "
+                         "No training was started. Try again with more available memory, "
+                         "or check a smaller copy as a separate trial.\n")

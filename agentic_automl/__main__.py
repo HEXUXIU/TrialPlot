@@ -191,6 +191,11 @@ def main():
                          validation_max_misses=a.validation_max_misses,
                          validation_max_false_alarms=a.validation_max_false_alarms,
                          ignored_columns=a.ignore_column)
+    except MemoryError:
+        if a.command != "check-csv":
+            raise
+        p.exit(2, "error: Not enough memory to finish checking this file. No training was started. "
+                  "Try again with more available memory, or check a smaller copy as a separate trial.\n")
     except (OSError, ValueError, csv.Error) as exc:
         p.exit(2, f"error: {exc}\n")
     print(json.dumps(result, indent=2, ensure_ascii=False))
