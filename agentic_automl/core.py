@@ -171,10 +171,7 @@ def _review_predictions(bundle, X, classes):
     return predicted
 
 
-def check_model_examples(path: Path, target: str, bundle, *, locate_conflicts=False):
-    """Evaluate user-chosen labeled examples with the exported decision rule."""
-    classes = _review_classes(bundle)
-    X, expected = _read_review_examples(path, target, bundle, classes)
+def _review_input_evidence(X, expected, *, locate_conflicts):
     # Count distinct parsed inputs, not raw spellings: 1.0 and 1, or -0 and 0,
     # are the same numbers. Keep every example in the score and original order.
     first_records = {}
@@ -213,15 +210,25 @@ def check_model_examples(path: Path, target: str, bundle, *, locate_conflicts=Fa
                     "Check the expected answers or look for a missing measurement. "
                     "This ceiling is for this table, not an estimate of future performance.",
         }
-    predicted = _review_predictions(bundle, X, classes)
-    wrong = np.flatnonzero(predicted != expected)
     return {
-        "examples": len(expected),
         "distinct_inputs": len(first_records),
         "repeated_input_records": len(expected) - len(first_records),
         "inputs_with_conflicting_expectations": len(conflicts),
         **limit,
         **({"first_conflicting_record_pairs": pairs} if locate_conflicts else {}),
+    }
+
+
+def check_model_examples(path: Path, target: str, bundle, *, locate_conflicts=False):
+    """Evaluate user-chosen labeled examples with the exported decision rule."""
+    classes = _review_classes(bundle)
+    X, expected = _read_review_examples(path, target, bundle, classes)
+    evidence = _review_input_evidence(X, expected, locate_conflicts=locate_conflicts)
+    predicted = _review_predictions(bundle, X, classes)
+    wrong = np.flatnonzero(predicted != expected)
+    return {
+        "examples": len(expected),
+        **evidence,
         "matched": len(expected) - len(wrong),
         "mismatched": len(wrong),
         "first_mismatch_records": (wrong[:20] + 1).tolist(),
@@ -233,7 +240,8 @@ def check_model_examples(path: Path, target: str, bundle, *, locate_conflicts=Fa
     }
 
 
-def compare_model_examples(path: Path, target: str, first, second, *, locate_differences=False):
+def compare_model_examples(path: Path, target: str, first, second, *,
+                           locate_differences=False, locate_conflicts=False):
     """Compare two frozen prediction rules without selecting a winner."""
     left = _review_classes(first)
     right = _review_classes(second)
@@ -243,6 +251,9 @@ def compare_model_examples(path: Path, target: str, first, second, *, locate_dif
             or set(first.get("categorical_columns", ())) != set(second.get("categorical_columns", ()))):
         raise ValueError("compare-models requires the same feature columns, order and types")
     X, expected = _read_review_examples(path, target, first, left)
+
+    evidence = ({"input_evidence": _review_input_evidence(X, expected, locate_conflicts=True)}
+                if locate_conflicts else {})
 
     def evaluate(bundle):
         predicted = _review_predictions(bundle, X, left)
@@ -283,6 +294,7 @@ def compare_model_examples(path: Path, target: str, first, second, *, locate_dif
         "examples": len(expected),
         **paired_counts(a, b),
         **locations,
+        **evidence,
         "per_class": per_class,
         "limits": "Both saved rules see the same supplied examples. Repeated rows count separately. "
                   "This does not verify independence, choose a winner, or change either model.",

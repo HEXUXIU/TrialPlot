@@ -90,3 +90,30 @@ class CompareModelTests(unittest.TestCase):
             "total": 0, "first_record_numbers": []})
         self.assertEqual(data["neither_matched"], 25)
         self.assertNotIn("private-", json.dumps(data))
+
+    def test_conflicting_input_evidence_does_not_change_pair_scores(self):
+        model = DummyClassifier(strategy="constant", constant="private-a").fit(
+            [[0], [1], [2]], ["private-a", "private-b", "private-c"])
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            review = root / "review.csv"
+            review.write_text('x,answer\n" -0\n ",private-a\n0.0,private-a\n0,private-b\n'
+                              '0,private-c\n3,private-b\n')
+            saved = root / "model.joblib"
+            joblib.dump({"features": ["x"], "model": model}, saved)
+            args = ("compare-models", "--first", saved, "--second", saved, "--csv", review,
+                    "--target", "answer", "--trust-local-models", "--locate-differences")
+            original = cli(*args)
+            located = cli(*args, "--locate-conflicts")
+            self.assertEqual(original.returncode, 0, original.stderr)
+            self.assertEqual(located.returncode, 0, located.stderr)
+            self.assertNotIn("private-", located.stdout)
+            report = json.loads(located.stdout)
+            evidence = report.pop("input_evidence")
+            self.assertEqual(report, json.loads(original.stdout))
+            self.assertEqual(evidence["first_conflicting_record_pairs"], [[1, 3]])
+            self.assertEqual(evidence["distinct_inputs"], 2)
+            self.assertEqual(evidence["repeated_input_records"], 3)
+            self.assertEqual(evidence["inputs_with_conflicting_expectations"], 1)
+            self.assertEqual(evidence["identical_input_limit"]["max_matching_records"], 3)
+            self.assertEqual(evidence["identical_input_limit"]["unavoidable_mismatches"], 2)

@@ -211,6 +211,14 @@ The two one-sided lists and the shared-mistakes list are disjoint. Record 1 is t
 a physical line number. No row contents, expected labels, or model
 answers are printed. Leave the flag out for the aggregate-only report.
 
+If the same measurements have different expected answers, add
+`--locate-conflicts` (with or without `--locate-differences`). The separate
+`input_evidence` section reports repeats and up to 20 conflicting record
+pairs without exposing inputs or labels. When answers conflict, it shows
+how many rows any rule that always gives equal inputs the same answer
+could match at most. Scores still count all rows; this ceiling only
+describes the table you supplied, not real-world performance.
+
 ### Walk through a disagreement
 
 To see a disagreement with no private files, train two small models on
