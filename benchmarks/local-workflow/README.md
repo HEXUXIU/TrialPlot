@@ -388,3 +388,46 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 timeout 230s \
   python benchmarks/local-workflow/flat_parser_limit.py \
   /path/to/unchanged /path/to/candidate --caps 336 352 368 384 --repeats 3
 ```
+
+
+### Stack parser and row-deduplication changes under the same cap
+
+This is a four-arm comparison on the same wide CSV and the same Linux
+per-process virtual-address-space limit. Build all four arms from the
+same baseline (`839df44e3b375e8ddeab2e8a03ea148ea4dc6a65`).
+The flat arm uses the existing numeric-buffer patch; the bytes arm
+uses the existing fixed-width row-key patch; the combined arm applies
+both, in that order. Three fresh processes per cell, with rotating arm
+order and alternating cap order.
+
+| Cap | Original | Flat parser | Row byte keys | Combined |
+| --- | --- | --- | --- | --- |
+| 336 MiB | parse allocation failure ×3 | parse allocation failure ×3 | parse allocation failure ×3 | parse allocation failure ×3 |
+| 352 MiB | parse allocation failure ×3 | grouping allocation failure ×3 | parse allocation failure ×3 | completed ×3 |
+| 368 MiB | parse allocation failure ×3 | completed ×3 | parse allocation failure ×3 | completed ×3 |
+| 384 MiB | completed ×3 | completed ×3 | completed ×3 | completed ×3 |
+
+At 352 MiB the combined arm was the only one to finish. The flat
+parser alone moved the failure to grouping; byte keys alone never got
+past parsing. At 336 MiB neither change was enough.
+
+The input and uncapped-original output digests match the previous
+probe. Every successful capped report matched that original byte for
+byte, and failed runs wrote no partial report. Twelve additional
+uncapped checks (three cases across four arms) matched stdout,
+stderr and exit status: repeated signed zero removed exactly one row;
+conflicting answers and conflicting groups still failed individually.
+These are fixture-specific results, not a minimum RAM recommendation
+or evidence of a speedup. Neither patch changes the product default.
+
+[Trial and edge-control ledger](flat-parser-limit-combined.json).
+To repeat, apply [the flat patch](flat-numeric-parser.diff) in the flat
+and combined checkouts. Apply [the byte-key patch](canonical-bytes-prototype.diff)
+with `git apply --unidiff-zero` in the bytes and combined checkouts.
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 timeout 360s \
+  python benchmarks/local-workflow/flat_parser_limit.py \
+  /path/to/original /path/to/flat --bytes-candidate /path/to/bytes \
+  --combined /path/to/both --caps 336 352 368 384 --repeats 3
+```
