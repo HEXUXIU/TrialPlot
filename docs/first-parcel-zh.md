@@ -59,6 +59,9 @@ subprocess.run([sys.executable, "-I", "-m", "agentic_automl",
 PY
 ```
 
+如果用 Ctrl+C 中断，草稿仍在，也不会自动重跑。先看看输出目录是否
+已经有完整结果，再决定要不要换个新目录重试。
+
 打开 `runs/first-parcels/report.json` 看那 7 条最终例子的结果。
 `held_out_baseline` 是个简单对照：如果每次都猜训练里最常见的答案，
 会怎样？样例只有几条，分数不是正式可用的证明。

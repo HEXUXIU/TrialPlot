@@ -192,6 +192,11 @@ def main():
                          validation_max_misses=a.validation_max_misses,
                          validation_max_false_alarms=a.validation_max_false_alarms,
                          ignored_columns=a.ignore_column)
+    except KeyboardInterrupt:
+        if a.command != "run":
+            raise
+        p.exit(130, "Trial interrupted. Check the output folder before starting another run. "
+                    "No retry was started.\n")
     except MemoryError:
         if a.command != "check-csv":
             raise
