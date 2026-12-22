@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="730" viewBox="0 0 360 730" role="img" aria-labelledby="title desc">
+  <title id="title">试田 · 这次只需判断四件包裹</title>
+  <desc id="desc">静态手机设计。包裹分拣试验已有十二条答案，不需重填。还需判断四件包裹才能继续这项试验。查看或离开都不会提交答案，也不会启动训练。</desc>
+  <defs>
+    <pattern id="grain" width="7" height="7" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="2" r=".4" fill="#8b765f" opacity=".15"/>
+    </pattern>
+    <style>
+      text {font-family:"Noto Sans CJK SC",sans-serif;fill:#30291f}
+      .serif {font-family:"Noto Serif CJK SC",serif;fill:#263e30}
+      .muted {fill:#645447}
+      .pine {fill:#335846}
+      .inverse {fill:#fffaf0}
+    </style>
+  </defs>
+  <rect width="360" height="730" fill="#f6f0e5"/>
+  <rect width="360" height="730" fill="url(#grain)"/>
+  <text x="23" y="41" class="serif" font-size="24">试田</text>
+  <text x="337" y="39" class="muted" text-anchor="end" font-size="12">包裹分拣 · 看板</text>
+  <path d="M23 58h314" stroke="#cabcaa"/>
+  <text x="23" y="89" class="muted" font-size="12">负责人留在这里的一张便笺</text>
+  <text x="22" y="146" class="serif" font-size="31">再看四件包裹</text>
+  <text x="23" y="182" font-size="15">只需判断哪些需要走大件通道。</text>
+  <text x="23" y="207" class="muted" font-size="14">已有的答案不用重填。</text>
+
+  <rect x="23" y="239" width="314" height="133" rx="16" fill="#fffaf0" stroke="#d9cbb7"/>
+  <path d="M42 307h276" stroke="#e0d3c2"/>
+  <text x="43" y="281" font-size="14">这轮会沿用的答案</text>
+  <text x="315" y="284" class="serif" font-size="22" text-anchor="end">12 条</text>
+  <text x="43" y="344" font-size="14">这轮需要您判断的包裹</text>
+  <text x="315" y="347" class="serif" font-size="22" text-anchor="end">4 件</text>
+
+  <rect x="23" y="392" width="314" height="111" rx="16" fill="#e5ecdf"/>
+  <path d="M44 417v15m5-15v15" stroke="#335846" stroke-width="2" stroke-linecap="round"/>
+  <text x="63" y="429" class="pine" font-size="14">分拣试验暂时停在这一步</text>
+  <text x="43" y="459" font-size="13">四条都填好，再由您决定是否开始训练。</text>
+  <text x="43" y="480" class="muted" font-size="13">现在不做，方案也会留在这里。</text>
+
+  <rect id="primary" x="23" y="532" width="314" height="49" rx="12" fill="#335846"/>
+  <text x="180" y="563" text-anchor="middle" class="inverse" font-size="15">看看这四件包裹</text>
+  <rect id="secondary" x="23" y="592" width="314" height="49" rx="12" fill="none" stroke="#a4937e"/>
+  <text x="180" y="623" text-anchor="middle" font-size="15">留着，稍后再看</text>
+  <path d="M23 667h314" stroke="#cabcaa"/>
+  <text x="23" y="697" class="muted" font-size="12">仅查看不会提交答案或开始训练。</text>
+</svg>
