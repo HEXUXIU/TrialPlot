@@ -75,3 +75,39 @@ assert keys['tra'].isdisjoint(keys['tes'])
 print('No shared exact feature vectors.')
 PY
 ```
+
+## Prepare a separate writer-held-out development replay
+
+Before fitting, freeze [five development folds](pendigits-writer-dev.json)
+**inside the 30-writer official training cohort**. Sort the writers by
+the digest of the fixed domain string and their partition-local writer
+number, then assign round-robin; no model score or class total determines
+the grouping. Every row appears in one evaluation fold. Each fit pool
+contains 24 writers, and its evaluation fold contains six other writers.
+Evaluation sizes are 1,496–1,500, with all ten classes represented in each
+role. The ledger pins each ordered row set; no features or row lists are
+redistributed. The archive is hashed as bytes, but only the two training
+members are opened; neither official test member is decompressed here.
+
+For the next development replay, use the already declared sampling rules
+from the [fixed-mixture comparison](../active-learning/NATIVE-FIRST-BATCH-MIX.md)
+as follows: uniform and fixed round-robin mixture are the primary pair;
+raw farthest-first is a separately reported diagnostic, not a third
+policy to select for the primary result. Use budgets 10, 20 and 40,
+starts 501–508, and the same pooled-feature-only ordering and
+training-row-fitted logistic classifier. Score paired balanced accuracy
+over all ten classes. Missing classes remain in the metric; failed arms
+must be counted and reported rather than quietly removed. Report means
+within each writer fold and then over five folds. Do not tune a policy
+from these scores and present the same five folds as confirmation.
+This is one family, not five independent benchmark datasets.
+
+```sh
+python benchmarks/agentic/pendigits_writer_dev.py pendigits.zip \
+  | cmp - benchmarks/agentic/pendigits-writer-dev.json
+```
+
+The ledger was reproduced twice. No classifier was run and no new metric
+was calculated in this preparation pass. The independent 14-writer
+official challenge remains separate. Source: [UCI dataset documentation
+and CC BY 4.0 attribution](https://archive.ics.uci.edu/dataset/81/pen%2Bbased%2Brecognition%2Bof%2Bhandwritten%2Bdigits).

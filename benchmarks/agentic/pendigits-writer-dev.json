@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "source_archive_sha256": "1e02bea023613c2b11c9492f6f34caf975420455934f3527d270cee9a1f03b64",
+  "source_cohort": "official_training_only",
+  "assignment": "trialplot-pendigits-writer-dev-v1:",
+  "features": 16,
+  "outer_folds": [
+    {
+      "pool_rows": 5994,
+      "evaluation_rows": 1500,
+      "pool_writers": 24,
+      "evaluation_writers": 6,
+      "smallest_evaluation_class": 144,
+      "ordered_pool_sha256": "2fe2d2d4b0850f5786e4e6035ad9a841baf8fc903630ad9ded8fa3dfb4d758d0",
+      "ordered_evaluation_sha256": "0aaa60475ffa3274ca54ca28fa55a365361165f821763756146c22d9c2ba39af"
+    },
+    {
+      "pool_rows": 5994,
+      "evaluation_rows": 1500,
+      "pool_writers": 24,
+      "evaluation_writers": 6,
+      "smallest_evaluation_class": 144,
+      "ordered_pool_sha256": "b85766951dd2982a55bf3492cb5bc65d35530e406392d5b5c7343a7005e5ee13",
+      "ordered_evaluation_sha256": "8c1e1f67900da28a3a61b8ce1e9b0c20f701d7e6012cc0503de29ed2185d3576"
+    },
+    {
+      "pool_rows": 5994,
+      "evaluation_rows": 1500,
+      "pool_writers": 24,
+      "evaluation_writers": 6,
+      "smallest_evaluation_class": 144,
+      "ordered_pool_sha256": "e23545d0e1f42043fe269754842314fa04d18c1d469f1a18ec71b7f5e58085f0",
+      "ordered_evaluation_sha256": "e0499f99dff7641f1e0e4d8ab6db1266a444041541dcf91d993a9ebdaeaecdbb"
+    },
+    {
+      "pool_rows": 5998,
+      "evaluation_rows": 1496,
+      "pool_writers": 24,
+      "evaluation_writers": 6,
+      "smallest_evaluation_class": 143,
+      "ordered_pool_sha256": "a42f332c5101eef56c6afc4029ff19be0532fcfee02a4192d714c321b9f4857f",
+      "ordered_evaluation_sha256": "f4c0e3db8b9a9b42084d86d9fab2cca8d1aadbf0792929d3cc9b5e076902aa81"
+    },
+    {
+      "pool_rows": 5996,
+      "evaluation_rows": 1498,
+      "pool_writers": 24,
+      "evaluation_writers": 6,
+      "smallest_evaluation_class": 143,
+      "ordered_pool_sha256": "397819eb2f31ae621ff1734ee28461e14b99a231c520a3bad341ec8b94d084df",
+      "ordered_evaluation_sha256": "3766e8cfb8bf82203489687689d858a8c39e66af0f341891f19cc1de795851f9"
+    }
+  ]
+}
