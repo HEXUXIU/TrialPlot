@@ -72,3 +72,26 @@ retained. The [original inventory](../../benchmarks/agentic/openml-candidates/RE
 admitted none of its eight candidates; it is not the required suite.
 Before a usability claim, test with intended users. No deployed
 interactive workspace or human usability result is covered here.
+
+## 05:30 Taipei transfer check
+
+The optional third argument to
+[`scripts/smoke_bundle_transfer.py`](../../scripts/smoke_bundle_transfer.py)
+checks the same unchanged copy in an environment with different
+dependencies. Use three distinct Python launchers with TrialPlot
+already installed:
+
+```sh
+python scripts/smoke_bundle_transfer.py /path/to/maker/python /path/to/reader/python \
+  --different-reader-python /path/to/different/python
+```
+
+Two offline runs on one Linux host gave identical output. With
+scikit-learn 1.8.0 at both ends, the two-file copy returned the same
+`standard`, `oversize` predictions after removal of the original
+export. With scikit-learn 1.5.2, the unchanged bytes passed the
+fingerprint check, but the checker reported both versions and exited
+before parsing a deliberately absent prediction table. No prediction
+or model loading was attempted in that environment. A deliberately
+changed copy also failed the fingerprint check. This tests handoff
+behavior, not how a model performs under different dependency versions.
