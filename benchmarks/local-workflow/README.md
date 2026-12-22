@@ -550,3 +550,36 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
   replay-env/bin/python benchmarks/local-workflow/stacked_parser_replay.py \
   /path/to/pre-change /path/to/integrated
 ```
+
+### A version change can move held-out examples without changing counts
+
+Isolate the scikit-learn change on CPython 3.12.16/Linux x86-64: keep
+NumPy 1.26.4, SciPy 1.13.1, Joblib 1.4.2 and threadpoolctl 3.5.0
+fixed, and compare scikit-learn 1.5.2 with 1.8.0 in fresh processes.
+Use the same TrialPlot source (`53e3a8c517e25d94f8f7f7a9a76e0ff8ffda5d7b`),
+CSV bytes and 16 seeds (17–32), no fitting or scoring.
+
+| Fixture | Same sizes | Same ordered split | Same final test membership |
+| --- | ---: | ---: | ---: |
+| Numeric, ignoring the group column | 16/16 | 16/16 | 16/16 |
+| Numeric, keeping groups together | 16/16 | 0/16 | 0/16 |
+| Mixed, keeping groups together | 16/16 | 0/16 | 0/16 |
+
+The last column compares membership without order, so this is not
+just a different ordering of the same records. Both grouped fixtures
+use the same invented group and answer structure; they are not
+independent dataset families. The installed group splitters handle
+shuffled group IDs differently. This shows that changing just the
+scikit-learn distribution is sufficient on this fixture; it neither
+establishes the frequency on user data nor ranks the splitters.
+Checking a new draft in the new environment is preferable to
+silently treating equal counts as the same review.
+
+[Score-free ledger](split-version-probe.json); two runs produced identical
+bytes. In two fresh environments install the pinned dependencies above,
+one with `scikit-learn==1.5.2` and the other with `scikit-learn==1.8.0`,
+then run from this checkout:
+
+```sh
+python benchmarks/local-workflow/split_version_probe.py /path/to/old/bin/python /path/to/new/bin/python
+```
