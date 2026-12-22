@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="652" viewBox="0 0 1040 652" role="img" aria-labelledby="title desc" xml:lang="zh-Hans">
+  <title id="title">试田｜同一张表，另一种读法</title>
+  <desc id="desc">桌面静态设计。虚构包裹练习，长度依旧按数字读，包装类型从数字改按类别读。原表和留出的样本没变，训练也没有开始。可以查看新草稿或回到研究桌。</desc>
+  <defs>
+    <pattern id="paper" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="1" r=".45" fill="#8b765f" opacity=".16"/></pattern>
+    <style>
+      text{font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;fill:#30291f}
+      .serif{font-family:"Noto Serif CJK SC","Songti SC",serif;fill:#263e30}
+      .quiet{fill:#645447}.pine{fill:#335846}.cream{fill:#fffaf0}
+    </style>
+  </defs>
+  <rect width="1040" height="652" fill="#f6f0e5"/>
+  <rect width="1040" height="652" fill="url(#paper)"/>
+  <text x="48" y="55" class="serif" font-size="24">试田</text>
+  <text x="992" y="53" text-anchor="end" class="quiet" font-size="13">研究桌　/　包裹练习　/　静态设计</text>
+  <path d="M48 75h944" stroke="#cabcaa"/>
+
+  <text x="48" y="121" class="pine" font-size="13">草稿复核</text>
+  <text x="48" y="175" class="serif" font-size="37">同一张表，另一种读法。</text>
+  <text x="49" y="210" font-size="16">原表没改，留来检查的例子也没换。这次没有开始训练。</text>
+
+  <rect x="48" y="246" width="600" height="315" rx="19" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text x="72" y="286" class="serif" font-size="21">模型会怎么看这两栏</text>
+  <text x="72" y="330" class="quiet" font-size="13">输入</text>
+  <text x="294" y="330" class="quiet" font-size="13">原草稿</text>
+  <text x="474" y="330" class="quiet" font-size="13">新草稿</text>
+  <path d="M72 345h552" stroke="#d9cbb7"/>
+  <text x="72" y="381" font-size="15">包裹长度</text>
+  <text x="294" y="381" font-size="15">按数字读</text>
+  <text x="474" y="381" font-size="15">按数字读</text>
+  <rect x="60" y="402" width="576" height="65" rx="11" fill="#e5ecdf"/>
+  <text x="72" y="440" font-size="15">包装类型</text>
+  <text x="294" y="440" font-size="15">按数字读</text>
+  <text x="474" y="440" class="pine" font-size="15">按类别读</text>
+  <text x="72" y="502" class="quiet" font-size="14">如果数字只是包装的代号，2 不代表比 1 多。</text>
+  <text x="72" y="531" class="quiet" font-size="13">这里只比较草稿，没有比较两种做法的结果。</text>
+
+  <rect x="672" y="246" width="320" height="315" rx="19" fill="#e5ecdf" stroke="#c6cdb9"/>
+  <text x="697" y="286" class="pine" font-size="13">负责人留的话</text>
+  <text x="697" y="329" class="serif" font-size="23">先看看新的读法。</text>
+  <text x="697" y="366" font-size="14">两份草稿都在，随时可以回来。</text>
+  <rect id="review" x="697" y="404" width="270" height="48" rx="10" fill="#335846"/>
+  <text x="832" y="434" class="cream" text-anchor="middle" font-size="15">看新草稿</text>
+  <rect id="later" x="697" y="465" width="270" height="48" rx="10" fill="none" stroke="#82927d"/>
+  <text x="832" y="495" class="pine" text-anchor="middle" font-size="15">先回研究桌</text>
+  <path d="M48 597h944" stroke="#cabcaa"/>
+  <text x="48" y="625" class="quiet" font-size="12">看草稿不会开始训练，也不会改动原表。</text>
+</svg>
