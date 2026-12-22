@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+from array import array
 from contextlib import contextmanager
 from itertools import islice
 from pathlib import Path
@@ -102,6 +103,7 @@ def _read_csv(path: Path, target: str, *, training: bool = True,
         categorical = categorical_positions(features, categorical_columns)
         row_limit = MAX_MIXED_ROWS if categorical else MAX_ROWS
         rows, labels, groups = [], [], []
+        numeric = None if categorical else array("d")
         for n, (line, row) in enumerate(islice(reader, row_limit + 1), 2):
             if n > row_limit + 1 or n * len(cols) > MAX_CELLS:
                 raise ValueError("CSV exceeds the bounded sample or cell limit")
@@ -109,7 +111,10 @@ def _read_csv(path: Path, target: str, *, training: bool = True,
                 raise ValueError(f"CSV record starting at line {line}: wrong field count")
             values = [row[i] for i in feature_indices]
             try:
-                rows.append(typed_row(values, categorical) if categorical else [float(v) for v in values])
+                if categorical:
+                    rows.append(typed_row(values, categorical))
+                else:
+                    numeric.extend(map(float, values))
             except ValueError as exc:
                 message = str(exc) if categorical else "feature values must be finite numbers"
                 raise ValueError(f"CSV record starting at line {line}: {message}") from exc
@@ -123,8 +128,9 @@ def _read_csv(path: Path, target: str, *, training: bool = True,
                 if not group or len(group) > 128:
                     raise ValueError(f"CSV record starting at line {line}: missing group ID or group ID exceeds 128 characters")
                 groups.append(group)
-    arr = np.asarray(rows, dtype=object if categorical else float)
-    if arr.ndim != 2 or (not categorical and not np.isfinite(arr).all()):
+    arr = (np.asarray(rows, dtype=object) if categorical else
+           np.frombuffer(numeric, dtype=np.float64).reshape(-1, len(features)))
+    if arr.ndim != 2 or not len(arr) or (not categorical and not np.isfinite(arr).all()):
         raise ValueError("CSV must contain nonempty rows with finite numeric values")
     return arr, np.asarray(labels), features, np.asarray(groups) if group_ix is not None else None
 
@@ -264,19 +270,31 @@ def canonical_data(X, y):
     return X[first], y[first]
 
 
-def canonical_rows(X, y, groups=None, *, typed=False):
+def canonical_rows(X, y, groups=None, *, typed=False, finite_csv=False):
     """Prevent exact duplicate feature rows crossing splits; reject conflicts."""
     if typed:
         return X, category_first(X, y, groups)
     X = np.ascontiguousarray(X, dtype="<f8")
     X[X == 0] = 0.0  # signed zero carries no feature information
-    _, first, inverse = np.unique(X, axis=0, return_index=True, return_inverse=True)
-    inverse = inverse.reshape(-1)
-    if np.any(y != y[first[inverse]]):
+    if finite_csv:
+        # CSV ingestion has already rejected nonfinite values. With signed zero
+        # normalized, equal float64 inputs have exactly the same little-endian bytes.
+        first_by_bytes = {}
+        matching = np.fromiter(
+            (first_by_bytes.setdefault(row.tobytes(), i) for i, row in enumerate(X)),
+            dtype=np.intp, count=len(X),
+        )
+        # Insertion order keeps the earliest source record and its original order.
+        first = np.fromiter(first_by_bytes.values(), dtype=np.intp, count=len(first_by_bytes))
+        del first_by_bytes
+    else:
+        _, first, inverse = np.unique(X, axis=0, return_index=True, return_inverse=True)
+        matching = first[inverse.reshape(-1)]
+        first.sort()
+    if np.any(y != y[matching]):
         raise ValueError("duplicate feature rows have conflicting labels")
-    if groups is not None and np.any(groups != groups[first[inverse]]):
+    if groups is not None and np.any(groups != groups[matching]):
         raise ValueError("duplicate feature rows span different groups; resolve their group assignments")
-    first.sort()
     return X, first
 
 
@@ -284,8 +302,8 @@ def prepare_splits(X, y, seed, groups=None):
     return _prepare_splits(X, y, seed, groups)[:-1]
 
 
-def _prepare_splits(X, y, seed, groups=None, *, typed=False):
-    X, first = canonical_rows(X, y, groups, typed=typed)
+def _prepare_splits(X, y, seed, groups=None, *, typed=False, finite_csv=False):
+    X, first = canonical_rows(X, y, groups, typed=typed, finite_csv=finite_csv)
     X, y = X[first], y[first]
     if groups is not None:
         group_codes = {}
@@ -338,7 +356,7 @@ def summarize_csv_groups(path: Path, target: str, *, group_column=None,
         raise ValueError("--group-summary requires --group-column")
     X, y, _, groups = _read_csv(path, target, group_column=group_column,
                                 categorical_columns=categorical_columns, ignored_columns=ignored_columns)
-    _, keep = canonical_rows(X, y, groups, typed=bool(categorical_columns))
+    _, keep = canonical_rows(X, y, groups, typed=bool(categorical_columns), finite_csv=True)
     labels = np.unique(y[keep])
     if len(labels) > MAX_CLASSES:
         raise ValueError(f"found {len(labels)} answer categories; this trial supports at most {MAX_CLASSES}. "
@@ -421,7 +439,7 @@ def check_csv(path: Path, target: str, *, group_column=None, seed=17, categorica
                                   ignored_columns=ignored_columns)
     rows = len(y)
     X, y, labels, counts, pool, val, test, grouping, source_positions = _prepare_splits(
-        X, y, seed, groups, typed=bool(categorical_columns)
+        X, y, seed, groups, typed=bool(categorical_columns), finite_csv=True
     )
     validate_positive_class(labels, positive_class)
     if groups is not None:
@@ -662,7 +680,7 @@ def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, metho
     categorical = categorical_positions(cols, categorical_columns)
     previous_rows = len(y)
     X, y, labels, _, pool, val, test, grouping, first = _prepare_splits(
-        X, y, seed, groups, typed=bool(categorical)
+        X, y, seed, groups, typed=bool(categorical), finite_csv=csv_path is not None
     )
     if groups is not None:
         grouping["group_column"] = group_column

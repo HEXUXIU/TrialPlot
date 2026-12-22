@@ -502,3 +502,21 @@ to the combined checkout, as above. Run this documentation revision:
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
   python benchmarks/local-workflow/flat_parser_cli.py /path/to/original /path/to/both --arm-name combined
 ```
+
+### Numeric CSV path on the trial branch
+
+The trial branch uses a flat numeric parser and first-seen row keys
+for finite numeric CSVs. The parser does not accumulate a Python float
+object per cell. Row keys use little-endian float64 bytes after
+normalizing signed zero; the same row is kept, and answer/group
+conflicts are still errors. Mixed CSV rows keep their typed handling,
+and catalog inputs still use NumPy row grouping.
+
+The integrated code was checked against `3b40187315c3e72a8f2e9f5f6f0d9f86974d7202`
+with the same 352 MiB Linux per-process virtual-address-space cap:
+the wide fixture completed 3/3 (previous implementation 0/3).
+Its report matched the original uncapped stdout. The
+[training-and-reload probe](#train-and-reload-with-both-changes) also
+compares these versions directly by using the trial branch in place
+of the patched checkout. This is specific to the tested environment,
+not a portable memory threshold or a claim of universal acceleration.
