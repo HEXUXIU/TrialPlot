@@ -147,3 +147,40 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
   python benchmarks/agentic/pendigits_first_batch_replay.py pendigits.zip \
   | cmp - benchmarks/agentic/pendigits-first-batch-replay.json
 ```
+
+## Development replay: shared first batch, different second batch
+
+Use the same five development folds and starts 501–508. Both arms
+start with **the same 20 uniform labels**. One takes the next 20
+in the seeded shuffle; the other takes the 20 with the most uncertain
+probabilities from a model fitted only on the shared seed labels.
+Ties keep the shuffled pool order. If the seed has one class or the
+seed model fails to fit reliably, use the same uniform continuation
+in both arms and record why. One final fit per arm uses 40 distinct
+labeled rows, with the same learner and feature scaling fitted on its
+labeled examples. No evaluation answers are used to pick another batch.
+
+| Second batch | Balanced accuracy, equal weight per writer fold | Label budget |
+| --- | ---: | ---: |
+| Uniform | 71.44% | 20 shared + 20 new |
+| Predictive entropy | 63.70% | 20 shared + 20 new |
+
+Entropy averaged 7.73 percentage points lower, won 7/40 paired starts,
+and was lower in all five fold means (by 6.39–9.78 points). There were no
+fallbacks or failed final fits, and uniform exactly reproduced the
+earlier 40-label arm. Entropy incurred one extra seed-model fit per pair;
+no timing or human annotation cost was measured. These "new" labels
+were simulated reveals from publicly labeled data, not new judgments
+provided by a person.
+
+[Ledger](pendigits-postseed.json): 40 shared seed fits and 80 final fits
+per execution, two byte-identical executions. The comparison answers
+only whether this one-step uncertainty ranking helped here. It does not
+rule out other strategies, budgets or domains. The official 14-writer
+challenge remains unopened in this run, and the product was not changed.
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  python benchmarks/agentic/pendigits_postseed.py pendigits.zip \
+  | cmp - benchmarks/agentic/pendigits-postseed.json
+```
