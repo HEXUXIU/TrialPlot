@@ -1,8 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="360" height="800" viewBox="0 0 360 800" role="img" aria-labelledby="title desc" xml:lang="zh-Hans">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="360" height="898" viewBox="0 0 360 898" role="img" aria-labelledby="title desc" xml:lang="zh-Hans">
   <title id="title">试田｜两版模型，在同一批上试</title>
-  <desc id="desc">虚构静态稿。同一批新包裹中，12 件破损，28 件完好。第二版少漏 3 件，却多送 4 件完好包裹去复检。打开分歧记录不替换模型。</desc>
+  <desc id="desc">虚构静态稿。同一批新包裹中，12 件破损，28 件完好。每个方格是一件包裹：30 件两版都判对，3 件两版都错，3 件仅第一版错，4 件仅第二版错。第二版少漏 3 件，却多让 4 件完好包裹复检。查看分歧不替换模型。</desc>
   <defs>
     <pattern id="paper" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".34" fill="#8b765f" opacity=".17"/></pattern>
+    <g id="both-right"><rect width="14" height="14" rx="3" fill="#e5ecdf" stroke="#748372"/><path d="m4 7 2 2 4-4" fill="none" stroke="#335846" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g id="first-wrong"><rect width="14" height="14" rx="3" fill="#fffaf0" stroke="#745431"/><path d="M4 7h6" stroke="#745431" stroke-width="1.6" stroke-linecap="round"/></g>
+    <g id="second-wrong"><rect width="14" height="14" rx="3" fill="#eedbcc" stroke="#745431"/><path d="M7 4v6" stroke="#745431" stroke-width="1.6" stroke-linecap="round"/></g>
+    <g id="both-wrong"><rect width="14" height="14" rx="3" fill="#745431" stroke="#745431"/><path d="m5 5 4 4m0-4-4 4" stroke="#fffaf0" stroke-width="1.4" stroke-linecap="round"/></g>
     <style>
       text{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;fill:#30291f}
       .serif{font-family:"Noto Serif CJK SC","Songti SC",serif;fill:#263e30}
@@ -11,8 +15,8 @@
       .inverse{fill:#fffaf0}
     </style>
   </defs>
-  <path d="M0 0h360v800H0z" fill="#f6f0e5"/>
-  <path d="M0 0h360v800H0z" fill="url(#paper)"/>
+  <path d="M0 0h360v898H0z" fill="#f6f0e5"/>
+  <path d="M0 0h360v898H0z" fill="url(#paper)"/>
   <text x="22" y="43" class="serif" font-size="23">试田</text>
   <text x="338" y="42" text-anchor="end" class="muted" font-size="12">设计稿</text>
   <path d="M22 59h316" stroke="#cabcaa"/>
@@ -21,29 +25,81 @@
   <text x="22" y="177" font-size="14">40 件新包裹，两版各判一次。</text>
   <text x="22" y="201" class="muted" font-size="13">这批只用来检查，没用来训练。</text>
 
-  <rect x="22" y="232" width="316" height="270" rx="15" fill="#fffaf0" stroke="#d9cbb7"/>
-  <text x="42" y="265" class="mark" font-size="12">这批里发生的事</text>
-  <text x="249" y="265" text-anchor="middle" class="muted" font-size="12">第一版</text>
-  <text x="304" y="265" text-anchor="middle" class="muted" font-size="12">第二版</text>
-  <path d="M42 281h276M42 354h276M42 428h276" stroke="#dfd2bd"/>
-  <text x="42" y="309" font-size="15">破损但没被发现</text>
-  <text x="42" y="334" class="muted" font-size="12">12 件破损包裹里</text>
-  <text x="249" y="328" text-anchor="middle" class="serif" font-size="29">4</text>
-  <text x="304" y="328" text-anchor="middle" class="serif" font-size="29">1</text>
-  <text x="42" y="382" font-size="15">完好却要再查</text>
-  <text x="42" y="407" class="muted" font-size="12">28 件完好包裹里</text>
-  <text x="249" y="401" text-anchor="middle" class="serif" font-size="29">2</text>
-  <text x="304" y="401" text-anchor="middle" class="serif" font-size="29">6</text>
-  <text x="42" y="460" font-size="13">第二版少漏 3 件，却多查 4 件。</text>
-  <text x="42" y="482" class="muted" font-size="12">这批结果不足以决定换哪一版。</text>
+  <rect x="22" y="228" width="316" height="374" rx="15" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text x="42" y="260" class="mark" font-size="12">一格是一件包裹</text>
+  <text x="318" y="260" text-anchor="end" class="muted" font-size="12">第一版 → 第二版</text>
 
-  <rect x="22" y="524" width="316" height="205" rx="15" fill="#e5ecdf" stroke="#c6cdb9"/>
-  <text x="42" y="555" class="mark" font-size="12">负责人留的话</text>
-  <text x="42" y="587" class="serif" font-size="19">先看两版判得不一样的件。</text>
-  <text x="42" y="615" class="muted" font-size="12">有 7 件判得不同，另有 3 件两版都错。</text>
-  <text x="42" y="637" class="muted" font-size="12">都留在记录里。查看不会更换模型。</text>
-  <rect x="42" y="664" width="132" height="44" rx="9" fill="#335846"/>
-  <text x="108" y="692" text-anchor="middle" class="inverse" font-size="14">看这 7 件</text>
-  <path d="M22 755h316" stroke="#cabcaa"/>
-  <text x="22" y="777" class="muted" font-size="12">两版都留在研究桌上。</text>
+  <text x="42" y="298" font-size="15">破损但没被发现</text>
+  <text x="319" y="301" text-anchor="end" class="serif" font-size="27">4 → 1</text>
+  <text x="42" y="321" class="muted" font-size="12">12 件破损包裹里</text>
+  <g id="damaged" aria-hidden="true">
+    <use xlink:href="#both-wrong" x="42" y="335"/>
+    <use xlink:href="#first-wrong" x="62" y="335"/>
+    <use xlink:href="#first-wrong" x="82" y="335"/>
+    <use xlink:href="#first-wrong" x="102" y="335"/>
+    <use xlink:href="#both-right" x="122" y="335"/>
+    <use xlink:href="#both-right" x="142" y="335"/>
+    <use xlink:href="#both-right" x="162" y="335"/>
+    <use xlink:href="#both-right" x="182" y="335"/>
+    <use xlink:href="#both-right" x="202" y="335"/>
+    <use xlink:href="#both-right" x="222" y="335"/>
+    <use xlink:href="#both-right" x="242" y="335"/>
+    <use xlink:href="#both-right" x="262" y="335"/>
+  </g>
+  <path d="M42 368h276" stroke="#dfd2bd"/>
+  <text x="42" y="399" font-size="15">完好却要再查</text>
+  <text x="319" y="402" text-anchor="end" class="serif" font-size="27">2 → 6</text>
+  <text x="42" y="422" class="muted" font-size="12">28 件完好包裹里</text>
+  <g id="intact-a" aria-hidden="true">
+    <use xlink:href="#both-wrong" x="42" y="436"/>
+    <use xlink:href="#both-wrong" x="62" y="436"/>
+    <use xlink:href="#second-wrong" x="82" y="436"/>
+    <use xlink:href="#second-wrong" x="102" y="436"/>
+    <use xlink:href="#second-wrong" x="122" y="436"/>
+    <use xlink:href="#second-wrong" x="142" y="436"/>
+    <use xlink:href="#both-right" x="162" y="436"/>
+    <use xlink:href="#both-right" x="182" y="436"/>
+    <use xlink:href="#both-right" x="202" y="436"/>
+    <use xlink:href="#both-right" x="222" y="436"/>
+    <use xlink:href="#both-right" x="242" y="436"/>
+    <use xlink:href="#both-right" x="262" y="436"/>
+    <use xlink:href="#both-right" x="282" y="436"/>
+    <use xlink:href="#both-right" x="302" y="436"/>
+  </g>
+  <g id="intact-b" aria-hidden="true">
+    <use xlink:href="#both-right" x="42" y="458"/>
+    <use xlink:href="#both-right" x="62" y="458"/>
+    <use xlink:href="#both-right" x="82" y="458"/>
+    <use xlink:href="#both-right" x="102" y="458"/>
+    <use xlink:href="#both-right" x="122" y="458"/>
+    <use xlink:href="#both-right" x="142" y="458"/>
+    <use xlink:href="#both-right" x="162" y="458"/>
+    <use xlink:href="#both-right" x="182" y="458"/>
+    <use xlink:href="#both-right" x="202" y="458"/>
+    <use xlink:href="#both-right" x="222" y="458"/>
+    <use xlink:href="#both-right" x="242" y="458"/>
+    <use xlink:href="#both-right" x="262" y="458"/>
+    <use xlink:href="#both-right" x="282" y="458"/>
+    <use xlink:href="#both-right" x="302" y="458"/>
+  </g>
+  <path d="M42 491h276" stroke="#dfd2bd"/>
+  <use xlink:href="#both-right" x="42" y="507" aria-hidden="true"/>
+  <text x="65" y="519" class="muted" font-size="12">两版都对</text>
+  <use xlink:href="#both-wrong" x="175" y="507" aria-hidden="true"/>
+  <text x="198" y="519" class="muted" font-size="12">两版都错</text>
+  <use xlink:href="#first-wrong" x="42" y="532" aria-hidden="true"/>
+  <text x="65" y="544" class="muted" font-size="12">仅第一版错</text>
+  <use xlink:href="#second-wrong" x="175" y="532" aria-hidden="true"/>
+  <text x="198" y="544" class="muted" font-size="12">仅第二版错</text>
+  <text x="42" y="579" font-size="13">第二版少漏 3 件，却多查 4 件。</text>
+
+  <rect x="22" y="622" width="316" height="205" rx="15" fill="#e5ecdf" stroke="#c6cdb9"/>
+  <text x="42" y="653" class="mark" font-size="12">负责人留的话</text>
+  <text x="42" y="685" class="serif" font-size="19">先看两版判得不一样的件。</text>
+  <text x="42" y="713" class="muted" font-size="12">有 7 件判得不同，另有 3 件两版都错。</text>
+  <text x="42" y="735" class="muted" font-size="12">这批不足以决定换哪版。查看不会换版。</text>
+  <rect x="42" y="762" width="132" height="44" rx="9" fill="#335846"/>
+  <text x="108" y="790" text-anchor="middle" class="inverse" font-size="14">看这 7 件</text>
+  <path d="M22 853h316" stroke="#cabcaa"/>
+  <text x="22" y="875" class="muted" font-size="12">两版都留在研究桌上。</text>
 </svg>
