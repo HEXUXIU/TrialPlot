@@ -40,3 +40,6 @@ Findings: entropy hurt the digits 100/200-label checkpoints while helping the bi
 
 
 See also: [copied rows and the annotation budget](COPY-BUDGET-PROBE.md).
+
+[Cold start versus a privileged known-answer start](KNOWN-LABEL-START.md):
+paired Digits development control; same count does not mean same start information.
