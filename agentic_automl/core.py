@@ -831,6 +831,15 @@ def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, metho
             "duplicates_removed": previous_rows-len(y), "features": len(cols),
             "data_sha256": data_hash(X, y, cols, categorical), "seed": seed, "strategy": method,
             "label_budget": budget, "validation_labels": len(val), "batch_size": batch_size, "initial_labeled": initial,
+            "existing_answer_use": {
+                "training_records": len(chosen),
+                "validation_records": len(val),
+                "final_check_records": len(test),
+                "new_judgments_requested_by_this_run": 0,
+                "note": "All counts are records with existing answers, not people or annotation effort. "
+                        "The first batch uses known classes in the training pool. Validation and final "
+                        "checks use separate existing answers and are outside the training budget.",
+            },
             "selection_metric": "validation balanced accuracy", "rounds": audit,
             "test": test_scores, **grouping,
             "held_out_baseline": comparison,

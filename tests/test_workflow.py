@@ -36,6 +36,12 @@ class Workflow(unittest.TestCase):
             self.assertGreater(report["test"]["accuracy"], .75)
             with np.load(out / "split.npz") as split:
                 self.assertNotIn("canonical_to_csv_record", split.files)
+                use = report["existing_answer_use"]
+                self.assertEqual(use["training_records"], len(split["acquired"]))
+                self.assertEqual(use["validation_records"], len(split["validation"]))
+                self.assertEqual(use["final_check_records"], len(split["test"]))
+                self.assertEqual(use["new_judgments_requested_by_this_run"], 0)
+                self.assertIn("first batch uses known classes", use["note"])
                 X, y = canonical_data(*load_digits(return_X_y=True))
                 model = joblib.load(out / "model.joblib")["model"]
                 held = split["test"]
