@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="700" viewBox="0 0 360 700" role="img" aria-labelledby="title desc" xml:lang="zh-Hans">
+  <title id="title">试田｜这轮停了，草稿还在</title>
+  <desc id="desc">中文手机静态稿。用户在保存模型时主动中断，已核实这个输出位置没有新模型或可用结果。草稿和原表不变。不自动继续或重跑。可以回看草稿，也可以先留在研究桌上。</desc>
+  <defs>
+    <pattern id="paper" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".34" fill="#8b765f" opacity=".17"/></pattern>
+    <style>
+      text{font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;fill:#30291f}
+      .serif{font-family:"Noto Serif CJK SC","Songti SC",serif;fill:#263e30}
+      .muted{fill:#645447}.pine{fill:#335846}.cream{fill:#fffaf0}
+    </style>
+  </defs>
+  <path d="M0 0h360v700H0z" fill="#f6f0e5"/>
+  <path d="M0 0h360v700H0z" fill="url(#paper)"/>
+  <text x="24" y="40" class="serif" font-size="19">试田 · 研究桌</text>
+  <text x="336" y="39" class="muted" font-size="11" text-anchor="end">设计稿 · 包裹示例</text>
+  <path d="M24 61h312" stroke="#cabcaa"/>
+  <text x="24" y="92" class="muted" font-size="12">包裹分拣 / 本地试验</text>
+
+  <text x="23" y="144" class="serif" font-size="32">这轮停了，</text>
+  <text x="23" y="184" class="serif" font-size="32">草稿还在。</text>
+  <text x="24" y="221" class="muted" font-size="14">你在保存时停下了这轮试验。</text>
+
+  <rect x="24" y="249" width="312" height="172" rx="17" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text x="44" y="280" class="pine" font-size="12">这轮留下的东西</text>
+  <text x="44" y="315" class="serif" font-size="21">草稿和原表都没改</text>
+  <path d="M44 338h272" stroke="#d9cbb7"/>
+  <text x="44" y="366" class="muted" font-size="14">已经核对：没有保存新模型，</text>
+  <text x="44" y="391" class="muted" font-size="14">也没有可以带走的新结果。</text>
+
+  <rect x="24" y="437" width="312" height="96" rx="17" fill="#e5ecdf" stroke="#c6cdb9"/>
+  <text x="44" y="466" class="pine" font-size="12">项目负责人</text>
+  <text x="44" y="497" font-size="14">没有重跑。你想看时，草稿就在这里。</text>
+  <text x="44" y="518" class="muted" font-size="12">打开草稿不会开始训练。</text>
+
+  <path d="M24 558h312" stroke="#cabcaa"/>
+  <rect x="24" y="579" width="148" height="46" rx="9" fill="#335846"/>
+  <text x="98" y="608" text-anchor="middle" font-size="14" class="cream">回看草稿</text>
+  <rect x="184" y="579" width="152" height="46" rx="9" fill="none" stroke="#cabcaa"/>
+  <text x="260" y="608" text-anchor="middle" font-size="14" class="pine">先留在研究桌</text>
+  <text x="24" y="656" class="muted" font-size="12">不用现在决定。不会发催办提醒。</text>
+</svg>
