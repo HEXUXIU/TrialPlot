@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="704" viewBox="0 0 1080 704" role="img" aria-labelledby="title desc" xml:lang="zh-Hans">
+  <title id="title">试田｜把模型带走，把记录留在桌上</title>
+  <desc id="desc">虚构包裹项目的静态模型交接稿。左列是本地副本草稿，含模型、输入说明与用虚构样例核对的方法；右列说明不会附原表、逐条答案与聊天。文件可能仍记住训练内容，传给别人前要确认可分享。没有复制或发送。</desc>
+  <defs>
+    <pattern id="paper" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r=".33" fill="#8b765f" opacity=".17"/></pattern>
+    <style>
+      text{font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;fill:#30291f}
+      .serif{font-family:"Noto Serif CJK SC","Songti SC",serif;fill:#263e30}
+      .quiet{fill:#645447}.pine{fill:#335846}.light{fill:#fffaf0}
+    </style>
+  </defs>
+  <rect width="1080" height="704" fill="#f6f0e5"/>
+  <rect width="1080" height="704" fill="url(#paper)"/>
+  <text x="50" y="51" class="serif" font-size="25">试田 · 研究桌</text>
+  <text x="1030" y="47" class="quiet" font-size="13" text-anchor="end">设计稿 · 包裹示例</text>
+  <path d="M50 73h980" stroke="#cabcaa"/>
+  <text x="50" y="112" class="quiet" font-size="14">包裹分拣  /  整理副本</text>
+  <text x="48" y="174" class="serif" font-size="43">把模型带走，把记录留在桌上。</text>
+  <text x="51" y="214" class="quiet" font-size="16">先看看副本里有什么。现在没有生成文件，也没发给任何人。</text>
+
+  <rect x="50" y="254" width="544" height="290" rx="17" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text x="75" y="292" class="pine" font-size="13">副本里</text>
+  <text x="75" y="334" class="serif" font-size="24">模型与使用说明</text>
+  <g fill="none" stroke="#335846" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M76 365l4 4 7-8m-11 48 4 4 7-8m-11 48 4 4 7-8"/>
+  </g>
+  <text x="102" y="374" font-size="15">这次保存的模型，不会重新训练</text>
+  <text x="102" y="418" font-size="15">填写说明：长、宽、高都用厘米</text>
+  <text x="102" y="462" font-size="15">两件虚构包裹和预期结果，用来核对能不能用</text>
+  <text x="75" y="512" class="quiet" font-size="14">这两件例子只检查能否运行，不能说明模型准不准。</text>
+
+  <rect x="617" y="254" width="413" height="290" rx="17" fill="#e5ecdf" stroke="#c6cdb9"/>
+  <text x="642" y="292" class="pine" font-size="13">留在研究桌上</text>
+  <text x="642" y="334" class="serif" font-size="24">原始资料与过程</text>
+  <text x="642" y="374" font-size="15">原表、逐条答案、讨论记录</text>
+  <path d="M642 403h363" stroke="#bdc8b6"/>
+  <text x="642" y="444" font-size="15">不附原表，不等于模型不含原表信息。</text>
+  <text x="642" y="475" class="quiet" font-size="14">要发给别人，先确认模型本身也能分享。</text>
+  <text x="642" y="512" class="quiet" font-size="14">这张卡只整理本地副本，不提供发送入口。</text>
+
+  <path d="M50 584h980" stroke="#cabcaa"/>
+  <rect x="50" y="609" width="174" height="45" rx="9" fill="#335846"/>
+  <text x="137" y="638" text-anchor="middle" class="light" font-size="15">准备本地副本</text>
+  <text x="249" y="638" class="pine" font-size="15">回研究桌</text>
+  <text x="1030" y="637" text-anchor="end" class="quiet" font-size="13">静态预览 · 无实际操作</text>
+</svg>
