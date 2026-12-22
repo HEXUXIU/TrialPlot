@@ -1,6 +1,9 @@
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -142,6 +145,50 @@ class BundleCheckTest(unittest.TestCase):
             self.assertEqual(result.returncode, 2, result.stderr)
             self.assertEqual(json.loads(result.stdout), report)
             self.assertNotIn(str(csv_path), result.stderr)
+
+    def test_check_keeps_the_handoff_diagnosis_if_dependencies_are_absent(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            model = b"not a pickle"
+            (root / MODEL).write_bytes(model)
+            manifest = {"schema": 1, "model": MODEL, "environment": installed_environment(),
+                        "model_sha256": sha256(model).hexdigest(), "input_columns": ["size"]}
+            (root / MANIFEST).write_text(json.dumps(manifest))
+            missing_table = root / "not present.csv"
+            env = dict(os.environ)
+            env.pop("PYTHONPATH", None)
+            result = subprocess.run(
+                [sys.executable, "-S", "-m", "agentic_automl", "check-bundle",
+                 "--bundle", str(root), "--csv", str(missing_table)],
+                env=env, capture_output=True, text=True, timeout=30,
+            )
+            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertEqual(result.stderr, "")
+            report = json.loads(result.stdout)
+            self.assertEqual(report["integrity"], "matches_manifest")
+            self.assertIn({"component": "joblib", "reason": "not_installed"},
+                          report["installed_version_differences"])
+            self.assertEqual(report["prediction_input"]["status"], "skipped_environment_mismatch")
+            self.assertFalse(missing_table.exists())
+
+    def test_version_difference_also_skips_table_and_hash_mismatch_has_priority(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            model = b"not a pickle"
+            model_file = root / MODEL
+            model_file.write_bytes(model)
+            env = installed_environment() | {"python": "older"}
+            (root / MANIFEST).write_text(json.dumps({
+                "schema": 1, "model": MODEL, "environment": env,
+                "model_sha256": sha256(model).hexdigest(), "input_columns": ["size"],
+            }))
+            with patch("agentic_automl.bundle_check.check_prediction_input",
+                       side_effect=AssertionError("must not open the table")):
+                report = check_bundle(root, csv_path=root / "not present.csv")
+                self.assertEqual(report["prediction_input"]["status"], "skipped_environment_mismatch")
+                model_file.write_bytes(b"changed")
+                report = check_bundle(root, csv_path=root / "not present.csv")
+                self.assertEqual(report["prediction_input"]["status"], "skipped_bundle_mismatch")
 
     def test_unsupported_model_path_is_rejected(self):
         with tempfile.TemporaryDirectory() as d:

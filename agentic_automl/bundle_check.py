@@ -110,6 +110,11 @@ def check_bundle(root: Path, *, csv_path: Path | None = None):
                 "status": "skipped_bundle_mismatch",
                 "next_step": "Restore the matching model and manifest from the original export, then check again.",
             }
+        elif differences:
+            input_report["prediction_input"] = {
+                "status": "skipped_environment_mismatch",
+                "next_step": "Use an environment matching the recorded versions, then check the table again.",
+            }
         else:
             input_report["prediction_input"] = check_prediction_input(csv_path, manifest)
     return {
