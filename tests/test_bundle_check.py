@@ -67,12 +67,18 @@ class BundleCheckTest(unittest.TestCase):
             root = Path(d)
             (root / MODEL).write_bytes(b"not a pickle")
             env = installed_environment()
-            env["python"] = "older-runtime"
+            env["python"] = "0.0.0"
             (root / MANIFEST).write_text(json.dumps({"schema": 1, "model": MODEL, "environment": env}))
             report = check_bundle(root)
             self.assertEqual(report["integrity"], "not_recorded")
             self.assertEqual(report["installed_version_differences"],
-                             [{"component": "python", "reason": "version_differs"}])
+                             [{"component": "python", "reason": "version_differs",
+                               "recorded_version": "0.0.0", "installed_version": installed_environment()["python"]}])
+            env["python"] = "not-version-label\nprivate path"
+            (root / MANIFEST).write_text(json.dumps({"schema": 1, "model": MODEL, "environment": env}))
+            changed = check_bundle(root)
+            self.assertIsNone(changed["installed_version_differences"][0]["recorded_version"])
+            self.assertNotIn("private path", json.dumps(changed))
 
     def test_mixed_input_uses_manifest_order_and_exact_parser_without_loading(self):
         with tempfile.TemporaryDirectory() as d:
@@ -91,7 +97,7 @@ class BundleCheckTest(unittest.TestCase):
                 self.assertEqual(report["prediction_input"]["columns"], 2)
                 self.assertNotIn("private-label", json.dumps(report))
                 for data, message in (("surface,weight\npaper,12\n", "different order"),
-                                      ("weight,surface\ninf,paper\n", "finite numbers"),
+                                      ("weight,surface\ninf,paper\n", "column 1: expected a finite number"),
                                       ("weight,surface\n1, \n", "nonblank")):
                     csv_path.write_text(data)
                     with self.assertRaisesRegex(ValueError, message):
@@ -166,7 +172,8 @@ class BundleCheckTest(unittest.TestCase):
             self.assertEqual(result.stderr, "")
             report = json.loads(result.stdout)
             self.assertEqual(report["integrity"], "matches_manifest")
-            self.assertIn({"component": "joblib", "reason": "not_installed"},
+            self.assertIn({"component": "joblib", "reason": "not_installed",
+                           "recorded_version": manifest["environment"]["joblib"], "installed_version": None},
                           report["installed_version_differences"])
             self.assertEqual(report["prediction_input"]["status"], "skipped_environment_mismatch")
             self.assertFalse(missing_table.exists())

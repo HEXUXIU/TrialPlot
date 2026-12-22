@@ -10,6 +10,7 @@ MODEL = "model.joblib"
 MANIFEST = "model-manifest.json"
 PACKAGES = ("scikit-learn", "numpy", "scipy", "joblib", "threadpoolctl")
 MAX_MANIFEST_BYTES = 512 * 1024
+_VERSION_LABEL = re.compile(r"[0-9][0-9A-Za-z.!+_-]{0,63}", re.ASCII)
 
 
 def installed_environment():
@@ -91,8 +92,13 @@ def check_bundle(root: Path, *, csv_path: Path | None = None):
     if not isinstance(recorded, dict) or any(
             not isinstance(recorded.get(name), str) or not recorded[name].strip() for name in installed):
         raise ValueError("manifest lacks the recorded training environment")
-    differences = [{"component": name, "reason": "not_installed" if v is None else "version_differs"}
-                   for name, v in installed.items() if v != recorded[name]]
+    differences = [
+        {"component": name, "reason": "not_installed" if v is None else "version_differs",
+         # Only show a bounded version label, not arbitrary text from a received manifest.
+         "recorded_version": recorded[name] if _VERSION_LABEL.fullmatch(recorded[name]) else None,
+         "installed_version": v if v is not None and _VERSION_LABEL.fullmatch(v) else None}
+        for name, v in installed.items() if v != recorded[name]
+    ]
     path = root / MODEL
     if path.is_symlink() or not path.is_file():
         raise ValueError("model.joblib is missing or is not a regular bundle file")

@@ -269,6 +269,9 @@ The checker uses distribution versions installed in the current Python
 and the model fingerprint stored in the folder's manifest. It does not
 deserialize the model or run predictions. A changed fingerprint or a
 version difference exits with code 2 and explains which check failed.
+For mismatched components, the report places the recorded version beside
+the installed version. A missing or unrecognized value is shown as null.
+No packages are installed or changed.
 If you also supplied `--csv`, the bundle report still appears but the
 table stays unopened until the model copy and environment checks pass.
 Older bundles can report `not_recorded` for the fingerprint: the file
