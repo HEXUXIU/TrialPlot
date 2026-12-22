@@ -1,0 +1,9 @@
+length_cm,width_cm,expected_route
+30,9,standard
+31,8,standard
+24,15,standard
+18,21,standard
+31,9,oversize
+32,8,oversize
+17,23,oversize
+12,28,oversize

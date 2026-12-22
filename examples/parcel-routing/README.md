@@ -370,3 +370,32 @@ The optional third number, `marker_rows`, counts text matches, after
 trimming whitespace. Matching is case-sensitive and does not convert
 text to numbers: `-999` and `-999.0` are different. The count doesn't
 imply any meaning for either value or change a sample's eligibility.
+
+## A perfect small result can miss the decision boundary
+
+Try this separate, deliberately difficult [eight-parcel table](edge-review.csv).
+In this exercise only, agree on an explicit rule: length plus width of at
+least 40 cm means oversize. The rule also happens to agree with all 32 of
+the tutorial's original labels, but those examples do not pin down the
+rule. The new table has four answers at 39 cm and four at 40 cm, with no
+exact measurements repeated from the original table. These are invented
+boundary cases, not a sample of real packages or a carrier's rule.
+
+From the repository root:
+
+```sh
+python -m agentic_automl run --csv examples/parcel-routing/training.csv \
+  --target route --goal 'Route parcels' --budget 16 --batch-size 8 \
+  --learners logistic --output runs/parcel-boundary
+python -m agentic_automl check-model --model runs/parcel-boundary/model.joblib \
+  --csv examples/parcel-routing/edge-review.csv --target expected_route \
+  --trust-local-model
+```
+
+In the checked run, the model matched **7 of 7** held-back tutorial
+examples and **4 of 8** of these edge cases: records 3–6 disagreed, two
+in each direction. Examining the challenge didn't change the saved
+model. If the real decision is already an exact threshold like this,
+use the rule directly. If it isn't, ask the project owner for examples
+near the decisions that matter. Don't quietly change the goal, and
+don't use an examined challenge again as a final blind test.
