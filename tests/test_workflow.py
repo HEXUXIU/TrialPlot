@@ -267,25 +267,44 @@ class Workflow(unittest.TestCase):
                     self.assertIn(expected, proc.stderr)
                     self.assertFalse(out.exists())
 
-    def test_parcel_routing_example_exports_and_predicts(self):
+    def test_parcel_routing_example_replays_the_chinese_first_run(self):
         example = Path(__file__).resolve().parents[1] / "examples" / "parcel-routing"
         with tempfile.TemporaryDirectory() as td:
             out = Path(td) / "parcel-demo"
             source = ("--csv", example / "training.csv", "--target", "route")
-            pre = cli("check-csv", *source)
-            self.assertEqual(pre.returncode, 0, pre.stderr)
-            self.assertEqual(json.loads(pre.stdout)["rows"], 32)
-            train = cli("run", "--goal", "Route invented parcels", *source, "--budget", 16,
-                        "--learners", "logistic", "--output", out)
+            draft = cli("draft-csv", "--goal", "把普通包裹和超尺寸包裹分开", *source,
+                        "--budget", 16, "--output", out)
+            self.assertEqual(draft.returncode, 0, draft.stderr)
+            plan = json.loads(draft.stdout)
+            self.assertEqual(plan["state"], "draft_not_started")
+            self.assertEqual(list(Path(td).iterdir()), [])
+            counts = plan["example_accounting"]
+            self.assertEqual(counts["labeled_csv_records"], 32)
+            self.assertEqual(counts["records_with_repeated_inputs_skipped"], 0)
+            self.assertEqual((plan["training_labels"], plan["validation_examples"],
+                              plan["final_test_examples"], counts["training_pool_records_not_budgeted"]),
+                             (16, 7, 7, 2))
+
+            train = cli(*plan["run_arguments"])
             self.assertEqual(train.returncode, 0, train.stderr)
             self.assertTrue({"report.json", "split.npz", "model.joblib", "model-manifest.json"}
                             .issubset({p.name for p in out.iterdir()}))
-            pred = cli("predict", "--model", out / "model.joblib", "--csv", example / "unlabeled.csv",
-                       "--trust-local-model")
+            report = json.loads(train.stdout)
+            self.assertEqual(report["source"]["csv_split_sha256"], plan["csv_split_sha256"])
+            self.assertEqual((report["label_budget"], report["validation_labels"], report["test"]["size"]),
+                             (16, 7, 7))
+
+            # The handoff omits the original table and the trial report.
+            handoff = Path(td) / "to-go"
+            handoff.mkdir()
+            for name in ("model.joblib", "model-manifest.json"):
+                (handoff / name).write_bytes((out / name).read_bytes())
+            manifest = json.loads((handoff / "model-manifest.json").read_text())
+            self.assertEqual(manifest["input_columns"], ["length_cm", "width_cm"])
+            pred = cli("predict", "--model", handoff / "model.joblib",
+                       "--csv", example / "unlabeled.csv", "--trust-local-model")
             self.assertEqual(pred.returncode, 0, pred.stderr)
-            labels = json.loads(pred.stdout)["predictions"]
-            self.assertEqual(len(labels), 2)
-            self.assertLessEqual(set(labels), {"standard", "oversize"})
+            self.assertEqual(json.loads(pred.stdout)["predictions"], ["standard", "oversize"])
 
     def test_local_csv_prediction_uses_exact_schema(self):
         with tempfile.TemporaryDirectory() as td:
