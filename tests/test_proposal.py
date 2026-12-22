@@ -29,6 +29,7 @@ class CSVProposalTest(unittest.TestCase):
             self.assertNotIn("acceptance", proposal)
             self.assertEqual(proposal["csv_snapshot_sha256"], digest)
             self.assertEqual(proposal["training_labels"], 18)
+            self.assertIn("when you need the answer", proposal["input_review"])
             self.assertEqual(proposal["validation_examples"], 7)
             self.assertEqual(proposal["final_test_examples"], 7)
             self.assertEqual(list(Path(tmp).iterdir()), [path])
@@ -54,6 +55,8 @@ class CSVProposalTest(unittest.TestCase):
             self.assertEqual(report["validation_labels"], proposal["validation_examples"])
             self.assertEqual(report["test"]["size"], proposal["final_test_examples"])
             self.assertTrue((output / "model.joblib").is_file())
+            manifest = json.loads((output / "model-manifest.json").read_text())
+            self.assertEqual(proposal["input_columns"], manifest["input_columns"])
             rejected = cli(*args)
             self.assertEqual(rejected.returncode, 2)
             self.assertIn("existing paths are not overwritten", rejected.stderr)
@@ -150,14 +153,17 @@ class CSVProposalTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "training.csv"
             out = Path(tmp) / "run"
-            records = ["measurement,group,route"]
+            records = ["材质,measurement,group,after_review,route"]
             for group in range(20):
                 for reading in range(2):
-                    records.append(f"{2 * group + reading},private-{group},r{group % 2}")
-            records.append("0.0,private-0,r0")
+                    records.append(f"纸板,{2 * group + reading},private-{group},later-private,r{group % 2}")
+            records.append("纸板,0.0,private-0,different-private,r0")
             path.write_text("\n".join(records) + "\n")
             plan = draft_csv_plan(path, "Check parcel routing", "route", out,
-                                  budget=8, group_column="group")
+                                  budget=8, group_column="group",
+                                  categorical_columns=("材质",), ignored_columns=("after_review",))
+            self.assertEqual(plan["input_columns"], ["材质", "measurement"])
+            self.assertNotIn("later-private", json.dumps(plan))
             counts = plan["example_accounting"]
             self.assertEqual(counts["labeled_csv_records"], 41)
             self.assertEqual(counts["records_with_repeated_inputs_skipped"], 1)

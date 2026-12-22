@@ -516,6 +516,7 @@ def check_csv(path: Path, target: str, *, group_column=None, seed=17, categorica
         grouping["ignored_column_count"] = len(ignored_columns)
     if digest is not None:
         grouping["csv_snapshot_sha256"] = digest
+        grouping["input_columns"] = list(cols)
         grouping["csv_split_sha256"] = _split_digest(source_positions, pool, val, test)
     # Descriptive only. Use only rows eligible for fitting; do not use the
     # held-back sets to suggest changes to the feature list.

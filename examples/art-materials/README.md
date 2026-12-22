@@ -15,7 +15,9 @@ python -m agentic_automl draft-csv \
   --budget 12 --output runs/art-first > art-draft.json
 ```
 
-打开自己刚生成的 `art-draft.json`。这张表已有 24 条答案：12 条给模型学，
+打开自己刚生成的 `art-draft.json`。`input_columns` 按顺序列出模型要用的两栏：
+「材质」「折痕数」。先确认这两栏在作决定时就能拿到；没出现提示也不代表验证过。
+这张表已有 24 条答案：12 条给模型学，
 5 条挑做法，5 条最后查，另外 2 条没用。只运行自己刚生成并审核过的草稿。
 
 ```sh
