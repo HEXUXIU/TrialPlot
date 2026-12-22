@@ -47,7 +47,7 @@ def one(checkout, path, target, env):
         return wall, usage.ru_maxrss, hashlib.sha256(output.read()).hexdigest()
 
 
-def run(before, after):
+def run(before, after, *, arm_name="flat"):
     if sys.platform != "linux":
         raise ValueError("this probe reports Linux wait4 peak RSS in KiB")
     env = dict(os.environ, OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1",
@@ -70,7 +70,7 @@ def run(before, after):
                 ordered.reverse()
             for tag in ordered:
                 path, target = cases[tag]
-                pair = [("baseline", before), ("flat", after)]
+                pair = [("baseline", before), (arm_name, after)]
                 if (i + list(cases).index(tag)) % 2:
                     pair.reverse()
                 for arm, cwd in pair:
@@ -85,5 +85,6 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("baseline", type=Path)
     p.add_argument("candidate", type=Path)
+    p.add_argument("--arm-name", choices=("flat", "combined"), default="flat")
     a = p.parse_args()
-    print(json.dumps(run(a.baseline.resolve(), a.candidate.resolve()), indent=2))
+    print(json.dumps(run(a.baseline.resolve(), a.candidate.resolve(), arm_name=a.arm_name), indent=2))

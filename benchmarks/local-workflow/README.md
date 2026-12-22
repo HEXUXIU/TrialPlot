@@ -467,3 +467,38 @@ Joblib 1.5.3 used in the replay):
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
   python benchmarks/local-workflow/stacked_parser_replay.py /path/to/original /path/to/both
 ```
+
+### Fresh CLI timing with both changes
+
+Hold the input and semantics constant and start a fresh `check-csv`
+process for each observation. Use the same three files as the
+flat-only follow-up, one math thread, 10 paired rounds per file, and
+alternating order within pairs. All 60 exits were clean, and all three
+input and stdout digests match the flat-only study exactly. This is a
+different timing session and is **not** a same-session comparison
+against the flat-only patch.
+
+| Fixture | Median original → stacked wall time | Paired median time saved | Stack faster | Paired median peak RSS saved | Stack used less RSS |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Invented parcel, 32 rows | 1,619.1 → 1,529.3 ms | 77.0 ms | 9/10 | 0.00 MiB | 0/10 |
+| Digits, 1,797 × 64 | 1,678.8 → 1,570.4 ms | 87.6 ms | 8/10 | 3.00 MiB | 10/10 |
+| Invented wide table, 16,000 × 64 | 2,008.6 → 1,889.8 ms | 286.2 ms | 9/10 | 30.43 MiB | 10/10 |
+
+Paired savings are the medians of per-round original minus stacked,
+not differences of the independently computed medians. Peak RSS is
+from Linux `wait4`, not the virtual address-space limit. The small
+fixture showed no slowdown in this session; timings have startup
+noise and can vary by machine and run. The clearest result is lower
+peak RSS on the wide fixture (171.70 → 141.31 MiB, lower in all ten
+pairs). This does not establish a universal latency improvement or
+whether the stack is faster than either individual patch.
+No product default changed.
+
+[Raw paired ledger](stacked-parser-cli.json). Start both checkouts at
+`65a53af2d755a7608b6e1f42d3a3bf034a1c8b4e`; apply the two patches only
+to the combined checkout, as above. Run this documentation revision:
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  python benchmarks/local-workflow/flat_parser_cli.py /path/to/original /path/to/both --arm-name combined
+```

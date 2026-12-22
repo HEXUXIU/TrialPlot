@@ -1,0 +1,438 @@
+{
+  "input_output_hashes": {
+    "parcel": {
+      "csv_sha256": "3976f37eef4ed62dbe89bff4b0b09c164994191b9e0ac6e41a401dd4561054d8",
+      "stdout_sha256": "94234d47c59ddf956b4b56d0d7c6fc15a250098ed7797cb1d22694b489507165"
+    },
+    "digits": {
+      "csv_sha256": "879d675cd2edfd65118b7ff5383222094622ef45338b7d18738ddf1e7230e57c",
+      "stdout_sha256": "8e0b7c70dd48d680cbcfdb83b01ec1bbb00fb3779b52df17d99b75cfac917ca3"
+    },
+    "wide": {
+      "csv_sha256": "87bb308225096f943ff4ad5449e46ec1717f0a0d86f133c79531c19d6ab66344",
+      "stdout_sha256": "3f23fdc20ca763aa33ca197aa93330ba19a00ea7daa0ec7d673f70537cab45a0"
+    }
+  },
+  "observations": [
+    {
+      "case": "parcel",
+      "round": 0,
+      "arm": "baseline",
+      "wall_ns": 2019361815,
+      "peak_rss_kib": 125204
+    },
+    {
+      "case": "parcel",
+      "round": 0,
+      "arm": "combined",
+      "wall_ns": 1770918576,
+      "peak_rss_kib": 125212
+    },
+    {
+      "case": "digits",
+      "round": 0,
+      "arm": "combined",
+      "wall_ns": 1439631253,
+      "peak_rss_kib": 127340
+    },
+    {
+      "case": "digits",
+      "round": 0,
+      "arm": "baseline",
+      "wall_ns": 1742894455,
+      "peak_rss_kib": 130388
+    },
+    {
+      "case": "wide",
+      "round": 0,
+      "arm": "baseline",
+      "wall_ns": 2020855261,
+      "peak_rss_kib": 175980
+    },
+    {
+      "case": "wide",
+      "round": 0,
+      "arm": "combined",
+      "wall_ns": 1496399611,
+      "peak_rss_kib": 144780
+    },
+    {
+      "case": "parcel",
+      "round": 1,
+      "arm": "combined",
+      "wall_ns": 1360622160,
+      "peak_rss_kib": 125196
+    },
+    {
+      "case": "parcel",
+      "round": 1,
+      "arm": "baseline",
+      "wall_ns": 1429637014,
+      "peak_rss_kib": 125196
+    },
+    {
+      "case": "wide",
+      "round": 1,
+      "arm": "combined",
+      "wall_ns": 2069022120,
+      "peak_rss_kib": 144400
+    },
+    {
+      "case": "wide",
+      "round": 1,
+      "arm": "baseline",
+      "wall_ns": 2502954829,
+      "peak_rss_kib": 175968
+    },
+    {
+      "case": "digits",
+      "round": 1,
+      "arm": "baseline",
+      "wall_ns": 1934578779,
+      "peak_rss_kib": 130372
+    },
+    {
+      "case": "digits",
+      "round": 1,
+      "arm": "combined",
+      "wall_ns": 1904997925,
+      "peak_rss_kib": 127204
+    },
+    {
+      "case": "wide",
+      "round": 2,
+      "arm": "baseline",
+      "wall_ns": 2275007128,
+      "peak_rss_kib": 175820
+    },
+    {
+      "case": "wide",
+      "round": 2,
+      "arm": "combined",
+      "wall_ns": 1980921571,
+      "peak_rss_kib": 144692
+    },
+    {
+      "case": "parcel",
+      "round": 2,
+      "arm": "baseline",
+      "wall_ns": 1606826355,
+      "peak_rss_kib": 125196
+    },
+    {
+      "case": "parcel",
+      "round": 2,
+      "arm": "combined",
+      "wall_ns": 1575350550,
+      "peak_rss_kib": 125196
+    },
+    {
+      "case": "digits",
+      "round": 2,
+      "arm": "combined",
+      "wall_ns": 1658928586,
+      "peak_rss_kib": 127208
+    },
+    {
+      "case": "digits",
+      "round": 2,
+      "arm": "baseline",
+      "wall_ns": 2052499063,
+      "peak_rss_kib": 130240
+    },
+    {
+      "case": "wide",
+      "round": 3,
+      "arm": "combined",
+      "wall_ns": 1897403001,
+      "peak_rss_kib": 144792
+    },
+    {
+      "case": "wide",
+      "round": 3,
+      "arm": "baseline",
+      "wall_ns": 2175680788,
+      "peak_rss_kib": 175820
+    },
+    {
+      "case": "digits",
+      "round": 3,
+      "arm": "baseline",
+      "wall_ns": 1668009519,
+      "peak_rss_kib": 130376
+    },
+    {
+      "case": "digits",
+      "round": 3,
+      "arm": "combined",
+      "wall_ns": 1616460059,
+      "peak_rss_kib": 127336
+    },
+    {
+      "case": "parcel",
+      "round": 3,
+      "arm": "combined",
+      "wall_ns": 1680066383,
+      "peak_rss_kib": 125196
+    },
+    {
+      "case": "parcel",
+      "round": 3,
+      "arm": "baseline",
+      "wall_ns": 1680757773,
+      "peak_rss_kib": 125196
+    },
+    {
+      "case": "digits",
+      "round": 4,
+      "arm": "combined",
+      "wall_ns": 1887730134,
+      "peak_rss_kib": 127080
+    },
+    {
+      "case": "digits",
+      "round": 4,
+      "arm": "baseline",
+      "wall_ns": 1889391208,
+      "peak_rss_kib": 130952
+    },
+    {
+      "case": "wide",
+      "round": 4,
+      "arm": "baseline",
+      "wall_ns": 2107684291,
+      "peak_rss_kib": 175812
+    },
+    {
+      "case": "wide",
+      "round": 4,
+      "arm": "combined",
+      "wall_ns": 1956286274,
+      "peak_rss_kib": 144536
+    },
+    {
+      "case": "parcel",
+      "round": 4,
+      "arm": "baseline",
+      "wall_ns": 1831413239,
+      "peak_rss_kib": 125196
+    },
+    {
+      "case": "parcel",
+      "round": 4,
+      "arm": "combined",
+      "wall_ns": 1510449437,
+      "peak_rss_kib": 125196
+    },
+    {
+      "case": "digits",
+      "round": 5,
+      "arm": "baseline",
+      "wall_ns": 1472079599,
+      "peak_rss_kib": 130928
+    },
+    {
+      "case": "digits",
+      "round": 5,
+      "arm": "combined",
+      "wall_ns": 1474594964,
+      "peak_rss_kib": 127344
+    },
+    {
+      "case": "parcel",
+      "round": 5,
+      "arm": "combined",
+      "wall_ns": 1504411569,
+      "peak_rss_kib": 125196
+    },
+    {
+      "case": "parcel",
+      "round": 5,
+      "arm": "baseline",
+      "wall_ns": 1365525563,
+      "peak_rss_kib": 125196
+    },
+    {
+      "case": "wide",
+      "round": 5,
+      "arm": "combined",
+      "wall_ns": 1882106725,
+      "peak_rss_kib": 144660
+    },
+    {
+      "case": "wide",
+      "round": 5,
+      "arm": "baseline",
+      "wall_ns": 1837307107,
+      "peak_rss_kib": 175864
+    },
+    {
+      "case": "parcel",
+      "round": 6,
+      "arm": "baseline",
+      "wall_ns": 1475727280,
+      "peak_rss_kib": 125196
+    },
+    {
+      "case": "parcel",
+      "round": 6,
+      "arm": "combined",
+      "wall_ns": 1328334792,
+      "peak_rss_kib": 125196
+    },
+    {
+      "case": "digits",
+      "round": 6,
+      "arm": "combined",
+      "wall_ns": 1331691083,
+      "peak_rss_kib": 127340
+    },
+    {
+      "case": "digits",
+      "round": 6,
+      "arm": "baseline",
+      "wall_ns": 1499764417,
+      "peak_rss_kib": 130364
+    },
+    {
+      "case": "wide",
+      "round": 6,
+      "arm": "baseline",
+      "wall_ns": 1692869097,
+      "peak_rss_kib": 175864
+    },
+    {
+      "case": "wide",
+      "round": 6,
+      "arm": "combined",
+      "wall_ns": 1529483363,
+      "peak_rss_kib": 144660
+    },
+    {
+      "case": "parcel",
+      "round": 7,
+      "arm": "combined",
+      "wall_ns": 1548239292,
+      "peak_rss_kib": 125196
+    },
+    {
+      "case": "parcel",
+      "round": 7,
+      "arm": "baseline",
+      "wall_ns": 1894095161,
+      "peak_rss_kib": 125196
+    },
+    {
+      "case": "wide",
+      "round": 7,
+      "arm": "combined",
+      "wall_ns": 1951587563,
+      "peak_rss_kib": 144776
+    },
+    {
+      "case": "wide",
+      "round": 7,
+      "arm": "baseline",
+      "wall_ns": 1996351788,
+      "peak_rss_kib": 175788
+    },
+    {
+      "case": "digits",
+      "round": 7,
+      "arm": "baseline",
+      "wall_ns": 1523743868,
+      "peak_rss_kib": 130372
+    },
+    {
+      "case": "digits",
+      "round": 7,
+      "arm": "combined",
+      "wall_ns": 1347303546,
+      "peak_rss_kib": 127348
+    },
+    {
+      "case": "wide",
+      "round": 8,
+      "arm": "baseline",
+      "wall_ns": 1935778719,
+      "peak_rss_kib": 175628
+    },
+    {
+      "case": "wide",
+      "round": 8,
+      "arm": "combined",
+      "wall_ns": 1570207913,
+      "peak_rss_kib": 144708
+    },
+    {
+      "case": "parcel",
+      "round": 8,
+      "arm": "baseline",
+      "wall_ns": 1445388525,
+      "peak_rss_kib": 125196
+    },
+    {
+      "case": "parcel",
+      "round": 8,
+      "arm": "combined",
+      "wall_ns": 1360330294,
+      "peak_rss_kib": 125196
+    },
+    {
+      "case": "digits",
+      "round": 8,
+      "arm": "combined",
+      "wall_ns": 1524388413,
+      "peak_rss_kib": 127304
+    },
+    {
+      "case": "digits",
+      "round": 8,
+      "arm": "baseline",
+      "wall_ns": 1647940238,
+      "peak_rss_kib": 130392
+    },
+    {
+      "case": "wide",
+      "round": 9,
+      "arm": "combined",
+      "wall_ns": 1466771755,
+      "peak_rss_kib": 144724
+    },
+    {
+      "case": "wide",
+      "round": 9,
+      "arm": "baseline",
+      "wall_ns": 1923239467,
+      "peak_rss_kib": 175776
+    },
+    {
+      "case": "digits",
+      "round": 9,
+      "arm": "baseline",
+      "wall_ns": 1689669711,
+      "peak_rss_kib": 130856
+    },
+    {
+      "case": "digits",
+      "round": 9,
+      "arm": "combined",
+      "wall_ns": 1987882338,
+      "peak_rss_kib": 127332
+    },
+    {
+      "case": "parcel",
+      "round": 9,
+      "arm": "combined",
+      "wall_ns": 1608445334,
+      "peak_rss_kib": 125196
+    },
+    {
+      "case": "parcel",
+      "round": 9,
+      "arm": "baseline",
+      "wall_ns": 1631274223,
+      "peak_rss_kib": 125196
+    }
+  ]
+}
