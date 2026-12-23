@@ -121,3 +121,26 @@ host dependencies. From outside the checkout directory, the socket-blocked
 smoke passed the parcel draft, model export, two-example review, and
 Chinese input with a previously unseen category. This does not test
 cross-platform use, human workflows, or comparative model quality.
+
+## 10:15 Taipei validation-limit rerun
+
+On `bed9397685f789023448f91352a75b35cf21a6fa` with the SIGINT test
+fixture adjustment in this checkpoint, 111 product tests passed
+(306.431 s). The three benchmark-tool suites passed 149, 13 and
+3 tests on the unmodified revision. Same Linux and dependency
+versions as the 07:15 run.
+
+The first run's only product failure came from launching its suite
+as a background shell job: the test subprocess inherited SIGINT
+ignore. The original test passed in the foreground. The updated
+test installs Python's normal interrupt handler in its own test
+subprocess and passes under a background launch too. Product code
+and interrupt handling did not change.
+
+A fresh wheel built from the tested product revision ran outside
+the checkout with Python sockets blocked. The fictional parcel
+draft preserved a zero-slot limit; its run flagged zero of seven
+validation examples and missed all four positives. Requiring no
+misses or false alarms and at most three total flags stopped
+without a final score or model bundle. These tests do not measure
+future workload or comparative performance.

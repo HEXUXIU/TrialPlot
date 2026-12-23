@@ -13,6 +13,10 @@ import runpy
 import signal
 from unittest.mock import patch
 
+# Background launchers may inherit SIG_IGN. Recreate an interactive
+# Python process's SIGINT handler before testing the product's cleanup.
+signal.signal(signal.SIGINT, signal.default_int_handler)
+
 def interrupted_dump(bundle, path):
     assert path.parent.is_dir()
     path.write_bytes(b"incomplete")
