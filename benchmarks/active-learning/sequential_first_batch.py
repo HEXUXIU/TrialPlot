@@ -20,7 +20,7 @@ from native_first_batch_fit import orders, SEEDS
 BUDGETS = (10, 20, 40)
 
 
-def trajectory(raw, acquire, dev_x, initial, fallback_order):
+def trajectory(raw, acquire, dev_x, initial, fallback_order, continuation=None):
     """The only pool-answer access is through acquire(selected_indices)."""
     selected = np.empty(0, dtype=int)
     labels = []
@@ -49,7 +49,9 @@ def trajectory(raw, acquire, dev_x, initial, fallback_order):
             unselected = np.ones(len(raw), dtype=bool)
             unselected[selected] = False
             size = BUDGETS[i + 1] - budget
-            if model is None:
+            if continuation is not None:
+                next_rows = continuation(model, np.flatnonzero(unselected), size)
+            elif model is None:
                 next_rows = fallback_order[unselected[fallback_order]][:size]
             else:
                 remain = np.flatnonzero(unselected)
