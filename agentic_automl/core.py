@@ -362,10 +362,16 @@ def canonical_rows(X, y, groups=None, *, typed=False, finite_csv=False):
         _, first, inverse = np.unique(X, axis=0, return_index=True, return_inverse=True)
         matching = first[inverse.reshape(-1)]
         first.sort()
-    if np.any(y != y[matching]):
-        raise ValueError("duplicate feature rows have conflicting labels")
-    if groups is not None and np.any(groups != groups[matching]):
-        raise ValueError("duplicate feature rows span different groups; resolve their group assignments")
+    def reject_conflict(mask, message):
+        if mask.any():
+            later = int(mask.argmax())
+            first_record = int(matching[later])
+            raise ValueError(f"{message} at data records {first_record + 1} and {later + 1} "
+                             "(excluding the header)")
+
+    reject_conflict(y != y[matching], "duplicate feature rows have conflicting labels")
+    if groups is not None:
+        reject_conflict(groups != groups[matching], "duplicate feature rows span different groups")
     return X, first
 
 

@@ -53,9 +53,11 @@ def category_first(X, y, groups):
         row = tuple(values)
         first = seen.setdefault(row, index)
         if y[first] != y[index]:
-            raise ValueError("duplicate feature rows have conflicting labels")
+            raise ValueError(f"duplicate feature rows have conflicting labels at data records "
+                             f"{first + 1} and {index + 1} (excluding the header)")
         if groups is not None and groups[first] != groups[index]:
-            raise ValueError("duplicate feature rows span different groups; resolve their group assignments")
+            raise ValueError(f"duplicate feature rows span different groups at data records "
+                             f"{first + 1} and {index + 1} (excluding the header)")
     return np.fromiter(seen.values(), dtype=np.intp, count=len(seen))
 
 
