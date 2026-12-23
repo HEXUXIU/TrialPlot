@@ -94,6 +94,11 @@ def main():
     forecast_predict.add_argument("--at", required=True)
     forecast_predict.add_argument("--history", type=Path)
     forecast_predict.add_argument("--trust-local-model", action="store_true", required=True)
+    forecast_check = sub.add_parser("check-forecast-model", help="check a trusted rolling model on later recorded answers")
+    forecast_check.add_argument("--bundle", type=Path, required=True)
+    forecast_check.add_argument("--original", type=Path, required=True, help="original complete audited CSV")
+    forecast_check.add_argument("--csv", type=Path, required=True, help="only later recorded answers on the saved grid")
+    forecast_check.add_argument("--trust-local-model", action="store_true", required=True)
     numeric_run = sub.add_parser("run-numeric", help="explicitly train a single numerical target from a reviewed draft")
     numeric_run.add_argument("--csv", type=Path, required=True)
     numeric_run.add_argument("--draft", type=Path, required=True, help="saved check-numeric-target JSON")
@@ -244,6 +249,9 @@ def main():
         elif a.command == "predict-forecast":
             from .forecast_run import predict_forecast
             result = predict_forecast(a.bundle, a.at, a.history)
+        elif a.command == "check-forecast-model":
+            from .forecast_run import check_forecast_model
+            result = check_forecast_model(a.bundle, a.original, a.csv)
         elif a.command == "run-numeric":
             from .numeric_run import run_numeric
             result = run_numeric(a.csv, a.draft, a.budget, a.output)
@@ -392,7 +400,7 @@ def main():
         p.exit(130, "Trial interrupted. Check the output folder before starting another run. "
                     "No retry was started.\n")
     except MemoryError:
-        if a.command in ("check-review-separation", "check-numeric-model"):
+        if a.command in ("check-review-separation", "check-numeric-model", "check-forecast-model"):
             p.exit(2, "error: Not enough memory to check both tables. No training was started.\n")
         if a.command in ("check-csv", "check-numeric-target", "check-numeric-repeats", "check-forecast-data"):
             p.exit(2, "error: Not enough memory to finish checking this file. No training was started. "

@@ -34,6 +34,11 @@ def _checked_audit(path, audit_path):
     return report, positions, answers, indices
 
 
+def _audit_sha(audit):
+    return hashlib.sha256(json.dumps(audit,sort_keys=True,separators=(",",":"),
+                                     ensure_ascii=False).encode()).hexdigest()
+
+
 def _versions():
     import joblib
     import numpy as np
@@ -96,7 +101,7 @@ def run_forecast(path,audit_path,output):
             raise ValueError("exported forecast model exceeds 128 MiB")
         manifest={"kind":KIND,"model_file":model_path.name,
                   "model_sha256":hashlib.sha256(raw).hexdigest(),
-                  "config":config,"dependencies":_versions(),
+                  "config":config,"dependencies":_versions(),"audit_sha256":_audit_sha(audit),
                   "note":"Only load a model you generated and trust. Joblib can execute code. "
                          "A fingerprint is not a safety or compatibility guarantee."}
         (tmp/"forecast-manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n")
@@ -124,7 +129,7 @@ def _validate_config(c):
     return c
 
 
-def predict_forecast(bundle,at,history=None):
+def _read_bundle(bundle):
     manifest=_read_json(bundle/"forecast-manifest.json")
     if manifest.get("kind")!=KIND or manifest.get("model_file")!="forecast-model.joblib":
         raise ValueError("not a valid rolling forecast manifest")
@@ -133,6 +138,23 @@ def predict_forecast(bundle,at,history=None):
         raw=f.read(MAX_MODEL_BYTES+1)
     if len(raw)>MAX_MODEL_BYTES or hashlib.sha256(raw).hexdigest()!=manifest.get("model_sha256"):
         raise ValueError("forecast model file does not match its saved fingerprint")
+    return manifest,config,raw
+
+
+def _load_checked(manifest,config,raw):
+    if _versions()!=manifest.get("dependencies"):
+        raise ValueError("forecast dependency versions differ; restore the recorded environment")
+    import joblib
+    loaded=joblib.load(io.BytesIO(raw))
+    if (not isinstance(loaded,dict) or loaded.get("kind")!=KIND
+            or not _same_json(loaded.get("config"),config)
+            or not callable(getattr(loaded.get("model"),"predict",None))):
+        raise ValueError("forecast model contents do not match its manifest")
+    return loaded["model"]
+
+
+def predict_forecast(bundle,at,history=None):
+    manifest,config,raw=_read_bundle(bundle)
     t=_minute_label(at,config["time_basis"])
     step,lags,origin,last=(config[k] for k in ("step_minutes","lag_steps","grid_origin_minute","last_audited_minute"))
     if t<=last or (t-origin)%step:
@@ -150,20 +172,60 @@ def predict_forecast(bundle,at,history=None):
             raise ValueError("history lacks one or more exact past answers; no prediction was made")
     elif history is not None:
         raise ValueError("this forecast does not require a history file")
-    if _versions()!=manifest.get("dependencies"):
-        raise ValueError("forecast dependency versions differ; restore the recorded environment")
-    import joblib
+    model=_load_checked(manifest,config,raw)
     import numpy as np
     from threadpoolctl import threadpool_limits
-    loaded=joblib.load(io.BytesIO(raw))
-    if (not isinstance(loaded,dict) or loaded.get("kind")!=KIND
-            or not _same_json(loaded.get("config"),config)
-            or not callable(getattr(loaded.get("model"),"predict",None))):
-        raise ValueError("forecast model contents do not match its manifest")
     with threadpool_limits(limits=1):
-        result=np.asarray(loaded["model"].predict([_features(t,answers,step,lags)]),dtype=float)
+        result=np.asarray(model.predict([_features(t,answers,step,lags)]),dtype=float)
     if result.shape!=(1,) or not np.isfinite(result).all():
         raise ValueError("forecast model produced an invalid number")
     return {"at":at,"prediction":float(result[0]),"history_sha256":history_sha,
             "note":"One prediction from supplied earlier observations, assuming they are genuinely available. "
                    "No recursive future prediction or new training."}
+
+def check_forecast_model(bundle,original,path):
+    """Score new recorded times with the frozen model, never refit."""
+    manifest,c,raw=_read_bundle(bundle)
+    report=_read_json(bundle/"report.json")
+    a=report.get("audit")
+    if (report.get("state")!="forecast_model_exported" or not isinstance(a,dict)
+            or not _same_json({k:a.get(k) for k in CONFIG_FIELDS},{k:c[k] for k in CONFIG_FIELDS})
+            or manifest.get("audit_sha256")!=_audit_sha(a)):
+        raise ValueError("forecast review requires its original checked audit and matching export; older unfingerprinted audits cannot be checked")
+    if a.get("state")!="forecast_data_checked_not_started" or any(
+            not isinstance(a.get(key),str) for key in ("validation_start","review_start")):
+        raise ValueError("forecast review has invalid original audit")
+    replay,positions,answers,_=prepare_forecast(
+        original,c["time_column"],c["target_column"],time_basis=c["time_basis"],
+        step_minutes=c["step_minutes"],validation_start=a["validation_start"],
+        review_start=a["review_start"],lag_steps=c["lag_steps"])
+    if not _same_json(a,replay) or min(positions)!=c["grid_origin_minute"] or max(positions)!=c["last_audited_minute"]:
+        raise ValueError("original CSV or time roles do not match the saved forecast audit")
+    digest,_,new_positions,new_answers,_=_read_series(path,c["time_column"],c["target_column"],c["time_basis"])
+    step,lags,origin,last=(c[k] for k in ("step_minutes","lag_steps","grid_origin_minute","last_audited_minute"))
+    times=sorted(new_positions)
+    if times[0]<=last or any((t-origin)%step for t in times):
+        raise ValueError("every new review time must be after the saved audit and on the same time grid")
+    if len(times)<4:
+        raise ValueError("need at least four new recorded answers for review")
+    # All lags are strictly positive. The joined table is safe for gathering
+    # only exact earlier targets, not a source of current/future features.
+    answers.update(new_answers)
+    missing={str(lag):sum(t-step*lag not in answers for t in times) for lag in lags}
+    ineligible=sum(any(t-step*lag not in answers for lag in lags) for t in times)
+    if ineligible:
+        raise ValueError(f"{ineligible} of {len(times)} new records lack an exact past answer; no review score was computed")
+    model=_load_checked(manifest,c,raw)
+    import numpy as np
+    from threadpoolctl import threadpool_limits
+    x=np.asarray([_features(t,answers,step,lags) for t in times],dtype=float)
+    y=np.asarray([new_answers[t] for t in times],dtype=float)
+    with threadpool_limits(limits=1):
+        score=metrics(y,model.predict(x),profile=True)
+        references={str(lag):metrics(y,x[:,4+i],profile=True) for i,lag in enumerate(lags)}
+    return {"state":"forecast_model_checked_on_later_records",
+            "original_csv_sha256":replay["csv_sha256"],"review_csv_sha256":digest,
+            "model_sha256":manifest["model_sha256"],"review_records":len(times),
+            "unrecorded_slots_between_audit_end_and_review_end":(times[-1]-last)//step-len(times),
+            "missing_lag_counts":missing,"review":score,"past_label_reference_review":references,
+            "note":"All supplied later records scored; exact earlier recorded targets only, including earlier new review answers if available then. Missing time slots are not zero and have no measured score. This is not a fixed-horizon forecast or a guarantee of data provenance or future performance. No training, model selection or file changes."}

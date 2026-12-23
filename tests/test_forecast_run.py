@@ -142,3 +142,90 @@ class ForecastRunTest(unittest.TestCase):
         r=cli("run-forecast","--csv",self.source,"--audit",self.audit,"--output",self.root/"new")
         self.assertEqual(r.returncode,2)
         self.assertFalse((self.root/"new").exists())
+
+    def test_later_review_checks_every_record_with_actual_earlier_answers(self):
+        from agentic_automl.forecast_run import check_forecast_model
+        from agentic_automl.forecast_check import _minute_label
+        from agentic_automl.numeric_run import metrics
+        run_forecast(self.source,self.audit,self.bundle)
+        new=self.root/"new.csv"
+        later={i:100+i%5 for i in range(96,108)}
+        new.write_text("time,value\n"+"".join(f"{self.label(i)},{y}\n" for i,y in reversed(list(later.items()))))
+        saved={p.name:p.read_bytes() for p in self.bundle.iterdir()}
+        payload=joblib.load(self.bundle/"forecast-model.joblib")
+        actual={**self.labels,**later}
+        points=[_minute_label(self.label(i),"utc") for i in later]
+        past={_minute_label(self.label(i),"utc"):y for i,y in actual.items()}
+        expected=metrics(list(later.values()),payload["model"].predict(
+            [_features(t,past,60,[1,24]) for t in points]),profile=True)
+        with patch("agentic_automl.forecast_run.fit_menu",side_effect=AssertionError("fit")):
+            result=check_forecast_model(self.bundle,self.source,new)
+        self.assertEqual(result["review"],expected)
+        self.assertEqual(result["review_records"],12)
+        self.assertEqual(result["unrecorded_slots_between_audit_end_and_review_end"],0)
+        r=cli("check-forecast-model","--bundle",self.bundle,"--original",self.source,"--csv",new,
+              "--trust-local-model")
+        self.assertEqual(r.returncode,0,r.stderr)
+        self.assertEqual(json.loads(r.stdout),result)
+        self.assertEqual(saved,{p.name:p.read_bytes() for p in self.bundle.iterdir()})
+        self.assertEqual(cli("check-forecast-model","--bundle",self.bundle,"--original",self.source,
+                             "--csv",new).returncode,2)
+
+    def test_later_review_rejects_missing_history_overlap_drift_before_load(self):
+        from agentic_automl.forecast_run import check_forecast_model
+        run_forecast(self.source,self.audit,self.bundle)
+        new=self.root/"new.csv"
+        def write(indices):
+            new.write_text("time,value\n"+"".join(f"{self.label(i)},12\n" for i in indices))
+        with patch("joblib.load",side_effect=AssertionError("load")):
+            write(range(95,100))
+            with self.assertRaisesRegex(ValueError,"after the saved audit"):
+                check_forecast_model(self.bundle,self.source,new)
+            write([97,98,99,100])
+            with self.assertRaisesRegex(ValueError,"1 of 4"):
+                check_forecast_model(self.bundle,self.source,new)
+            write([96,97,98])
+            with self.assertRaisesRegex(ValueError,"at least four"):
+                check_forecast_model(self.bundle,self.source,new)
+            write([96,97,98,99])
+            text=new.read_text().replace(":00Z",":30Z",1)
+            new.write_text(text)
+            with self.assertRaisesRegex(ValueError,"same time grid"):
+                check_forecast_model(self.bundle,self.source,new)
+            write([96,97,98,99])
+            src=self.source.read_text()
+            self.source.write_text(src.replace("secret","changed",1))
+            with self.assertRaisesRegex(ValueError,"original CSV"):
+                check_forecast_model(self.bundle,self.source,new)
+            self.source.write_text(src)
+            p=self.bundle/"report.json"
+            raw=p.read_bytes()
+            report=json.loads(raw)
+            report["audit"]["csv_sha256"]="0"*64
+            p.write_text(json.dumps(report))
+            with self.assertRaisesRegex(ValueError,"matching export"):
+                check_forecast_model(self.bundle,self.source,new)
+            p.write_bytes(raw)
+            m=self.bundle/"forecast-manifest.json"
+            manifest=json.loads(m.read_text())
+            del manifest["audit_sha256"]
+            m.write_text(json.dumps(manifest))
+            with self.assertRaisesRegex(ValueError,"older unfingerprinted"):
+                check_forecast_model(self.bundle,self.source,new)
+
+    def test_calendar_only_later_review_counts_unrecorded_slots(self):
+        from agentic_automl.forecast_run import check_forecast_model
+        self.save(lags=[])
+        run_forecast(self.source,self.audit,self.bundle)
+        new=self.root/"new.csv"
+        new.write_text("time,value\n"+"".join(f"{self.label(i)},12\n" for i in [97,99,100,101]))
+        result=check_forecast_model(self.bundle,self.source,new)
+        self.assertEqual(result["review_records"],4)
+        self.assertEqual(result["unrecorded_slots_between_audit_end_and_review_end"],2)
+        self.assertEqual(result["past_label_reference_review"],{})
+        # Earlier unbound manifests can still do the original one-time prediction.
+        m=self.bundle/"forecast-manifest.json"
+        manifest=json.loads(m.read_text())
+        del manifest["audit_sha256"]
+        m.write_text(json.dumps(manifest))
+        self.assertTrue(np.isfinite(predict_forecast(self.bundle,self.label(96))["prediction"]))

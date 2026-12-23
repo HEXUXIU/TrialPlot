@@ -468,3 +468,37 @@ all four saved artifacts matched the source run byte-for-byte;
 portable model and manifest produce the same forecast from supplied
 history. This is same-machine verification, not cross-platform
 compatibility or real user validation.
+
+## 06:00 checkpoint: later-record forecast check, no retraining
+
+New `check-forecast-model` verifies the saved audit fingerprint,
+replays the original full source audit and checks time roles; old
+portably usable forecasts remain supported by predict-forecast,
+but new review rejects old unaudited manifests. Every supplied
+new timestamp must be later and on grid. Exact earlier observed
+labels only, no skipping records with missing lags; if any
+are missing, no score. Model integrity and versions checked
+before loading. All supplied new records scored with fixed model;
+missing time slots counted separately. No training, selection or
+updates. No security/provenance guarantee from fingerprints.
+
+Pinned UCI Appliances source split before Apr 1, 2016, and Apr 1
+through May 14. Derived original CSV SHA
+`ca4a8f7402d03ab5c8c7340e6979a5a2b70ac51a43c65bbd3035e379c67a98d9`,
+later SHA
+`0330623273f10a22d9524863bf3928bd959909d77860db96105a84862509888d`.
+Actual 6090/2016/2448 fit/validation/initial review, Ridge selected;
+6,336 later scored, Zero missing slots and required lags. MAE
+30.185608 Wh, RMSE 64.060495 Wh. Prior step MAE 26.818182 Wh
+(RMSE 68.679831), a stronger MAE baseline. Both scores independently
+recounted using datetime keys. Result SHA
+`c95f8926fefba258773d73d1a52e0119b6d688983be51a97caad9b7f72187897`.
+Previously studied data, not independent SOTA evidence.
+
+All 15 forecast tests passed, including three later-review tests
+for full score recount with unsorted rows, time overlap/too few
+answers/off-grid/missing lags/original drift/mismatched report
+and older manifest guards before loading, no model modification,
+trusted opt-in and calendar-only missing slots. The previous
+real bike model, split and report are byte-identical after
+export; only the new audit fingerprint changes the manifest.

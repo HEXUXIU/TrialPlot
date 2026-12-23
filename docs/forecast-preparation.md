@@ -152,3 +152,58 @@ and installed-wheel training outputs and portable predictions
 matched. Neither this comparison nor the earlier shorter-window
 study establishes comparative SOTA, deployment fitness or broad
 generalization.
+
+## Check a frozen forecast on newly recorded times
+
+A newly exported forecast can be checked after more actual answers
+arrive, without training or choosing a model again:
+
+```sh
+python -m agentic_automl check-forecast-model --bundle my-forecast --original hourly.csv --csv later-hours.csv --trust-local-model
+```
+
+Keep the original full audited CSV unchanged, the original export
+including its report and manifest, and a separate CSV containing only
+later observations. The new export manifest contains an audit
+fingerprint, checked against the report, and the complete original
+audit is recomputed from its original bytes. These fingerprints
+detect mismatched files, not malicious edits to a trusted bundle.
+Older exports without the audit fingerprint retain single-time
+prediction support but cannot be checked using this new command.
+No silent migration, model loading or retraining happens to them.
+
+All new records must be strictly after the original last audited
+time and on the same grid, with at least four actual answers.
+History consists of original recorded answers plus exact earlier
+new observations. No same/future answer is used for prediction.
+If even one new record lacks a requested lag, the command reports
+the number affected and refuses scoring before loading the model;
+it does not silently drop difficult cases or fill missing times.
+Missing unrecorded time slots between the end of the audit and
+the end of the new review are reported separately; they cannot
+be scored. This does not prove the measurements actually arrived
+on time or are independent data. The report contains counts and
+aggregate errors, not individual answers. The saved model and
+all export files remain unchanged.
+
+### Real later-record check
+
+Using the same public UCI Appliances Energy Prediction source as the
+[appliance development study](../benchmarks/active-learning/APPLIANCES-RESIDUAL-DEV.md),
+Candanedo 2017, DOI 10.24432/C5VC8G, CC BY 4.0, we split the
+observed series into a source ending March 31 2016 and new records
+from April 1 to May 14 inclusive. CSV conversion uses the recorded
+minute label and appliance energy in Wh only. Explicit validation
+March 1, initial review March 15, ten-minute step and 1/144/1008
+lag steps. The source has 6,090 eligible fit, 2,016 validation and
+2,448 initial review timestamps. Ridge is selected on validation.
+The later file contains 6,336 scored observations, no missing
+slots or required lags. MAE 30.185608 Wh, RMSE 64.060495 Wh, maximum
+error 656.862180 Wh. Importantly, the last observed value alone
+has **lower MAE 26.818182 Wh**, though higher RMSE 68.679831 Wh.
+A user who cares about average absolute error may prefer that
+simple reference. Do not hide it; no automatic change is made.
+Independent datetime-key recount matches the aggregate scores
+exactly. The source periods have previously been used in
+development research, so this is a functional chronological
+check rather than a new formal generalization or SOTA result.
