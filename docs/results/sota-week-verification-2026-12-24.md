@@ -85,3 +85,32 @@ was left alone. The model selection is deliberately bounded and
 uniform, not an autonomous general regression optimizer. This is
 real archived simulated data, not operational building performance
 or SOTA evidence.
+
+## 01:00 checkpoint: directional error in the actual numerical report
+
+The numerical review now records prediction-minus-answer mean, largest
+absolute error and above/below/exact counts for both selected and fixed
+median predictors. Their existing MAE/RMSE are computed from the same
+predictions; validation and model selection remain unchanged. Exact
+matches are numerical equality, not a user-approved tolerance.
+Mismatched shapes, empty inputs and nonfinite numbers fail closed
+rather than silently broadcasting or counting invalid comparisons.
+
+Replayed the same public Energy Efficiency geometry split, seed 17 and
+48 training records. In the 128 reserved records, Ridge overestimated
+128/128, mean signed error +4.773287943 and max absolute error
+13.091372060. The fixed median underestimated 128/128, mean signed
+error -14.034453125 and max absolute error 18.785. Independent recount
+from the persisted predictor and original records matched. Both
+existing error metrics, all validation scores, selected recipe, and
+all old report fields except explanatory prose were identical to the
+00:30 run. Model file, manifest and split archive were byte-identical
+(model SHA-256 7dedbd95621c24ca5f97de1e675f43363d079d4e28bb2d665765ee12ad358ed8).
+No extra fitting, adjustment or retry used reserved outcomes.
+
+All 14 focused numerical tests passed, including mixed, all-positive,
+all-negative and zero errors, signed zero, count denominators,
+nonfinite values, empty arrays and shape mismatches. Full classification
+regression has not yet been rerun since adding numerical training.
+This is a descriptive aggregate for an already inspected development
+split, not a newly independent review or a SOTA/real-building claim.

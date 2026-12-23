@@ -45,7 +45,15 @@ class NumericRunTest(unittest.TestCase):
         self.assertEqual(len(train),24)
         expected=m.predict(np.array(review).reshape(-1,1))
         truth=3*review+2
-        self.assertAlmostEqual(result["review"]["mae"],float(np.mean(abs(expected-truth))))
+        errors = expected-truth
+        self.assertAlmostEqual(result["review"]["mae"],float(np.mean(abs(errors))))
+        self.assertAlmostEqual(result["review"]["signed_mean_error"],float(np.mean(errors)))
+        self.assertEqual(result["review"]["max_absolute_error"],float(np.max(abs(errors))))
+        self.assertEqual(result["review"]["overestimates"],int(sum(errors > 0)))
+        self.assertEqual(result["review"]["underestimates"],int(sum(errors < 0)))
+        self.assertEqual(result["review"]["exact_matches"],int(sum(errors == 0)))
+        self.assertEqual(sum(result["review"][k] for k in
+                             ("overestimates","underestimates","exact_matches")),len(review))
         p=self.root/"unlabeled.csv";p.write_text("x\n"+"\n".join(map(str,review))+"\n")
         r=cli("predict-numeric","--bundle",self.output,"--csv",p,"--trust-local-model")
         self.assertEqual(r.returncode,0,r.stderr)
@@ -116,3 +124,28 @@ class NumericRunTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"overflow"):
                 run_numeric(self.data,self.draft,24,self.output)
         self.assertFalse(self.output.exists())
+
+    def test_signed_review_profile_keeps_direction_and_magnitude(self):
+        for pred, bias, maximum, counts in [
+            ([2, 0, 1, 1], 0., 1., (1,1,2)),
+            ([3, 4, 5, 6], 3.5, 5., (4,0,0)),
+            ([-1, -2, -3, -4], -3.5, 5., (0,4,0)),
+            ([1, 1, 1, 1], 0., 0., (0,0,4)),
+        ]:
+            with self.subTest(pred=pred):
+                simple=metrics([1]*4,pred)
+                profile=metrics([1]*4,pred,profile=True)
+                self.assertEqual({k:profile[k] for k in simple},simple)
+                self.assertEqual(profile["signed_mean_error"],bias)
+                self.assertEqual(profile["max_absolute_error"],maximum)
+                self.assertEqual(tuple(profile[k] for k in
+                    ("overestimates","underestimates","exact_matches")),counts)
+        self.assertEqual(metrics([-0.0],[0.0],profile=True)["exact_matches"],1)
+
+    def test_wrong_shape_and_nonfinite_review_cannot_be_scored(self):
+        for truth,pred in [([],[]),([1,2],[1]),([1,2],[[1],[2]]),([[1],[2]],[[1],[2]])]:
+            with self.subTest(truth=truth,pred=pred), self.assertRaisesRegex(ValueError,"one numerical prediction"):
+                metrics(truth,pred,profile=True)
+        for truth,pred in [([float("inf")],[0]),([0],[float("-inf")]),([0],[float("nan")])]:
+            with self.assertRaisesRegex(ValueError,"nonfinite"):
+                metrics(truth,pred,profile=True)

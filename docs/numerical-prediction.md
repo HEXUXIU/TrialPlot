@@ -69,7 +69,14 @@ measurement-acquisition service: all answers must already be recorded
 and parsed to check the table. The program does not purchase labels.
 
 The reported mean absolute error and root mean squared error are in
-the supplied answer scale. A poor score or a failure to beat the median
+the supplied answer scale. The reserved review also shows mean signed
+error (prediction minus recorded answer), largest absolute error and the
+counts above, below and exactly equal to recorded answers, for both the
+selected predictor and the median reference. Equal numbers may cancel in
+the signed mean even when individual errors are large. Exact equality is
+not a domain-specific tolerance. These aggregates help reveal directional
+bias without exposing individual answers and do not change model choice.
+A poor score or a failure to beat the median
 is not fixed by silently retrying. A better score is not proof of
 usefulness outside this test. The fixed recipe menu is deliberately
 small; there is no active regression sampling, tuning or leaderboard

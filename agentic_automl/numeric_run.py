@@ -56,18 +56,33 @@ def checked_draft(path, draft_path):
     return report, x, y, split
 
 
-def metrics(y, pred):
+def metrics(y, pred, *, profile=False):
     import numpy as np
+    truth, predicted = np.asarray(y, dtype=float), np.asarray(pred, dtype=float)
+    if truth.ndim != 1 or truth.size == 0 or predicted.shape != truth.shape:
+        raise ValueError("expected one numerical prediction per recorded answer")
+    if not (np.isfinite(truth).all() and np.isfinite(predicted).all()):
+        raise ValueError("model produced a nonfinite prediction or error; review the measurement units")
     try:
         with np.errstate(over="raise", invalid="raise"):
-            error = np.asarray(pred, dtype=float) - np.asarray(y, dtype=float)
-            mae = float(np.abs(error).mean())
+            error = predicted - truth
+            absolute = np.abs(error)
+            mae = float(absolute.mean())
             rmse = float(np.sqrt((error**2).mean()))
+            result = {"mae": mae, "rmse": rmse}
+            if profile:
+                result.update(
+                    signed_mean_error=float(error.mean()),
+                    max_absolute_error=float(absolute.max()),
+                    overestimates=int(np.count_nonzero(error > 0)),
+                    underestimates=int(np.count_nonzero(error < 0)),
+                    exact_matches=int(np.count_nonzero(error == 0)),
+                )
     except FloatingPointError:
         raise ValueError("numerical errors are too large to measure safely; review the measurement units") from None
-    if not (math.isfinite(mae) and math.isfinite(rmse)):
+    if not all(math.isfinite(value) for value in result.values()):
         raise ValueError("model produced a nonfinite prediction or error; review the measurement units")
-    return {"mae": mae, "rmse": rmse}
+    return result
 
 
 def fit_menu(x, y, acquired, validation, seed):
@@ -109,8 +124,8 @@ def run_numeric(path, draft_path, budget, output):
         with threadpool_limits(limits=1):
             selected, baseline, scores, name = fit_menu(x, y, acquired, validation, draft["seed"])
             # Only the selected model and fixed median reference see review predictors.
-            review_score = metrics(y[review], selected.predict(x[review]))
-            baseline_score = metrics(y[review], baseline.predict(x[review]))
+            review_score = metrics(y[review], selected.predict(x[review]), profile=True)
+            baseline_score = metrics(y[review], baseline.predict(x[review]), profile=True)
     except FloatingPointError:
         raise ValueError("numerical fitting overflowed; review measurement units") from None
     report = {
@@ -120,7 +135,9 @@ def run_numeric(path, draft_path, budget, output):
         "validation": scores, "selected_model": name, "review": review_score,
         "median_reference_review": baseline_score,
         "review_beats_median_mae": review_score["mae"] < baseline_score["mae"],
-        "note": ("Review error is in the numerical answer's supplied scale. All three candidates "
+        "note": ("Review error is in the numerical answer's supplied scale. Signed error is "
+                 "prediction minus recorded answer; positive means overestimate. Exact matches "
+                 "are numerical equality, not a real-world tolerance. All three candidates "
                  "use the same acquired training records and validation records. Review is not used "
                  "for selection or retry. Even lower error than the median does not establish usefulness "
                  "on new data. These are recorded answers, not measurements purchased by the program."),
