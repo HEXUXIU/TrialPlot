@@ -81,3 +81,8 @@ measured compute/array savings and accuracy loss separately.
 [Exact grouped refresh](FACILITY-GROUPED-REFRESH.md): reuse temporary row
 storage and batch stale heap refreshes without changing any greedy choice;
 measure the additional candidate evaluations against selection latency.
+
+[HTRU2 scientific rare-candidate first batch](HTRU2-FIRST-BATCH.md):
+matched same-table folds on real UCI pulsar candidates; geometry
+improves rare-class discovery but raw farthest is a negative control
+for downstream accuracy. No claim about unseen physical sources.
