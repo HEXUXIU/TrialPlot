@@ -166,10 +166,20 @@ def _review_classes(bundle):
     return classes
 
 
-def _read_review_examples(path, target, bundle, classes):
+def reviewed_csv_snapshot(path, expected):
+    """Bind a check to the exact local file bytes reviewed by the caller."""
+    if len(expected) != 64 or any(c not in "0123456789abcdef" for c in expected):
+        raise ValueError("--expected-csv-sha256 requires 64 lowercase hexadecimal characters")
+    raw, actual = _csv_snapshot(path)
+    if actual != expected:
+        raise ValueError("Review CSV has changed since you checked it; review the current file before scoring")
+    return raw
+
+
+def _read_review_examples(path, target, bundle, classes, *, snapshot=None):
     X, expected, _, _ = _read_csv(
         path, target, expected_columns=bundle["features"],
-        categorical_columns=bundle.get("categorical_columns", ()),
+        categorical_columns=bundle.get("categorical_columns", ()), snapshot=snapshot,
     )
     unknown = np.flatnonzero(~np.isin(expected, classes))
     if len(unknown):
@@ -246,12 +256,13 @@ def _paired_match_counts(a, b):
     }
 
 
-def check_model_examples(path: Path, target: str, bundle, *, locate_conflicts=False, baseline_label=None):
+def check_model_examples(path: Path, target: str, bundle, *, locate_conflicts=False, baseline_label=None,
+                         snapshot=None):
     """Evaluate user-chosen labeled examples with the exported decision rule."""
     classes = _review_classes(bundle)
     if baseline_label is not None and baseline_label not in classes:
         raise ValueError("--baseline-label must match a saved model class; no score was produced")
-    X, expected = _read_review_examples(path, target, bundle, classes)
+    X, expected = _read_review_examples(path, target, bundle, classes, snapshot=snapshot)
     evidence = _review_input_evidence(X, expected, locate_conflicts=locate_conflicts)
     predicted = _review_predictions(bundle, X, classes)
     matched = predicted == expected
@@ -284,7 +295,7 @@ def check_model_examples(path: Path, target: str, bundle, *, locate_conflicts=Fa
 
 
 def compare_model_examples(path: Path, target: str, first, second, *,
-                           locate_differences=False, locate_conflicts=False):
+                           locate_differences=False, locate_conflicts=False, snapshot=None):
     """Compare two frozen prediction rules without selecting a winner."""
     left = _review_classes(first)
     right = _review_classes(second)
@@ -293,7 +304,7 @@ def compare_model_examples(path: Path, target: str, first, second, *,
     if (tuple(first["features"]) != tuple(second["features"])
             or set(first.get("categorical_columns", ())) != set(second.get("categorical_columns", ()))):
         raise ValueError("compare-models requires the same feature columns, order and types")
-    X, expected = _read_review_examples(path, target, first, left)
+    X, expected = _read_review_examples(path, target, first, left, snapshot=snapshot)
 
     evidence = ({"input_evidence": _review_input_evidence(X, expected, locate_conflicts=True)}
                 if locate_conflicts else {})

@@ -545,3 +545,24 @@ or raw measurements, group IDs, or answers. They apply only to the
 fingerprinted file versions in the result. Even if thousands of records
 match each other, each affected record is listed just once. Nothing is
 deleted or retrained automatically.
+
+If the review table already contains its final expected answers when
+you inspect it, keep the `review_sha256` from the separation result.
+Later, explicitly pass that fingerprint to either `check-model`
+or `compare-models`:
+
+```sh
+python -m agentic_automl check-model --model my-trial/model.joblib --csv my-future-review.csv --target route --trust-local-model --expected-csv-sha256 "$REVIEW_SHA256"
+```
+
+Set `REVIEW_SHA256` to the 64-character lowercase fingerprint first.
+A modified file (including changed answers or formatting) stops before
+a model loads or any score appears. A match scores the same bounded
+snapshot of bytes that was checked, not a later reread of the file;
+the report includes that fingerprint. If you added answers after the
+original inspection, inspect the completed file again and use its new
+fingerprint. This is a file-version check only: it does not prove the
+review samples were independent, their answers were not consulted
+during training, or the models are trusted. The usual explicit
+model-trust flag is still required. The command does not edit files,
+train, or automatically choose a winner.

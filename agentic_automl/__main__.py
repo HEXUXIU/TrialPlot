@@ -147,6 +147,8 @@ def main():
                          help="flag equal inputs with different expected answers in the supplied records")
     compare.add_argument("--trust-local-models", action="store_true", required=True,
                          help="both model files were created by you and are trusted")
+    for parser in (review, compare):
+        parser.add_argument("--expected-csv-sha256", help="check the exact reviewed CSV bytes; stop if the file changed")
     bundle_check = sub.add_parser("check-bundle", help="check a local model folder without loading the model")
     bundle_check.add_argument("--bundle", type=Path, required=True, help="directory containing the exported model")
     bundle_check.add_argument("--csv", type=Path, help="also check a prediction table against the recorded input schema")
@@ -208,21 +210,30 @@ def main():
                                     min_balanced_accuracy=a.min_balanced_accuracy, ignored_columns=a.ignore_column)
         elif a.command == "check-model":
             import joblib
-            from .core import check_model_examples
+            from .core import check_model_examples, reviewed_csv_snapshot
 
+            snapshot = (reviewed_csv_snapshot(a.csv, a.expected_csv_sha256)
+                        if a.expected_csv_sha256 is not None else None)
             result = check_model_examples(a.csv, a.target, joblib.load(a.model),
-                                          locate_conflicts=a.locate_conflicts, baseline_label=a.baseline_label)
+                                          locate_conflicts=a.locate_conflicts, baseline_label=a.baseline_label,
+                                          snapshot=snapshot)
+            if snapshot is not None:
+                result["review_csv_sha256"] = a.expected_csv_sha256
         elif a.command == "check-bundle":
             from .bundle_check import check_bundle
 
             result = check_bundle(a.bundle, csv_path=a.csv)
         elif a.command == "compare-models":
             import joblib
-            from .core import compare_model_examples
+            from .core import compare_model_examples, reviewed_csv_snapshot
 
+            snapshot = (reviewed_csv_snapshot(a.csv, a.expected_csv_sha256)
+                        if a.expected_csv_sha256 is not None else None)
             result = compare_model_examples(a.csv, a.target, joblib.load(a.first), joblib.load(a.second),
                                             locate_differences=a.locate_differences,
-                                            locate_conflicts=a.locate_conflicts)
+                                            locate_conflicts=a.locate_conflicts, snapshot=snapshot)
+            if snapshot is not None:
+                result["review_csv_sha256"] = a.expected_csv_sha256
         elif a.command == "predict":
             import joblib
             from .core import read_prediction_csv
