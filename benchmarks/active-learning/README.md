@@ -73,3 +73,7 @@ No official test score or new confirmatory dataset.
 five writer-disjoint development folds; continuation improves over entropy
 and reclustering, but falls short of one-shot clustering at 40 labels.
 The official holdout remains unopened.
+
+[PenDigits reference compression](PENDIGITS-REFERENCE-PROBE.md):
+subsample the coverage reference set, not the candidate set; record the
+measured compute/array savings and accuracy loss separately.
