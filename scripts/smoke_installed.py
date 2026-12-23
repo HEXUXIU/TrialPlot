@@ -79,6 +79,34 @@ def smoke_categorical(cwd):
             "checking unfamiliar categories must preserve answers and model bytes")
 
 
+
+def smoke_validation_slots(cwd, previous):
+    # A failed second attempt must leave the first verified bundle in place.
+    previous_files = {p.name: p.read_bytes() for p in previous.iterdir()}
+    common = ("--csv", str(FIXTURE / "training.csv"), "--target", "route",
+              "--goal", "Use a limited number of review slots", "--budget", "16",
+              "--positive-class", "oversize", "--false-negative-cost", "3")
+    zero, blocked = cwd / "zero slots", cwd / "blocked trial"
+    draft = cli(cwd, "draft-csv", *common, "--output", str(zero), "--validation-max-flagged", "0")
+    require(draft["state"] == "draft_not_started" and not zero.exists(),
+            "revision with a review cap must still be a draft")
+    report = cli(cwd, *draft["run_arguments"])
+    counts = report["binary_decision"]["validation_constraints"]
+    require(counts["maximum_flagged"] == counts["predicted_positives"] == 0
+            and counts["false_negatives"] == counts["actual_positives"] > 0,
+            "zero validation slots must flag nothing, including actual positives")
+    require((zero / "model.joblib").is_file(), "feasible zero-slot trial should export")
+
+    draft = cli(cwd, "draft-csv", *common, "--output", str(blocked), "--validation-max-flagged", "3",
+                "--validation-max-misses", "0", "--validation-max-false-alarms", "0")
+    before = set(cwd.iterdir())
+    cli(cwd, *draft["run_arguments"], expected_error="at most 3 total flagged")
+    require(not blocked.exists() and set(cwd.iterdir()) == before,
+            "infeasible rule left an output directory or staging data")
+    require({p.name: p.read_bytes() for p in previous.iterdir()} == previous_files,
+            "infeasible rule changed a previous model or report")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--header-only", action="store_true",
@@ -116,9 +144,11 @@ def main():
         require(review["matched"] == sum(p == y for p, y in zip(predicted, labels))
                 and review["examples"] == len(labels), "review does not match the exported predictions")
         smoke_categorical(cwd)
+        smoke_validation_slots(cwd, output)
         print(json.dumps({"draft": "not_started", "bundle": "verified", "reviewed_examples": len(labels),
                           "review_matches_prediction_counts": True,
-                          "categorical_install_and_unseen_check": "verified"}))
+                          "categorical_install_and_unseen_check": "verified",
+                          "validation_slots_and_previous_bundle": "verified"}))
 
 
 if __name__ == "__main__":

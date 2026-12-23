@@ -144,3 +144,13 @@ validation examples and missed all four positives. Requiring no
 misses or false alarms and at most three total flags stopped
 without a final score or model bundle. These tests do not measure
 future workload or comparative performance.
+
+## 10:30 Taipei installed checks made repeatable
+
+The standard `scripts/smoke_installed.py` now repeats both validation
+workload cases. It checks that the infeasible run leaves no final or
+staged directory, and checks every file in the previous successful
+export byte for byte. The script itself did not change the installed
+package. The full smoke and its header-only mode both ran outside the
+checkout using the same offline wheel as the preceding section; the
+package source files match those at `cf9a7ee9b4cb03bf5227d330c8163fc7d7450e74`.
