@@ -323,3 +323,40 @@ This is integration evidence for local CLI handoff, not a true annotation
 study, model-accuracy gain, automatic session history, or a SOTA result.
 The operator explicitly supplies the previous checked copy each time.
 Only the smoke script and this verification note changed.
+
+## 22:30 Taipei checkpoint: show the exact answer-category shortfall on request
+
+The HTRU2 replay exposed a real usability gap: the existing readiness refusal
+counts missing examples without naming the scarce answer. A new explicit
+`check-csv --answer-summary` mode uses the same local CSV parsing, feature
+identity and duplicate/conflicting-answer/group rules as training. It
+returns answer names, distinct input counts and per-observed-category
+shortfalls against the same minimum constant. It also reports whether
+two categories are present and fingerprints the exact parsed CSV snapshot.
+Absent answer categories cannot be inferred. No seed, split, training,
+new request or file write is involved. Clearing the count requirement
+alone is not proof of a feasible split; different numeric measurements
+need not come from different physical sources.
+
+Re-created both 60-record subsets from the
+[HTRU2 replay](../../benchmarks/local-workflow/htru2-model-handoff.json)
+using its recorded selected positions. Both files' SHA-256 values
+exactly matched the replay's exported-subset fingerprints. The new
+summary returned the following actual counts:
+
+| Subset | Answer 0 (distinct) | Answer 1 (distinct) | Shortfall for 1 |
+| --- | ---: | ---: | ---: |
+| Uniform | 54 | 6 | 2 |
+| Representative | 42 | 18 | 0 |
+
+The ordinary (non-opted-in) preflight stdout and stderr stayed
+byte-identical to the parent revision for both subsets, including
+the uniform refusal and representative success. Sixteen targeted
+tests (five new answer-summary, sample readiness, group summary,
+and light CLI) passed in 26.016 s. Tests include signed-zero and
+categorical identity, ignored and group columns, conflicting answers,
+an absent second category, no split even with sufficient counts,
+and the limit on category count. The explicit summary contains answer
+names; default preflight and error messages do not. This is a
+local inspection capability, not a model quality improvement or
+implemented interactive consultation.

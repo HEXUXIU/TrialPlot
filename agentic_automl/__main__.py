@@ -47,6 +47,8 @@ def main():
     modes.add_argument("--header-only", action="store_true", help="show only the ordered local CSV header")
     modes.add_argument("--group-summary", action="store_true",
                        help="count groups and answer coverage without attempting a split")
+    modes.add_argument("--answer-summary", action="store_true",
+                       help="explicitly show local answer names and distinct-input counts without splitting")
     modes.add_argument("--blank-column", metavar="COLUMN",
                        help="count empty or whitespace-only cells in one named column")
     c.add_argument("--also-count-marker", metavar="TEXT",
@@ -184,6 +186,15 @@ def main():
                 from .csv_header import count_csv_blanks
 
                 result = count_csv_blanks(a.csv, a.blank_column, marker=a.also_count_marker)
+            elif a.answer_summary:
+                if a.seed is not None:
+                    raise ValueError("--answer-summary cannot be combined with --seed; it does not split data")
+                from .core import summarize_csv_answers
+
+                result = summarize_csv_answers(a.csv, "target" if a.target is None else a.target,
+                                               group_column=a.group_column,
+                                               categorical_columns=a.categorical_column,
+                                               ignored_columns=a.ignore_column)
             elif a.group_summary:
                 if a.seed is not None:
                     raise ValueError("--group-summary cannot be combined with --seed; it does not split data")

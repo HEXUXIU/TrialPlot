@@ -438,6 +438,36 @@ def group_support(y, groups, labels):
     return int(np.unique(groups).size), [int(np.unique(groups[y == label]).size) for label in labels]
 
 
+def summarize_csv_answers(path: Path, target: str, *, group_column=None,
+                          categorical_columns=(), ignored_columns=()):
+    """Explicit local answer names and distinct-input counts, without splitting."""
+    snapshot, digest = _csv_snapshot(path)
+    X, y, _, groups = _read_csv(path, target, group_column=group_column,
+                                categorical_columns=categorical_columns,
+                                ignored_columns=ignored_columns, snapshot=snapshot)
+    _, keep = canonical_rows(X, y, groups, typed=bool(categorical_columns), finite_csv=True)
+    labels, counts = np.unique(y[keep], return_counts=True)
+    if len(labels) > MAX_CLASSES:
+        raise ValueError(f"found {len(labels)} answer categories; this trial supports at most {MAX_CLASSES}. "
+                         "Check that the answer column describes categories, not individual record IDs")
+    answers = [{"answer": str(label), "distinct_inputs": int(count),
+                "additional_distinct_inputs_to_minimum": max(0, MIN_DISTINCT_PER_CLASS - int(count))}
+               for label, count in zip(labels, counts, strict=True)]
+    return {
+        "records": len(y), "distinct_examples": len(keep),
+        "answer_categories": len(labels), "minimum_distinct_inputs_per_answer": MIN_DISTINCT_PER_CLASS,
+        "at_least_two_answer_categories_present": len(labels) >= 2,
+        "answers": answers,
+        "csv_snapshot_sha256": digest,
+        "training_started": False,
+        "limits": "These counts describe existing answers only; an absent category cannot be inferred. "
+                  "A shortfall counts additional distinct inputs with that confirmed answer, not how many requests to make. "
+                  "Clearing these counts does not prove a suitable split or a reliable model. "
+                  "No split or training was attempted.",
+        "sharing_note": "This explicit local summary includes answer names. Review before sharing.",
+    }
+
+
 def summarize_csv_groups(path: Path, target: str, *, group_column=None,
                          categorical_columns=(), ignored_columns=()):
     if group_column is None:
