@@ -913,3 +913,80 @@ review. The replay uses the source package with Python socket events
 blocked; it does not change the product, replace a proper sealed
 test suite, or establish that representative labeling outperforms
 another acquisition policy.
+
+## Scientific candidate handoff on actual archived measurements
+
+The [HTRU2 first-batch study](../active-learning/HTRU2-FIRST-BATCH.md)
+used a common simple classifier to evaluate four selection methods.
+This follow-up uses the **actual TrialPlot local commands**, including
+their training-readiness rules, not that simpler classifier.
+It reuses development fold 0 (14,318 candidates and 3,580 review
+rows) from the same public UCI HTRU2 archive, with prescribed seed
+801, 60 acquired answers and 32 training labels per arm. The
+recorded labels stand in for expert responses; the software does
+not observe a new sky survey or collect human annotations. Source
+citation, licence, pin and limitations are in the linked study.
+
+Both arms start from the same eight numeric measurement columns and
+blank answer column. Only their suggested records receive the archived
+0/1 labels. Their full copies are checked and their 60 answered rows
+separately exported. The result is not just a classifier score:
+
+| First batch | Acquired positive / negative | Local training outcome |
+| --- | ---: | --- |
+| Uniform | 6 / 54 | Refused before training; one answer category had fewer than 8 unique examples |
+| Representative | 18 / 42 | Model exported |
+
+The uniform arm spent its full annotation allowance, not zero.
+The readiness error says at least two additional distinct examples
+of the scarce category are needed to clear that check; it does not
+promise that two random requests would contain them or that a later
+model will work. No retry, resampling, automatic additional acquisition
+or change of the requirement was performed. The labeled subset is still
+available during the replay. There is no uniform model and thus
+**no uniform-vs-representative matched model-score comparison**.
+
+The successful arm has 32 counted training labels, 12 internal
+model selection examples and 12 internal holdback examples; four
+acquired labels fall outside those counts and may still be used
+in forming the split. Its internal balanced accuracy was 100% on
+only 12 examples. The same model was subsequently checked on the
+previously fixed 3,580 development measurements:
+
+- 256/328 documented positive candidates flagged (78.05% recall),
+  72 missed.
+- 3,210/3,252 negatives correctly rejected (98.71% specificity),
+  42 falsely flagged.
+- 3,466/3,580 matches vs 3,252/3,580 for always answering negative.
+  The latter never finds a positive. Mean of the two class recalls:
+  88.38% vs 50% for the constant answer.
+
+The selector never receives the review outcomes. The replay writes the
+review answer CSV after the two fixed-budget attempts have resolved,
+checks its fingerprint and absence of exact measurement overlaps against
+the entire candidate pool, then scores without changing the exported
+bundle. It is a scripted boundary, not access-control isolation.
+The original public archive is visible to the evaluator, and grouping
+by physical source is not possible from these columns.
+
+Both methods requested 60 distinct recorded labels, with no overlap
+between the requested records. Counting the reused development review
+once, this experiment consumed 120 + 3,580 = **3,700** distinct recorded
+answers, not 32 actual annotations; the costs of real observation
+and expert labeling remain unmeasured. A deployed workflow would
+need an appropriate separately agreed review budget and sample plan.
+
+To reproduce, obtain the pinned archive as documented in the earlier
+study, then run:
+
+```sh
+python benchmarks/local-workflow/htru2_model_handoff.py /tmp/htru2.zip
+```
+
+Two final runs gave byte-identical
+[results](htru2-model-handoff.json), including the selected record
+lists, model fingerprint, readiness refusal and review counts.
+CLI subprocesses deny Python socket events, not all OS network
+access. This Linux source-package demonstration is one reused
+development fold and seed; it is not an independent study,
+agent score, human usability result, or SOTA claim.
