@@ -250,3 +250,42 @@ the package import path was explicitly verified inside the new
 virtual environment's site-packages. All smoke subprocess calls
 denied Python socket events. This is not OS isolation, a
 cross-platform verification, a usability study, or a SOTA result.
+
+## 20:00 Taipei checkpoint: verify the review version and location
+
+Product revision `82282a5b384c603a69c6311d73669f1384443b94`:
+all four suites passed in Linux (Python 3.12.16, scikit-learn 1.8.0,
+NumPy 2.3.5, SciPy 1.17.0, joblib 1.5.3). Single numerical-library
+thread; the installed smoke ran concurrently with the source suite
+for part of the run, so the elapsed times are not performance scores.
+
+| Check | Passed |
+| --- | ---: |
+| Product | 139 (526.896 s) |
+| Agent benchmark tools | 150 (14.123 s) |
+| Active-learning benchmark tools | 35 (1.723 s) |
+| Local workflow probe | 3 (0.160 s) |
+| Total | 327 |
+
+Fresh wheel SHA-256
+`f5e3742ae758be6d75e433322aaf4569f405c7533ec41c15795371308f043ee5`.
+Installed into a fresh virtual environment with system-site libraries
+and dependency resolution disabled; confirmed the import came from
+the virtual environment, not the checkout. Both full and header-only
+installed smoke passed outside the source tree, with Python socket
+events denied in every command.
+
+The new installed smoke verifies exact anonymous locations for an
+unselected candidate that also appears in the review table, without
+changing the default overlap report or exposing answer text. After
+training a different fictional parcel example, it checks the two
+review records against the training table, passes the resulting review
+fingerprint to both local scoring and paired comparison, and verifies
+that their counts are unchanged from ordinary scoring. Appending one
+blank line to the review copy then causes both scoring commands to
+refuse that outdated fingerprint without emitting a score. The
+review copy and all four exported bundle files remain unchanged by
+the failed commands. This checks file-version consistency only;
+independent samples, correct answers, a trusted model, and general
+accuracy remain separate concerns. No interactive UI, independent
+dependency/platform comparison or SOTA claim follows from the pass.

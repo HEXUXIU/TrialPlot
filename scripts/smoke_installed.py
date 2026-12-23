@@ -164,6 +164,13 @@ def smoke_partial_answers(cwd):
             and overlap["training_started"] is False
             and marker not in json.dumps(overlap),
             "the unanswered-pool overlap should be reported without disclosing an answer")
+    located = cli(cwd, *sep, "--locate-overlaps", expected_exit=2)
+    locations = located.pop("locations")
+    require(located == overlap
+            and locations["pool"] == [{"record": unused, "line": unused + 1, "reasons": ["shared_measurement"]}]
+            and locations["review"] == [{"record": 1, "line": 2, "reasons": ["shared_measurement"]}]
+            and marker not in json.dumps(locations),
+            "overlap locations changed counts, record positions or privacy")
     require(review.read_bytes() == review_bytes and subset.read_bytes() == output_bytes
             and {p.name: p.read_bytes() for p in (pool, copy, plan_file)} == before
             and set(cwd.iterdir()) == names | {subset, review},
@@ -256,6 +263,42 @@ def smoke_validation_slots(cwd, previous):
             "infeasible rule changed a previous model or report")
 
 
+def smoke_review_snapshot(cwd, output, expected_review):
+    model = output / "model.joblib"
+    pool = FIXTURE / "training.csv"
+    review = cwd / "checked review.csv"
+    review.write_bytes((FIXTURE / "review.csv").read_bytes())
+    source = review.read_bytes()
+    checked = cli(cwd, "check-review-separation", "--pool", str(pool), "--review", str(review),
+                  "--feature-column", "length_cm", "--feature-column", "width_cm")
+    require(checked["status"] == "no_exact_matches_found"
+            and checked["review_sha256"] == hashlib.sha256(source).hexdigest(),
+            "review fixture differs from the checked snapshot")
+    digest = checked["review_sha256"]
+    args = ("--csv", str(review), "--target", "expected_route")
+    single = ("check-model", *args, "--model", str(model), "--trust-local-model")
+    paired = ("compare-models", *args, "--first", str(model), "--second", str(model), "--trust-local-models")
+    before = {p.name: p.read_bytes() for p in output.iterdir()}
+    report = cli(cwd, *single, "--expected-csv-sha256", digest)
+    require(report.pop("review_csv_sha256") == digest and report == expected_review,
+            "scoring the checked snapshot changed its result")
+    report = cli(cwd, *paired, "--expected-csv-sha256", digest)
+    require(report.pop("review_csv_sha256") == digest
+            and report == cli(cwd, *paired)
+            and report["both_matched"] == expected_review["matched"]
+            and report["neither_matched"] == expected_review["mismatched"],
+            "comparing the checked snapshot changed its result")
+    # Even a byte-only change that preserves the parsed CSV must stop scoring.
+    review.write_bytes(source + b"\n")
+    for command in (single, paired):
+        cli(cwd, *command, "--expected-csv-sha256", digest,
+            expected_error="changed since you checked")
+    require(review.read_bytes() == source + b"\n"
+            and {p.name: p.read_bytes() for p in output.iterdir()} == before,
+            "failed review modified the new review copy or a saved model")
+    review.unlink()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--header-only", action="store_true",
@@ -294,6 +337,7 @@ def main():
         require(len(predicted) == len(labels) and set(predicted) <= set(labels), "unexpected predictions")
         require(review["matched"] == sum(p == y for p, y in zip(predicted, labels))
                 and review["examples"] == len(labels), "review does not match the exported predictions")
+        smoke_review_snapshot(cwd, output, review)
         smoke_categorical(cwd)
         smoke_validation_slots(cwd, output)
         print(json.dumps({"draft": "not_started", "bundle": "verified", "reviewed_examples": len(labels),
@@ -302,6 +346,7 @@ def main():
                           "first_answer_suggestions_read_only": "verified",
                           "partial_answer_check_and_rejections": "verified",
                           "answer_subset_export_and_review_separation": "verified",
+                          "review_locations_and_checked_snapshot": "verified",
                           "validation_slots_and_previous_bundle": "verified"}))
 
 
