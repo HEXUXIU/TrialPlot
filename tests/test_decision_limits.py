@@ -56,8 +56,48 @@ class DecisionLimitsTest(unittest.TestCase):
                 expected = min(choices, key=lambda row: row[:2])[2]
                 self.assertEqual(fit_decision(scores, actual, 1, cost, **kwargs)["threshold"], expected)
 
+    def test_total_cap_distinct_from_false_alarm_cap_in_tied_fixture(self):
+        scores = np.array([0.8] * 8 + [0.55] * 7 + [0.2] * 15)
+        actual = np.array([True] * 3 + [False] * 5 + [True] * 5 + [False] * 2
+                          + [True] * 2 + [False] * 13)
+        limits = dict(validation_max_misses=7, validation_max_false_alarms=5)
+        self.assertEqual(fit_decision(scores, actual, 1, 5., **limits,
+                                      validation_max_flagged=8)["threshold"], 0.8)
+        for cap in (0, 5, 7):
+            with self.assertRaisesRegex(ValueError, rf"at most {cap} total flagged"):
+                fit_decision(scores, actual, 1, 5., **limits, validation_max_flagged=cap)
+        self.assertIsNone(fit_decision(scores, actual, 1, 5.,
+                                       validation_max_flagged=0)["threshold"])
+
+    def test_three_cap_scan_matches_fixed_seed_exhaustive_cutoffs(self):
+        rng = random.Random(9315)
+        for _ in range(1024):
+            scores = np.array(rng.choices([0., 0.25, 0.5, 1.], k=rng.randrange(1, 32)))
+            truth = np.array(rng.choices([False, True], k=len(scores)))
+            cost = rng.choice([.4, 1., 4., 1e100])
+            caps = [rng.choice([0, 5, 8, None]) for i in range(3)]
+            options = []
+            for threshold in [None, *sorted(set(scores), reverse=True)]:
+                flags = np.zeros(len(scores), dtype=bool) if threshold is None else scores >= threshold
+                fn = int((truth & ~flags).sum())
+                fp = int((~truth & flags).sum())
+                total = int(flags.sum())
+                if all(cap is None or stat <= cap for stat, cap in zip((fn, fp, total), caps)):
+                    options.append((Fraction(cost) * fn + fp, total, threshold))
+            kwargs = dict(zip(("validation_max_misses", "validation_max_false_alarms",
+                               "validation_max_flagged"), caps))
+            if not options:
+                with self.assertRaisesRegex(ValueError, "no cutoff"):
+                    fit_decision(scores, truth, 1, cost, **kwargs)
+            else:
+                expected = min(options, key=lambda r: r[:2])[2]
+                self.assertEqual(fit_decision(scores, truth, 1, cost, **kwargs)["threshold"], expected)
+
     def test_rejects_invalid_limits(self):
         for bad in (True, -1, 1.0, "2"):
             with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, "nonnegative integers"):
                 fit_decision(np.array([0.3]), np.array([True]), 1, 1.0,
                              validation_max_false_alarms=bad)
+            with self.subTest(total=bad), self.assertRaisesRegex(ValueError, "nonnegative integers"):
+                fit_decision(np.array([0.3]), np.array([True]), 1, 1.0,
+                             validation_max_flagged=bad)

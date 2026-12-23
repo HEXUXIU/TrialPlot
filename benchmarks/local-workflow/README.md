@@ -817,3 +817,13 @@ python benchmarks/local-workflow/tied_capacity_probe.py
 [Recorded run](tied-capacity-probe.json). Two runs match, and the
 distribution also follows from the independent binomial counts.
 No product setting, rule or deployed interface changed.
+
+The cutoff solver now has an **internal** validation option for total
+flags, counted in addition to the existing miss and false-alarm limits.
+The fixture test sets the total cap to eight and gets the threshold that
+keeps all eight tied top scores; setting it to five rejects all cutoffs
+under the same miss limit. A zero-slot cap may return the flag-none
+rule if no miss limit forbids it. An exhaustive oracle checks 1,024
+deterministic small cases plus the preceding two-limit checks. This
+pass does not expose the option in the CLI or enforce a future batch's
+workload. No tie is split or label used to choose within a tie.
