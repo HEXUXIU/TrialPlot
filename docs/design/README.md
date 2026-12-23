@@ -806,3 +806,26 @@ awk -F, 'NR==7 {print $0 "standard"; next} NR==12 {print $0 "oversize"; next} {p
 python -m agentic_automl plan-labels --csv /tmp/trialplot-continued-example.csv --answer-column route --feature-column length_cm --feature-column width_cm --budget 2 --continue-existing --method marginal-coverage
 # existing_answered_records: 2; suggested records: 3, 8; training_started: false.
 ```
+
+### A scientific project can pause without losing its answers
+
+[Chinese desktop research table for pulsar candidates](pulsar-answers-desktop-zh.svg)
+uses the uniform arm of the [real archived HTRU2 handoff](../../benchmarks/local-workflow/htru2-model-handoff.json):
+60 checked and exported recorded answers, 54 negative and 6 positive.
+The local workflow refused to begin training because it requires at least
+eight distinct measured-input records per answer category. At least two
+more confirmed positive records are needed to clear **this** check;
+two additional requests may not yield them. Different measured inputs
+are not proof of different physical sources. There is no saved model or
+model score for this arm, and no automatic new acquisition.
+
+The coordinator asks whether there are already confirmed examples and
+invites a discussion about their origin and measuring conditions, or
+how to screen another batch if none are available. These choices are
+not approval to import records, ask for more labels, weaken readiness
+checks, or train. The equally available quiet option leaves the question
+here without reminders. The answer subset is saved locally during the
+replay, not permanently hosted in a board; the static card shows how a
+future persistent workspace should retain that work. Another method's
+successful model is not silently substituted for this failed attempt.
+No interactive board, user study, or astronomy deployment was implemented.

@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="740" viewBox="0 0 1100 740" role="img" aria-labelledby="title desc" xml:lang="zh-Hans">
+  <title id="title">试田｜六十份答案都留着</title>
+  <desc id="desc">基于公开 HTRU2 数据的本地流程复跑设计稿。均匀选择的60份已核对记录里，54份为其他信号、6份为脉冲星候选，未达到每类8个不同样本的本地检查要求。模型没有训练或评分。讨论补充已确认记录的来源，或讨论新一批筛查，不会自动增加任务或消耗。</desc>
+  <defs>
+    <pattern id="paper" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r=".32" fill="#92785c" opacity=".16"/></pattern>
+    <style>
+      text{font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;fill:#30291f}
+      .serif{font-family:"Noto Serif CJK SC","Songti SC",serif;fill:#263e30}
+      .quiet{fill:#645447}.pine{fill:#335846}.light{fill:#fffaf0}.bronze{fill:#89522f}
+    </style>
+  </defs>
+  <rect width="1100" height="740" fill="#f6f0e5"/>
+  <rect width="1100" height="740" fill="url(#paper)"/>
+  <text id="brand" x="52" y="51" class="serif" font-size="26">试田 · 研究桌</text>
+  <text id="mode" x="1048" y="48" text-anchor="end" class="quiet" font-size="13">公开数据复跑 · 静态设计稿</text>
+  <path d="M52 76h996" stroke="#cabcaa"/>
+  <text id="crumb" x="52" y="113" class="quiet" font-size="14">射电天文  /  筛查脉冲星候选信号</text>
+  <text id="heading" x="50" y="174" class="serif" font-size="42">60 份答案都留着。</text>
+  <text id="subtitle" x="52" y="212" font-size="16">这轮先停在训练之前；脉冲星候选的已确认例子还少了一些。</text>
+
+  <!-- Quiet notebook summary stays visible, not a notification -->
+  <rect x="52" y="246" width="390" height="360" rx="16" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text id="ledger-kicker" x="75" y="283" class="pine" font-size="13">样本记录 · 已保存</text>
+  <text id="ledger-title" x="74" y="324" class="serif" font-size="24">已经核对过的信号</text>
+  <rect x="75" y="345" width="307.8" height="13" rx="2" fill="#b4a58d"/>
+  <rect x="382.8" y="345" width="34.2" height="13" rx="2" fill="#335846"/>
+  <circle cx="80" cy="386" r="4.5" fill="#b4a58d"/>
+  <text id="negative" x="93" y="391" font-size="15">其他信号</text>
+  <text id="negative-n" x="417" y="391" text-anchor="end" class="serif" font-size="22">54</text>
+  <circle cx="80" cy="422" r="4.5" fill="#335846"/>
+  <text id="positive" x="93" y="427" font-size="15">脉冲星候选</text>
+  <text id="positive-n" x="417" y="427" text-anchor="end" class="serif" font-size="22">6</text>
+  <path d="M75 445h342" stroke="#e0d3c2"/>
+  <text id="minimum" x="75" y="472" class="quiet" font-size="13">这项试验的最低要求：每类 8 条测量值不同的记录。</text>
+  <g fill="#335846">
+    <circle cx="84" cy="496" r="7"/><circle cx="108" cy="496" r="7"/><circle cx="132" cy="496" r="7"/>
+    <circle cx="156" cy="496" r="7"/><circle cx="180" cy="496" r="7"/><circle cx="204" cy="496" r="7"/>
+  </g>
+  <g fill="none" stroke="#89522f" stroke-width="1.4" stroke-dasharray="2 2">
+    <circle cx="228" cy="496" r="7"/><circle cx="252" cy="496" r="7"/>
+  </g>
+  <text id="two-needed" x="417" y="501" class="bronze" text-anchor="end" font-size="13">至少还差 2 条</text>
+  <text id="caveat" x="75" y="521" class="quiet" font-size="12">测量值不同，不一定来自不同天体。</text>
+  <text id="caveat-2" x="75" y="539" class="quiet" font-size="12">达到这个数，也不代表模型就会可靠。</text>
+  <rect id="saved-button" x="75" y="549" width="342" height="44" rx="9" fill="none" stroke="#a4937e"/>
+  <text id="saved-label" x="246" y="577" class="pine" font-size="14" text-anchor="middle">看看已保存的答案</text>
+
+  <rect x="464" y="246" width="584" height="360" rx="16" fill="#e5ecdf" stroke="#c6cdb9"/>
+  <text id="owner" x="491" y="283" class="pine" font-size="13">负责人 · 留在桌上的便笺</text>
+  <text id="question-1" x="489" y="327" class="serif" font-size="25">手边还有已经确认过的</text>
+  <text id="question-2" x="489" y="363" class="serif" font-size="25">脉冲星候选记录吗？</text>
+  <text id="note1" x="491" y="395" font-size="14">如果有，先聊聊它们来自哪里、测量方式是否一致。</text>
+  <text id="note2" x="491" y="419" class="quiet" font-size="13">没有也没关系，我们可以一起想下一批怎么挑。</text>
+  <rect id="source-button" x="491" y="435" width="530" height="46" rx="9" fill="#fffaf0" stroke="#bdc8b6"/>
+  <text id="source-label" x="510" y="464" class="pine" font-size="14">有，先聊聊这些记录的来源</text>
+  <path d="M994 452l6 6-6 6" fill="none" stroke="#335846" stroke-width="1.5"/>
+  <rect id="strategy-button" x="491" y="490" width="530" height="46" rx="9" fill="#fffaf0" stroke="#bdc8b6"/>
+  <text id="strategy-label" x="510" y="519" class="pine" font-size="14">暂时没有，聊聊怎么筛查下一批</text>
+  <path d="M994 507l6 6-6 6" fill="none" stroke="#335846" stroke-width="1.5"/>
+  <rect id="later-button" x="491" y="545" width="530" height="46" rx="9" fill="none" stroke="#a1b09c"/>
+  <text id="later-label" x="756" y="574" class="pine" font-size="14" text-anchor="middle">先留在这里</text>
+
+  <rect x="52" y="626" width="996" height="60" rx="12" fill="#eee3d0"/>
+  <path d="M76 646v17m6-17v17" stroke="#725e48" stroke-linecap="round" stroke-width="1.8"/>
+  <text id="state" x="96" y="651" class="quiet" font-size="14">模型还没有训练，也没有分数。</text>
+  <text id="state-2" x="96" y="672" class="quiet" font-size="12">讨论不会增加标注预算、导入新数据或自动开跑。</text>
+  <text id="footer" x="1048" y="715" class="quiet" font-size="12" text-anchor="end">HTRU2 公开数据的单次开发复跑 · 不催办</text>
+</svg>
