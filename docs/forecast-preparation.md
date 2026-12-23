@@ -207,3 +207,22 @@ Independent datetime-key recount matches the aggregate scores
 exactly. The source periods have previously been used in
 development research, so this is a functional chronological
 check rather than a new formal generalization or SOTA result.
+
+### Offline installed-package verification
+
+After installing the wheel, the same local smoke test used by the
+project can check the forecast path without fetching data or using
+an accelerator:
+
+```sh
+/path/to/your/venv/bin/python scripts/smoke_installed.py --forecast-only
+```
+
+It generates a tiny invented single-series table, checks gaps and
+eligible time partitions, trains from the reviewed audit, copies
+only model and manifest for a later single forecast, and recomputes
+the review error on eight subsequent observations. It also refuses
+missing history, overlapping times and a changed original CSV.
+The subprocesses import the installed package in isolated Python
+mode with socket events blocked. This is a regression test, not a
+sandbox or accuracy benchmark; no real user's data is required.

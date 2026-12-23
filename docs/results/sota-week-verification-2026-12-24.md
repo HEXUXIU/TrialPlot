@@ -502,3 +502,37 @@ and older manifest guards before loading, no model modification,
 trusted opt-in and calendar-only missing slots. The previous
 real bike model, split and report are byte-identical after
 export; only the new audit fingerprint changes the manifest.
+
+## 06:30 checkpoint: full regression and installed forecast workflow
+
+At source head `78696ae2e0e51543b6239c042b0f320f0746419e`
+all 446 source/benchmark tests passed in the Linux Python 3.12
+environment with BLAS/OpenMP thread caps of one: 216 product
+(531.167 s), 150 agentic benchmark (17.760 s), 77 active-learning
+(7.232 s), 3 local-workflow (0.034 s). Wall times are observed
+for this run, not performance comparisons. Tests and smoke ran
+with some overlapping CPU activity.
+
+Built fresh wheel SHA-256
+`deba0914755b1d9858e58d0fe9bd5d68f9ff72aa663b90931e5fed677b48b121`
+and force-installed without network dependencies into a separate
+Linux venv. Verified import path is the wheel's installed package,
+not the checkout. Expanded the existing installed smoke script
+to include the rolling forecast workflow, with an independent
+fixture containing 71 observed time labels, one absent label,
+47 eligible records (23/12/12), fixed fit and review, portable
+single prediction and eight subsequent observed targets. Independently
+recounted errors and refused missing history, overlapping review and
+altered source bytes. Bundle files unchanged. The smoke itself
+initially failed because an appended blank line was an invalid
+CSV rather than a valid changed snapshot; changed the fixture to
+a valid changed numerical record, then reran successfully.
+
+Forecast-only smoke passed in 15.945 s, whole installed smoke in
+178.153 s. Both invoke the installed CLI outside the checkout
+with Python socket events blocked, not an OS sandbox. An additional
+installed real appliance review reproduced the earlier actual
+6,336-record report byte-for-byte
+(SHA `c95f8926fefba258773d73d1a52e0119b6d688983be51a97caad9b7f72187897`).
+No model code changed in this checkpoint; new smoke and docs only.
+No cross-platform validation, human usability test, or SOTA result.

@@ -1,5 +1,6 @@
 """Exercise the installed TrialPlot package from a fresh directory, with no user data."""
 import argparse
+from datetime import datetime, timedelta
 import csv
 import hashlib
 import json
@@ -642,6 +643,84 @@ def smoke_numeric_repeats(cwd):
                 "repeated_numerical_cross_table_overlap_refused": True}
 
 
+def smoke_forecast(cwd):
+    """Installed forecast audit, export, portable prediction and later review."""
+    import joblib
+
+    with tempfile.TemporaryDirectory(prefix="forecast-", dir=cwd) as tmp:
+        root = Path(tmp)
+        source, audit_path, bundle = root/"hourly.csv", root/"audit.json", root/"forecast model"
+        start = datetime(2026,1,1)
+        times = {i:start+timedelta(hours=i) for i in range(80)}
+        labels = {i:10+i%24+2*(i//24) for i in times if i!=10}
+        stamp = lambda i: times[i].isoformat(timespec="minutes")+"Z"
+        def series(indices):
+            return ("time,answer\n"+"".join(f"{stamp(i)},{labels[i]}\n" for i in indices)).encode()
+        original = series(i for i in range(72) if i in labels)
+        source.write_bytes(original)
+        args = ("check-forecast-data","--csv",str(source),"--time-column","time",
+                "--target","answer","--time-basis","utc","--step-minutes","60",
+                "--validation-start",stamp(48),"--review-start",stamp(60),
+                "--lag-step","1","--lag-step","24")
+        audit = cli(root,*args)
+        require(audit["records"]==71 and audit["unrecorded_slots"]==1
+                and audit["records_missing_any_lag"]==24 and audit["eligible_records"]==47
+                and [audit["partitions"][k]["eligible_records"]
+                     for k in ("training_pool","validation","review")]==[23,12,12]
+                and not audit["training_started"] and set(root.iterdir())=={source},
+                "forecast audit lost an exact historical time or wrote an artifact")
+        audit_path.write_text(json.dumps(audit))
+        report = cli(root,"run-forecast","--csv",str(source),"--audit",str(audit_path),
+                     "--output",str(bundle),"--use-all-eligible-history")
+        require(report["audit"]==audit and report["training_records"]==23
+                and report["review_records"]==12,
+                "forecast run changed reviewed data roles")
+        saved = {p.name:p.read_bytes() for p in bundle.iterdir()}
+        require(set(saved)=={"forecast-model.joblib","forecast-manifest.json","report.json","split.npz"},
+                "forecast export incomplete")
+        portable = root/"portable"
+        portable.mkdir()
+        for name in ("forecast-model.joblib","forecast-manifest.json"):
+            (portable/name).write_bytes(saved[name])
+        history = root/"past.csv"
+        history.write_bytes(series([48,71]))
+        first = cli(root,"predict-forecast","--bundle",str(portable),"--at",stamp(72),
+                    "--history",str(history),"--trust-local-model")
+        # Independently build the fixed calendar and exact historical predictors.
+        model = joblib.load(bundle/"forecast-model.joblib")["model"]
+        predictors = [[times[i].hour*60+times[i].minute,times[i].weekday(),
+                       times[i].month,times[i].day,labels[i-1],labels[i-24]]
+                      for i in range(72,80)]
+        predictions = model.predict(predictors)
+        require(math.isclose(first["prediction"],float(predictions[0]),rel_tol=1e-12),
+                "portable forecast differs from independent features")
+        later = root/"later.csv"
+        later.write_bytes(series(reversed(range(72,80))))
+        checking = ("check-forecast-model","--bundle",str(bundle),"--original",str(source),
+                    "--csv",str(later),"--trust-local-model")
+        checked = cli(root,*checking)
+        errors = [float(p)-labels[i] for i,p in zip(range(72,80),predictions)]
+        require(checked["review_records"]==8 and checked["missing_lag_counts"]=={"1":0,"24":0}
+                and checked["unrecorded_slots_between_audit_end_and_review_end"]==0
+                and math.isclose(checked["review"]["mae"],math.fsum(map(abs,errors))/8,rel_tol=1e-12)
+                and math.isclose(checked["review"]["rmse"],
+                                 math.sqrt(math.fsum(e*e for e in errors)/8),rel_tol=1e-12),
+                "later forecast review did not match independent error recount")
+        later.write_bytes(series(range(73,80)))
+        cli(root,*checking,expected_error="lack an exact past answer")
+        later.write_bytes(series(range(71,80)))
+        cli(root,*checking,expected_error="after the saved audit")
+        later.write_bytes(series(range(72,80)))
+        source.write_bytes(original.replace(b",10\n",b",11\n",1))
+        cli(root,*checking,expected_error="original CSV or time roles")
+        source.write_bytes(original)
+        require(saved=={p.name:p.read_bytes() for p in bundle.iterdir()},
+                "later review changed the frozen bundle")
+        return {"forecast_completion":"verified","forecast_eligible_records":47,
+                "forecast_portable_prediction":"verified","later_forecast_review_records":8,
+                "forecast_lag_gap_overlap_source_drift_refused":True}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
@@ -649,9 +728,14 @@ def main():
                       help="verify the installed preview without exercising the training stack")
     mode.add_argument("--numeric-only", action="store_true",
                       help="verify only the installed numerical prediction workflow")
+    mode.add_argument("--forecast-only", action="store_true",
+                      help="verify only the installed rolling forecast workflow")
     flags = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="trialplot-installed-") as tmp:
         cwd = Path(tmp)
+        if flags.forecast_only:
+            print(json.dumps(smoke_forecast(cwd)))
+            return
         if flags.numeric_only:
             print(json.dumps({**smoke_numeric(cwd), **smoke_numeric_repeats(cwd)}))
             return
@@ -692,7 +776,7 @@ def main():
         smoke_categorical(cwd)
         smoke_validation_slots(cwd, output)
         numeric = {**smoke_numeric(cwd), **smoke_numeric_repeats(cwd)}
-        print(json.dumps({**numeric, "draft": "not_started", "bundle": "verified", "reviewed_examples": len(labels),
+        print(json.dumps({**numeric, **smoke_forecast(cwd), "draft": "not_started", "bundle": "verified", "reviewed_examples": len(labels),
                           "review_matches_prediction_counts": True,
                           "categorical_install_and_unseen_check": "verified",
                           "answer_summary_explicit_opt_in": "verified",
