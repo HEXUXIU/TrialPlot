@@ -118,3 +118,9 @@ and coverage improvement; no product default change.
 hourly bike data, exact historical lags and time-ordered reviews,
 contrasted with a deliberately invalid equal-count future-data
 control. No supported time-series feature or deployment claim.
+
+[Residual forecasting and analytical blending](BIKE-RESIDUAL-DEV.md):
+matched historical windows, fixed recipes and a validation-only
+weighted-median blend. The blend improves four reused monthly
+development reviews, residual recipes lose selection; compute cost
+increases and independent validation remains needed.
