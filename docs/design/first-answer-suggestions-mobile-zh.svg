@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="752" viewBox="0 0 360 752" role="img" aria-labelledby="title desc" xml:lang="zh-Hans">
+  <title id="title">试田｜先从四份开始</title>
+  <desc id="desc">中文手机静态设计稿。十二份虚构包裹测量都没有答案，建议看四份，原文件数据记录为三、六、八、十一，对应文件第四、七、九、十二行。提醒少见情况可能没有被选到；用户可以回研究桌而不接受或开始训练。</desc>
+  <defs>
+    <pattern id="paper" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r=".33" fill="#92785c" opacity=".16"/></pattern>
+    <style>
+      text{font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;fill:#30291f}
+      .serif{font-family:"Noto Serif CJK SC","Songti SC",serif;fill:#263e30}
+      .quiet{fill:#645447}.pine{fill:#335846}.light{fill:#fffaf0}
+    </style>
+  </defs>
+  <rect width="360" height="752" fill="#f6f0e5"/>
+  <rect width="360" height="752" fill="url(#paper)"/>
+  <text id="brand" x="23" y="38" class="serif" font-size="21">试田</text>
+  <text id="mode" x="337" y="36" text-anchor="end" class="quiet" font-size="12">设计稿 · 包裹练习</text>
+  <path d="M23 55h314" stroke="#cabcaa"/>
+  <text id="crumb" x="23" y="84" class="quiet" font-size="12">研究桌  /  第一批答案</text>
+  <text id="heading" x="22" y="132" class="serif" font-size="32">先从四份开始。</text>
+  <text id="intro1" x="23" y="166" class="quiet" font-size="14">12 份测量都还没有答案。</text>
+  <text id="intro2" x="23" y="191" class="quiet" font-size="14">挑了尺寸不太相同的几份，供你参考。</text>
+
+  <rect x="23" y="214" width="314" height="242" rx="15" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text id="tabletitle" x="40" y="245" class="serif" font-size="17">建议先看看这四份</text>
+  <text id="sort" x="320" y="244" text-anchor="end" class="quiet" font-size="11">按原表顺序</text>
+  <text id="col1" x="40" y="274" class="quiet" font-size="12">数据记录</text>
+  <text id="col2" x="320" y="274" text-anchor="end" class="quiet" font-size="12">原文件行</text>
+  <path d="M40 285h280m-280 40h280m-280 40h280m-280 40h280" stroke="#dfd2bd"/>
+  <text id="record3" x="40" y="312" font-size="15">第 3 份</text>
+  <text id="line4" x="320" y="312" text-anchor="end" class="quiet" font-size="14">第 4 行</text>
+  <text id="record6" x="40" y="352" font-size="15">第 6 份</text>
+  <text id="line7" x="320" y="352" text-anchor="end" class="quiet" font-size="14">第 7 行</text>
+  <text id="record8" x="40" y="392" font-size="15">第 8 份</text>
+  <text id="line9" x="320" y="392" text-anchor="end" class="quiet" font-size="14">第 9 行</text>
+  <text id="record11" x="40" y="432" font-size="15">第 11 份</text>
+  <text id="line12" x="320" y="432" text-anchor="end" class="quiet" font-size="14">第 12 行</text>
+
+  <rect x="23" y="478" width="314" height="119" rx="14" fill="#e5ecdf" stroke="#c6cdb9"/>
+  <text id="agent" x="40" y="506" class="pine" font-size="12">负责人留的话</text>
+  <text id="question" x="39" y="536" class="serif" font-size="17">有没有少见但重要的情况？</text>
+  <text id="note1" x="40" y="562" class="quiet" font-size="13">这四份不一定包含它。</text>
+  <text id="note2" x="40" y="584" class="quiet" font-size="13">有想法，我们可以再聊。</text>
+
+  <rect x="23" y="614" width="314" height="46" rx="9" fill="#335846"/>
+  <text id="back" x="180" y="643" class="light" text-anchor="middle" font-size="14">回研究桌</text>
+  <rect x="23" y="670" width="314" height="46" rx="9" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text id="discuss" x="180" y="699" class="pine" text-anchor="middle" font-size="14">聊聊要不要调整</text>
+  <text id="footer" x="180" y="739" class="quiet" text-anchor="middle" font-size="11">静态预览 · 尚未填写答案，也没开始训练</text>
+</svg>

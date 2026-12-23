@@ -702,3 +702,18 @@ The two discussion entries are unselected, nonexclusive ideas, not
 permission to collect records, add features, or retrain. A return to the
 board preserves the previous trial and makes no notification. Static
 design only; no actual interaction or human usability validation.
+
+### First suggestions before any answers
+
+[Chinese mobile design](first-answer-suggestions-mobile-zh.svg) shows the
+actual installed `plan-labels` example: twelve invented parcel
+measurements, four representative suggestions. The tool returned
+records 6, 11, 8, 3 with physical starting lines 7, 12, 9, 4; the
+mock sorts them only for locating the rows in the original file.
+Neither order is a priority or a decision to label. No answer values
+or measurements are exposed. A changed source file would require
+reviewing the suggestion again; the CLI reports the source fingerprint
+but has no partial-answer import or automated resume yet. The
+discussion entry leaves space for domain-specific rare cases and
+does not change the budget, label the examples, or train anything.
+This is a static design, not an implemented interaction.
