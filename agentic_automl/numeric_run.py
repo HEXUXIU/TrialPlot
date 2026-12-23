@@ -6,7 +6,7 @@ import math
 import random
 
 from .csv_header import MAX_CSV_BYTES, _csv_records, _validated_columns
-from .numeric_trial import MAX_ROWS, _number, prepare_numeric
+from .numeric_trial import MAX_ROWS, _digest, _number, _review_limits, prepare_numeric
 
 MODEL_KIND = "trialplot_numeric_v1"
 MODELS = ("median", "ridge", "extra_trees")
@@ -110,6 +110,14 @@ def fit_menu(x, y, acquired, validation, seed):
     return models[winner], models[0], scores, MODELS[winner]
 
 
+def _acceptance(score, limits, note):
+    checks = {metric: {"maximum": maximum, "observed": score[metric],
+                       "met": score[metric] <= maximum}
+              for metric, maximum in limits.items()}
+    return {"checks": checks, "all_met": all(check["met"] for check in checks.values()),
+            "note": note}
+
+
 def run_numeric(path, draft_path, budget, output):
     from .core import validate_new_run_path, new_run
     validate_new_run_path(output)
@@ -148,16 +156,11 @@ def run_numeric(path, draft_path, budget, output):
                  "on new data. These are recorded answers, not measurements purchased by the program."),
     }
     if "review_limits" in draft:
-        checks = {metric: {"maximum": maximum, "observed": review_score[metric],
-                           "met": review_score[metric] <= maximum}
-                  for metric, maximum in draft["review_limits"].items()}
-        report["review_acceptance"] = {
-            "checks": checks,
-            "all_met": all(check["met"] for check in checks.values()),
-            "note": ("Only the limits in the reviewed draft are checked, on the reserved review "
-                     "after selection. A missed limit still exports the model and report; "
-                     "no retry or adjustment is started. Met limits do not certify future quality."),
-        }
+        report["review_acceptance"] = _acceptance(
+            review_score, draft["review_limits"],
+            "Only the limits in the reviewed draft are checked, on the reserved review "
+            "after selection. A missed limit still exports the model and report; "
+            "no retry or adjustment is started. Met limits do not certify future quality.")
     with new_run(output) as tmp:
         model_path = tmp / "numeric-model.joblib"
         joblib.dump({"kind": MODEL_KIND, "model": selected,
@@ -200,7 +203,7 @@ def _prediction_rows(path, columns):
     return result
 
 
-def predict_numeric(bundle, path):
+def _checked_model_snapshot(bundle):
     manifest = _read_json(bundle / "numeric-manifest.json")
     columns = manifest.get("feature_columns")
     if (manifest.get("kind") != MODEL_KIND or manifest.get("model_file") != "numeric-model.joblib"
@@ -212,7 +215,11 @@ def predict_numeric(bundle, path):
         raw = f.read(MAX_MODEL_BYTES+1)
     if len(raw) > MAX_MODEL_BYTES or hashlib.sha256(raw).hexdigest() != manifest.get("model_sha256"):
         raise ValueError("numeric model file does not match its saved fingerprint")
-    rows = _prediction_rows(path, columns)
+    return manifest, raw
+
+
+def _predict_rows(manifest, raw, rows):
+    columns = manifest["feature_columns"]
     import joblib
     import numpy as np
     import sklearn
@@ -230,4 +237,109 @@ def predict_numeric(bundle, path):
         output = np.asarray(model["model"].predict(np.asarray(rows,dtype=float)),dtype=float)
     if output.shape != (len(rows),) or not np.isfinite(output).all():
         raise ValueError("model produced invalid numerical predictions")
-    return {"predictions": output.tolist()}
+    return output
+
+
+def predict_numeric(bundle, path):
+    manifest, raw = _checked_model_snapshot(bundle)
+    rows = _prediction_rows(path, manifest["feature_columns"])
+    return {"predictions": _predict_rows(manifest, raw, rows).tolist()}
+
+
+def _review_rows(path, columns, target, group, expected_sha):
+    # Parse the exact checked bytes once, including answers; never reopen the
+    # review file between overlap checks and scoring.
+    with path.open("rb") as f:
+        raw = f.read(MAX_CSV_BYTES+1)
+    if len(raw) > MAX_CSV_BYTES:
+        raise ValueError("review CSV exceeds the file size limit")
+    digest = hashlib.sha256(raw).hexdigest()
+    if expected_sha is not None and digest != expected_sha:
+        raise ValueError("review CSV changed since you checked it")
+    result, answers, groups = [], [], []
+    roles = [*columns, target] + ([group] if group is not None else [])
+    with io.TextIOWrapper(io.BytesIO(raw), newline="", encoding="utf-8-sig") as stream:
+        rows = _csv_records(stream)
+        _, header = next(rows, (1, None))
+        header = _validated_columns(header)
+        if not set(roles) <= set(header):
+            raise ValueError("review CSV must include the saved measurement, numerical answer and optional group columns")
+        indices = [header.index(c) for c in columns]
+        ti = header.index(target)
+        gi = header.index(group) if group is not None else None
+        for line, row in rows:
+            if len(result) >= MAX_ROWS or len(row) != len(header):
+                raise ValueError("review CSV exceeds record limit or has wrong field count")
+            result.append(tuple(_number(row[j], line, j, "measurement") for j in indices))
+            answers.append(_number(row[ti], line, ti, "numerical answer"))
+            if gi is not None:
+                g = row[gi].strip()
+                if not g:
+                    raise ValueError("review sample group must not be blank")
+                groups.append(g)
+    if not result:
+        raise ValueError("review CSV has no measurements")
+    return result, answers, groups, digest
+
+
+def check_numeric_model(bundle, pool, review, *, expected_csv_sha256=None):
+    """Score a trusted saved predictor only after same-snapshot overlap checks."""
+    from .review_separation import _read_records
+    if expected_csv_sha256 is not None and (
+            not isinstance(expected_csv_sha256, str) or len(expected_csv_sha256) != 64
+            or any(c not in "0123456789abcdef" for c in expected_csv_sha256)):
+        raise ValueError("expected review CSV fingerprint must be a lowercase SHA-256")
+    manifest, raw_model = _checked_model_snapshot(bundle)
+    report = _read_json(bundle / "report.json")
+    draft = report.get("draft")
+    columns = manifest["feature_columns"]
+    target = manifest.get("target_column")
+    if (report.get("state") != "numeric_model_exported" or not isinstance(draft, dict)
+            or draft.get("state") != "numeric_draft_not_started"
+            or not isinstance(target, str) or not target.strip() or target in columns
+            or draft.get("target_column") != target or draft.get("feature_columns") != columns
+            or "group_column" not in draft):
+        raise ValueError("use the original trusted numerical export with its report")
+    group = draft["group_column"]
+    if group is not None and (
+            not isinstance(group, str) or not group.strip() or group in [*columns, target]):
+        raise ValueError("original report has an invalid sample group role")
+    if draft.get("schema_sha256") != _digest([target, columns, group]):
+        raise ValueError("original report has inconsistent numerical column roles")
+    saved_limits = draft.get("review_limits", {})
+    if not isinstance(saved_limits, dict) or set(saved_limits) - {"mae", "max_absolute_error"}:
+        raise ValueError("original report has unknown error limits")
+    limits = _review_limits(saved_limits.get("mae"), saved_limits.get("max_absolute_error"))
+    if not _same_json(limits, saved_limits):
+        raise ValueError("original report has invalid error limits")
+
+    # Include every record from the original pool, not only acquired labels.
+    original, original_groups, _, pool_sha = _read_records(pool, columns, group, "original table")
+    if pool_sha != draft.get("csv_sha256") or len(original) != draft.get("records"):
+        raise ValueError("original CSV does not match the saved numerical draft")
+    xs, ys, groups, review_sha = _review_rows(review, columns, target, group, expected_csv_sha256)
+    aset = set(original)
+    if len(aset) != len(original) or len(set(xs)) != len(xs):
+        raise ValueError("repeated measurements need clarification before scoring")
+    matching = sum(x in aset for x in xs)
+    original_group_set = set(original_groups)
+    group_matching = sum(g in original_group_set for g in groups)
+    if matching or group_matching:
+        raise ValueError(f"review overlaps original table: {matching} matching measurements, "
+                         f"{group_matching} records in shared sample groups; no model was scored")
+    scores = metrics(ys, _predict_rows(manifest, raw_model, xs), profile=True)
+    response = {"state": "numeric_model_checked", "review_records": len(xs),
+                "original_csv_sha256": pool_sha, "review_csv_sha256": review_sha,
+                "original_records": len(original),
+                "sample_groups_checked": group is not None, "review": scores,
+                "training_started": False,
+                "note": ("No exact measurement overlap or configured sample-group overlap was found. "
+                         "This does not establish independent samples, matching units or correct recorded answers. "
+                         "Use the original trusted report; its fingerprint records file consistency, not proof "
+                         "of training provenance. No records were removed; no fitting or retry was started.")}
+    if limits:
+        response["review_acceptance"] = _acceptance(
+            scores, limits,
+            "Limits recorded in the original draft, checked on these supplied review records. "
+            "No model change or retry; met limits do not certify future quality.")
+    return response

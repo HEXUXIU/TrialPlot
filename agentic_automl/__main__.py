@@ -75,6 +75,12 @@ def main():
     numeric_predict.add_argument("--bundle", type=Path, required=True)
     numeric_predict.add_argument("--csv", type=Path, required=True)
     numeric_predict.add_argument("--trust-local-model", action="store_true", required=True)
+    numeric_check = sub.add_parser("check-numeric-model", help="check a trusted numeric model on new recorded answers")
+    numeric_check.add_argument("--bundle", type=Path, required=True, help="original export with its report")
+    numeric_check.add_argument("--pool", type=Path, required=True, help="original full numerical CSV used to draft the trial")
+    numeric_check.add_argument("--csv", type=Path, required=True, help="new measurements and recorded numerical answers")
+    numeric_check.add_argument("--expected-csv-sha256", help="require the exact previously checked review CSV bytes")
+    numeric_check.add_argument("--trust-local-model", action="store_true", required=True)
     labels = sub.add_parser("plan-labels", help="suggest answers for a numeric CSV without training; opt in to continuing earlier work")
     labels.add_argument("--csv", type=Path, required=True)
     labels.add_argument("--answer-column", required=True, help="existing answer column; empty unless --continue-existing")
@@ -197,6 +203,9 @@ def main():
         elif a.command == "predict-numeric":
             from .numeric_run import predict_numeric
             result = predict_numeric(a.bundle, a.csv)
+        elif a.command == "check-numeric-model":
+            from .numeric_run import check_numeric_model
+            result = check_numeric_model(a.bundle, a.pool, a.csv, expected_csv_sha256=a.expected_csv_sha256)
         elif a.command == "plan-labels":
             from .label_plan import plan_labels
             result = plan_labels(a.csv, a.answer_column, a.feature_column, a.budget, a.method, a.seed,
@@ -335,7 +344,7 @@ def main():
         p.exit(130, "Trial interrupted. Check the output folder before starting another run. "
                     "No retry was started.\n")
     except MemoryError:
-        if a.command == "check-review-separation":
+        if a.command in ("check-review-separation", "check-numeric-model"):
             p.exit(2, "error: Not enough memory to check both tables. No training was started.\n")
         if a.command in ("check-csv", "check-numeric-target"):
             p.exit(2, "error: Not enough memory to finish checking this file. No training was started. "

@@ -178,3 +178,49 @@ fresh Linux Python 3.12 venv, outside the checkout with Python
 socket events refused in CLI subprocesses. The prior checkpoint's
 379-test full regression precedes this feature. No model-quality
 or SOTA result is claimed.
+
+## 02:00 checkpoint: origin-checked numerical review without fitting
+
+New `check-numeric-model` requires the original trusted export's
+report and full original CSV, plus the new labeled numerical
+table and explicit trust. It checks the original snapshot and
+column roles, the model fingerprint, finite named inputs/answers,
+and refuses exact measurement or configured group overlap against
+**all original records**, not only acquired records. Repeated
+vectors require clarification. Optional expected review CSV
+fingerprint binds a previously checked snapshot. Scoring uses
+the same validated in-memory rows; it does not reopen the file
+after checking overlap. Model version checks precede deserialization.
+It reports aggregate errors and the original draft's optional
+limits without overwriting, fitting, or excluding samples. Trusted
+report consistency is not signed provenance, and exact separation
+does not prove scientific independence or consistent units.
+
+Six new numerical tests plus existing tests (24 numerical total)
+and 5 light CLI tests passed. Cases include new-group review,
+overlap in an unused original row, signed zero, group reuse
+despite different measurements, missing/invalid answers, duplicates,
+changed original snapshot, inconsistent report roles, changed
+review fingerprint, model tampering, and mutation of the input
+file between check and prediction (the original checked snapshot
+was still used). A new review without configured groups explicitly
+reports that group IDs were not checked.
+
+Replayed the same 48-training-record Energy Efficiency illustrative
+run from 01:30: all four exported files were byte-identical.
+A deliberately invalid attempt to call the original 128 held-out
+records a new review was refused before scoring: 128 exact
+measurement overlaps, 128 records in shared sample groups, exit 2
+and no JSON score. No new real dataset was scored.
+
+The installed numerical smoke uses a fictional 40-row source,
+two separately constructed labeled records with new groups,
+the public separation command's fingerprint, and then makes a
+deliberately overlapping/changed review. The valid check and both
+refusals passed; the original export was unchanged. Fresh wheel
+SHA-256 `aabd64d0c0c5230d0e2aab9519415d281057f0a1e878c4be0bb561783e50920b`,
+Linux Python 3.12 venv with local dependencies, numerical-only
+installed smoke 13.321 s, Python socket audit in CLI subprocesses.
+This is correctness evidence only; full regression last ran
+before this feature, and no new independent science evaluation
+or SOTA result is claimed.

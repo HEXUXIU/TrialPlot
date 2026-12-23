@@ -124,6 +124,46 @@ created by prediction. The numerical commands do not use the
 classification-specific check-bundle or model comparison interface.
 
 
+## Check a saved predictor on genuinely new recorded answers
+
+When you have measured further examples, keep the original full CSV
+and original trusted export (including its report). The new table
+must contain the saved named input columns, numerical answer column
+and sample-group column if the original trial used groups. Column
+order is immaterial here; other columns are ignored. Use the same
+units and the same meaning for the group IDs in both tables.
+
+```sh
+python -m agentic_automl check-numeric-model --bundle my-heating-model --pool measurements.csv --csv new-recorded-answers.csv --trust-local-model
+```
+
+The command checks the original CSV fingerprint against the saved
+draft in the report, checks model bytes and dependency versions
+before loading, and refuses repeated vectors or any exact matching
+measurements or configured sample-group overlap with **the entire
+original table**, including records not used for training and the
+original reserved review. It never silently removes an example.
+If the original trial did not specify a group column there is no
+group check; different numeric values alone do not establish new
+specimens, independence, units or correct answers.
+
+For a separate read-only check of the two tables first, use
+`check-review-separation` with the same named
+measurement and optional group columns. You can pass that command's
+`review_sha256` value as `--expected-csv-sha256` to the numerical
+model check. It refuses changed bytes. The reviewed records are
+parsed once for the overlap and prediction computations rather
+than reopening the review CSV.
+
+The result reports aggregate errors and the original draft's
+optional limits with observed values; there is no retraining,
+adjustment, new file, or automatic retry. It does not include raw
+examples or group IDs. A copied model and manifest alone can make
+predictions, but cannot perform this origin-checked review without
+the original report and CSV. The trusted local report is a record
+of the trial, not a signed guarantee of training provenance.
+Do not load someone else's untrusted Joblib file.
+
 ## Check your installation without project data
 
 From a checkout, run the numerical-only installed-package smoke test

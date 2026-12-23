@@ -487,6 +487,25 @@ def smoke_numeric(cwd):
                 and len(train) == 16 and len(val) == len(review) == 5,
                 "numeric split mixed groups or counts")
 
+        fresh = root / "fresh review.csv"
+        fresh.write_text("group,y,x\n8,122,40\n9,125,41\n")
+        separation = cli(root, "check-review-separation", "--pool", str(source),
+                         "--review", str(fresh), "--feature-column", "x", "--group-column", "group")
+        require(separation["status"] == "no_exact_matches_found", "fresh review overlaps original")
+        check = ("check-numeric-model", "--bundle", str(bundle), "--pool", str(source),
+                 "--csv", str(fresh), "--trust-local-model")
+        external = cli(root, *check, "--expected-csv-sha256", separation["review_sha256"])
+        require(external["state"] == "numeric_model_checked" and external["review_records"] == 2
+                and external["sample_groups_checked"] and not external["training_started"]
+                and external["review_csv_sha256"] == separation["review_sha256"],
+                "fresh numerical review did not check the saved model and snapshot")
+        fresh.write_text("group,y,x\n8,122,0\n")
+        cli(root, *check, expected_error="review overlaps original table")
+        cli(root, *check, "--expected-csv-sha256", separation["review_sha256"],
+            expected_error="changed since you checked")
+        require(saved == {p.name:p.read_bytes() for p in bundle.iterdir()},
+                "fresh review changed the numerical bundle")
+
         # The model can travel without the training table or split archive.
         portable = root / "portable"
         portable.mkdir()
@@ -528,7 +547,8 @@ def smoke_numeric(cwd):
         return {"numerical_draft_run_reload": "verified", "numerical_training_records": len(train),
                 "numerical_review_records": len(review), "numerical_group_separation": True,
                 "numerical_error_profile_recounted": True, "numerical_tamper_rejected": True,
-                "numerical_drafted_error_limits_checked": True}
+                "numerical_drafted_error_limits_checked": True,
+                "fresh_numerical_review_and_overlap_refusal": True}
 
 
 def main():
