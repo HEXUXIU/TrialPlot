@@ -237,14 +237,39 @@ def _review_input_evidence(X, expected, *, locate_conflicts):
     }
 
 
-def check_model_examples(path: Path, target: str, bundle, *, locate_conflicts=False):
+def _paired_match_counts(a, b):
+    return {
+        "both_matched": int(np.count_nonzero(a & b)),
+        "first_only_matched": int(np.count_nonzero(a & ~b)),
+        "second_only_matched": int(np.count_nonzero(~a & b)),
+        "neither_matched": int(np.count_nonzero(~a & ~b)),
+    }
+
+
+def check_model_examples(path: Path, target: str, bundle, *, locate_conflicts=False, baseline_label=None):
     """Evaluate user-chosen labeled examples with the exported decision rule."""
     classes = _review_classes(bundle)
+    if baseline_label is not None and baseline_label not in classes:
+        raise ValueError("--baseline-label must match a saved model class; no score was produced")
     X, expected = _read_review_examples(path, target, bundle, classes)
     evidence = _review_input_evidence(X, expected, locate_conflicts=locate_conflicts)
     predicted = _review_predictions(bundle, X, classes)
-    wrong = np.flatnonzero(predicted != expected)
+    matched = predicted == expected
+    wrong = np.flatnonzero(~matched)
+    baseline = {}
+    if baseline_label is not None:
+        fixed = expected == baseline_label
+        paired = _paired_match_counts(matched, fixed)
+        baseline["fixed_baseline_comparison"] = {
+            "both_matched": paired["both_matched"],
+            "model_only_matched": paired["first_only_matched"],
+            "fixed_only_matched": paired["second_only_matched"],
+            "neither_matched": paired["neither_matched"],
+            "fixed_matched": int(fixed.sum()),
+            "note": "Always gives the answer you chose. Pick that answer before opening the check data.",
+        }
     return {
+        **baseline,
         "examples": len(expected),
         **evidence,
         "matched": len(expected) - len(wrong),
@@ -295,22 +320,14 @@ def compare_model_examples(path: Path, target: str, first, second, *,
                                  "Different answers includes both one-sided lists and can also include shared mistakes."),
         }
 
-    def paired_counts(a, b):
-        return {
-            "both_matched": int(np.count_nonzero(a & b)),
-            "first_only_matched": int(np.count_nonzero(a & ~b)),
-            "second_only_matched": int(np.count_nonzero(~a & b)),
-            "neither_matched": int(np.count_nonzero(~a & ~b)),
-        }
-
     per_class = []
     for index, label in enumerate(left):
         mask = expected == label
         per_class.append({"class_index": index, "support": int(mask.sum()),
-                          **paired_counts(a[mask], b[mask])})
+                          **_paired_match_counts(a[mask], b[mask])})
     return {
         "examples": len(expected),
-        **paired_counts(a, b),
+        **_paired_match_counts(a, b),
         **locations,
         **evidence,
         "per_class": per_class,

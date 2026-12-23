@@ -34,6 +34,18 @@ class CheckModelTest(unittest.TestCase):
             self.assertNotIn("oversize", p.stdout)
             self.assertNotIn("standard", p.stdout)
 
+            fallback = cli("check-model", "--model", model, "--csv", example / "review.csv",
+                           "--target", "expected_route", "--trust-local-model",
+                           "--baseline-label", "standard")
+            self.assertEqual(fallback.returncode, 0, fallback.stderr)
+            report = json.loads(fallback.stdout)
+            paired = report.pop("fixed_baseline_comparison")
+            self.assertEqual(report, first_score)
+            self.assertEqual((paired["both_matched"], paired["model_only_matched"],
+                              paired["fixed_only_matched"], paired["neither_matched"],
+                              paired["fixed_matched"]), (1, 1, 0, 0, 1))
+            self.assertNotIn("standard", fallback.stdout)
+
             review = root / "review.csv"
             review.write_text("length_cm,width_cm,expected\n10,9,oversize\n35,20,oversize\n")
             args = ("check-model", "--model", model, "--target", "expected", "--csv", review)
@@ -188,3 +200,26 @@ class CheckModelTest(unittest.TestCase):
                                side_effect=[np.array(["a", "b"]), np.asarray(bad)]):
                         with self.assertRaisesRegex(ValueError, message):
                             compare_model_examples(review, "answer", bundle, bundle)
+
+    def test_fixed_baseline_pairs_four_outcomes_without_echoing_labels(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        import numpy as np
+        from agentic_automl.core import check_model_examples
+
+        bundle = {"features": ["x"], "model": SimpleNamespace(classes_=np.array(["secret-a", "secret-b"]))}
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "review.csv"
+            with self.assertRaisesRegex(ValueError, "must match a saved model class") as caught:
+                check_model_examples(path, "target", bundle, baseline_label="secret-missing")
+            self.assertNotIn("secret-missing", str(caught.exception))
+            path.write_text("x,target\n1,secret-a\n2,secret-b\n3,secret-a\n4,secret-b\n")
+            with patch("agentic_automl.core.predict_bundle",
+                       return_value=np.array(["secret-a", "secret-b", "secret-b", "secret-a"])):
+                result = check_model_examples(path, "target", bundle, baseline_label="secret-a")
+            paired = result["fixed_baseline_comparison"]
+            self.assertEqual([paired[key] for key in ("both_matched", "model_only_matched",
+                                                     "fixed_only_matched", "neither_matched")],
+                             [1, 1, 1, 1])
+            self.assertEqual(paired["fixed_matched"], 2)
+            self.assertNotIn("secret-", repr(result))

@@ -120,3 +120,18 @@ python -I -m agentic_automl predict \
 如果自己的表不只填数字，可以接着试
 [美术教室的中文示例](../examples/art-materials/README.md)：一列文字材质、
 一列折痕数，以及一种训练表里没见过的新材质。
+
+### 想和最简单的做法比一比？
+
+拿到另外一批、已经有答案的包裹，可以用导出模型核对。这一步不重训。
+如果你原本的做法是“都先当作普通件”，在**看这批答案之前**定下对照：
+
+```sh
+agentic-automl check-model --model runs/first-parcels/model.joblib \
+  --csv later.csv --target route --trust-local-model --baseline-label standard
+```
+
+这里的路径和列名换成自己的。核对用的表包含模型原来需要的输入列，
+再加一列已有答案。对照只会回答 `standard`，不从新表里挑最占便宜的答案。
+报告分别数两边都对、只模型对、只固定答案对、两边都错。
+不要用同一批既选对照又宣称它通过了独立检查。

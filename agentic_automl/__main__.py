@@ -107,6 +107,7 @@ def main():
                     help="report record numbers with categories absent from the fitted model")
     review = sub.add_parser("check-model", help="check a model you own against your own labeled examples")
     review.add_argument("--target", required=True, help="column containing the expected labels")
+    review.add_argument("--baseline-label", help="compare to always giving this pre-chosen saved answer")
     review.add_argument("--locate-conflicts", action="store_true",
                         help="show up to 20 pairs of record numbers with equal inputs and different answers")
     for parser in (pr, review):
@@ -176,7 +177,7 @@ def main():
             from .core import check_model_examples
 
             result = check_model_examples(a.csv, a.target, joblib.load(a.model),
-                                          locate_conflicts=a.locate_conflicts)
+                                          locate_conflicts=a.locate_conflicts, baseline_label=a.baseline_label)
         elif a.command == "check-bundle":
             from .bundle_check import check_bundle
 
