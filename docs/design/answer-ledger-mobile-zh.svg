@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="792" viewBox="0 0 360 792" role="img" aria-labelledby="title desc" xml:lang="zh-Hans">
+  <title id="title">试田｜八十四份答案去了哪里</title>
+  <desc id="desc">静态手机结果稿。虚构的本地包裹流程共模拟提供八十四份答案：前六十份中三十二份计入训练、十二份挑选模型、十二份内部留出检查、另四份在上述计数之外；另二十四份是用来检查的新包裹，二十二份匹配、两份不符。不是现实准确率，不自动要求更多答案或重训。</desc>
+  <defs>
+    <pattern id="paper" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r=".33" fill="#92785c" opacity=".16"/></pattern>
+    <style>
+      text{font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;fill:#30291f}
+      .serif{font-family:"Noto Serif CJK SC","Songti SC",serif;fill:#263e30}
+      .quiet{fill:#645447}.pine{fill:#335846}.light{fill:#fffaf0}
+    </style>
+  </defs>
+  <rect width="360" height="792" fill="#f6f0e5"/>
+  <rect width="360" height="792" fill="url(#paper)"/>
+  <text id="brand" x="23" y="38" class="serif" font-size="21">试田</text>
+  <text id="mode" x="337" y="36" text-anchor="end" class="quiet" font-size="12">设计稿 · 包裹练习</text>
+  <path d="M23 55h314" stroke="#cabcaa"/>
+  <text id="crumb" x="23" y="84" class="quiet" font-size="12">研究桌  /  这次试验</text>
+  <text id="heading" x="23" y="126" class="serif" font-size="28">这些答案去了哪里？</text>
+  <text id="total" x="21" y="183" class="serif" font-size="47">84</text>
+  <text id="total-unit" x="91" y="177" font-size="15">份模拟提供的答案</text>
+  <text id="total-note" x="23" y="212" class="quiet" font-size="13">不只是用来学习的那 32 份。</text>
+
+  <rect x="23" y="235" width="314" height="236" rx="15" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text id="first" x="40" y="266" class="serif" font-size="17">前 60 份 · 候选样本</text>
+  <rect x="40" y="281" width="149.33" height="12" rx="2" fill="#335846"/>
+  <rect x="189.33" y="281" width="56" height="12" fill="#83987d"/>
+  <rect x="245.33" y="281" width="56" height="12" fill="#b69b78"/>
+  <rect x="301.33" y="281" width="18.67" height="12" rx="2" fill="#d8ccba"/>
+  <circle cx="44" cy="320" r="4" fill="#335846"/>
+  <text id="fit" x="55" y="325" font-size="14">用来学习</text>
+  <text id="fit-n" x="320" y="325" text-anchor="end" font-size="14">32 份</text>
+  <circle cx="44" cy="350" r="4" fill="#83987d"/>
+  <text id="choose" x="55" y="355" font-size="14">挑选模型</text>
+  <text id="choose-n" x="320" y="355" text-anchor="end" font-size="14">12 份</text>
+  <circle cx="44" cy="380" r="4" fill="#b69b78"/>
+  <text id="inner" x="55" y="385" font-size="14">内部检查</text>
+  <text id="inner-n" x="320" y="385" text-anchor="end" font-size="14">12 份</text>
+  <circle cx="44" cy="410" r="4" fill="#d8ccba" stroke="#8c7965"/>
+  <text id="other" x="55" y="415" font-size="14">以上三项之外</text>
+  <text id="other-n" x="320" y="415" text-anchor="end" font-size="14">4 份</text>
+  <path d="M40 430h280" stroke="#dfd2bd"/>
+  <text id="allocation" x="40" y="451" class="quiet" font-size="11">分组时也可能参考这 4 份答案。</text>
+
+  <rect x="23" y="487" width="314" height="132" rx="15" fill="#e5ecdf" stroke="#c6cdb9"/>
+  <text id="second" x="40" y="516" class="pine" font-size="13">另 24 份 · 新包裹检查</text>
+  <text id="hits" x="39" y="562" class="serif" font-size="34">22 / 24</text>
+  <text id="hits-label" x="166" y="557" font-size="14">和答案相符</text>
+  <text id="hits-note" x="40" y="589" class="quiet" font-size="13">2 份不符，模型没有再训练。</text>
+  <text id="limit" x="40" y="607" class="quiet" font-size="11">虚构样本，不是现实准确率。</text>
+
+  <rect x="23" y="637" width="314" height="46" rx="9" fill="#335846"/>
+  <text id="back" x="180" y="666" class="light" text-anchor="middle" font-size="14">回研究桌</text>
+  <rect x="23" y="693" width="314" height="46" rx="9" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text id="discuss" x="180" y="722" class="pine" text-anchor="middle" font-size="14">聊聊两份不符的情况</text>
+  <text id="footer" x="180" y="773" class="quiet" text-anchor="middle" font-size="11">静态预览 · 不会自动索要更多答案</text>
+</svg>

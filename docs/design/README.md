@@ -744,3 +744,18 @@ not approval to collect, upload, or train. This board and its control
 are static; the CLI can export the checked subset, but does not yet
 implement a separately held-aside active-labeling training/evaluation
 session or this interaction.
+
+### Account for all answers, not just the fitted ones
+
+[Chinese mobile annotation ledger](answer-ledger-mobile-zh.svg) is
+grounded in the [complete fictional replay](../../benchmarks/local-workflow/answer-to-model.json).
+It counts 84 simulated answers, not merely the 32 training labels:
+60 acquired candidate answers (32 training, 12 model selection,
+12 internal holdback, 4 outside those counted uses) and 24 separately
+checked examples (22 matches, 2 disagreements). The four outside
+counts are not described as unread; labels may have been consulted
+to form the split. The colored segments are proportional to the 60
+candidate answers, each also labeled numerically. The two disagreements
+do not trigger a new training run or ask the user to hurry. This
+static view does not claim real user accuracy, independent sampling,
+or implemented interaction.
