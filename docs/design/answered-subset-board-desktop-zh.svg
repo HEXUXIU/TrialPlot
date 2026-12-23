@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="730" viewBox="0 0 1080 730" role="img" aria-labelledby="title desc" xml:lang="zh-Hans">
+  <title id="title">试田｜两份答案留在研究桌</title>
+  <desc id="desc">静态桌面看板，虚构包裹练习。已明确另存原记录第六及十一份两份答案到本地新表，原表不变。还没有训练，没有独立检查，另存不代表答案正确、模型可训练或评估可靠。可讨论怎样准备从未给模型看过的检查样本，不必立即决定。</desc>
+  <defs>
+    <pattern id="paper" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r=".33" fill="#92785c" opacity=".16"/></pattern>
+    <style>
+      text{font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;fill:#30291f}
+      .serif{font-family:"Noto Serif CJK SC","Songti SC",serif;fill:#263e30}
+      .quiet{fill:#645447}.pine{fill:#335846}.light{fill:#fffaf0}
+    </style>
+  </defs>
+  <rect width="1080" height="730" fill="#f6f0e5"/>
+  <rect width="1080" height="730" fill="url(#paper)"/>
+  <text id="brand" x="48" y="51" class="serif" font-size="25">试田 · 研究桌</text>
+  <text id="mode" x="1032" y="47" text-anchor="end" class="quiet" font-size="13">设计稿 · 包裹练习</text>
+  <path d="M48 74h984" stroke="#cabcaa"/>
+  <text id="crumb" x="48" y="110" class="quiet" font-size="14">我的项目  /  包裹怎么分流</text>
+  <text id="heading" x="46" y="167" class="serif" font-size="39">两份答案，留在桌上。</text>
+  <text id="subtitle" x="48" y="204" class="quiet" font-size="15">这是你刚刚选择另存的内容，不是一轮已经完成的训练。</text>
+
+  <rect x="48" y="238" width="312" height="286" rx="17" fill="#fffaf0" stroke="#d9cbb7"/>
+  <rect x="384" y="238" width="312" height="286" rx="17" fill="#fffaf0" stroke="#d9cbb7"/>
+  <rect x="720" y="238" width="312" height="286" rx="17" fill="#f2ede2" stroke="#d9cbb7"/>
+  <text id="lane1" x="70" y="271" class="pine" font-size="13">已留下 · 样本集</text>
+  <text id="lane2" x="406" y="271" class="quiet" font-size="13">尚未开始 · 学习</text>
+  <text id="lane3" x="742" y="271" class="quiet" font-size="13">尚待讨论 · 独立检查</text>
+  <path d="M70 287h268m68 0h268m68 0h268" stroke="#dfd2bd"/>
+  <text id="count" x="70" y="344" class="serif" font-size="43">2 份</text>
+  <text id="saved1" x="70" y="380" font-size="15">第 6、11 份已另存</text>
+  <text id="file" x="70" y="411" class="quiet" font-size="13">checked-answers.csv</text>
+  <text id="saved2" x="70" y="450" class="quiet" font-size="14">原表不变，未判断答案对错。</text>
+  <text id="saved3" x="70" y="478" class="quiet" font-size="13">下一份答案不需要现在填写。</text>
+  <path d="M70 496h268" stroke="#dfd2bd"/>
+  <text id="local" x="70" y="514" class="pine" font-size="11">本地新表 · 未上传</text>
+
+  <text id="learning-title" x="406" y="340" class="serif" font-size="27">还没有模型</text>
+  <text id="learning1" x="406" y="380" font-size="14">能从这两份学到什么，</text>
+  <text id="learning2" x="406" y="407" font-size="14">我们还没有验证。</text>
+  <text id="learning3" x="406" y="450" class="quiet" font-size="14">另存不是同意开始学习。</text>
+  <text id="learning4" x="406" y="478" class="quiet" font-size="13">没有训练任务在运行。</text>
+  <path d="M406 496h268" stroke="#dfd2bd"/>
+  <text id="not-run" x="406" y="514" class="quiet" font-size="11">未开始 · 没有结果</text>
+
+  <text id="review-title" x="742" y="340" class="serif" font-size="27">没见过的例子</text>
+  <text id="review1" x="742" y="380" font-size="14">另外留一些包裹给最后检查。</text>
+  <text id="review2" x="742" y="407" font-size="14">不拿学习时见过的包裹考试。</text>
+  <text id="review3" x="742" y="450" class="quiet" font-size="14">还没有选定检查样本。</text>
+  <text id="review4" x="742" y="478" class="quiet" font-size="13">目前也没有准确率可以报告。</text>
+  <path d="M742 496h268" stroke="#dfd2bd"/>
+  <text id="not-check" x="742" y="514" class="quiet" font-size="11">只是想法 · 不自动采集</text>
+
+  <rect x="48" y="548" width="984" height="110" rx="16" fill="#e5ecdf" stroke="#c6cdb9"/>
+  <text id="agent" x="70" y="577" class="pine" font-size="12">负责人 · 留在桌上的一张便签</text>
+  <text id="question" x="69" y="612" class="serif" font-size="21">以后哪些新包裹，能说明这个模型真的有用？</text>
+  <text id="note" x="70" y="639" class="quiet" font-size="13">有想法再聊，不用现在确定。</text>
+  <rect x="808" y="582" width="201" height="46" rx="9" fill="#335846"/>
+  <text id="discuss" x="908.5" y="611" text-anchor="middle" class="light" font-size="14">聊聊怎么检查</text>
+  <path d="M48 680h984" stroke="#cabcaa"/>
+  <text id="footer" x="48" y="708" class="quiet" font-size="12">静态预览 · 未训练、未检查 · 不催办</text>
+  <text id="preserve" x="1032" y="708" text-anchor="end" class="quiet" font-size="12">讨论不会自动启动任何任务</text>
+</svg>

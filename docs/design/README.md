@@ -730,3 +730,17 @@ verified record identity and answer presence, not correctness.
 Neither returning to the board nor discussing the answers imports
 them or starts training. The CLI currently only verifies the copy;
 the board, controls and conversation shown here are static design.
+
+### Keep the answered subset separate from learning and checking
+
+[Chinese desktop board](answered-subset-board-desktop-zh.svg) draws on
+the actual fictional parcel example for the explicit local
+`export-label-answers` command: records 6 and 11 exported into a new CSV,
+original unchanged, two others not filled, no training. It distinguishes
+a saved subset, a model that has not been trained, and independently
+chosen checking examples that have not yet been specified. No score is
+invented. "Discuss how to check" opens a possible domain conversation,
+not approval to collect, upload, or train. This board and its control
+are static; the CLI can export the checked subset, but does not yet
+implement a separately held-aside active-labeling training/evaluation
+session or this interaction.
