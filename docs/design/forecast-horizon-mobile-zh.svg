@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="970" viewBox="0 0 360 970" xml:lang="zh-Hans" role="img" aria-labelledby="title desc">
+  <title id="title">试田｜预测，要提前多久拿到？</title>
+  <desc id="desc">静态设计稿。以自行车调度为例，区别每拿到一小时新记录后预测下一小时，和现在一次预测未来一周。时间线是假想的工作方式，不是预测结果。当前只支持前一种，须提供实际历史记录。公开自行车开发复核中17379条真实记录，165个小时没有记录，482条缺少至少一个所选历史时点。只在4306个符合条件的复核小时计算误差，不代表未来表现。两种目标未选中，可继续讨论其他想法或以后再说，不开始训练。</desc>
+  <defs>
+    <pattern id="paper" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r=".34" fill="#92785c" opacity=".16"/></pattern>
+    <style>
+      text{font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;fill:#30291f}
+      .serif{font-family:"Noto Serif CJK SC","Songti SC",serif;fill:#263e30}
+      .quiet{fill:#645447}.pine{fill:#335846}.bronze{fill:#89522f}
+    </style>
+  </defs>
+  <rect width="360" height="970" fill="#f6f0e5"/>
+  <rect width="360" height="970" fill="url(#paper)"/>
+  <text id="brand" x="23" y="46" class="serif" font-size="25">试田</text>
+  <text id="draft" x="337" y="43" text-anchor="end" class="quiet" font-size="12">手机设计稿</text>
+  <path d="M22 66h316" stroke="#cabcaa"/>
+  <text id="crumb" x="23" y="95" class="quiet" font-size="12">自行车调度 / 继续聊想法</text>
+  <circle cx="31" cy="119" r="7" fill="#e5ecdf" stroke="#b6c1ae"/>
+  <circle cx="31" cy="119" r="2.5" fill="#335846"/>
+  <text id="discussion" x="45" y="123" font-size="12" class="pine">探索 · 先想清楚使用时机</text>
+  <text id="headline-a" x="22" y="165" font-size="29" class="serif">预测，要提前多久</text>
+  <text id="headline-b" x="22" y="203" font-size="29" class="serif">拿到？</text>
+  <text id="intro-a" x="23" y="234" font-size="14">每小时调车，和提前安排一周的车，</text>
+  <text id="intro-b" x="23" y="255" font-size="14">看似相同，能用的资料却不一样。</text>
+
+  <rect x="22" y="277" width="316" height="334" rx="16" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text id="illustration" x="40" y="302" class="quiet" font-size="11">时间线示意 · 不按比例，非预测结果</text>
+  <text id="rolling-title" x="40" y="332" font-size="17" class="serif">每小时更新</text>
+  <text id="rolling-state" x="320" y="331" text-anchor="end" font-size="11" class="pine">本地流程已支持</text>
+  <path d="M64 370H295" stroke="#b6c1ae" stroke-width="2"/>
+  <path d="M64 370H180" stroke="#335846" stroke-width="2.5"/>
+  <circle cx="64" cy="370" r="7" fill="#335846"/>
+  <circle cx="180" cy="370" r="7" fill="#fffaf0" stroke="#335846" stroke-width="2"/>
+  <circle cx="295" cy="370" r="7" fill="#fffaf0" stroke="#78907a" stroke-dasharray="3 2"/>
+  <g font-size="11" text-anchor="middle">
+    <text id="r-time1" x="64" y="354" class="quiet">08:00</text><text id="r-time2" x="180" y="354" class="quiet">09:00</text><text id="r-time3" x="295" y="354" class="quiet">10:00</text>
+    <text id="r-step1" x="64" y="396" class="pine">已有记录</text><text id="r-step2" x="180" y="396" class="pine">预测这个小时</text><text id="r-step3" x="295" y="396" class="quiet">下一次再预测</text>
+  </g>
+  <text id="rolling-explain" x="40" y="421" font-size="12">等到 9 点记录到手，再预测 10 点。</text>
+  <path d="M40 442h280" stroke="#e3d8c6"/>
+  <text id="long-title" x="40" y="471" font-size="17" class="serif">今天就看未来一周</text>
+  <text id="long-state" x="320" y="470" text-anchor="end" class="bronze" font-size="11">待研究</text>
+  <path d="M64 510H295" stroke="#b6a48c" stroke-width="2" stroke-dasharray="4 3"/>
+  <circle cx="64" cy="510" r="7" fill="#335846"/>
+  <circle cx="180" cy="510" r="7" fill="#fffaf0" stroke="#89522f" stroke-width="1.7"/>
+  <circle cx="295" cy="510" r="7" fill="#fffaf0" stroke="#89522f" stroke-width="1.7"/>
+  <g font-size="11" text-anchor="middle">
+    <text id="l-time1" x="64" y="495" class="quiet">现在</text><text id="l-time2" x="180" y="495" class="quiet">明天</text><text id="l-time3" x="295" y="495" class="quiet">第七天</text>
+    <text id="l-step1" x="64" y="536" class="pine">已有记录</text><text id="l-step2" x="180" y="536" class="bronze">还没发生</text><text id="l-step3" x="295" y="536" class="bronze">还没发生</text>
+  </g>
+  <text id="long-explain-a" x="40" y="563" font-size="12">未来的真实记录，今天还拿不到。</text>
+  <text id="long-explain-b" x="40" y="584" font-size="12" class="quiet">所以需要另一种实验，不能沿用上面的成绩。</text>
+
+  <rect x="22" y="626" width="316" height="86" rx="12" fill="#e5ecdf"/>
+  <text id="evidence" x="36" y="648" class="pine" font-size="11">真实公开自行车数据 · 每小时更新实验</text>
+  <text id="evidence-a" x="36" y="670" font-size="12">全表 165 小时没记录，482 条缺所需历史。</text>
+  <text id="evidence-b" x="36" y="690" font-size="12">只在 4,306 个可预测复核小时计算误差。</text>
+  <text id="question" x="23" y="745" font-size="18" class="serif">你想怎样安排？</text>
+  <rect id="rolling-button" x="22" y="761" width="316" height="52" rx="11" fill="#fffaf0" stroke="#cabcaa"/>
+  <circle cx="42" cy="787" r="7" fill="none" stroke="#78907a"/>
+  <text id="rolling-option" x="58" y="792" font-size="14">每小时拿到新记录，再做下一次预测</text>
+  <rect id="long-button" x="22" y="821" width="316" height="52" rx="11" fill="#fffaf0" stroke="#cabcaa"/>
+  <circle cx="42" cy="847" r="7" fill="none" stroke="#78907a"/>
+  <text id="long-option" x="58" y="852" font-size="14">现在一次拿到未来一周的预测</text>
+  <rect id="other-button" x="22" y="881" width="153" height="46" rx="10" fill="none" stroke="#b9ab96"/>
+  <text id="other" x="98.5" y="910" text-anchor="middle" font-size="14" class="pine">还有别的想法</text>
+  <rect id="later-button" x="185" y="881" width="153" height="46" rx="10" fill="none" stroke="#b9ab96"/>
+  <text id="later" x="261.5" y="910" text-anchor="middle" font-size="14" class="pine">先放一放</text>
+  <text id="safe" x="180" y="943" text-anchor="middle" class="quiet" font-size="11">只是讨论，不替你选，也不开始训练。</text>
+</svg>

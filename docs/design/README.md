@@ -996,3 +996,34 @@ both bars and all four coverage figures against the JSON ledger,
 37 text bounds with no intersections/clipping, four action targets
 at least 46px high, and text contrast at least 5.59:1 against the
 paper/panel backgrounds. No human-use test or implementation.
+
+### Forecasting begins with when the decision must be made
+
+[Chinese mobile forecast-horizon discussion](forecast-horizon-mobile-zh.svg)
+distinguishes a next-hour estimate updated when new measurements arrive
+from a whole-week forecast made now. The two deliberately schematic
+timelines are not to scale and contain no invented measured results.
+Actual previous targets may be used in the former only when they are
+available; the latter cannot access future observed targets and must
+be investigated separately. Current local forecast commands support
+only rolling one-step prediction with explicitly supplied history.
+No week-ahead model, accuracy or future data availability is promised.
+
+The green note is grounded in the 05:00 checkpoint's actual Bike Sharing
+audit and repeatable forecast export (see
+[verification log](../results/sota-week-verification-2026-12-24.md)):
+17,379 recorded hours across 17,544 slots, 165 missing slots and 482
+records without every requested lag, including initial history. Review
+has 4,376 records, of which 4,306 are eligible. Missing values are not
+zero and the audit does not prove timely arrival in actual operation.
+Only eligible review records were scored; this is not a real deployment.
+The choice is the user's research intent, not a choice of algorithms.
+Neither option is selected; the second remains an open research
+question rather than an error. Other ideas and pausing are equally
+available; no action starts training or changes an existing plan.
+
+Static design, rendered 720 × 1940 and visually inspected at 360px
+logical width. All 37 text bounds fit without intersections, four
+action targets at least 46px high, text contrast at least 5.25:1.
+Three reported counts checked against the actual audit and report.
+No interactive implementation or human-use test.
