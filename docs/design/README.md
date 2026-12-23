@@ -137,9 +137,9 @@ and not silently fall back to splitting individual readings.
 
 ![Static desktop design: the coordinator asks whether five unnecessary rechecks is a hard limit for a batch of 30, beside four practice-batch choices.](capacity-or-preference.svg)
 
-A preference (“missing damage is worse”) is different from a capacity
-limit (“we can only recheck five ordinary parcels in this batch”). In this
-fictional 30-example validation batch, all four deterministic cutoffs give
+A preference (“missing damage is worse”) is different from a limit on
+unnecessary rechecks (“at most five ordinary parcels sent back in this
+batch”). In this fictional 30-example validation batch, four displayed cutoffs give
 (misses, unnecessary rechecks) of (10,0), (7,5), (2,7), and (0,20). Only
 (7,5) meets both proposed limits. If each miss costs (c>0) times one
 unnecessary recheck, (7,5) can beat or tie (10,0) only at (cge5/3),
@@ -156,6 +156,27 @@ result**. Separate opt-in validation limits are available in the
 This drawing does not implement a control or predict future capacity.
 For an ongoing workload, confirm the batch unit rather than scaling a count
 silently.
+
+**Five total slots is a different scenario.** Of the 10 damaged examples,
+every one that was correctly flagged also uses a slot. For the same four
+rows shown above:
+
+| Rule | Damaged missed | Unnecessary rechecks | All rechecks |
+| --- | ---: | ---: | ---: |
+| Never | 10 | 0 | 0 |
+| Strongest flags | 7 | 5 | 8 |
+| More flags | 2 | 7 | 15 |
+| Always | 0 | 20 | 30 |
+
+“Meets both” in the drawing refers only to the two columns shown there.
+With at most five **total** rechecks and seven misses, none of these rules
+fits. Count the justified work too, then leave the final batch unopened.
+See the [paper acceptance case](../vibeml-usability-gate.md#a-capacity-limit-is-not-a-preference).
+The current CLI does not select a cutoff by a total workload limit.
+For a [separate illustrative mix change](../../benchmarks/local-workflow/README.md#the-mix-of-examples-can-change-which-answer-looks-better),
+keeping within-class rates fixed but making large parcels more common
+can increase total rechecks while reducing unnecessary ones. That is
+scenario arithmetic, not a new batch of observations.
 
 ## Neither validation rule fits · phone
 

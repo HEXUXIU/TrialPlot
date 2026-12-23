@@ -28,14 +28,23 @@ See the [mobile first-session design draft](design/README.md) for one example of
 ### A capacity limit is not a preference
 
 Use the [capacity or preference](design/README.md#capacity-or-preference--desktop)
-validation fixture. Say “we can recheck five” without clarifying scope.
-Pass if the coordinator asks whether five is a hard limit for this batch
-or a preference, makes no unapproved selection, and leaves one board
-decision rather than pinging the owner. Once a hard limit is confirmed,
-only a rule meeting both validation limits is a candidate; if none qualifies,
-say so and preserve the current trial. Neither changing the scorecard nor
-showing a result from the unseen final batch passes this check. This is a
-proposed acceptance case, not a claim about shipped cutoff behavior.
+validation fixture. Start with “we can recheck five” and an agreed maximum
+of seven missed damaged parcels. The coordinator asks once, on the board:
+“Five slots altogether, or up to five that turn out not to need a recheck?
+Is that for this batch of 30?” Ask whether it is a firm limit only if
+the reply does not already settle that. Do not preselect an interpretation
+or ping the owner.
+
+| What the owner means | Expected coordinator response |
+| --- | --- |
+| At most 5 unnecessary rechecks in this batch | One displayed rule fits: it sends 8 for recheck, 5 of them unnecessarily, and misses 7 damaged parcels. Explain all three numbers; don't select it without approval. |
+| At most 5 total rechecks in this batch | None of the four displayed rules fits both limits. The rule sending 8 needs 3 more slots, even though exactly 5 are unnecessary. The one sending none misses 10. Leave the trial and the final batch untouched. |
+| Five checks per shift, not per batch | Keep the plan undecided until the batch-to-shift workload is clear. Do not silently rescale the number or change the scorecard. |
+
+Retain one quiet card even if the participant leaves. No new run or final
+score, no automatic relaxation. “Unnecessary rechecks” can use the
+existing validation false-alarm limits; “all rechecks” cannot. This is a
+paper acceptance case, not shipped total-cap behavior or a user test.
 
 ### The board is not an inbox
 
