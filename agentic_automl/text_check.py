@@ -94,7 +94,7 @@ def _counts(records):
             "smallest_category_records":min(labels.values(),default=0)}
 
 
-def check_text_data(path,text_column,target,*,source_column=None,review_source=None,text_policy):
+def prepare_text_audit(path,text_column,target,*,source_column=None,review_source=None,text_policy):
     digest,unused,records=_read_text_data(path,text_column,target,source_column,review_source,text_policy)
     review_source=review_source.strip() if review_source is not None else None
     sources={row[3] for row in records}
@@ -107,7 +107,7 @@ def check_text_data(path,text_column,target,*,source_column=None,review_source=N
     exact=_group_summary(records,0,review_source)
     normalized=_group_summary(records,1,review_source)
     selected=exact if text_policy=="verbatim" else normalized
-    return {"state":"text_data_checked_not_started","csv_sha256":digest,
+    report={"state":"text_data_checked_not_started","csv_sha256":digest,
             "text_column":text_column,"target_column":target,"source_column":source_column,
             "review_source":review_source,"text_policy":text_policy,
             "unused_column_count":unused,"source_count":len(sources) if source_column is not None else None,
@@ -121,3 +121,10 @@ def check_text_data(path,text_column,target,*,source_column=None,review_source=N
                    "Source partitions are counts only, not training/validation splits or proof of independent sources. "
                    "No raw text, answer names or unselected source names are included. Column names and explicitly reserved "
                    "source appear in this report; review before sharing. No model was fitted."}
+
+    return report,records
+
+
+def check_text_data(path,text_column,target,*,source_column=None,review_source=None,text_policy):
+    return prepare_text_audit(path,text_column,target,source_column=source_column,
+                              review_source=review_source,text_policy=text_policy)[0]

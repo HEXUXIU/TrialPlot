@@ -85,3 +85,72 @@ and six existing light-CLI tests pass; includes 80 seeded
 group-count comparisons, malformed and oversized tables,
 normalization conflicts, source overlap and privacy guards.
 Not human usability, cross-platform or training evidence.
+
+## Turn a reviewed audit into a draft (not training)
+
+Save the audit report to a local JSON file, then choose how many
+recorded answers per category to reserve for model selection. If
+the audit reserved a separate source, the draft reserves all
+eligible texts from that source for review:
+
+```sh
+python -m agentic_automl draft-text --csv comments.csv --audit text-audit.json --validation-per-category 80
+```
+
+Without a reserved source, explicitly add
+`--review-per-category 100` (or another appropriate count).
+This creates a stratified same-table review, not a new-source
+test. The seed defaults to 17; no hidden fallback if the requested
+counts are infeasible. This draft supports two to 32 known answer
+categories, all with at least eight distinct preparation text
+examples per category remaining after validation and review,
+and at least two validation/review items per category. Blank
+answers must be completed first; they are not guessed. These
+bounds do not establish model quality. The split uses existing
+answers to balance roles, not a genuine label-acquisition process.
+
+If the audited texts have repeats, consider what they mean.
+The current conservative draft groups by normalized text even
+if verbatim inputs were chosen. Two explicit options are available
+only when appropriate:
+
+* `--exclude-cross-source-repeats`: exclude **all** records in
+  groups appearing in more than one source, not only the test copy.
+* `--one-per-normalized-group`: keep the earliest original
+  record in a remaining within-source group with consistent answers.
+  This also collapses case/whitespace variants in verbatim mode and
+  is not suitable if those differences matter to your idea.
+
+Neither option deletes or changes the original CSV. Each is
+independently required when the associated problem exists.
+Conflicting known answers within a normalized group stop the
+draft even when both options are set, because those disagreements
+need clarification. No choice is made about which answer is right.
+If these conservative choices do not suit the idea, retain the
+audit and discuss another experimental protocol.
+
+The draft verifies the exact saved audit and full CSV snapshot,
+then produces deterministic source-record index fingerprints and
+counts for training pool, validation and review, as well as
+separate counts and fingerprints for excluded records. No raw
+text, labels or unselected source names are added. No model
+training is triggered. The provided text is not considered a
+trusted instruction, and this draft is not evidence of model
+quality or independent authors.
+
+### Actual source-separated draft
+
+Using the audited 3,000-record sentiment dataset above, with IMDb
+explicitly reserved, both repeat decisions explicitly chosen and
+80 validation items requested per category: two crossing-source
+records were excluded together, then 20 repeated within-source
+records; 2,978 remained. 1,822 training-pool, 160 validation,
+996 reserved-source review. Preparation sources are Amazon and
+Yelp only; review is IMDb only. Independent raw-CSV row accounting
+confirmed every original record appears in exactly one role
+or excluded group, no overlapping normalized key in any roles,
+all 996 review items from IMDb. Label counts by category are
+balanced in validation and review. Source/partition audit
+byte-identical to the prior checkpoint; draft repeat SHA-256
+`d2c5db7c0745306a142094af1248da494f8841c4e2cabec7a87988c5bf309e62`.
+No model was trained.

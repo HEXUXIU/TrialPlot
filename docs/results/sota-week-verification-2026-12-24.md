@@ -536,3 +536,28 @@ installed real appliance review reproduced the earlier actual
 (SHA `c95f8926fefba258773d73d1a52e0119b6d688983be51a97caad9b7f72187897`).
 No model code changed in this checkpoint; new smoke and docs only.
 No cross-platform validation, human usability test, or SOTA result.
+
+## 07:15 checkpoint: explicit text trial draft
+
+The new draft-text command verifies the original audit and CSV
+bytes, requires explicit same-table review count or reserved
+source, and sets a balanced validation partition. Cross-source
+normalized groups can be excluded entirely only with explicit
+permission; same-source repeats retained once only with separate
+explicit permission. Normalized conflicting answers or missing
+answers halt; no silent dropping/guessing and CSV unchanged.
+No raw text or category names in the draft; source-index
+partition/exclusion fingerprints bind exact choices. No fitting.
+
+On actual UCI Sentiment Labelled Sentences CSV with IMDb
+reserved, 3,000 records, normalize policy, 80 validation/category.
+Two crossing-source and 20 within-source repeated records excluded
+with both explicit flags; 2,978 retained. 1,822/160/996 roles.
+Independent CSV accounting verifies all 3,000 records assigned
+once, zero overlapping normalized keys and source-disjoint review.
+Partition SHA `697e1cfced11195d38c64b2bf0bd4dfd845b9cdea4f73e7e819fcb41ffa3a569`,
+excluded SHA `23e22bf69ba0016e850cb31d273997605e9a1663623213ef646dd83b4e1079ce`.
+Repeated draft SHA
+`d2c5db7c0745306a142094af1248da494f8841c4e2cabec7a87988c5bf309e62`.
+Previous audit byte-identical. Eleven text tests (five new)
+and six light CLI tests passed. No trained model or SOTA.

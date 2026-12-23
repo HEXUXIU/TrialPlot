@@ -82,6 +82,14 @@ def main():
     text_check.add_argument("--text-policy", choices=("verbatim","normalized"), required=True)
     text_check.add_argument("--source-column")
     text_check.add_argument("--review-source", help="explicit source value to reserve for later review")
+    text_draft = sub.add_parser("draft-text", help="prepare a text trial from a reviewed audit without training")
+    text_draft.add_argument("--csv", type=Path, required=True)
+    text_draft.add_argument("--audit", type=Path, required=True)
+    text_draft.add_argument("--validation-per-category",type=int,required=True)
+    text_draft.add_argument("--review-per-category",type=int,help="explicit same-table review size if no source is reserved")
+    text_draft.add_argument("--seed",type=int,default=17)
+    text_draft.add_argument("--one-per-normalized-group",action="store_true")
+    text_draft.add_argument("--exclude-cross-source-repeats",action="store_true")
     forecast = sub.add_parser("check-forecast-data", help="audit a timestamp grid and exact past answers without training")
     forecast.add_argument("--csv", type=Path, required=True)
     forecast.add_argument("--time-column", required=True)
@@ -249,6 +257,12 @@ def main():
             from .text_check import check_text_data
             result = check_text_data(a.csv,a.text_column,a.target,source_column=a.source_column,
                                      review_source=a.review_source,text_policy=a.text_policy)
+        elif a.command == "draft-text":
+            from .text_trial import draft_text
+            result = draft_text(a.csv,a.audit,validation_per_category=a.validation_per_category,
+                                review_per_category=a.review_per_category,seed=a.seed,
+                                one_per_normalized_group=a.one_per_normalized_group,
+                                exclude_cross_source_repeats=a.exclude_cross_source_repeats)
         elif a.command == "check-forecast-data":
             from .forecast_check import check_forecast_data
             result = check_forecast_data(a.csv, a.time_column, a.target, time_basis=a.time_basis,
@@ -413,7 +427,7 @@ def main():
     except MemoryError:
         if a.command in ("check-review-separation", "check-numeric-model", "check-forecast-model"):
             p.exit(2, "error: Not enough memory to check both tables. No training was started.\n")
-        if a.command in ("check-csv", "check-numeric-target", "check-numeric-repeats", "check-forecast-data", "check-text-data"):
+        if a.command in ("check-csv", "check-numeric-target", "check-numeric-repeats", "check-forecast-data", "check-text-data", "draft-text"):
             p.exit(2, "error: Not enough memory to finish checking this file. No training was started. "
                       "Try again with more available memory, or check a smaller copy as a separate trial.\n")
         if a.command == "draft-csv":
