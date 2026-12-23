@@ -573,6 +573,15 @@ def smoke_numeric_repeats(cwd):
                 and audit["observed_error_lower_bounds"]["max_absolute_error"] == 20.
                 and audit["proposed_limit_checks"]["max_absolute_error"]["status"]
                 == "impossible_on_observed_records", "repeat audit lost an observed answer or bound")
+        located = cli(root, "check-numeric-repeats", *roles, "--max-absolute-error", "19", "--locate")
+        locations = located.pop("repeat_locations")
+        located.pop("location_note")
+        require(located == audit and locations == [
+                    {"repeat_group":1, "answers_differ":True, "attains_largest_nonzero_bound":True,
+                     "records":[{"record":1,"line":2},{"record":81,"line":82}]},
+                    {"repeat_group":2, "answers_differ":True, "attains_largest_nonzero_bound":False,
+                     "records":[{"record":9,"line":10},{"record":82,"line":83}]},
+                ], "repeat locations did not identify the original observations")
         args = ("check-numeric-target", *roles, "--group-column", "group")
         cli(root, *args, expected_error="repeated measurements need clarification")
         draft = cli(root, *args, "--keep-repeated-measurements")
@@ -626,6 +635,7 @@ def smoke_numeric_repeats(cwd):
                 and saved == {p.name:p.read_bytes() for p in bundle.iterdir()},
                 "repeat review changed the source or fitted bundle")
         return {"repeated_numerical_audit": "verified",
+                "repeated_numerical_locations": "verified",
                 "repeated_numerical_records_preserved": 82,
                 "repeated_numerical_linked_groups": 8,
                 "repeated_numerical_review_records": 3,

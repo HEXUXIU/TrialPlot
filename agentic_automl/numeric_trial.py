@@ -51,7 +51,8 @@ def _numeric_roles(target, features, group):
     return features, roles
 
 
-def _read_numeric_table(path, target, features, group, roles, *, allow_repeated=False):
+def _read_numeric_table(path, target, features, group, roles, *, allow_repeated=False,
+                        record_lines=None):
     if not path.is_file():
         raise ValueError("CSV must be a local file")
     with path.open("rb") as f:
@@ -84,6 +85,8 @@ def _read_numeric_table(path, target, features, group, roles, *, allow_repeated=
             groups.setdefault(key, []).append(len(x))
             x.append(vector)
             y.append(answer)
+            if record_lines is not None:
+                record_lines.append(line)
 
     return hashlib.sha256(raw).hexdigest(), cols, x, y, groups
 
@@ -238,14 +241,39 @@ def _repeat_bounds(x, y):
             {"mae": sum_error/len(x), "max_absolute_error": worst})
 
 
+def _repeat_locations(x, y, lines, largest_bound):
+    """Anonymous repeat clusters in order of first appearance; linear output size."""
+    from fractions import Fraction
+
+    by_vector = {}
+    for i, vector in enumerate(x):
+        by_vector.setdefault(vector, []).append(i)
+    result = []
+    for members in by_vector.values():
+        if len(members) < 2:
+            continue
+        lo = min(y[i] for i in members)
+        hi = max(y[i] for i in members)
+        worst = (Fraction(hi)-Fraction(lo))/2
+        result.append({"repeat_group": len(result)+1,
+                       "answers_differ": lo != hi,
+                       "attains_largest_nonzero_bound": bool(worst and worst == largest_bound),
+                       "records": [{"record": i+1, "line": lines[i]} for i in members]})
+    return result
+
+
 def check_numeric_repeats(path, target, features, *,
-                          max_mean_absolute_error=None, max_absolute_error=None):
+                          max_mean_absolute_error=None, max_absolute_error=None,
+                          locate=False):
     """Read-only mathematical feasibility check; does not resolve records."""
     from fractions import Fraction
     limits = _review_limits(max_mean_absolute_error, max_absolute_error)
     features, roles = _numeric_roles(target, features, None)
+    if type(locate) is not bool:
+        raise ValueError("repeat locations must be explicitly requested")
+    lines = [] if locate else None
     digest, cols, x, y, _ = _read_numeric_table(path, target, features, None, roles,
-                                               allow_repeated=True)
+                                               allow_repeated=True, record_lines=lines)
     if not x:
         raise ValueError("CSV has no numerical records")
     counts, bounds = _repeat_bounds(x, y)
@@ -270,6 +298,15 @@ def check_numeric_repeats(path, target, features, *,
                        "a different target can change the task. No rows were removed, split or fitted. "
                        "The ordinary numerical draft still requires clarification of repeats. "
                        "Aggregate errors may reveal information about your local data; review before sharing.")}
+    if locate:
+        result["repeat_locations"] = _repeat_locations(x, y, lines, bounds["max_absolute_error"])
+        result["location_note"] = ("Anonymous repeat-group numbers follow first input occurrence. "
+                                   "Record numbers count data records from 1; line numbers are their "
+                                   "physical start in this fingerprinted CSV. Largest-bound markers "
+                                   "identify only groups attaining the observed nonzero lower bound, "
+                                   "not erroneous records. No raw measurements or answers are shown; "
+                                   "locations and disagreement flags are local data details, review "
+                                   "before sharing.")
     if limits:
         result["proposed_limit_checks"] = {
             metric: {"maximum": maximum,

@@ -90,6 +90,25 @@ study](../benchmarks/active-learning/CONCRETE-REGRESSION-DEV.md)
 has a real example with a 16.5 MPa lower bound on the largest
 observed error; it is not a structural engineering decision.
 
+To find the records in your own file, explicitly add `--locate`.
+This includes one anonymous repeat group per distinct repeated
+input vector, with data-record numbers and physical starting line
+numbers (both 1-based, so a quoted multiline field does not make
+the two equivalent). It marks groups with different answers and
+groups attaining the largest nonzero observed worst-error bound.
+It does not label a record as wrong or print individual input or
+answer values. Group numbers are local to the fingerprinted CSV
+and ordered by first occurrence, not sample IDs; a changed file
+requires a fresh check. Location and disagreement details may be
+sensitive even without values. The default summary does not expose
+them, and nothing is removed or rewritten.
+
+Example on the pinned UCI Concrete file: group 4 contains records
+107, 110, 112 and 115 (lines 108, 111, 113 and 116); it attains
+the largest observed bound. All 19 repeated vectors and their
+57 record positions are accounted for. This is a way to find
+observations for a discussion, not to decide which to delete.
+
 ## If you intend to preserve repeated experiments
 
 After discussing the repeated observations, keep them explicitly using

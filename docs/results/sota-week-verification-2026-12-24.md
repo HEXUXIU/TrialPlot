@@ -361,3 +361,39 @@ per process and repository root on PYTHONPATH, with installed
 smoke running alongside part of the source suite. These are
 correctness and reproducibility checks, not comparative Agent
 capability, user research, or an SOTA claim.
+
+## 04:15 checkpoint: opt-in location of repeated observations
+
+The local repeat audit now has `--locate`: assign anonymous
+repeat-group numbers in first-occurrence order and return each
+member's data-record and physical line numbers. Mark groups
+with different recorded answers and all groups attaining the
+largest nonzero exact observed error lower bound (even when
+display rounding hides a positive bound). This is a location
+aid for the owner's discussion, not error attribution. The
+same source snapshot supplies the counts, positions and SHA.
+No raw inputs or answers, no automatic edit/split/retraining.
+Output is linear in the number of records, not all matching
+pairs; at the 20,000-record cap a single repeated group returns
+20,000 positions, not 199,990,000 pairs.
+
+On the pinned real Concrete CSV, all 19 repeated vectors/57
+records located, nine groups with different answers; group 4
+attains the largest observed bound with records 107, 110, 112,
+115 (physical starts 108, 111, 113, 116). Counts independently
+rechecked against the source vectors. Default audit with the
+earlier illustrative error limits is byte-identical to 02:30.
+40 numerical tests passed, including five new cases: BOM, CRLF/
+CR-only and multiline records, signed zero, tied and subnormal
+bounds, no repeats and maximum record count.
+
+Fresh Linux wheel SHA-256
+`63dffc2d7b04a4a404c4505731273ee8f42e2ebbd7324162bc1abe4c730ad949`
+installed offline in a venv. Initial pip invocation with checkout
+PYTHONPATH erroneously treated the package as installed; isolated
+import caught this, then cleared PYTHONPATH and reinstalled from
+outside the checkout. Verified actual import from venv site-packages.
+Numeric-only installed smoke 20.679 s passed, including exact
+repeat-location expected records with Python socket events denied.
+Latest complete source regression precedes this change (03:30);
+no new independent benchmark, cross-platform or SOTA claim.
