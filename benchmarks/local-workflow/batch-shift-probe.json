@@ -1,0 +1,206 @@
+{
+  "changed_rule": {
+    "mixed_batches": {
+      "train_size": 128,
+      "check_size": 64,
+      "train_batches": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "check_batches": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "correct_per_class": [
+        24,
+        24
+      ],
+      "check_per_class": [
+        32,
+        32
+      ],
+      "balanced_accuracy": 0.75,
+      "by_check_batch_correct_and_total": {
+        "0": [
+          8,
+          8
+        ],
+        "1": [
+          8,
+          8
+        ],
+        "2": [
+          8,
+          8
+        ],
+        "3": [
+          8,
+          8
+        ],
+        "4": [
+          8,
+          8
+        ],
+        "5": [
+          8,
+          8
+        ],
+        "6": [
+          0,
+          8
+        ],
+        "7": [
+          0,
+          8
+        ]
+      }
+    },
+    "later_batches": {
+      "train_size": 128,
+      "check_size": 64,
+      "train_batches": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "check_batches": [
+        6,
+        7
+      ],
+      "correct_per_class": [
+        0,
+        0
+      ],
+      "check_per_class": [
+        32,
+        32
+      ],
+      "balanced_accuracy": 0.0,
+      "by_check_batch_correct_and_total": {
+        "6": [
+          0,
+          32
+        ],
+        "7": [
+          0,
+          32
+        ]
+      }
+    }
+  },
+  "stable_rule_control": {
+    "mixed_batches": {
+      "train_size": 128,
+      "check_size": 64,
+      "train_batches": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "check_batches": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "correct_per_class": [
+        32,
+        32
+      ],
+      "check_per_class": [
+        32,
+        32
+      ],
+      "balanced_accuracy": 1.0,
+      "by_check_batch_correct_and_total": {
+        "0": [
+          8,
+          8
+        ],
+        "1": [
+          8,
+          8
+        ],
+        "2": [
+          8,
+          8
+        ],
+        "3": [
+          8,
+          8
+        ],
+        "4": [
+          8,
+          8
+        ],
+        "5": [
+          8,
+          8
+        ],
+        "6": [
+          8,
+          8
+        ],
+        "7": [
+          8,
+          8
+        ]
+      }
+    },
+    "later_batches": {
+      "train_size": 128,
+      "check_size": 64,
+      "train_batches": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "check_batches": [
+        6,
+        7
+      ],
+      "correct_per_class": [
+        32,
+        32
+      ],
+      "check_per_class": [
+        32,
+        32
+      ],
+      "balanced_accuracy": 1.0,
+      "by_check_batch_correct_and_total": {
+        "6": [
+          32,
+          32
+        ],
+        "7": [
+          32,
+          32
+        ]
+      }
+    }
+  }
+}

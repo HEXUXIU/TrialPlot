@@ -827,3 +827,22 @@ rule if no miss limit forbids it. An exhaustive oracle checks 1,024
 deterministic small cases plus the preceding two-limit checks. This
 pass does not expose the option in the CLI or enforce a future batch's
 workload. No tie is split or label used to choose within a tie.
+
+### Earlier batches and future batches answer different questions
+
+`python benchmarks/local-workflow/batch_shift_probe.py` reproduces the
+[synthetic check](batch-shift-probe.json). Each check uses 128 fit and 64
+held-out observations, 32 checks per class, the same fixed rule family
+and no identical predictor values. The rule learns only which side of
+zero usually indicates which class. When the relationship reverses in
+the last two batches, sampling from every batch returns 48/64 correct
+(75% balanced accuracy); fitting on earlier batches and checking only
+those two later batches returns 0/64. With a stable relationship both
+return 64/64. The results are deterministic.
+
+No train/check row is shared. The mixed result answers a different
+question: six of its eight checked batches still follow the old rule.
+It is not evidence that the model works on a new batch, or that a
+particular train/test ratio fixes drift. This is an intentional stress
+case, not a measured failure rate. The product's local CSV split did
+not change and does not promise a time-based test.
