@@ -77,3 +77,7 @@ The official holdout remains unopened.
 [PenDigits reference compression](PENDIGITS-REFERENCE-PROBE.md):
 subsample the coverage reference set, not the candidate set; record the
 measured compute/array savings and accuracy loss separately.
+
+[Exact grouped refresh](FACILITY-GROUPED-REFRESH.md): reuse temporary row
+storage and batch stale heap refreshes without changing any greedy choice;
+measure the additional candidate evaluations against selection latency.
