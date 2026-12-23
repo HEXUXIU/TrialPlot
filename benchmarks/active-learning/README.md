@@ -97,3 +97,9 @@ stop high-target acquisition at the observed count threshold, then
 switch to uncertainty. Recovers part of the quality loss, but still
 trails uncertainty and incurs more fits than fixed-batch ranking.
 No automatic retry, product default, or confirmatory claim.
+
+[Continuous numerical outcomes on UCI Energy Efficiency](ENERGY-REGRESSION-DEV.md):
+first development regression probe, compare simulated known vs withheld
+geometry families, same acquisition counts, fixed numerical predictors.
+Geometry coverage is not synonymous with prediction quality. This is
+research, not yet a supported TrialPlot regression workflow.
