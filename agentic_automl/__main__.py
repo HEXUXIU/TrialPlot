@@ -62,6 +62,10 @@ def main():
     numeric.add_argument("--feature-column", action="append", required=True, help="explicit measurement column; repeat")
     numeric.add_argument("--group-column", help="keep same sample or configuration together")
     numeric.add_argument("--seed", type=int, default=17)
+    numeric.add_argument("--max-mean-absolute-error", type=float,
+                         help="optional agreed maximum average absolute review error, in the answer's units")
+    numeric.add_argument("--max-absolute-error", type=float,
+                         help="optional agreed maximum individual absolute review error, in the answer's units")
     numeric_run = sub.add_parser("run-numeric", help="explicitly train a single numerical target from a reviewed draft")
     numeric_run.add_argument("--csv", type=Path, required=True)
     numeric_run.add_argument("--draft", type=Path, required=True, help="saved check-numeric-target JSON")
@@ -184,7 +188,9 @@ def main():
             result = CATALOG_DESCRIPTIONS
         elif a.command == "check-numeric-target":
             from .numeric_trial import check_numeric_target
-            result = check_numeric_target(a.csv, a.target, a.feature_column, a.group_column, a.seed)
+            result = check_numeric_target(a.csv, a.target, a.feature_column, a.group_column, a.seed,
+                                          max_mean_absolute_error=a.max_mean_absolute_error,
+                                          max_absolute_error=a.max_absolute_error)
         elif a.command == "run-numeric":
             from .numeric_run import run_numeric
             result = run_numeric(a.csv, a.draft, a.budget, a.output)

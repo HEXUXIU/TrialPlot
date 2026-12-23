@@ -462,7 +462,8 @@ def smoke_numeric(cwd):
             f"{i},{3*i+2},{i//5},{1000+i}\n" for i in range(40))).encode()
         source.write_bytes(original)
         args = ("check-numeric-target", "--csv", str(source), "--target", "y",
-                "--feature-column", "x", "--group-column", "group")
+                "--feature-column", "x", "--group-column", "group",
+                "--max-mean-absolute-error", "1000", "--max-absolute-error", "0")
         draft = cli(root, *args)
         require(draft["state"] == "numeric_draft_not_started"
                 and set(root.iterdir()) == {source}, "numeric draft wrote a file")
@@ -509,6 +510,13 @@ def smoke_numeric(cwd):
         ):
             require(math.isclose(expected[key], value, rel_tol=1e-12, abs_tol=1e-12),
                     f"numerical review {key} differs from independent prediction recount")
+        checks = report["review_acceptance"]["checks"]
+        require(draft["review_limits"] == {"mae":1000., "max_absolute_error":0.}
+                and checks == {metric: {"maximum":limit,"observed":expected[metric],
+                                        "met":expected[metric]<=limit}
+                               for metric,limit in draft["review_limits"].items()}
+                and report["review_acceptance"]["all_met"] == all(c["met"] for c in checks.values()),
+                "numeric review lost the drafted error limits")
         require([expected[k] for k in ("overestimates","underestimates","exact_matches")]
                 == [sum(e>0 for e in errors), sum(e<0 for e in errors), sum(e==0 for e in errors)],
                 "numerical review directional counts differ")
@@ -519,7 +527,8 @@ def smoke_numeric(cwd):
                 "numeric prediction or rejection modified the original export")
         return {"numerical_draft_run_reload": "verified", "numerical_training_records": len(train),
                 "numerical_review_records": len(review), "numerical_group_separation": True,
-                "numerical_error_profile_recounted": True, "numerical_tamper_rejected": True}
+                "numerical_error_profile_recounted": True, "numerical_tamper_rejected": True,
+                "numerical_drafted_error_limits_checked": True}
 
 
 def main():

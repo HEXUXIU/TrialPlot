@@ -91,3 +91,24 @@ class NumericTrialTest(unittest.TestCase):
         self.source.write_text("x,y,group\n"+"".join(f"{i},{i},{i if i<4 else 'large'}\n" for i in range(40)))
         with self.assertRaisesRegex(ValueError,"too few measurements"):
             prepare_numeric(self.source,"y",["x"],"group")
+
+    def test_explicit_review_limits_are_draft_only_and_do_not_change_split(self):
+        default = self.prep()[0]
+        proposed = prepare_numeric(self.source, "y", ["x"], "group",
+                                   max_mean_absolute_error=2, max_absolute_error=5)[0]
+        self.assertEqual(proposed.pop("review_limits"), {"mae":2.0,"max_absolute_error":5.0})
+        self.assertEqual(proposed,default)
+        r=cli("check-numeric-target","--csv",self.source,"--target","y",
+              "--feature-column","x","--group-column","group","--max-absolute-error","0")
+        self.assertEqual(r.returncode,0,r.stderr)
+        result=json.loads(r.stdout)
+        self.assertEqual(result.pop("review_limits"),{"max_absolute_error":0.0})
+        self.assertEqual(result,default)
+        self.assertEqual(list(self.root.iterdir()),[self.source])
+
+    def test_invalid_limits_refused_before_reading_data(self):
+        for bad in (-1,float("inf"),float("nan"),True,"2",10**1000):
+            with self.subTest(bad=str(bad)[:30]):
+                for key in ("max_mean_absolute_error","max_absolute_error"):
+                    with self.assertRaisesRegex(ValueError,"finite nonnegative"):
+                        prepare_numeric(self.root/"nonexistent","y",["x"],**{key:bad})

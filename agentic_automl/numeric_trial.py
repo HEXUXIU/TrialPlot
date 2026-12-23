@@ -25,13 +25,31 @@ def _digest(value):
     return hashlib.sha256(json.dumps(value, separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()
 
 
-def prepare_numeric(path, target, features, group=None, seed=17):
+def _review_limits(max_mean_absolute_error, max_absolute_error):
+    limits = {}
+    for metric, value in (("mae", max_mean_absolute_error),
+                          ("max_absolute_error", max_absolute_error)):
+        if value is None:
+            continue
+        try:
+            valid = type(value) in (int, float) and math.isfinite(value) and value >= 0
+        except OverflowError:
+            valid = False
+        if not valid:
+            raise ValueError("review error limits must be finite nonnegative numbers in the answer's supplied scale")
+        limits[metric] = float(value)
+    return limits
+
+
+def prepare_numeric(path, target, features, group=None, seed=17, *,
+                    max_mean_absolute_error=None, max_absolute_error=None):
     """Return the exact local data snapshot and split; no fitting or writes.
 
     Target values validate file shape/type only; no target influences splitting.
     Every feature must be deliberately named, so a second outcome is not
     accidentally included as a predictor.
     """
+    limits = _review_limits(max_mean_absolute_error, max_absolute_error)
     features = list(features)
     roles = [target, *features] + ([group] if group is not None else [])
     if (not 1 <= len(features) <= MAX_FEATURES
@@ -101,8 +119,13 @@ def prepare_numeric(path, target, features, group=None, seed=17):
                  "A split does not prove independent measurements, correct units or useful predictions. "
                  "No model was fitted; this numerical workflow is a separate draft, not classification."),
     }
+    if limits:
+        report["review_limits"] = limits
     return report, x, y, split
 
 
-def check_numeric_target(path, target, features, group=None, seed=17):
-    return prepare_numeric(path, target, features, group, seed)[0]
+def check_numeric_target(path, target, features, group=None, seed=17, *,
+                         max_mean_absolute_error=None, max_absolute_error=None):
+    return prepare_numeric(path, target, features, group, seed,
+                           max_mean_absolute_error=max_mean_absolute_error,
+                           max_absolute_error=max_absolute_error)[0]

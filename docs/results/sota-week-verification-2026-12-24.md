@@ -144,3 +144,37 @@ existing classification and label-workflow checks) passed in
 denied in each CLI subprocess (not an OS-level isolation guarantee).
 These tests are product correctness/installation evidence, not a model
 quality benchmark, cross-platform guarantee, or SOTA result.
+
+## 01:30 checkpoint: optional owner-set numerical review limits
+
+The read-only numerical draft accepts an optional maximum mean
+absolute error and/or maximum individual absolute error. Limits must
+be finite nonnegative numbers in the submitted answer scale. The run
+replays the draft and reports each observed value against its saved
+limit after validation-only selection; equality meets a limit. An
+unmet limit still exports the model and evidence, without an automatic
+retry, adjustment or rejection of the user's idea. No limit is set or
+inferred by default. Editing a draft is not signed authorization.
+
+Replayed the already inspected public 768-row Energy Efficiency
+development case, explicitly using illustrative thresholds 5 (mean)
+and 10 (largest). Observed mean 4.773287943 met its illustrative
+limit; largest 13.091372060 did not. Overall not met. These limits
+were chosen for demonstrating behavior after earlier results were
+known, not a prospective test or domain recommendation. The default
+report was byte-identical to the 01:00 run. With limits, every old
+field except the new limits and acceptance block remained equal;
+model, manifest and split archive were byte-identical in both cases
+to the previous run. No labels or selection were changed.
+
+All 18 numerical tests and 5 light CLI tests passed. New tests cover
+individual/both limits, equality, zero, unmet and met criteria,
+nonfinite/negative/invalid types and unknown draft keys before
+fitting. New installed numerical-only smoke (9.264 s) independently
+checks the saved fictional limits and prediction error recount as
+well as transfer and tamper refusal. Local wheel SHA-256
+`4ce13d44e2216d992ad4c70827ca6597982329e5c19bad865739c0d9806ac2ba`,
+fresh Linux Python 3.12 venv, outside the checkout with Python
+socket events refused in CLI subprocesses. The prior checkpoint's
+379-test full regression precedes this feature. No model-quality
+or SOTA result is claimed.

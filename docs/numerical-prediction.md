@@ -77,7 +77,30 @@ the signed mean even when individual errors are large. Exact equality is
 not a domain-specific tolerance. These aggregates help reveal directional
 bias without exposing individual answers and do not change model choice.
 A poor score or a failure to beat the median
-is not fixed by silently retrying. A better score is not proof of
+is not fixed by silently retrying.
+
+If you already know what error your idea can tolerate, add optional
+limits to **the draft command**, before fitting:
+
+- `--max-mean-absolute-error 5`: the average absolute distance from
+  recorded answers must be at most five of your supplied units.
+- `--max-absolute-error 10`: every reserved review example must be
+  within ten of its recorded answer, in the same units.
+
+These numbers are illustrations, not default recommendations. Use one,
+both, or neither; zero is allowed. If the application is safe only
+within a particular error, discuss that with the project owner first.
+The chosen limits are recorded in the saved draft and compared with
+the selected model's reserved review after selection. Exact equality
+with the maximum meets the limit. The run does not use them to pick a
+model, alter a prediction, discard a bad result or automatically retry.
+A missed limit still exports the model for inspection and explicitly
+reports which condition failed. If no limit was agreed, there is no
+automatic acceptance judgement. A limit met on this review does not
+guarantee it will hold elsewhere. The draft is a local editable record,
+not a cryptographically signed authorization.
+
+A better score is not proof of
 usefulness outside this test. The fixed recipe menu is deliberately
 small; there is no active regression sampling, tuning or leaderboard
 claim. The model directory contains a numerical-only manifest,

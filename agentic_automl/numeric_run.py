@@ -49,8 +49,13 @@ def checked_draft(path, draft_path):
             or (draft["group_column"] is not None and not isinstance(draft["group_column"], str))
             or type(draft.get("seed")) is not int):
         raise ValueError("use a saved check-numeric-target draft")
+    limits = draft.get("review_limits", {})
+    if not isinstance(limits, dict) or set(limits) - {"mae", "max_absolute_error"}:
+        raise ValueError("use the numerical draft's known review error limits")
     report, x, y, split = prepare_numeric(path, draft["target_column"], draft["feature_columns"],
-                                         draft["group_column"], draft["seed"])
+                                         draft["group_column"], draft["seed"],
+                                         max_mean_absolute_error=limits.get("mae"),
+                                         max_absolute_error=limits.get("max_absolute_error"))
     if not _same_json(report, draft):
         raise ValueError("CSV, column roles or split changed since the numeric draft; review a fresh draft")
     return report, x, y, split
@@ -142,6 +147,17 @@ def run_numeric(path, draft_path, budget, output):
                  "for selection or retry. Even lower error than the median does not establish usefulness "
                  "on new data. These are recorded answers, not measurements purchased by the program."),
     }
+    if "review_limits" in draft:
+        checks = {metric: {"maximum": maximum, "observed": review_score[metric],
+                           "met": review_score[metric] <= maximum}
+                  for metric, maximum in draft["review_limits"].items()}
+        report["review_acceptance"] = {
+            "checks": checks,
+            "all_met": all(check["met"] for check in checks.values()),
+            "note": ("Only the limits in the reviewed draft are checked, on the reserved review "
+                     "after selection. A missed limit still exports the model and report; "
+                     "no retry or adjustment is started. Met limits do not certify future quality."),
+        }
     with new_run(output) as tmp:
         model_path = tmp / "numeric-model.joblib"
         joblib.dump({"kind": MODEL_KIND, "model": selected,

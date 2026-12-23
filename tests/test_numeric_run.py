@@ -149,3 +149,39 @@ class NumericRunTest(unittest.TestCase):
         for truth,pred in [([float("inf")],[0]),([0],[float("-inf")]),([0],[float("nan")])]:
             with self.assertRaisesRegex(ValueError,"nonfinite"):
                 metrics(truth,pred,profile=True)
+
+    def test_review_limits_report_only_without_retraining_or_selection(self):
+        original=run_numeric(self.data,self.draft,24,self.output)
+        self.assertNotIn("review_acceptance",original)
+        digest=(self.output/"numeric-model.joblib").read_bytes()
+        for name,mean_limit,max_limit,expected in [
+            ("both", original["review"]["mae"],original["review"]["max_absolute_error"],True),
+            ("miss-one",original["review"]["mae"],0.,False),
+            ("mean-only",0.,None,False),
+        ]:
+            with self.subTest(name=name):
+                draft=prepare_numeric(self.data,"y",["x"],"group",
+                                      max_mean_absolute_error=mean_limit,max_absolute_error=max_limit)[0]
+                self.draft.write_text(json.dumps(draft))
+                out=self.root/name
+                result=run_numeric(self.data,self.draft,24,out)
+                self.assertEqual(result["selected_model"],original["selected_model"])
+                self.assertEqual(result["validation"],original["validation"])
+                self.assertEqual(result["review"],original["review"])
+                self.assertEqual((out/"numeric-model.joblib").read_bytes(),digest)
+                self.assertEqual(result["review_acceptance"]["all_met"],expected)
+                for key,limit in draft["review_limits"].items():
+                    self.assertEqual(result["review_acceptance"]["checks"][key],
+                                     {"maximum":limit,"observed":original["review"][key],
+                                      "met":original["review"][key]<=limit})
+
+    def test_bad_draft_limits_never_fit(self):
+        original=json.loads(self.draft.read_text())
+        for bad in ([],{},{"mae":None},{"max_absolute_error":-1},{"rmse":3},
+                    {"mae":"2"},{"mae":True},{"mae":float("inf")}):
+            self.draft.write_text(json.dumps({**original,"review_limits":bad}))
+            with self.subTest(bad=bad), patch("agentic_automl.numeric_run.fit_menu",
+                                               side_effect=AssertionError("fit")):
+                with self.assertRaises(ValueError):
+                    run_numeric(self.data,self.draft,24,self.output)
+            self.assertFalse(self.output.exists())
