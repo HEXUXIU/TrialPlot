@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="700" viewBox="0 0 1080 700" role="img" aria-labelledby="title desc" xml:lang="zh-Hans">
+  <title id="title">试田｜先弄清少见的情况</title>
+  <desc id="desc">静态中文桌面设计稿，取材于合成数据实验。二十份训练答案里有一份少见的情况，但独立生成的两百份少见检查样本均未识别。负责人邀请讨论现有测量之外有什么线索，已完成试验保持原样。</desc>
+  <defs>
+    <pattern id="paper" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r=".33" fill="#92785c" opacity=".16"/></pattern>
+    <style>
+      text{font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;fill:#30291f}
+      .serif{font-family:"Noto Serif CJK SC","Songti SC",serif;fill:#263e30}
+      .quiet{fill:#645447}.pine{fill:#335846}.light{fill:#fffaf0}
+    </style>
+  </defs>
+  <rect width="1080" height="700" fill="#f6f0e5"/>
+  <rect width="1080" height="700" fill="url(#paper)"/>
+  <text id="brand" x="48" y="51" class="serif" font-size="25">试田 · 研究桌</text>
+  <text id="mode" x="1032" y="47" text-anchor="end" class="quiet" font-size="13">设计稿 · 虚构分类练习</text>
+  <path d="M48 74h984" stroke="#cabcaa"/>
+  <text id="crumb" x="48" y="110" class="quiet" font-size="14">样本笔记  /  试验回顾</text>
+  <text id="heading" x="46" y="171" class="serif" font-size="41">见过一种情况，不代表认得出来。</text>
+  <text id="subtitle" x="48" y="211" class="quiet" font-size="16">先不改模型，聊聊这些少见的样本有什么不同。</text>
+
+  <rect x="48" y="245" width="414" height="319" rx="16" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text id="scope" x="73" y="282" font-size="13" class="pine">一轮练习 · 已结束</text>
+  <text id="train-label" x="73" y="323" font-size="14">20 份训练答案里，有少见情况</text>
+  <text id="train-count" x="72" y="373" class="serif" font-size="38">1 份</text>
+  <path d="M73 393h364" stroke="#dfd2bd"/>
+  <text id="check-label" x="73" y="424" font-size="14">另做了 200 份少见情况的检查</text>
+  <text id="check-count" x="72" y="478" class="serif" font-size="38">0 / 200</text>
+  <text id="check-note" x="73" y="511" class="quiet" font-size="14">一份也没有认对。</text>
+  <text id="scope-note" x="73" y="541" class="quiet" font-size="12">模拟样本的结果，不是真实研究数据。</text>
+
+  <rect x="484" y="245" width="548" height="319" rx="16" fill="#e5ecdf" stroke="#c6cdb9"/>
+  <text id="agent" x="511" y="282" class="pine" font-size="13">负责人 · 讨论便签</text>
+  <text id="question" x="510" y="326" class="serif" font-size="25">你平时靠什么认出这种情况？</text>
+  <text id="context1" x="511" y="362" font-size="15">现有的测量里，它和另一种情况看起来很像。</text>
+  <text id="context2" x="511" y="390" font-size="15">也许还有一种线索，值得我们一起试试。</text>
+  <rect x="511" y="412" width="494" height="46" rx="9" fill="#fffaf0" stroke="#bdc8b6"/>
+  <text id="option1" x="529" y="441" class="pine" font-size="14">我有一些已经确认的少见例子</text>
+  <path d="M978 430l6 5-6 5" fill="none" stroke="#335846" stroke-width="1.5"/>
+  <rect x="511" y="468" width="494" height="46" rx="9" fill="#fffaf0" stroke="#bdc8b6"/>
+  <text id="option2" x="529" y="497" class="pine" font-size="14">我想到一种还没有记录的观察</text>
+  <path d="M978 486l6 5-6 5" fill="none" stroke="#335846" stroke-width="1.5"/>
+  <text id="other" x="511" y="542" class="quiet" font-size="13">也可以直接说你的想法，或暂时不决定。</text>
+
+  <path d="M48 592h984" stroke="#cabcaa"/>
+  <rect x="48" y="614" width="164" height="46" rx="9" fill="#335846"/>
+  <text id="back" x="130" y="643" text-anchor="middle" class="light" font-size="15">回研究桌</text>
+  <text id="state" x="235" y="635" class="quiet" font-size="13">原来的试验结果继续保留。</text>
+  <text id="state2" x="235" y="655" class="quiet" font-size="13">讨论不等于同意采集或重训。</text>
+  <text id="footer" x="1032" y="643" text-anchor="end" class="quiet" font-size="12">静态预览 · 不催办</text>
+</svg>

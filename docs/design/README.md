@@ -688,3 +688,17 @@ the result names both the limits of the stored model and the misses from
 the fixed answer. It does not treat the fixed answer as a replacement or
 ask for an immediate decision. This is a static mock, not a live result
 viewer.
+
+### One rare example is not enough evidence
+
+[Chinese desktop discussion](rare-cases-desktop-zh.svg) draws on seed
+601 of the unchanged cluster-center arm in the
+[synthetic hidden-rare probe](../../benchmarks/active-learning/rare-first-batch.json):
+one of 20 acquired labels was rare; none of the 200 independently
+drawn rare evaluation examples was recognized. The overall balanced
+score would obscure that result. The mock deliberately asks about a
+domain clue, not an algorithm or an immediate request for more labels.
+The two discussion entries are unselected, nonexclusive ideas, not
+permission to collect records, add features, or retrain. A return to the
+board preserves the previous trial and makes no notification. Static
+design only; no actual interaction or human usability validation.
