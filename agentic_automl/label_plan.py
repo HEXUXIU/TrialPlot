@@ -1,6 +1,8 @@
 """Read-only first-answer suggestions for a wholly unanswered numeric pool."""
 import hashlib
 import io
+import json
+from itertools import zip_longest
 from pathlib import Path
 
 import numpy as np
@@ -15,7 +17,17 @@ MAX_FEATURES = 64
 MAX_REQUEST = 200
 
 
-def plan_labels(path: Path, answer_column: str, feature_columns, budget: int, method: str, seed: int):
+def _snapshot(path):
+    if not path.is_file():
+        raise ValueError("CSV must be a local file")
+    with path.open("rb") as f:
+        raw = f.read(MAX_CSV_BYTES + 1)
+    if len(raw) > MAX_CSV_BYTES:
+        raise ValueError("CSV exceeds the local file size limit")
+    return raw
+
+
+def plan_labels(path: Path, answer_column: str, feature_columns, budget: int, method: str, seed: int, *, snapshot=None):
     if method not in ("uniform", "representative"):
         raise ValueError("choose uniform or representative explicitly")
     if not 1 <= budget <= MAX_REQUEST:
@@ -25,12 +37,7 @@ def plan_labels(path: Path, answer_column: str, feature_columns, budget: int, me
     if (not 1 <= len(feature_columns) <= MAX_FEATURES or
             len(set(feature_columns)) != len(feature_columns) or answer_column in feature_columns):
         raise ValueError("name 1–64 distinct numeric measurement columns, separate from the answer")
-    if not path.is_file():
-        raise ValueError("CSV must be a local file")
-    with path.open("rb") as f:
-        raw = f.read(MAX_CSV_BYTES + 1)
-    if len(raw) > MAX_CSV_BYTES:
-        raise ValueError("CSV exceeds the local file size limit")
+    raw = _snapshot(path) if snapshot is None else snapshot
     rows, lines = [], []
     with io.TextIOWrapper(io.BytesIO(raw), newline="", encoding="utf-8-sig") as stream:
         reader = _csv_records(stream)
@@ -83,9 +90,93 @@ def plan_labels(path: Path, answer_column: str, feature_columns, budget: int, me
                     raise ValueError("could not find a separate representative for every requested answer")
                 delta = scaled[members] - km.cluster_centers_[group]
                 selected.append(members[np.einsum("ij,ij->i", delta, delta).argmin()])
-    return {"csv_sha256": hashlib.sha256(raw).hexdigest(), "method": method,
+    result = {"plan_version": 1, "answer_column": answer_column,
+            "feature_columns": list(feature_columns),
+            "csv_sha256": hashlib.sha256(raw).hexdigest(), "method": method,
             "seed": seed, "unanswered_records": len(rows), "requested_answers": budget,
             "suggested_records": [{"data_record": int(i) + 1, "starting_file_line": lines[i]} for i in selected],
             "training_started": False,
             "note": "Review these record numbers in this exact file. No answers were filled in; no model was trained. "
                     "Representative selection may miss uncommon cases; this is not a training or final evaluation split."}
+    if len(json.dumps(result, indent=2, ensure_ascii=False).encode("utf-8")) + 1 > 65536:
+        raise ValueError("first-answer plan exceeds 64 KiB; use shorter column names")
+    return result
+
+
+def _read_first_plan(path):
+    if not path.is_file():
+        raise ValueError("first-answer plan must be a local JSON file")
+    with path.open("rb") as f:
+        raw = f.read(65537)
+    if len(raw) > 65536:
+        raise ValueError("first-answer plan exceeds 64 KiB")
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("first-answer plan repeats a field")
+            result[key] = value
+        return result
+    try:
+        plan = json.loads(raw.decode("utf-8"), object_pairs_hook=unique)
+    except (UnicodeError, json.JSONDecodeError, RecursionError):
+        raise ValueError("first-answer plan must be a valid JSON object") from None
+    if (type(plan) is not dict or type(plan.get("plan_version")) is not int or
+            plan["plan_version"] != 1 or not isinstance(plan.get("answer_column"), str) or
+            not isinstance(plan.get("feature_columns"), list) or
+            not all(isinstance(c, str) for c in plan["feature_columns"]) or
+            type(plan.get("requested_answers")) is not int or
+            type(plan.get("seed")) is not int or
+            not isinstance(plan.get("method"), str)):
+        raise ValueError("first-answer plan is missing its settings; create a fresh local plan")
+    return plan
+
+
+def check_label_answers(original: Path, answered: Path, plan_path: Path):
+    """Compare a manually answered copy with a locally generated proposal."""
+    plan = _read_first_plan(plan_path)
+    raw = _snapshot(original)
+    source_hash = hashlib.sha256(raw).hexdigest()
+    if plan.get("csv_sha256") != source_hash:
+        raise ValueError("original CSV changed since the first-answer plan; review a fresh plan")
+    replay = plan_labels(original, plan["answer_column"], plan["feature_columns"],
+                         plan["requested_answers"], plan["method"], plan["seed"], snapshot=raw)
+    if json.dumps(replay, sort_keys=True) != json.dumps(plan, sort_keys=True):
+        raise ValueError("first-answer plan does not match a fresh local suggestion; review it again")
+    # Recompute choices and compare before reading the answered copy.
+    wanted = {r["data_record"] for r in replay["suggested_records"]}
+    changed = _snapshot(answered)
+    missing, complete = [], []
+    with (io.TextIOWrapper(io.BytesIO(raw), newline="", encoding="utf-8-sig") as left,
+          io.TextIOWrapper(io.BytesIO(changed), newline="", encoding="utf-8-sig") as right):
+        originals, copies = _csv_records(left), _csv_records(right)
+        _, original_header = next(originals, (1, None))
+        _, copy_header = next(copies, (1, None))
+        if original_header != copy_header:
+            raise ValueError("answered copy has different column names or order")
+        answer = original_header.index(replay["answer_column"])
+        for n, (a, b) in enumerate(zip_longest(originals, copies), 1):
+            if a is None or b is None:
+                raise ValueError("answered copy has a different number of data records")
+            _, row = a
+            _, copy = b
+            if len(row) != len(copy):
+                raise ValueError(f"answered data record {n}: wrong field count")
+            if row[:answer] != copy[:answer] or row[answer+1:] != copy[answer+1:]:
+                raise ValueError(f"answered data record {n}: a non-answer field changed; return to the original copy")
+            value = copy[answer].strip()
+            if n not in wanted:
+                if value:
+                    raise ValueError(f"answered data record {n}: answer outside the reviewed suggestion")
+            elif not value:
+                missing.append(n)
+            elif len(value) > 128:
+                raise ValueError(f"answered data record {n}: answer exceeds 128 characters")
+            else:
+                complete.append(n)
+    return {"original_csv_sha256": source_hash,
+            "answered_csv_sha256": hashlib.sha256(changed).hexdigest(),
+            "requested_answers": len(wanted), "completed_records": complete,
+            "remaining_records": missing, "training_started": False,
+            "note": "Only record positions and answer presence were checked, not whether answers are correct. "
+                    "No answers were changed or imported for training."}

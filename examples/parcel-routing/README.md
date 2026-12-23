@@ -449,5 +449,32 @@ have wholly empty answers, 1–64 explicitly named numeric measurement
 columns, up to 20,000 rows and a request of 1–200 answers. Column
 names outside the chosen measurements are not fed into selection.
 Review the suggested rows before manually recording answers in a copy.
-There is not yet an automatic partial-answer import or resume flow;
-the training example above uses a fully labeled table.
+The next section checks your manually answered copy. There is not yet an automatic partial-answer import or resume flow; the training example above uses a fully labeled table.
+
+### Return after filling in some answers
+
+Save a local plan, keep the original unanswered file unchanged, and
+make a separate copy before editing the suggested answer cells.
+
+```sh
+python -m agentic_automl plan-labels --csv examples/parcel-routing/first-answers.csv --answer-column route --feature-column length_cm --feature-column width_cm --budget 4 --method representative > first-answer-plan.json
+cp examples/parcel-routing/first-answers.csv my-answers.csv
+# Fill in some or all of the four suggested answer cells in my-answers.csv.
+python -m agentic_automl check-label-answers --original examples/parcel-routing/first-answers.csv --csv my-answers.csv --plan first-answer-plan.json
+```
+
+The check counts completed and remaining record numbers without
+showing their answers. It verifies the unchanged source fingerprint,
+replays your own locally generated proposal, and compares the copy's
+non-answer fields and row order. If the copy contains an answer for
+a different record, or any non-answer value/record is changed, it
+stops rather than silently assigning the answer to the wrong sample.
+Formatting changes that preserve parsed CSV values are okay. Only
+use plans you generated and reviewed yourself; older suggestions
+without settings need a fresh plan. Column names are included in the
+plan; review them before sharing it.
+
+This is presence and identity checking, not judging whether the
+answers are correct, deciding what to collect next, importing them
+into training, or running a model. You can stop with any number
+completed, including zero.
