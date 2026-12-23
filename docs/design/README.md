@@ -781,3 +781,28 @@ printf 'length_cm,width_cm,route\n15.0,9.0,standard\n55,32,oversize\n' > /tmp/tr
 python -m agentic_automl check-review-separation --pool examples/parcel-routing/first-answers.csv --review /tmp/trialplot-review-example.csv --feature-column length_cm --feature-column width_cm --locate-overlaps
 # Expected exit: 2; one exact matching measurement in each table.
 ```
+
+### Show why the next two answers are suggested
+
+[Chinese mobile continuation map](next-coverage-mobile-zh.svg) uses the
+actual 12 fictional parcel measurements. A user who has already answered
+records 6 (standard) and 11 (oversize) can keep both answers without
+re-entering them. The optional marginal-coverage method suggests records
+3 and 8; the other eight unanswered records remain untouched. The
+scatterplot shows actual lengths and widths in centimetres (not the
+standardized distance space used by the planner). Color and shape distinguish
+retained answers, suggestions, and untouched records; the two suggested
+measurements are repeated as text. Coverage of measurements is not
+evidence that the model will improve or that a rare answer has been found.
+
+The two actions are static design only. Reviewing the proposed records
+would not commit answers or train a model. Leaving them on the board
+would not cause reminders. Changing a suggestion would require an explicit
+new plan; individual record editing is not implemented in the CLI.
+Replay the actual selection locally:
+
+```sh
+awk -F, 'NR==7 {print $0 "standard"; next} NR==12 {print $0 "oversize"; next} {print}' examples/parcel-routing/first-answers.csv > /tmp/trialplot-continued-example.csv
+python -m agentic_automl plan-labels --csv /tmp/trialplot-continued-example.csv --answer-column route --feature-column length_cm --feature-column width_cm --budget 2 --continue-existing --method marginal-coverage
+# existing_answered_records: 2; suggested records: 3, 8; training_started: false.
+```

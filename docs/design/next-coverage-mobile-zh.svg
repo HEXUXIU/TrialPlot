@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="800" viewBox="0 0 360 800" role="img" aria-labelledby="title desc" xml:lang="zh-Hans">
+  <title id="title">试田｜以前答过的，继续用</title>
+  <desc id="desc">静态手机设计：虚构包裹的十二组长宽，已答记录六和十一，新增尺寸覆盖建议三和八，其余八条暂不问。仅按尺寸分布挑选，不保证分拣准确。没有训练、提交或催促。</desc>
+  <defs>
+    <pattern id="paper" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r=".34" fill="#92785c" opacity=".16"/></pattern>
+    <style>
+      text{font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;fill:#30291f}
+      .serif{font-family:"Noto Serif CJK SC","Songti SC",serif;fill:#263e30}
+      .quiet{fill:#645447}.pine{fill:#335846}.light{fill:#fffaf0}
+      .bronze{fill:#89522f}
+    </style>
+  </defs>
+  <rect width="360" height="800" fill="#f6f0e5"/>
+  <rect width="360" height="800" fill="url(#paper)"/>
+  <text id="brand" x="23" y="38" class="serif" font-size="21">试田</text>
+  <text id="mode" x="337" y="36" text-anchor="end" class="quiet" font-size="12">包裹练习 · 设计稿</text>
+  <path d="M23 55h314" stroke="#cabcaa"/>
+  <text id="crumb" x="23" y="84" class="quiet" font-size="12">研究桌  /  下一小批</text>
+  <text id="heading" x="23" y="125" class="serif" font-size="27">以前答过的，继续用</text>
+  <text id="intro" x="23" y="153" font-size="14">建议再看两件尺寸不同的包裹。</text>
+  <rect x="23" y="173" width="314" height="250" rx="15" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text id="map-label" x="41" y="201" class="serif" font-size="16">已经见过哪些尺寸？</text>
+  <text id="ylabel" x="41" y="224" class="quiet" font-size="10">宽（cm）</text>
+  <path d="M57 242V368.5H313" fill="none" stroke="#b6a995"/>
+  <path d="M57 242H313M57 297H313M57 352H313" stroke="#e6ddce" stroke-dasharray="3 4"/>
+  <g class="quiet" font-size="10" text-anchor="end">
+    <text id="y30" x="51" y="245">30</text><text id="y20" x="51" y="300">20</text><text id="y10" x="51" y="355">10</text>
+  </g>
+  <g class="quiet" font-size="10" text-anchor="middle">
+    <text id="x10" x="57" y="382">10</text><text id="x20" x="121" y="382">20</text><text id="x30" x="185" y="382">30</text><text id="x40" x="249" y="382">40</text><text id="x50" x="313" y="382">50</text>
+  </g>
+  <g fill="#c7b8a3" stroke="#fffaf0" stroke-width="1">
+    <circle cx="69.8" cy="363" r="2.8"/><circle cx="82.6" cy="352" r="2.8"/>
+    <circle cx="133.8" cy="330" r="2.8"/><circle cx="140.2" cy="319" r="2.8"/>
+    <circle cx="191.4" cy="308" r="2.8"/><circle cx="210.6" cy="297" r="2.8"/>
+    <circle cx="261.8" cy="258.5" r="2.8"/><circle cx="287.4" cy="253" r="2.8"/>
+  </g>
+  <g fill="#335846" stroke="#fffaf0" stroke-width="1.5">
+    <circle cx="146.6" cy="324.5" r="5"/><circle cx="274.6" cy="247.5" r="5"/>
+  </g>
+  <g fill="#fffaf0" stroke="#89522f" stroke-width="2">
+    <rect x="85" y="353.5" width="8" height="8" rx="1"/>
+    <rect x="193.8" y="298.5" width="8" height="8" rx="1"/>
+  </g>
+  <text id="xnote" x="313" y="394" class="quiet" font-size="10" text-anchor="end">长（cm）</text>
+  <circle cx="45" cy="403" r="4" fill="#335846"/>
+  <text id="saved-key" x="55" y="407" font-size="11">已答 2</text>
+  <rect x="134" y="399" width="8" height="8" rx="1" fill="none" stroke="#89522f" stroke-width="1.5"/>
+  <text id="suggested-key" x="149" y="407" font-size="11">建议 2</text>
+  <circle cx="239" cy="403" r="3.5" fill="#c7b8a3"/>
+  <text id="later-key" x="249" y="407" font-size="11">暂不问 8</text>
+
+  <rect x="23" y="435" width="314" height="82" rx="13" fill="#e5ecdf"/>
+  <text id="retained" x="41" y="461" class="pine" font-size="14">保留原来的 2 份答案</text>
+  <text id="old-a" x="41" y="486" font-size="12">第 6 条 · 24 × 15 cm · 普通</text>
+  <text id="old-b" x="41" y="505" font-size="12">第 11 条 · 44 × 29 cm · 大件</text>
+
+  <rect x="23" y="529" width="314" height="108" rx="13" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text id="new" x="41" y="555" class="bronze" font-size="14">这次只建议回答 2 件</text>
+  <text id="new-a" x="41" y="582" font-size="13">第 3 条 · 15 × 9 cm</text>
+  <text id="a-status" x="319" y="582" class="quiet" font-size="12" text-anchor="end">待判断</text>
+  <path d="M41 594h278" stroke="#e6ddce"/>
+  <text id="new-b" x="41" y="618" font-size="13">第 8 条 · 32 × 19 cm</text>
+  <text id="b-status" x="319" y="618" class="quiet" font-size="12" text-anchor="end">待判断</text>
+
+  <text id="explain-1" x="23" y="662" font-size="13">按尺寸补空白，不一定能提高准确率。</text>
+  <text id="explain-2" x="23" y="684" class="quiet" font-size="12">您可以改建议，也可以先不答。</text>
+  <rect id="review" x="23" y="703" width="152" height="46" rx="10" fill="#335846"/>
+  <text id="review-label" x="99" y="732" class="light" font-size="14" text-anchor="middle">看看这两件</text>
+  <rect id="later" x="185" y="703" width="152" height="46" rx="10" fill="none" stroke="#a4937e"/>
+  <text id="later-label" x="261" y="732" class="pine" font-size="14" text-anchor="middle">留在研究桌</text>
+  <text id="footer" x="180" y="779" class="quiet" font-size="11" text-anchor="middle">只是一份建议 · 训练尚未开始</text>
+</svg>
