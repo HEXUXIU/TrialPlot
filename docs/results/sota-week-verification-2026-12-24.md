@@ -561,3 +561,24 @@ Repeated draft SHA
 `d2c5db7c0745306a142094af1248da494f8841c4e2cabec7a87988c5bf309e62`.
 Previous audit byte-identical. Eleven text tests (five new)
 and six light CLI tests passed. No trained model or SOTA.
+
+### 07:30 Taipei — real text model export and reload
+
+* New `run-text` / `predict-text` local path uses an exact reviewed
+  draft, explicit per-category training count, training-only vocabulary,
+  validation-only selection and untouched review for the selected model.
+  No automatic retry, external model API or hidden label acquisition.
+* UCI Sentiment Labelled Sentences (CC BY 4.0, source fingerprint in
+  text-preparation.md): 480 train / 160 validation / 996 IMDb-only review.
+  Word logistic 119/160 validation, 641/996 review (64.3574% BA);
+  constant reference 498/996. Review errors 355, not a quality target
+  reached. Independent prediction/recount confirmed 301 and 340 correct
+  out of 498 for each answer category.
+* Two exact replays, one with Python socket audit hooks rejecting
+  socket operations, matched model/manifest/report/split bytes.
+  Model SHA e5095dd533c14a4c441533d939b1faf412df8bc423e946951f5ba51ce52bf225,
+  report SHA 5d0fe1bcd4070366ee767369d1232814fd6995b039bcfd4091c13d3ad608f5d2.
+  Tests: 17 text and 6 lightweight CLI checks, including candidate failures,
+  tamper and input refusal before deserialization, and two-file handoff.
+  Local bounded text classification only; no claim of general language
+  model training, human usability validation, or SOTA.

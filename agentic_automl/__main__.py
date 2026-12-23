@@ -90,6 +90,15 @@ def main():
     text_draft.add_argument("--seed",type=int,default=17)
     text_draft.add_argument("--one-per-normalized-group",action="store_true")
     text_draft.add_argument("--exclude-cross-source-repeats",action="store_true")
+    text_run = sub.add_parser("run-text", help="train a local text classifier from a reviewed draft")
+    text_run.add_argument("--csv", type=Path, required=True)
+    text_run.add_argument("--draft", type=Path, required=True)
+    text_run.add_argument("--output", type=Path, required=True)
+    text_run.add_argument("--training-per-category", type=int, required=True)
+    text_predict = sub.add_parser("predict-text", help="predict new texts using a trusted local bundle")
+    text_predict.add_argument("--csv", type=Path, required=True)
+    text_predict.add_argument("--bundle", type=Path, required=True)
+    text_predict.add_argument("--trust-local-model", action="store_true", required=True)
     forecast = sub.add_parser("check-forecast-data", help="audit a timestamp grid and exact past answers without training")
     forecast.add_argument("--csv", type=Path, required=True)
     forecast.add_argument("--time-column", required=True)
@@ -263,6 +272,12 @@ def main():
                                 review_per_category=a.review_per_category,seed=a.seed,
                                 one_per_normalized_group=a.one_per_normalized_group,
                                 exclude_cross_source_repeats=a.exclude_cross_source_repeats)
+        elif a.command == "run-text":
+            from .text_run import run_text
+            result = run_text(a.csv,a.draft,a.output,a.training_per_category)
+        elif a.command == "predict-text":
+            from .text_run import predict_text
+            result = predict_text(a.bundle,a.csv)
         elif a.command == "check-forecast-data":
             from .forecast_check import check_forecast_data
             result = check_forecast_data(a.csv, a.time_column, a.target, time_basis=a.time_basis,
@@ -420,7 +435,7 @@ def main():
                          validation_max_flagged=a.validation_max_flagged,
                          ignored_columns=a.ignore_column)
     except KeyboardInterrupt:
-        if a.command not in ("run", "run-numeric", "run-forecast"):
+        if a.command not in ("run", "run-numeric", "run-forecast", "run-text"):
             raise
         p.exit(130, "Trial interrupted. Check the output folder before starting another run. "
                     "No retry was started.\n")
@@ -433,7 +448,7 @@ def main():
         if a.command == "draft-csv":
             p.exit(2, "error: Not enough memory to prepare the draft. No training was started. "
                       "Try again with more available memory.\n")
-        if a.command in ("run", "run-numeric", "run-forecast"):
+        if a.command in ("run", "run-numeric", "run-forecast", "run-text"):
             p.exit(2, "error: Not enough memory to finish the trial. Check the output folder before "
                       "starting another run. No retry was started.\n")
         raise

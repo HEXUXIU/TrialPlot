@@ -154,3 +154,68 @@ balanced in validation and review. Source/partition audit
 byte-identical to the prior checkpoint; draft repeat SHA-256
 `d2c5db7c0745306a142094af1248da494f8841c4e2cabec7a87988c5bf309e62`.
 No model was trained.
+
+## Train a local text model only after reviewing the draft
+
+Save the JSON result of `draft-text` to `text-draft.json`. Choose
+how many already labelled training examples to use from each
+category, within the draft's available counts (at least eight).
+This explicit command starts the trial:
+
+```sh
+python -m agentic_automl run-text --csv comments.csv --draft text-draft.json --training-per-category 240 --output my-text-model
+python -m agentic_automl predict-text --bundle my-text-model --csv new-comments.csv --trust-local-model
+```
+
+The new CSV only needs the saved text column. Predictions are returned
+in record order, without changing the data or model. Only pass
+`--trust-local-model` for a bundle you created and trust: loading a
+Joblib file can execute code. Model fingerprint and exact dependency
+versions are checked before loading. The model may retain training
+words and answer names; do not share the model or manifest without
+reviewing them. The report contains category indices rather than
+answer names. The two portable handoff files are
+`text-model.joblib` and `text-manifest.json`; the local record
+indices and evaluation report stay in the trial folder.
+
+The fit rechecks the full original CSV snapshot and all draft
+choices. It samples existing labelled answers per category, with
+the saved seed, rather than acquiring new labels. It compares three
+fixed recipes: word unigram/bigram TF-IDF with logistic regression,
+character 3–5-gram TF-IDF with logistic regression, and word
+unigram/bigram counts with Complement Naive Bayes. Each learns its
+own vocabulary only from selected training examples (up to 20,000
+terms). No extra case-folding or accent-stripping is requested from
+the vectorizers, but token extraction itself discards some input
+details (for example word tokens discard punctuation, and character
+grams collapse repeated whitespace). Verbatim mode preserves the
+input supplied to the vectorizer, not every distinction in its
+features. This is a small text classification baseline, not general
+language-model training or translation. A recipe without usable
+terms or one that fails to converge is recorded as skipped; if none
+can fit, the run stops without exporting a model. Maximum two
+million combined input characters per train/validation/review run
+and per prediction batch; no automatic shrinking. Validation chooses
+the highest balanced accuracy; ties favor the first recipe. Only
+the selected model is applied to review texts, after selection. No
+review-driven retry or refit.
+
+### Source-reserved real trial
+
+The previous 3,000-item UCI audit and draft were used unchanged.
+Using 240 existing labelled training examples per category (480
+total), and 160 validation records from Amazon/Yelp, word logistic
+won validation (119/160, 74.375%; other two both 118/160).
+On the reserved 996 IMDb texts, it got 641 correct (64.3574%
+balanced accuracy, categories equally represented), with
+301/498 and 340/498 correct in the two categories. The constant
+answer reference got 498/996 (50%). This substantial source shift
+and error count are reasons to review a stronger plan, not claim
+production readiness. Two runs, one with Python socket audit hooks
+rejecting network operations, exported byte-identical files.
+The independent reloaded-model recount used only review text and
+original recorded answers; no fitting. Model file 67,514 bytes;
+SHA-256
+`e5095dd533c14a4c441533d939b1faf412df8bc423e946951f5ba51ce52bf225`.
+No review texts or fitted vocabulary were committed. This is one
+retrospective split of a known dataset, not cross-domain SOTA.
