@@ -690,7 +690,7 @@ def per_class_scores(y_true, y_pred, classes):
         support = int(np.count_nonzero(present))
         correct = int(np.count_nonzero(y_pred[present] == label))
         rows.append({"class_index": index, "support": support, "correct": correct,
-                     "recall": correct / support if support else None})
+                     "missed": support - correct, "recall": correct / support if support else None})
     return rows
 
 
@@ -916,6 +916,7 @@ def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, metho
             "method": "Always predict the most frequent acquired label (ties use sorted label order).",
             "accuracy": baseline_acc,
             "balanced_accuracy": baseline_balanced,
+            "per_class": per_class_scores(y[test], constant_pred, m.classes_),
             "model_minus_baseline": {
                 "accuracy": test_scores["accuracy"] - baseline_acc,
                 "balanced_accuracy": balanced_gap,

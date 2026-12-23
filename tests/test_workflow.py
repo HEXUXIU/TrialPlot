@@ -52,7 +52,8 @@ class Workflow(unittest.TestCase):
                     matches = [p for truth, p in zip(y[held], prediction) if truth == label]
                     count = sum(p == label for p in matches)
                     self.assertEqual(per_class[idx], {"class_index": idx, "support": len(matches),
-                                                     "correct": count, "recall": count/len(matches)})
+                                                     "correct": count, "missed": len(matches) - count,
+                                                     "recall": count/len(matches)})
                 self.assertAlmostEqual(np.mean([row["recall"] for row in per_class]),
                                        report["test"]["balanced_accuracy"])
                 labels, counts = np.unique(y[split["acquired"]], return_counts=True)
@@ -75,9 +76,9 @@ class Workflow(unittest.TestCase):
         actual = np.array(["a", "a", "b"])
         predicted = np.array(["a", "a", "a"])
         self.assertEqual(per_class_scores(actual, predicted, ["a", "b", "c"]), [
-            {"class_index": 0, "support": 2, "correct": 2, "recall": 1.0},
-            {"class_index": 1, "support": 1, "correct": 0, "recall": 0.0},
-            {"class_index": 2, "support": 0, "correct": 0, "recall": None},
+            {"class_index": 0, "support": 2, "correct": 2, "missed": 0, "recall": 1.0},
+            {"class_index": 1, "support": 1, "correct": 0, "missed": 1, "recall": 0.0},
+            {"class_index": 2, "support": 0, "correct": 0, "missed": 0, "recall": None},
         ])
 
     def test_held_out_baseline_cautions_when_no_signal(self):
@@ -104,6 +105,11 @@ class Workflow(unittest.TestCase):
                 self.assertEqual(np.mean(held_out == "PRIVATE_ZETA"), .75)
                 self.assertEqual(baseline["accuracy"], np.mean(held_out == "PRIVATE_ALPHA"))
             self.assertEqual(baseline["balanced_accuracy"], .5)
+            class_counts = baseline["per_class"]
+            self.assertEqual([row["support"] for row in class_counts], [12, 36])
+            self.assertEqual([row["missed"] for row in class_counts], [0, 36])
+            self.assertEqual([row["recall"] for row in class_counts], [1.0, 0.0])
+            self.assertEqual([row["support"] for row in report["test"]["per_class"]], [12, 36])
             self.assertLess(baseline["model_minus_baseline"]["balanced_accuracy"], 0)
             self.assertAlmostEqual(baseline["model_minus_baseline"]["accuracy"],
                                    report["test"]["accuracy"] - .25)
