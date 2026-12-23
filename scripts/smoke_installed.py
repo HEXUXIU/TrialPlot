@@ -55,6 +55,44 @@ def smoke_header(cwd):
     path.unlink()
 
 
+def smoke_answer_summary(cwd):
+    """Explicit opt-in is the only place answer names may leave the local table."""
+    with tempfile.TemporaryDirectory(prefix="answer-summary-", dir=cwd) as tmp:
+        root = Path(tmp)
+        path = root / "answers.csv"
+        common, rare = "invented-common", "invented-rare"
+        source = ("measure,target\n" + "".join(f"{i},{common}\n" for i in range(20))
+                  + "".join(f"{i},{rare}\n" for i in range(20, 26))
+                  + f"-0.0, {common} \n").encode("utf-8")
+        path.write_bytes(source)
+        args = ("check-csv", "--csv", str(path), "--target", "target")
+        # Default refusal reports counts without names. Check stderr directly,
+        # since the generic smoke helper deliberately discards error details.
+        proc = subprocess.run([sys.executable, "-I", "-c", OFFLINE, *args],
+                              cwd=root, capture_output=True, text=True, timeout=40,
+                              env=dict(os.environ, OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1"))
+        require(proc.returncode == 2 and not proc.stdout
+                and "At least 2 additional" in proc.stderr
+                and common not in proc.stderr and rare not in proc.stderr,
+                "ordinary preflight leaked answer names or lost the count refusal")
+        report = cli(root, *args, "--answer-summary")
+        require(report["answers"] == [
+                    {"answer": common, "distinct_inputs": 20,
+                     "additional_distinct_inputs_to_minimum": 0},
+                    {"answer": rare, "distinct_inputs": 6,
+                     "additional_distinct_inputs_to_minimum": 2}]
+                and report["records"] == 27 and report["distinct_examples"] == 26
+                and report["at_least_two_answer_categories_present"]
+                and not report["training_started"]
+                and report["csv_snapshot_sha256"] == hashlib.sha256(source).hexdigest()
+                and "includes answer names" in report["sharing_note"],
+                "named summary changed canonical counts or omitted its sharing warning")
+        require(cli(root, *args, "--answer-summary") == report, "summary did not repeat")
+        cli(root, *args, "--answer-summary", "--seed", "43", expected_error="does not split data")
+        require(path.read_bytes() == source and set(root.iterdir()) == {path},
+                "read-only summary changed data or wrote an artifact")
+
+
 def smoke_first_answers(cwd):
     pool = cwd / "first answers.csv"
     original = (FIXTURE / "first-answers.csv").read_bytes()
@@ -415,6 +453,7 @@ def main():
             print(json.dumps({"header_preview": "verified", "body_decoded": False,
                               "incompatible_arguments_rejected": True}))
             return
+        smoke_answer_summary(cwd)
         smoke_first_answers(cwd)
         smoke_partial_answers(cwd)
         smoke_continued_answers(cwd)
@@ -448,6 +487,7 @@ def main():
         print(json.dumps({"draft": "not_started", "bundle": "verified", "reviewed_examples": len(labels),
                           "review_matches_prediction_counts": True,
                           "categorical_install_and_unseen_check": "verified",
+                          "answer_summary_explicit_opt_in": "verified",
                           "first_answer_suggestions_read_only": "verified",
                           "partial_answer_check_and_rejections": "verified",
                           "continued_answers_preserved_across_batches": "verified",

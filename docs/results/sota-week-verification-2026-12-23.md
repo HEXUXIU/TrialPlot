@@ -360,3 +360,40 @@ and the limit on category count. The explicit summary contains answer
 names; default preflight and error messages do not. This is a
 local inspection capability, not a model quality improvement or
 implemented interactive consultation.
+
+## 23:30 Taipei checkpoint: installed answer-count privacy and readiness
+
+Product revision `629ede06b3ce657c53c1d64f12d58d97a92b7661`.
+Fresh Linux virtual environment (system-site dependencies, installation
+without dependency resolution); Python 3.12.16, NumPy 2.3.5,
+SciPy 1.17.0, scikit-learn 1.8.0, joblib 1.5.3.
+Wheel SHA-256:
+`5bf35c17736cb6bdf4f6b13215a007edcb77f28860c05c40c93a5b063723df21`.
+Import verified from the installed package outside the checkout.
+
+Full installed smoke passed (132.968 s) and header-only smoke passed
+(0.347 s), both with Python socket events denied. This is a local
+regression check, not an operating-system network sandbox or an
+independent cross-platform environment.
+The new installed smoke constructs a fictional table with 27 records
+including a signed-zero repeat, producing 26 distinct measured inputs.
+The ordinary readiness refusal reports two missing examples without
+showing the invented answer names. Only the explicitly requested answer
+summary reports the two names (20 and 6 distinct examples, respectively),
+the deficit, exact file fingerprint, and its sharing warning. Repeating
+the summary produces the same result; the nonsensical seed argument is
+rejected. The source and directory contents remain identical and no
+training is triggered. The rest of the installed smoke also verifies
+first and continued answer collection, checked exports, read-only
+review separation, model handoff, categorical input, and constrained
+binary decisions. No scientific accuracy or SOTA claim follows from
+these tests.
+
+The agentic benchmark tool suite (150 tests), active-learning suite
+(49 tests), and local-workflow suite (3 tests) all passed.
+The complete product source regression at the same revision passed
+153 tests in 631.530 seconds; with the three benchmark-tool suites,
+355 tests passed in total. These counts include automated checks, not
+independent model-quality experiments. Only the smoke script and this
+verification record changed at this checkpoint; the wheel's product code
+is unchanged.
