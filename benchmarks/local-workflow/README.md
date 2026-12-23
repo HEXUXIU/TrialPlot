@@ -871,3 +871,45 @@ model gets none and only the fixed answer gets 32. Both replays
 matched exactly and none of the four bundle files changed. This
 shows why a plain fallback is a useful comparison, not why it
 should be adopted after seeing the same answers.
+
+## From unanswered candidate table to a separately checked model
+
+`python benchmarks/local-workflow/answer_to_model.py` is a fully
+local replay using **invented parcel measurements**, not a real
+customer study or an agent leaderboard. Nothing in the example
+depends on user data or a paid model.
+
+The script fixes 108 candidate measurements and 24 distinct review
+measurements before any labeling. All answers start blank. It runs
+`check-review-separation` against the entire pool, `plan-labels` with
+budget 60 and representative selection, a simulated human answering
+only those 60 requested rows with an invented fixed routing rule,
+`check-label-answers` and explicit `export-label-answers`. The other
+48 candidate answers stay blank. It then drafts and runs the ordinary
+local trial on the exported subset, with training budget 32. Once
+the model is exported, it creates the review answer file from the
+previously fixed review measurements and checks the saved model with
+the prechosen constant answer "standard" as a simple control.
+
+The label ledger matters: 60 acquired answers, 32 counted training
+labels, 12 internal validation rows, 12 internal holdback rows, and
+four acquired answers outside these counted uses. This does *not*
+assert that those four labels were never read: the underlying local
+workflow uses labels in forming its stratified split. The 24 later
+review labels bring total simulated annotation effort to **84**.
+The internal holdback is drawn from the deliberately selected subset,
+not a random sample of the full candidate population. The review
+measurements were fixed separately and never included in the fit
+command, but the script is not OS-level isolation or evidence for
+real-world independence.
+
+Two final runs returned identical [results](answer-to-model.json),
+including model fingerprint. Internal balanced accuracy was 87.5%
+on 12 holdback examples. On 24 separate review examples, the saved
+model matched 22/24; the fixed answer matched 9/24. Both were right
+on 7, only the model on 15, only the fixed answer on 2, and neither
+on 0. All four model-bundle files retained their exact bytes after
+review. The replay uses the source package with Python socket events
+blocked; it does not change the product, replace a proper sealed
+test suite, or establish that representative labeling outperforms
+another acquisition policy.
