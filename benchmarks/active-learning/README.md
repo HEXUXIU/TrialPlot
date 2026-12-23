@@ -59,3 +59,8 @@ counting all labeled candidates changes the comparison with a simple uniform dra
 
 [A fixed mixture without extra labels](NATIVE-FIRST-BATCH-MIX.md): round-robin
 sample choices did not reliably improve a single equal-budget first fit.
+
+[First-batch cluster representatives](NATIVE-FIRST-BATCH-CENTERS.md):
+a larger gain on the reused Digits development split than earlier fixed
+mixtures, less consistent on Wine. A feature-only first batch, not a
+confirmatory result or a change to the product default.
