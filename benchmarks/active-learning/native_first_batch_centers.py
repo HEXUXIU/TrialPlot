@@ -14,11 +14,22 @@ from native_first_batch_fit import BUDGETS, SEEDS, fit_one, orders
 POLICIES = ("uniform", "raw_farthest", "scaled_farthest", "scaled_cluster_centers")
 
 
+def enough_distinct(x, budget):
+    """A prefix can certify feasibility; only a full scan can reject it."""
+    if len(x) > 2 * budget and len(np.unique(x[:2 * budget], axis=0)) >= budget:
+        return True
+    return len(np.unique(x, axis=0)) >= budget
+
+
 def centers(x, budget, seed):
+    return _centers(x, budget, seed, enough_distinct)
+
+
+def _centers(x, budget, seed, distinct_guard):
     # A fixed size is a requirement, not a reason to quietly request fewer labels.
     if budget < 1 or budget > len(x):
         raise ValueError("budget must fit the pool")
-    if len(np.unique(x, axis=0)) < budget:
+    if not distinct_guard(x, budget):
         raise ValueError("too few distinct predictors for the requested clusters")
     # Use only unlabelled pool measurements; no answers or evaluation rows.
     km = KMeans(n_clusters=budget, n_init=1, random_state=seed, max_iter=100)
