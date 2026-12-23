@@ -1,0 +1,211 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="800" viewBox="0 0 1100 800" role="img" aria-labelledby="title desc" xml:lang="zh-Hans">
+  <title id="title">试田｜预测偏高，是现在最值得研究的线索</title>
+  <desc id="desc">静态设计稿。真实公开能源模拟数据的128条留出记录，来自两个未参与训练或验证的建筑构型。全部128条预测都高于已记录的模拟结果，平均绝对误差4.77，同一训练答案的中位数参照误差14.03。散点是实际预测结果，蓝绿色实心点与空心棕色点区分构型；横轴记录值，纵轴预测值，相同轴范围10到40，虚线表示完全一致。当前模型已保存不改动，用户可以讨论可接受误差和下一批独立模拟检查，也可暂时不处理。不是实际建筑预测性能。</desc>
+  <defs>
+    <pattern id="paper" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r=".32" fill="#92785c" opacity=".16"/></pattern>
+    <style>
+      text{font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;fill:#30291f}
+      .serif{font-family:"Noto Serif CJK SC","Songti SC",serif;fill:#263e30}
+      .quiet{fill:#645447}.pine{fill:#335846}.bronze{fill:#89522f}
+    </style>
+  </defs>
+  <rect width="1100" height="800" fill="#f6f0e5"/>
+  <rect width="1100" height="800" fill="url(#paper)"/>
+  <text id="brand" x="52" y="51" class="serif" font-size="26">试田 · 研究桌</text>
+  <text id="mode" x="1048" y="48" text-anchor="end" class="quiet" font-size="13">公开模拟数据复跑 · 静态设计稿</text>
+  <path d="M52 76h996" stroke="#cabcaa"/>
+  <text id="crumb" x="52" y="112" class="quiet" font-size="14">建筑能耗  /  估算新构型的采暖负荷</text>
+  <text id="heading" x="50" y="166" class="serif" font-size="39">偏高，是值得研究的线索。</text>
+  <text id="subtitle" x="52" y="203" font-size="16">另留了两种建筑构型的 128 条模拟结果。模型从未用它们选方案。</text>
+  <rect x="880" y="142" width="168" height="46" rx="23" fill="#e5ecdf" stroke="#c6cdb9"/>
+  <circle cx="901" cy="165" r="4" fill="#335846"/>
+  <text id="badge" x="916" y="170" font-size="13" class="pine">模型已保存 · 未改动</text>
+
+  <rect x="52" y="234" width="558" height="436" rx="16" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text id="plot-kicker" x="77" y="268" class="pine" font-size="13">留出的两个构型 · 128 条结果</text>
+  <text id="axis-y" x="103" y="298" class="quiet" font-size="13">预测值</text>
+  <!-- Same 10–40 axes and square plot: a point above the diagonal is an overestimate. -->
+  <g stroke="#e2d7c5" stroke-width="1">
+    <path d="M103 320H403M103 420H403M103 520H403M103 620H403"/>
+    <path d="M103 320V620M203 320V620M303 320V620M403 320V620"/>
+  </g>
+  <path d="M103 620L403 320" fill="none" stroke="#7a8b75" stroke-width="1.4" stroke-dasharray="5 5"/>
+  <g id="actual-points">
+    <circle id="record-1" cx="158.50000" cy="435.36346" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-2" cx="158.50000" cy="434.77107" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-3" cx="158.50000" cy="434.17867" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-4" cx="158.50000" cy="433.58628" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-5" cx="198.00000" cy="435.81183" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-6" cx="202.50000" cy="435.21943" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-7" cx="196.40000" cy="434.62704" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-8" cx="186.10000" cy="434.03465" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-9" cx="248.80000" cy="417.53135" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-10" cx="249.30000" cy="416.93895" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-11" cx="249.30000" cy="416.34656" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-12" cx="248.90000" cy="415.75417" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-13" cx="265.80000" cy="417.97971" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-14" cx="272.10000" cy="417.38732" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-15" cx="266.70000" cy="416.79493" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-16" cx="255.70000" cy="416.20254" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-17" cx="245.90000" cy="414.04879" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-18" cx="246.10000" cy="413.45639" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-19" cx="244.30000" cy="412.86400" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-20" cx="245.50000" cy="412.27161" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-21" cx="267.80000" cy="414.49716" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-22" cx="273.20000" cy="413.90476" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-23" cx="266.30000" cy="413.31237" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-24" cx="256.60000" cy="412.71998" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-25" cx="245.80000" cy="410.56623" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-26" cx="247.00000" cy="409.97384" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-27" cx="244.10000" cy="409.38144" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-28" cx="246.50000" cy="408.78905" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-29" cx="257.10000" cy="411.01460" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-30" cx="267.70000" cy="410.42220" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-31" cx="271.90000" cy="409.82981" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-32" cx="267.60000" cy="409.23742" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-33" cx="246.80000" cy="407.08367" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-34" cx="245.30000" cy="406.49128" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-35" cx="243.40000" cy="405.89888" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-36" cx="246.20000" cy="405.30649" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-37" cx="267.40000" cy="407.53204" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-38" cx="256.70000" cy="406.93965" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-39" cx="266.30000" cy="406.34725" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-40" cx="273.30000" cy="405.75486" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-41" cx="246.50000" cy="403.60111" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-42" cx="246.30000" cy="403.00872" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-43" cx="243.30000" cy="402.41633" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-44" cx="245.60000" cy="401.82393" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-45" cx="273.30000" cy="404.04948" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-46" cx="267.50000" cy="403.45709" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-47" cx="256.60000" cy="402.86470" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-48" cx="267.50000" cy="402.27230" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-49" cx="284.50000" cy="396.00701" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-50" cx="284.50000" cy="395.41462" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-51" cx="286.70000" cy="394.82223" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-52" cx="287.10000" cy="394.22983" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-53" cx="298.40000" cy="396.45538" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-54" cx="303.50000" cy="395.86299" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-55" cx="299.00000" cy="395.27060" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-56" cx="289.60000" cy="394.67820" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-57" cx="289.70000" cy="392.52446" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-58" cx="288.70000" cy="391.93206" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-59" cx="284.80000" cy="391.33967" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-60" cx="289.00000" cy="390.74728" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-61" cx="296.40000" cy="392.97282" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-62" cx="301.70000" cy="392.38043" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-63" cx="295.70000" cy="391.78804" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-64" cx="287.00000" cy="391.19564" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-65" cx="289.70000" cy="389.04190" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-66" cx="288.60000" cy="388.44950" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-67" cx="284.70000" cy="387.85711" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-68" cx="289.30000" cy="387.26472" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-69" cx="287.00000" cy="389.49027" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-70" cx="297.00000" cy="388.89787" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-71" cx="297.30000" cy="388.30548" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-72" cx="293.70000" cy="387.71309" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-73" cx="290.00000" cy="385.55934" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-74" cx="288.50000" cy="384.96695" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-75" cx="284.50000" cy="384.37455" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-76" cx="289.20000" cy="383.78216" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-77" cx="297.70000" cy="386.00771" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-78" cx="287.20000" cy="385.41531" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-79" cx="293.80000" cy="384.82292" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-80" cx="301.80000" cy="384.23053" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-81" cx="289.90000" cy="382.07678" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-82" cx="288.80000" cy="381.48439" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-83" cx="284.50000" cy="380.89199" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-84" cx="289.10000" cy="380.29960" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-85" cx="300.10000" cy="382.52515" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-86" cx="293.90000" cy="381.93276" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-87" cx="286.10000" cy="381.34036" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-88" cx="296.90000" cy="380.74797" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-89" cx="325.60000" cy="374.48268" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-90" cx="325.60000" cy="373.89029" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-91" cx="327.90000" cy="373.29790" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-92" cx="328.30000" cy="372.70550" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-93" cx="321.90000" cy="374.93105" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-94" cx="326.90000" cy="374.33866" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-95" cx="323.90000" cy="373.74626" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-96" cx="315.90000" cy="373.15387" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-97" cx="331.20000" cy="371.00012" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-98" cx="330.10000" cy="370.40773" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-99" cx="325.40000" cy="369.81534" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-100" cx="330.20000" cy="369.22294" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-101" cx="327.80000" cy="371.44849" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-102" cx="330.40000" cy="370.85610" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-103" cx="324.30000" cy="370.26371" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-104" cx="319.40000" cy="369.67131" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-105" cx="331.20000" cy="367.51756" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-106" cx="329.90000" cy="366.92517" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-107" cx="325.30000" cy="366.33278" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-108" cx="330.50000" cy="365.74039" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-109" cx="315.80000" cy="367.96593" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-110" cx="324.20000" cy="367.37354" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-111" cx="323.50000" cy="366.78115" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-112" cx="321.40000" cy="366.18875" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-113" cx="331.50000" cy="364.03501" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-114" cx="329.70000" cy="363.44261" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-115" cx="325.10000" cy="362.85022" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-116" cx="330.40000" cy="362.25783" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-117" cx="326.80000" cy="364.48338" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-118" cx="319.60000" cy="363.89098" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-119" cx="324.50000" cy="363.29859" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-120" cx="330.50000" cy="362.70620" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-121" cx="331.40000" cy="360.55245" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-122" cx="330.20000" cy="359.96006" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-123" cx="325.10000" cy="359.36766" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-124" cx="330.30000" cy="358.77527" r="2.8" fill="none" stroke="#89522f" stroke-width="1.1" opacity=".7"/>
+    <circle id="record-125" cx="326.10000" cy="361.00082" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-126" cx="321.10000" cy="360.40842" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-127" cx="314.20000" cy="359.81603" r="2.8" fill="#335846" opacity=".65"/>
+    <circle id="record-128" cx="323.60000" cy="359.22364" r="2.8" fill="#335846" opacity=".65"/>
+  </g>
+  <path d="M103 320V620H403" stroke="#a4937e" fill="none" stroke-width="1.2"/>
+  <g class="quiet" font-size="12">
+    <text id="y40" x="92" y="324" text-anchor="end">40</text>
+    <text id="y30" x="92" y="424" text-anchor="end">30</text>
+    <text id="y20" x="92" y="524" text-anchor="end">20</text>
+    <text id="y10" x="92" y="624" text-anchor="end">10</text>
+    <text id="x10" x="103" y="640" text-anchor="middle">10</text>
+    <text id="x20" x="203" y="640" text-anchor="middle">20</text>
+    <text id="x30" x="303" y="640" text-anchor="middle">30</text>
+    <text id="x40" x="403" y="640" text-anchor="middle">40</text>
+  </g>
+  <text id="axis-x" x="403" y="659" class="quiet" font-size="13" text-anchor="end">记录值</text>
+
+  <text id="chart-note1" x="424" y="338" class="quiet" font-size="13">虚线：完全一致</text>
+  <circle cx="430" cy="366" r="4" fill="#335846"/>
+  <text id="group-a" x="444" y="371" font-size="13">构型 A · 64 条</text>
+  <circle cx="430" cy="392" r="4" stroke="#89522f" stroke-width="1.4" fill="none"/>
+  <text id="group-b" x="444" y="397" font-size="13">构型 B · 64 条</text>
+  <path d="M423 419h162" stroke="#e0d3c2"/>
+  <text id="bias-count" x="423" y="463" class="serif" font-size="31">128 / 128</text>
+  <text id="bias-label" x="424" y="490" class="bronze" font-size="14">全部预测偏高</text>
+  <text id="mae" x="423" y="545" class="serif" font-size="33">4.77</text>
+  <text id="mae-label" x="424" y="570" font-size="13">平均相差这么多</text>
+  <text id="baseline" x="424" y="598" class="quiet" font-size="12">固定猜值误差：14.03</text>
+  <text id="scale" x="424" y="621" class="quiet" font-size="12">按原数据数值尺度</text>
+  <text id="overlap" x="424" y="644" class="quiet" font-size="12">一些散点彼此重叠</text>
+
+  <rect x="630" y="234" width="418" height="436" rx="16" fill="#e5ecdf" stroke="#c6cdb9"/>
+  <text id="owner" x="655" y="268" class="pine" font-size="13">负责人 · 留在桌上的便笺</text>
+  <text id="question1" x="654" y="315" class="serif" font-size="24">多估了一些，</text>
+  <text id="question2" x="654" y="350" class="serif" font-size="24">对你的研究有何影响？</text>
+  <text id="note1" x="655" y="387" font-size="14">提前预留容量，也许可以接受。</text>
+  <text id="note2" x="655" y="412" font-size="14">但比较设计方案时，偏高可能误导判断。</text>
+  <text id="note3" x="655" y="443" class="quiet" font-size="13">平均误差变小，不代表方向性的偏差消失。</text>
+  <rect id="need-action" x="655" y="466" width="368" height="48" rx="9" fill="#fffaf0" stroke="#bdc8b6"/>
+  <text id="need-label" x="674" y="496" class="pine" font-size="14">先聊聊误差在什么范围才有用</text>
+  <path d="M991 484l6 6-6 6" fill="none" stroke="#335846" stroke-width="1.5"/>
+  <rect id="new-action" x="655" y="523" width="368" height="48" rx="9" fill="#fffaf0" stroke="#bdc8b6"/>
+  <text id="new-label" x="674" y="553" class="pine" font-size="14">想想怎样验证新的构型</text>
+  <path d="M991 541l6 6-6 6" fill="none" stroke="#335846" stroke-width="1.5"/>
+  <rect id="later-action" x="655" y="580" width="368" height="48" rx="9" fill="none" stroke="#a1b09c"/>
+  <text id="later-label" x="839" y="610" text-anchor="middle" class="pine" font-size="14">先留在这里</text>
+  <text id="no-start" x="655" y="651" class="quiet" font-size="12">继续讨论，不会自动改模型或增加试验。</text>
+
+  <rect x="52" y="688" width="996" height="68" rx="12" fill="#eee3d0"/>
+  <text id="bounds1" x="76" y="714" class="quiet" font-size="14">这批是模拟配置，不是实测建筑。仅检验两个留出的构型；不据此改模型再报同一批结果。</text>
+  <text id="bounds2" x="76" y="739" class="quiet" font-size="13">48 条拟合 · 128 条选择方案 · 128 条留出检查 · 其他 464 条没有用于拟合</text>
+  <text id="footer" x="1048" y="782" class="quiet" font-size="12" text-anchor="end">UCI Energy Efficiency 单次开发复跑 · 不催办</text>
+</svg>

@@ -863,3 +863,38 @@ recorded confusion outcomes; the 1,100 × 780 render was visually
 inspected, all 30 text elements fit without overlap, four action targets
 are at least 44 pixels high, and the checked text-color pairs have
 contrast ratios at least 5.70:1. No participant study has been done.
+
+### A numerical prediction can be better on average and still biased
+
+[Chinese desktop numerical result card](numeric-bias-desktop-zh.svg)
+uses the actual saved model in the [00:30 Energy Efficiency replay](../results/sota-week-verification-2026-12-24.md#0030-checkpoint-first-bounded-numerical-training-and-handoff),
+not the earlier four-fold study. The 128 reserved results come from
+two simulated geometry groups which were absent from fitting and
+validation. All 128 predictions were **higher** than the recorded
+heating-load response, although the selected model's average
+absolute error (4.77) was smaller than the fixed training-median
+reference (14.03). The mean signed error was +4.773288 and maximum
+absolute error 13.091372 on this exact review. This exposes what an
+overall improvement alone hides.
+
+The chart includes one SVG point per recorded comparison, not
+fabricated samples. The two axes use the same 10–40 range and scale;
+the diagonal is equality. Each point is placed at
+`(103 + 10*(observed - 10), 620 - 10*(predicted - 10))`.
+The solid green points and outlined brown points distinguish the
+two withheld geometry groups (64 each); points may overlap.
+The card states the numerical scale without inventing a physical unit.
+The coordinator asks whether directional error matters for the
+user's specific idea and whether a new independent check is needed,
+not whether to automatically retune on the already-viewed review.
+The current exported model stays unchanged; discussion does not
+commit more simulations or retraining.
+
+Verified all 128 plotted positions against the source/reloaded model's
+actual predictions and recorded targets (within SVG decimal rounding),
+40 nonoverlapping text bounds, three 48px action targets, rendered
+1100 × 800 visual inspection and checked text contrast ≥5.69:1.
+This is a static design for a future result board; no clickable UI or
+human usability study is claimed. The numerical CLI exists on the
+development branch, not the main release. There is no claim about real
+buildings or an independent field evaluation.
