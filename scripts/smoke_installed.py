@@ -23,7 +23,7 @@ runpy.run_module("agentic_automl", run_name="__main__", alter_sys=True)
 FIXTURE = Path(__file__).resolve().parents[1] / "examples" / "parcel-routing"
 
 
-def cli(cwd, *flags, expected_error=None):
+def cli(cwd, *flags, expected_error=None, expected_exit=0):
     env = dict(os.environ, OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1")
     proc = subprocess.run([sys.executable, "-I", "-c", OFFLINE, *flags], cwd=cwd, env=env,
                           capture_output=True, text=True, check=False, timeout=40)
@@ -31,7 +31,7 @@ def cli(cwd, *flags, expected_error=None):
         require(proc.returncode == 2 and not proc.stdout and expected_error in proc.stderr,
                 f"expected a local validation error for {flags[0]}")
         return None
-    if proc.returncode:
+    if proc.returncode != expected_exit:
         raise RuntimeError(f"{flags[0]} exited {proc.returncode}: {proc.stderr.strip()}")
     return json.loads(proc.stdout)
 
@@ -121,6 +121,55 @@ def smoke_partial_answers(cwd):
     require(cli(cwd, *flags) == checked, "same answered copy must repeat")
     require({p.name: p.read_bytes() for p in (pool, copy, plan_file)} == before
             and set(cwd.iterdir()) == names, "partial-answer check wrote a file")
+
+    # Export uses the same verified copy and creates only a new subset.
+    subset = cwd / "checked answers.csv"
+    export_flags = ("export-label-answers", *flags[1:], "--output", str(subset))
+    exported = cli(cwd, *export_flags)
+    output_bytes = subset.read_bytes()
+    with subset.open(newline="", encoding="utf-8") as f:
+        saved = list(csv.reader(f))
+    require(saved == [rows[0], *[rows[i] for i in selected[:2]]]
+            and exported["exported_records"] == 2
+            and exported["exported_csv_sha256"] == hashlib.sha256(output_bytes).hexdigest()
+            and exported["training_started"] is False and marker not in json.dumps(exported),
+            "export emitted unexpected rows or exposed answers in its report")
+    cli(cwd, *export_flags, expected_error="output already exists")
+    require(subset.read_bytes() == output_bytes and set(cwd.iterdir()) == names | {subset},
+            "repeated export replaced the subset or created an extra artifact")
+
+    # Review against the entire original pool, including an unselected row.
+    review = cwd / "future review.csv"
+    unused = next(i for i in range(1, len(rows)) if i not in selected)
+    review.write_text("width_cm,length_cm,route\n13,19,\n21,36,\n", encoding="utf-8")
+    sep = ("check-review-separation", "--pool", str(pool), "--review", str(review),
+           "--feature-column", "length_cm", "--feature-column", "width_cm")
+    independent = cli(cwd, *sep)
+    require(independent["status"] == "no_exact_matches_found"
+            and independent["pool_records"] == 12 and independent["review_records"] == 2
+            and independent["review_records_matching_pool_measurements"] == 0
+            and independent["training_started"] is False,
+            "no-match check gave unexpected counts")
+    with review.open("w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(["width_cm","length_cm","route"])
+        x,y,_ = rows[unused]
+        writer.writerow([str(float(y)),str(float(x)),marker])
+        writer.writerow(["21","36",""])
+    review_bytes = review.read_bytes()
+    overlap = cli(cwd, *sep, expected_exit=2)
+    require(overlap["status"] == "review_overlap_found"
+            and overlap["review_records_matching_pool_measurements"] == 1
+            and overlap["distinct_shared_measurements"] == 1
+            and overlap["training_started"] is False
+            and marker not in json.dumps(overlap),
+            "the unanswered-pool overlap should be reported without disclosing an answer")
+    require(review.read_bytes() == review_bytes and subset.read_bytes() == output_bytes
+            and {p.name: p.read_bytes() for p in (pool, copy, plan_file)} == before
+            and set(cwd.iterdir()) == names | {subset, review},
+            "review-separation check changed its inputs or created other artifacts")
+    subset.unlink()
+    review.unlink()
 
     # A changed measurement is not just another answer.
     changed = copy_bytes.replace(b"12,8,", b"13,8,", 1)
@@ -252,6 +301,7 @@ def main():
                           "categorical_install_and_unseen_check": "verified",
                           "first_answer_suggestions_read_only": "verified",
                           "partial_answer_check_and_rejections": "verified",
+                          "answer_subset_export_and_review_separation": "verified",
                           "validation_slots_and_previous_bundle": "verified"}))
 
 

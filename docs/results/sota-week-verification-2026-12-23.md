@@ -213,3 +213,40 @@ do not modify the checked inputs or create training output. Existing
 training, export, offline prediction and validation-limit smoke checks
 also passed. Only the smoke script and this verification note changed
 in this checkpoint; no new answer-import capability or SOTA result.
+
+## 18:15 Taipei regression and installed subset/review workflow
+
+At product revision `3be9159ace86bcc16f06e3c9bd3fc697cf5863c2`,
+the full four suites passed in Linux, using Python 3.12.16 and the
+same sklearn 1.8.0, NumPy 2.3.5, SciPy 1.17.0 and joblib 1.5.3
+as the preceding local checks:
+
+| Check | Passed |
+| --- | ---: |
+| Product | 134 (505.080 s) |
+| Agent benchmark tools | 150 |
+| Active-learning benchmark tools | 35 |
+| Local workflow probe | 3 |
+
+The installed smoke now verifies explicit export of only two checked
+answers, byte fingerprints, exact CSV record text, no stdout answer
+text and no overwriting; it checks the planned review against the
+entire original pool, including a deliberately reused, unselected
+unanswered record. The nonmatching case returns zero overlap and
+the matching case returns one of two review records and exit status
+2 without altering input or output files. Both full and header-only
+smoke checks passed, including existing training and model handoff.
+The two new checks do not train or assess a model; they do not prove
+sample independence.
+
+Fresh wheel SHA-256:
+`5839cdff5db72e27b20fadb7e9063527d5088c522e70166120579ed4d2542f15`.
+The first install command executed in the source directory with
+PYTHONPATH set, allowing pip to mistake local package metadata for
+an installation. Its isolated smoke correctly failed to import the
+package. Reinstalling the exact wheel outside the checkout with
+PYTHONPATH unset and --force-reinstall resolved this setup issue;
+the package import path was explicitly verified inside the new
+virtual environment's site-packages. All smoke subprocess calls
+denied Python socket events. This is not OS isolation, a
+cross-platform verification, a usability study, or a SOTA result.
