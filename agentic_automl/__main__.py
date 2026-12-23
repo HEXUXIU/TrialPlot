@@ -75,6 +75,7 @@ def main():
     separation.add_argument("--review", type=Path, required=True, help="separate local table intended for checking the model")
     separation.add_argument("--feature-column", action="append", required=True, help="same numeric measurement column in both tables; repeat")
     separation.add_argument("--group-column", help="same sample group column in both tables, if known")
+    separation.add_argument("--locate-overlaps", action="store_true", help="list affected record numbers and starting lines, without values")
     draft = sub.add_parser("draft-csv", help="prepare a local CSV trial proposal without starting it")
     draft.add_argument("--csv", type=Path, required=True)
     draft.add_argument("--goal", required=True)
@@ -164,7 +165,7 @@ def main():
             result = export_label_answers(a.original, a.csv, a.plan, a.output)
         elif a.command == "check-review-separation":
             from .review_separation import check_review_separation
-            result = check_review_separation(a.pool, a.review, a.feature_column, a.group_column)
+            result = check_review_separation(a.pool, a.review, a.feature_column, a.group_column, locate=a.locate_overlaps)
         elif a.command == "check-csv":
             if a.also_count_marker is not None and a.blank_column is None:
                 raise ValueError("--also-count-marker requires --blank-column")

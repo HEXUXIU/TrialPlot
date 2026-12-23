@@ -535,3 +535,13 @@ of the same object can differ without a shared ID; two distinct
 objects can legitimately have identical measurements. Confirm which
 one applies before running a trial. The command never starts training,
 changes files or seals a test set.
+
+When the check finds a shared measurement, group, or repeated measurement,
+rerun it with `--locate-overlaps` to see which records to inspect in each
+table. Record numbers start at 1 after the header; line numbers point to
+each record's physical starting line, including after multiline quoted
+cells. The lists contain affected records and reasons, not matching pairs
+or raw measurements, group IDs, or answers. They apply only to the
+fingerprinted file versions in the result. Even if thousands of records
+match each other, each affected record is listed just once. Nothing is
+deleted or retrained automatically.

@@ -54,6 +54,38 @@ class ReviewSeparationTest(unittest.TestCase):
         self.assertEqual(r["status"],"repeated_measurements_need_review")
         self.assertEqual(r["review_repeated_measurements"],1)
 
+    def test_locate_by_reason_with_multiline_records(self):
+        self.pool.write_text('x,y,group,answer\n1,0,A,"line\nbreak"\n1,0,B,secret\n2,3,C,secret\n8,9,D,\n')
+        self.review.write_text('group,y,x,answer\nX,-0,1e0,private\nC,5,4,other\nY,6,7,\nY,6,7,\n')
+        before={p.name:p.read_bytes() for p in self.root.iterdir()}
+        default=check_review_separation(self.pool,self.review,["x","y"],"group")
+        r=check_review_separation(self.pool,self.review,["x","y"],"group",locate=True)
+        locations=r.pop("locations")
+        self.assertEqual(r,default)
+        self.assertEqual(locations["pool"],[
+            {"record":1,"line":2,"reasons":["shared_measurement","repeated_measurement"]},
+            {"record":2,"line":4,"reasons":["shared_measurement","repeated_measurement"]},
+            {"record":3,"line":5,"reasons":["shared_sample_group"]}])
+        self.assertEqual(locations["review"],[
+            {"record":1,"line":2,"reasons":["shared_measurement"]},
+            {"record":2,"line":3,"reasons":["shared_sample_group"]},
+            {"record":3,"line":4,"reasons":["repeated_measurement"]},
+            {"record":4,"line":5,"reasons":["repeated_measurement"]}])
+        self.assertNotIn("secret",json.dumps(locations))
+        self.assertNotIn("private",json.dumps(locations))
+        self.assertEqual(before,{p.name:p.read_bytes() for p in self.root.iterdir()})
+
+    def test_locate_all_repeats_bounded_not_cartesian(self):
+        # 400 million matching pairs, but only 40,000 record locations.
+        for path in (self.pool,self.review):
+            path.write_text("x,y\n"+"1,0\n"*20_000)
+        r=check_review_separation(self.pool,self.review,["x","y"],locate=True)
+        for role in ("pool","review"):
+            locations=r["locations"][role]
+            self.assertEqual(len(locations),20_000)
+            self.assertEqual(locations[-1],{"record":20_000,"line":20_001,
+                "reasons":["shared_measurement","repeated_measurement"]})
+
     def test_empty_invalid_and_missing_schema(self):
         for raw,message in (("x,y\n","no data records"),("x,y\nNaN,1\n","finite number"),
                             ("x,y\nsecret,1\n","finite number"),("x,z\n1,2\n","missing a named"),
@@ -84,6 +116,11 @@ main()
         r=subprocess.run(cmd,capture_output=True,text=True,timeout=10)
         self.assertEqual(r.returncode,2,r.stderr)
         self.assertEqual(json.loads(r.stdout)["status"],"review_overlap_found")
+        self.assertNotIn("locations", json.loads(r.stdout))
+        located=subprocess.run(cmd+["--locate-overlaps"],capture_output=True,text=True,timeout=10)
+        self.assertEqual(located.returncode,2,located.stderr)
+        self.assertEqual(json.loads(located.stdout)["locations"]["review"],[{"record":1,"line":2,"reasons":["shared_measurement"]}])
+        self.assertNotIn("private-answer",located.stdout+located.stderr)
         self.assertNotIn("private-answer",r.stdout+r.stderr)
         self.assertEqual(before,{p.name:p.read_bytes() for p in self.root.iterdir()})
         self.review.write_text("x,y,answer\n5,4,private-answer\n")
