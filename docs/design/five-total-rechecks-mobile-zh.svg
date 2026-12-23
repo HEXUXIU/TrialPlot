@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="730" viewBox="0 0 360 730" role="img" aria-labelledby="title desc" xml:lang="zh-Hans">
+  <title id="title">试田｜五个复查名额，这几版都不合适</title>
+  <desc id="desc">中文手机静态稿。在有三十件虚构包裹的练习里，已确认最多复查五件、最多漏七件。仅挑最明显的会复查八件，其中五件不必查；一件都不查会漏十件。当前四种做法都不同时满足限制，最后一批留着没看。</desc>
+  <defs>
+    <pattern id="paper" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r=".33" fill="#92785c" opacity=".16"/></pattern>
+    <style>
+      text{font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;fill:#30291f}
+      .serif{font-family:"Noto Serif CJK SC","Songti SC",serif;fill:#263e30}
+      .quiet{fill:#645447}.pine{fill:#335846}.light{fill:#fffaf0}
+    </style>
+  </defs>
+  <rect width="360" height="730" fill="#f6f0e5"/>
+  <rect width="360" height="730" fill="url(#paper)"/>
+  <text id="brand" x="23" y="38" class="serif" font-size="21">试田</text>
+  <text id="mode" x="337" y="35" text-anchor="end" class="quiet" font-size="12">设计稿 · 复查名额</text>
+  <path d="M23 55h314" stroke="#cabcaa"/>
+  <text id="crumb" x="23" y="84" class="quiet" font-size="12">研究桌  /  包裹检查</text>
+  <text id="heading" x="22" y="127" class="serif" font-size="28">这几种做法都不合适。</text>
+  <text id="goal1" x="23" y="161" class="quiet" font-size="14">你定的是：这批最多复查 5 件，</text>
+  <text id="goal2" x="23" y="184" class="quiet" font-size="14">有破损的最多漏 7 件。</text>
+
+  <rect x="23" y="209" width="314" height="225" rx="15" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text id="scope" x="40" y="241" class="pine" font-size="12">练习批 · 30 件</text>
+  <text id="col1" x="232" y="273" text-anchor="end" class="quiet" font-size="12">全部复查</text>
+  <text id="col2" x="321" y="273" text-anchor="end" class="quiet" font-size="12">漏掉破损</text>
+  <path d="M40 286h281M40 345h281M40 398h281" stroke="#dfd2bd"/>
+  <text id="rule1" x="40" y="318" font-size="14">只查最明显的</text>
+  <text id="reviews1" x="232" y="318" text-anchor="end" class="serif" font-size="20">8 件</text>
+  <text id="misses1" x="321" y="318" text-anchor="end" class="serif" font-size="20">7 件</text>
+  <text id="extra1" x="40" y="337" class="quiet" font-size="12">这 8 件里有 5 件不必查。</text>
+  <text id="rule2" x="40" y="378" font-size="14">一件都不查</text>
+  <text id="reviews2" x="232" y="378" text-anchor="end" class="serif" font-size="20">0 件</text>
+  <text id="misses2" x="321" y="378" text-anchor="end" class="serif" font-size="20">10 件</text>
+  <text id="other" x="40" y="421" class="quiet" font-size="12">另两种做法要复查 15 件和 30 件。</text>
+
+  <rect x="23" y="454" width="314" height="108" rx="14" fill="#e5ecdf" stroke="#c6cdb9"/>
+  <text id="note" x="40" y="485" class="serif" font-size="17">最后一批还留着。</text>
+  <text id="note1" x="40" y="515" class="quiet" font-size="13">没打开它，也没有替你选一版。</text>
+  <text id="note2" x="40" y="540" class="quiet" font-size="13">现在不决定，试验就留在这里。</text>
+
+  <rect x="23" y="581" width="314" height="47" rx="9" fill="#335846"/>
+  <text id="back" x="180" y="611" text-anchor="middle" class="light" font-size="14">回研究桌</text>
+  <rect x="23" y="638" width="314" height="46" rx="9" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text id="discuss" x="180" y="667" text-anchor="middle" class="pine" font-size="14">接着聊别的做法</text>
+  <text id="footer" x="180" y="709" text-anchor="middle" class="quiet" font-size="11">静态预览 · 不开新试验，不发提醒</text>
+</svg>
