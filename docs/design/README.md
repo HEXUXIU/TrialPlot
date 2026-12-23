@@ -898,3 +898,33 @@ This is a static design for a future result board; no clickable UI or
 human usability study is claimed. The numerical CLI exists on the
 development branch, not the main release. There is no claim about real
 buildings or an independent field evaluation.
+
+### Before the experiment: how close is close enough?
+
+[Chinese mobile tolerance discussion](numeric-tolerance-mobile-zh.svg)
+starts with the research intent, not a loss function: is the aim to
+choose which building layouts merit more simulation, or to estimate
+each value closely? Three explicitly **invented**, unsigned
+prediction differences (1, 1 and 10) illustrate why mean distance
+(4) and the largest distance (10) may tell different stories.
+The bars share a zero baseline, with lengths of 6.8 pixels per unit.
+They are not the actual Energy Efficiency results, nor recommended
+limits. No physical unit is invented.
+
+The owner can express a maximum average difference and/or a
+maximum individual difference in the recorded response scale,
+or leave both empty and continue the discussion. Both fields begin
+empty. “只记进草稿” updates only the proposed limits, rather than
+starting training. “慢慢想” leaves this undecided and does not
+generate a nudge. A separate confirmation would be required to
+start the configured trial. The optional draft-limit CLI on the
+development branch implements the corresponding review checks; this
+illustration is not a working UI or a claim that conversational
+understanding has been implemented.
+
+Rendered at 720 × 1600 and visually inspected at phone proportions.
+All 30 text bounding boxes fit at 360px logical width without
+overlap; both fields and both action targets are 46px high.
+Checked text contrast ≥5.99:1, and verified all three plotted
+lengths, common baseline, mean and maximum. This is a static design
+check, not a human study.

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="800" viewBox="0 0 360 800" xml:lang="zh-Hans" role="img" aria-labelledby="title desc">
+  <title id="title">试田｜差多少才不影响你的想法？</title>
+  <desc id="desc">静态手机讨论稿，建筑能耗数值预测尚未训练。三个纯虚构的预测绝对差值为1、1和10，平均差4，单次最大差10。讨论用户的研究目的能接受多大的平均误差和单次最大误差。两个输入框均为空，填其中一个、两个或都不填都可以，保存草稿不会开始训练。可以慢慢想，暂不填写。这不是实际模型结果，也不是推荐数字。</desc>
+  <defs>
+    <pattern id="paper" width="8" height="8" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="3" r=".34" fill="#92785c" opacity=".16"/>
+    </pattern>
+    <style>
+      text{font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;fill:#30291f}
+      .serif{font-family:"Noto Serif CJK SC","Songti SC",serif;fill:#263e30}
+      .quiet{fill:#645447}.pine{fill:#335846}.bronze{fill:#89522f}.cream{fill:#fffaf0}
+    </style>
+  </defs>
+  <rect width="360" height="800" fill="#f6f0e5"/>
+  <rect width="360" height="800" fill="url(#paper)"/>
+  <text id="brand" x="23" y="46" font-size="25" class="serif">试田</text>
+  <text id="draft" x="337" y="43" text-anchor="end" font-size="12" class="quiet">手机设计稿</text>
+  <path d="M22 66h316" stroke="#cabcaa"/>
+  <text id="crumb" x="23" y="95" class="quiet" font-size="12">建筑能耗 / 还在讨论想法</text>
+  <circle cx="31" cy="119" r="7" fill="#e5ecdf" stroke="#b6c1ae"/>
+  <circle cx="31" cy="119" r="2.5" fill="#335846"/>
+  <text id="discussion" x="45" y="123" class="pine" font-size="12">一起想想 · 没有开始训练</text>
+  <text id="title-1" x="22" y="168" class="serif" font-size="30">差多少，才不</text>
+  <text id="title-2" x="22" y="206" class="serif" font-size="30">影响你的想法？</text>
+  <text id="intro-1" x="23" y="237" font-size="14">你是想先挑出值得模拟的构型，</text>
+  <text id="intro-2" x="23" y="259" font-size="14">还是每次都要估得很准？</text>
+
+  <rect x="22" y="279" width="316" height="213" rx="16" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text id="example" x="40" y="306" class="quiet" font-size="11">举个例子 · 不是模型结果</text>
+  <text id="chart-label" x="40" y="330" font-size="13">三次预测与记录值相差</text>
+  <path d="M42 409H220" stroke="#d9cbb7"/>
+  <rect id="bar-a" x="55" y="402.2" width="32" height="6.8" rx="2" fill="#90a58d"/>
+  <rect id="bar-b" x="110" y="402.2" width="32" height="6.8" rx="2" fill="#90a58d"/>
+  <rect id="bar-c" x="165" y="341" width="32" height="68" rx="3" fill="#89522f"/>
+  <!-- The bars share a single zero baseline and 6.8px per unit. -->
+  <text id="bar-a-value" x="71" y="391" font-size="14" text-anchor="middle" class="pine">1</text>
+  <text id="bar-b-value" x="126" y="391" font-size="14" text-anchor="middle" class="pine">1</text>
+  <text id="bar-c-value" x="181" y="365" font-size="15" text-anchor="middle" class="cream">10</text>
+  <text id="bar-a-label" x="71" y="429" font-size="11" text-anchor="middle" class="quiet">第1次</text>
+  <text id="bar-b-label" x="126" y="429" font-size="11" text-anchor="middle" class="quiet">第2次</text>
+  <text id="bar-c-label" x="181" y="429" font-size="11" text-anchor="middle" class="quiet">第3次</text>
+  <path d="M231 337v94" stroke="#d9cbb7"/>
+  <text id="mean-label" x="249" y="349" font-size="11" class="quiet">平均差</text>
+  <text id="mean-value" x="248" y="377" font-size="26" class="serif">4</text>
+  <text id="max-label" x="249" y="402" font-size="11" class="quiet">最大差</text>
+  <text id="max-value" x="248" y="430" font-size="26" class="bronze">10</text>
+  <path d="M40 447h280" stroke="#e3d8c6"/>
+  <text id="takeaway" x="40" y="475" font-size="13">平均差较小，也可能有一次差很多。</text>
+
+  <rect x="22" y="507" width="316" height="187" rx="15" fill="#e5ecdf" stroke="#b6c1ae"/>
+  <text id="limit-title" x="40" y="534" class="pine" font-size="13">你希望约束什么？</text>
+  <text id="mean-choice" x="40" y="570" font-size="14">平均差不超过</text>
+  <rect id="mean-field" x="210" y="545" width="110" height="46" rx="8" fill="#fffaf0" stroke="#b6c1ae"/>
+  <text id="mean-empty" x="265" y="574" text-anchor="middle" class="quiet" font-size="13">留空也行</text>
+  <text id="max-choice" x="40" y="625" font-size="14">单次差不超过</text>
+  <rect id="max-field" x="210" y="600" width="110" height="46" rx="8" fill="#fffaf0" stroke="#b6c1ae"/>
+  <text id="max-empty" x="265" y="629" text-anchor="middle" class="quiet" font-size="13">留空也行</text>
+  <text id="unit" x="40" y="672" class="quiet" font-size="12">按答案原本的单位填。可以都不设。</text>
+
+  <rect id="save-button" x="22" y="710" width="194" height="46" rx="10" fill="#335846"/>
+  <text id="save" x="119" y="739" text-anchor="middle" class="cream" font-size="14">只记进草稿</text>
+  <rect id="later-button" x="224" y="710" width="114" height="46" rx="10" fill="none" stroke="#b9ab96"/>
+  <text id="later" x="281" y="739" text-anchor="middle" class="pine" font-size="14">慢慢想</text>
+  <text id="safe" x="180" y="782" text-anchor="middle" class="quiet" font-size="12">不开始训练，也不替你决定误差范围。</text>
+</svg>
