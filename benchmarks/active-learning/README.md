@@ -86,3 +86,8 @@ measure the additional candidate evaluations against selection latency.
 matched same-table folds on real UCI pulsar candidates; geometry
 improves rare-class discovery but raw farthest is a negative control
 for downstream accuracy. No claim about unseen physical sources.
+
+[HTRU2 bounded scarce-answer recovery](HTRU2-READINESS-RECOVERY.md):
+target-focused ranking clears count shortfalls faster but has worse
+downstream scores than uncertainty. Separate readiness from accuracy,
+and never automatically spend additional labels.
