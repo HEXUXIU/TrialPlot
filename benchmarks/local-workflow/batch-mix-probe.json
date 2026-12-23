@@ -1,0 +1,33 @@
+{
+  "synthetic_only": true,
+  "seed": 224,
+  "held_out_per_class": 1024,
+  "standard_correct": 804,
+  "large_correct": 796,
+  "scenarios": [
+    {
+      "large_share": 0.1,
+      "weighted_accuracy": 0.784375,
+      "balanced_accuracy": 0.78125,
+      "always_standard_accuracy": 0.9,
+      "always_standard_balanced_accuracy": 0.5,
+      "large_missed_per_1000_expected": 22.265625
+    },
+    {
+      "large_share": 0.5,
+      "weighted_accuracy": 0.78125,
+      "balanced_accuracy": 0.78125,
+      "always_standard_accuracy": 0.5,
+      "always_standard_balanced_accuracy": 0.5,
+      "large_missed_per_1000_expected": 111.328125
+    },
+    {
+      "large_share": 0.9,
+      "weighted_accuracy": 0.778125,
+      "balanced_accuracy": 0.78125,
+      "always_standard_accuracy": 0.1,
+      "always_standard_balanced_accuracy": 0.5,
+      "large_missed_per_1000_expected": 200.390625
+    }
+  ]
+}

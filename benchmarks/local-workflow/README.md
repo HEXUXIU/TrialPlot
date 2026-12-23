@@ -762,3 +762,31 @@ PYTHONPATH=. OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python benchmarks/local-wo
 
 [Recorded run](portable-margin-probe.json). Two replays matched byte for
 byte, and the original unguarded result file still reproduces unchanged.
+
+### The mix of examples can change which answer looks better
+
+[Batch-mix probe](batch_mix_probe.py) fits one logistic learner on
+fictional lengths and counts its correct answers in a separate synthetic
+test set: 804/1,024 ordinary packages and 796/1,024 oversize packages.
+It then reweights those same per-class outcomes, without fitting again
+or pretending the hypothetical batches are new observations.
+
+| Assumed oversize share | Fitted model, weighted accuracy | Always say “ordinary” | Expected oversize misses per 1,000, fitted model |
+| ---: | ---: | ---: | ---: |
+| 10% | 78.44% | 90% | 22.3 |
+| 50% | 78.13% | 50% | 111.3 |
+| 90% | 77.81% | 10% | 200.4 |
+
+The shortcut wins on overall accuracy at 10%, but misses **every**
+oversize package. The learner's oversize recall (796/1,024) and
+balanced accuracy (78.125%, the mean of the two per-class recalls)
+stay the same across the reweightings. The projected count of misses
+does not. This deliberately changes only the mix, assumes each class's
+error rate holds, and says nothing about real parcels or a change in
+what packages within a class look like.
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python benchmarks/local-workflow/batch_mix_probe.py
+```
+
+[Recorded run](batch-mix-probe.json). Two local replays matched.
