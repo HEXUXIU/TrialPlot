@@ -7,10 +7,11 @@ def draft_csv_plan(path, goal, target, output, *, budget=None, seed=17,
                    group_column=None, categorical_columns=(), positive_class=None,
                    false_negative_cost=None, max_misses=None, max_false_alarms=None,
                    min_balanced_accuracy=None, ignored_columns=(),
-                   validation_max_misses=None, validation_max_false_alarms=None):
+                   validation_max_misses=None, validation_max_false_alarms=None,
+                   validation_max_flagged=None):
     validate_min_balanced_accuracy(min_balanced_accuracy)
     validate_decision_options(positive_class, false_negative_cost, max_misses, max_false_alarms,
-                              validation_max_misses, validation_max_false_alarms)
+                              validation_max_misses, validation_max_false_alarms, validation_max_flagged)
     if not goal.strip() or len(goal) > 4096:
         raise ValueError("goal must be 1–4096 characters")
     # Keep the reviewed input and destination if the draft is run from another directory.
@@ -64,6 +65,15 @@ def draft_csv_plan(path, goal, target, output, *, budget=None, seed=17,
                 "note": "Use these counts only to choose the rule on the validation batch. "
                         "If no rule fits both, stop without exporting or scoring the final batch.",
             }
+        if validation_max_flagged is not None:
+            args.append(f"--validation-max-flagged={validation_max_flagged}")
+            constraints = decision.setdefault("validation_constraints", {})
+            constraints["maximum_flagged"] = validation_max_flagged
+            constraints["note"] = (
+                "Count all flagged cases, including correct flags, on the validation batch only. "
+                "If no rule meets the requested limits, stop without exporting or scoring the final batch. "
+                "This is not a cap on future batches."
+            )
         if max_misses is not None:
             args.extend((f"--max-misses={max_misses}", f"--max-false-alarms={max_false_alarms}"))
             decision["final_batch_goals"] = {

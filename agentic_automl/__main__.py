@@ -92,6 +92,8 @@ def main():
                             help="require at most this many misses when choosing the cutoff on validation")
         parser.add_argument("--validation-max-false-alarms", type=int, metavar="COUNT",
                             help="require at most this many false alarms on that same validation batch")
+        parser.add_argument("--validation-max-flagged", type=int, metavar="COUNT",
+                            help="cap all flagged cases when choosing the cutoff on validation only")
     r.add_argument("--budget", type=int, default=None)
     r.add_argument("--batch-size", type=int, default=None)
     r.add_argument("--seed", type=int, default=17)
@@ -167,6 +169,7 @@ def main():
                                     max_false_alarms=a.max_false_alarms,
                                     validation_max_misses=a.validation_max_misses,
                                     validation_max_false_alarms=a.validation_max_false_alarms,
+                                    validation_max_flagged=a.validation_max_flagged,
                                     min_balanced_accuracy=a.min_balanced_accuracy, ignored_columns=a.ignore_column)
         elif a.command == "check-model":
             import joblib
@@ -224,6 +227,7 @@ def main():
                          max_misses=a.max_misses, max_false_alarms=a.max_false_alarms,
                          validation_max_misses=a.validation_max_misses,
                          validation_max_false_alarms=a.validation_max_false_alarms,
+                         validation_max_flagged=a.validation_max_flagged,
                          ignored_columns=a.ignore_column)
     except KeyboardInterrupt:
         if a.command != "run":

@@ -695,7 +695,8 @@ def per_class_scores(y_true, y_pred, classes):
 
 
 def validate_decision_options(positive_class, false_negative_cost, max_misses, max_false_alarms,
-                              validation_max_misses=None, validation_max_false_alarms=None):
+                              validation_max_misses=None, validation_max_false_alarms=None,
+                              validation_max_flagged=None):
     for error_limits, prefix in (
         ((max_misses, max_false_alarms), "--"),
         ((validation_max_misses, validation_max_false_alarms), "--validation-"),
@@ -708,6 +709,11 @@ def validate_decision_options(positive_class, false_negative_cost, max_misses, m
             raise ValueError("error-count goals require --positive-class and --false-negative-cost")
         if any(type(value) is not int or value < 0 for value in error_limits):
             raise ValueError("error-count goals must be nonnegative whole numbers")
+    if validation_max_flagged is not None:
+        if positive_class is None or false_negative_cost is None:
+            raise ValueError("--validation-max-flagged requires --positive-class and --false-negative-cost")
+        if type(validation_max_flagged) is not int or validation_max_flagged < 0:
+            raise ValueError("--validation-max-flagged must be a nonnegative whole number")
     if (positive_class is None) != (false_negative_cost is None):
         raise ValueError("--positive-class and --false-negative-cost must be used together")
     if false_negative_cost is not None and not (0 < false_negative_cost < float("inf")):
@@ -732,9 +738,9 @@ def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, metho
         group_column=None, positive_class=None, false_negative_cost=None, categorical_columns=(),
         expected_csv_sha256=None, max_misses=None, max_false_alarms=None, ignored_columns=(),
         validation_max_misses=None, validation_max_false_alarms=None, expected_split_sha256=None,
-        expected_schema_sha256=None):
+        expected_schema_sha256=None, validation_max_flagged=None):
     validate_decision_options(positive_class, false_negative_cost, max_misses, max_false_alarms,
-                              validation_max_misses, validation_max_false_alarms)
+                              validation_max_misses, validation_max_false_alarms, validation_max_flagged)
     validate_min_balanced_accuracy(min_balanced_accuracy)
     if not isinstance(seed, int) or not 0 <= seed < 2**32:
         raise ValueError("seed must be between 0 and 4294967295")
@@ -853,16 +859,22 @@ def run(goal, dataset, csv_path, target, output, budget, batch_size, seed, metho
                 scores_val, positive_val, ix, float(false_negative_cost),
                 validation_max_misses=validation_max_misses,
                 validation_max_false_alarms=validation_max_false_alarms,
+                validation_max_flagged=validation_max_flagged,
             )
-            if validation_max_misses is not None:
+            if validation_max_misses is not None or validation_max_flagged is not None:
                 threshold = rule["threshold"]
                 flags = np.zeros(len(val), dtype=bool) if threshold is None else scores_val >= threshold
                 validation_decision = {
                     **decision_counts(positive_val, flags),
-                    "maximum_misses": validation_max_misses,
-                    "maximum_false_alarms": validation_max_false_alarms,
-                    "limits": "Applies only to this validation batch. Does not guarantee future counts.",
                 }
+                if validation_max_misses is not None:
+                    validation_decision["maximum_misses"] = validation_max_misses
+                    validation_decision["maximum_false_alarms"] = validation_max_false_alarms
+                if validation_max_flagged is not None:
+                    validation_decision["maximum_flagged"] = validation_max_flagged
+                validation_decision["limits"] = (
+                    "Applies only to this validation batch. Does not guarantee future counts."
+                )
         joblib.dump(bundle, tmp / "model.joblib")
         pred = predict_bundle(bundle, X[test])
         reloaded = joblib.load(tmp / "model.joblib")

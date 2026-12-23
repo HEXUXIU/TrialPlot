@@ -52,3 +52,45 @@ class ValidationLimitsCLI(unittest.TestCase):
             self.assertIn("Limits unchanged; no final score or model bundle.", result.stderr)
             self.assertEqual(result.stdout, "")
             self.assertFalse(dest.exists())
+
+    def test_total_slots_can_be_reviewed_and_used_without_error_caps(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "run"
+            common = ("--goal", "Route invented parcels", "--csv", "examples/parcel-routing/training.csv",
+                      "--target", "route", "--output", dest, "--budget", 16,
+                      "--positive-class", "oversize", "--false-negative-cost", 3)
+            draft = cli("draft-csv", *common, "--validation-max-flagged", 0)
+            self.assertEqual(draft.returncode, 0, draft.stderr)
+            result = json.loads(draft.stdout)
+            caps = result["binary_decision"]["validation_constraints"]
+            self.assertEqual(caps["maximum_flagged"], 0)
+            self.assertNotIn("maximum_false_alarms", caps)
+            self.assertIn("--validation-max-flagged=0", result["run_arguments"])
+            self.assertFalse(dest.exists())
+            run = cli(*result["run_arguments"])
+            self.assertEqual(run.returncode, 0, run.stderr)
+            counts = json.loads(run.stdout)["binary_decision"]["validation_constraints"]
+            self.assertEqual((counts["maximum_flagged"], counts["predicted_positives"],
+                              counts["false_negatives"]), (0, 0, 4))
+
+    def test_total_slots_are_not_false_alarms_and_invalid_caps_fail_early(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "run"
+            base = ("--goal", "Route invented parcels", "--csv", "examples/parcel-routing/training.csv",
+                    "--target", "route", "--output", dest, "--budget", 16)
+            rule = ("--positive-class", "oversize", "--false-negative-cost", 3)
+            for command in ("draft-csv", "run"):
+                for value, options, message in (
+                    (3, (), "requires --positive-class"),
+                    (-1, rule, "nonnegative whole number"),
+                ):
+                    outcome = cli(command, *base, *options, "--validation-max-flagged", value)
+                    self.assertEqual(outcome.returncode, 2)
+                    self.assertIn(message, outcome.stderr)
+                    self.assertFalse(dest.exists())
+            result = cli("run", *base, *rule, "--validation-max-misses", 0,
+                         "--validation-max-false-alarms", 0, "--validation-max-flagged", 3)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("at most 3 total flagged", result.stderr)
+            self.assertEqual(result.stdout, "")
+            self.assertFalse(dest.exists())
