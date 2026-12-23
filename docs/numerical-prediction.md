@@ -45,6 +45,51 @@ by the command. Fingerprints and counts do not prove units, measurement
 independence, suitable model performance, or that any model was trained.
 
 
+
+## When identical measurements have different answers
+
+The ordinary numerical draft stops when the same named input vector
+appears more than once, including equal numeric values written
+differently. A repeated experiment is not automatically a mistake.
+To discuss what happened without erasing anything or fitting a model,
+inspect the repeated observations explicitly:
+
+```sh
+python -m agentic_automl check-numeric-repeats --csv measurements.csv --target strength --feature-column ingredient_a --feature-column curing_age
+```
+
+This command accepts even a small table and records the snapshot,
+number of distinct vectors, repeated records and how many repeated
+vectors have differing answers. It calculates mathematical lower
+bounds on the average and largest absolute errors for a deterministic
+single-number prediction from those selected inputs, **on this exact
+observed table**. For example, if two identical inputs give answers
+20 and 40, no one fixed answer can be within less than 10 of both.
+For the average bound, one median per distinct input minimizes the
+sum of absolute errors across its repeated observations. All records,
+including singletons, count in the denominator.
+
+If you have a proposed error range, supply
+`--max-mean-absolute-error` and/or `--max-absolute-error` in the
+answer's units. The check can show that a proposed limit is impossible
+on the observed records, or that this specific lower bound does not
+rule it out. The latter does not say the model can meet it. Bounds
+are computed exactly for the finite parsed binary64 values and printed
+as conservative floating-point values; the comparisons use the exact
+bounds before display rounding. An extremely small positive bound
+can display as zero while still ruling out zero error.
+
+This is not a forecast of test accuracy or a recommendation to
+sacrifice precision. Ask whether a missing measurement, a different
+quantity to predict, or repeat variability explains the difference.
+The command leaves the original file, all records and normal split
+guard untouched. It outputs no individual feature, answer or group
+values, but aggregate bounds can still reveal aspects of the local
+data: review before sharing. The [Concrete Strength development
+study](../benchmarks/active-learning/CONCRETE-REGRESSION-DEV.md)
+has a real example with a 16.5 MPa lower bound on the largest
+observed error; it is not a structural engineering decision.
+
 ## After reviewing the draft: train, inspect, take the model home
 
 If the proposed rows, grouping and inputs match the intended

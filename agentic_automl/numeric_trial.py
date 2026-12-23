@@ -41,23 +41,17 @@ def _review_limits(max_mean_absolute_error, max_absolute_error):
     return limits
 
 
-def prepare_numeric(path, target, features, group=None, seed=17, *,
-                    max_mean_absolute_error=None, max_absolute_error=None):
-    """Return the exact local data snapshot and split; no fitting or writes.
-
-    Target values validate file shape/type only; no target influences splitting.
-    Every feature must be deliberately named, so a second outcome is not
-    accidentally included as a predictor.
-    """
-    limits = _review_limits(max_mean_absolute_error, max_absolute_error)
+def _numeric_roles(target, features, group):
     features = list(features)
     roles = [target, *features] + ([group] if group is not None else [])
     if (not 1 <= len(features) <= MAX_FEATURES
             or any(not isinstance(c, str) or not c.strip() for c in roles)
             or len(roles) != len(set(roles))):
         raise ValueError("name one numerical answer, 1–64 distinct measurement columns, and optionally a separate group")
-    if type(seed) is not int or not 0 <= seed < 2**32:
-        raise ValueError("seed must be between 0 and 4294967295")
+    return features, roles
+
+
+def _read_numeric_table(path, target, features, group, roles, *, allow_repeated=False):
     if not path.is_file():
         raise ValueError("CSV must be a local file")
     with path.open("rb") as f:
@@ -79,9 +73,10 @@ def prepare_numeric(path, target, features, group=None, seed=17, *,
             if len(row) != len(cols):
                 raise ValueError(f"CSV record starting at line {line}: wrong field count")
             vector = tuple(_number(row[j], line, j, "measurement") for j in fi)
-            if vector in seen:
-                raise ValueError(f"CSV record starting at line {line}: repeated measurements need clarification before splitting; no records were removed")
-            seen.add(vector)
+            if not allow_repeated:
+                if vector in seen:
+                    raise ValueError(f"CSV record starting at line {line}: repeated measurements need clarification before splitting; no records were removed")
+                seen.add(vector)
             answer = _number(row[ti], line, ti, "numerical answer")
             key = row[gi].strip() if gi is not None else len(x)
             if key == "":
@@ -89,6 +84,23 @@ def prepare_numeric(path, target, features, group=None, seed=17, *,
             groups.setdefault(key, []).append(len(x))
             x.append(vector)
             y.append(answer)
+
+    return hashlib.sha256(raw).hexdigest(), cols, x, y, groups
+
+
+def prepare_numeric(path, target, features, group=None, seed=17, *,
+                    max_mean_absolute_error=None, max_absolute_error=None):
+    """Return the exact local data snapshot and split; no fitting or writes.
+
+    Target values validate file shape/type only; no target influences splitting.
+    Every feature must be deliberately named, so a second outcome is not
+    accidentally included as a predictor.
+    """
+    limits = _review_limits(max_mean_absolute_error, max_absolute_error)
+    features, roles = _numeric_roles(target, features, group)
+    if type(seed) is not int or not 0 <= seed < 2**32:
+        raise ValueError("seed must be between 0 and 4294967295")
+    digest, cols, x, y, groups = _read_numeric_table(path, target, features, group, roles)
 
     # Stable insertion order + explicit seeded shuffle of whole groups, not rows.
     # Without a group column each row is its own group.
@@ -104,7 +116,7 @@ def prepare_numeric(path, target, features, group=None, seed=17, *,
     train, validation, review = split
     report = {
         "state": "numeric_draft_not_started",
-        "csv_sha256": hashlib.sha256(raw).hexdigest(),
+        "csv_sha256": digest,
         "schema_sha256": _digest([target, features, group]),
         "split_sha256": _digest(split),
         "target_column": target, "feature_columns": features, "group_column": group,
@@ -129,3 +141,77 @@ def check_numeric_target(path, target, features, group=None, seed=17, *,
     return prepare_numeric(path, target, features, group, seed,
                            max_mean_absolute_error=max_mean_absolute_error,
                            max_absolute_error=max_absolute_error)[0]
+
+
+
+def _repeat_bounds(x, y):
+    """Exact real-arithmetic bounds for the parsed finite binary64 values."""
+    from fractions import Fraction
+    from collections import defaultdict
+
+    by_vector = defaultdict(list)
+    for vector, answer in zip(x, y):
+        by_vector[vector].append(answer)
+    repeated = [values for values in by_vector.values() if len(values) > 1]
+    different = 0
+    worst = Fraction(0)
+    sum_error = Fraction(0)
+    for answers in repeated:
+        lo, hi = min(answers), max(answers)
+        if lo == hi:
+            continue
+        different += 1
+        worst = max(worst, (Fraction(hi) - Fraction(lo))/2)
+        # Any median minimizes L1; use the lower middle value, no averaging.
+        ordered = sorted(answers)
+        midpoint = Fraction(ordered[(len(ordered)-1)//2])
+        sum_error += sum(abs(Fraction(value) - midpoint) for value in answers)
+    return ({"distinct_vectors": len(by_vector), "repeated_vectors": len(repeated),
+             "records_in_repeated_vectors": sum(map(len, repeated)),
+             "excess_records": len(x)-len(by_vector),
+             "repeated_vectors_with_different_answers": different},
+            {"mae": sum_error/len(x), "max_absolute_error": worst})
+
+
+def check_numeric_repeats(path, target, features, *,
+                          max_mean_absolute_error=None, max_absolute_error=None):
+    """Read-only mathematical feasibility check; does not resolve records."""
+    from fractions import Fraction
+    limits = _review_limits(max_mean_absolute_error, max_absolute_error)
+    features, roles = _numeric_roles(target, features, None)
+    digest, cols, x, y, _ = _read_numeric_table(path, target, features, None, roles,
+                                               allow_repeated=True)
+    if not x:
+        raise ValueError("CSV has no numerical records")
+    counts, bounds = _repeat_bounds(x, y)
+    # The true bounds are rational over parsed numbers. Round reported
+    # floats down, never above the exact bound (also handles subnormals).
+    shown = {}
+    rounded_down = []
+    for metric, bound in bounds.items():
+        value = float(bound)
+        if Fraction(value) > bound:
+            value = math.nextafter(value, 0.)
+        if Fraction(value) != bound:
+            rounded_down.append(metric)
+        shown[metric] = value
+    result = {"state": "numeric_repeats_checked", "csv_sha256": digest,
+              "records": len(x), "unused_column_count": len(cols)-len(roles),
+              **counts, "observed_error_lower_bounds": shown,
+              "bounds_rounded_down": rounded_down, "training_started": False,
+              "note": ("Bounds apply to any deterministic single-number predictor of the named "
+                       "parsed measurements on this exact observed table, in the supplied answer scale. "
+                       "They do not prove future error or identify bad records. A new measurement or "
+                       "a different target can change the task. No rows were removed, split or fitted. "
+                       "The ordinary numerical draft still requires clarification of repeats. "
+                       "Aggregate errors may reveal information about your local data; review before sharing.")}
+    if limits:
+        result["proposed_limit_checks"] = {
+            metric: {"maximum": maximum,
+                     "status": ("impossible_on_observed_records" if Fraction(maximum) < bounds[metric]
+                                else "not_ruled_out_by_this_bound")}
+            for metric, maximum in limits.items()
+        }
+        result["limit_note"] = ("Comparisons use exact bounds before display rounding. A limit not ruled "
+                                "out is not a guarantee of achievable or future accuracy.")
+    return result

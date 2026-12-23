@@ -66,6 +66,12 @@ def main():
                          help="optional agreed maximum average absolute review error, in the answer's units")
     numeric.add_argument("--max-absolute-error", type=float,
                          help="optional agreed maximum individual absolute review error, in the answer's units")
+    repeats = sub.add_parser("check-numeric-repeats", help="inspect repeated inputs and observed error lower bounds without training")
+    repeats.add_argument("--csv", type=Path, required=True)
+    repeats.add_argument("--target", required=True, help="one numerical answer column")
+    repeats.add_argument("--feature-column", action="append", required=True, help="measurement column; repeat")
+    repeats.add_argument("--max-mean-absolute-error", type=float, help="optional proposed average absolute error")
+    repeats.add_argument("--max-absolute-error", type=float, help="optional proposed largest absolute error")
     numeric_run = sub.add_parser("run-numeric", help="explicitly train a single numerical target from a reviewed draft")
     numeric_run.add_argument("--csv", type=Path, required=True)
     numeric_run.add_argument("--draft", type=Path, required=True, help="saved check-numeric-target JSON")
@@ -197,6 +203,11 @@ def main():
             result = check_numeric_target(a.csv, a.target, a.feature_column, a.group_column, a.seed,
                                           max_mean_absolute_error=a.max_mean_absolute_error,
                                           max_absolute_error=a.max_absolute_error)
+        elif a.command == "check-numeric-repeats":
+            from .numeric_trial import check_numeric_repeats
+            result = check_numeric_repeats(a.csv, a.target, a.feature_column,
+                                           max_mean_absolute_error=a.max_mean_absolute_error,
+                                           max_absolute_error=a.max_absolute_error)
         elif a.command == "run-numeric":
             from .numeric_run import run_numeric
             result = run_numeric(a.csv, a.draft, a.budget, a.output)
@@ -346,7 +357,7 @@ def main():
     except MemoryError:
         if a.command in ("check-review-separation", "check-numeric-model"):
             p.exit(2, "error: Not enough memory to check both tables. No training was started.\n")
-        if a.command in ("check-csv", "check-numeric-target"):
+        if a.command in ("check-csv", "check-numeric-target", "check-numeric-repeats"):
             p.exit(2, "error: Not enough memory to finish checking this file. No training was started. "
                       "Try again with more available memory, or check a smaller copy as a separate trial.\n")
         if a.command == "draft-csv":

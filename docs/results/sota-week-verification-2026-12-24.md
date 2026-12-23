@@ -248,3 +248,39 @@ An exact ingredient group is not an independently verified
 laboratory batch. Two 29.261/33.311-second replays produced
 byte-identical ledgers; 55 active-learning tests passed.
 No formal SOTA or engineering-use claim.
+
+## 02:30 checkpoint: read-only mathematical repeat audit
+
+Added `check-numeric-repeats` with explicit target/measurement
+roles and optional proposed mean/worst absolute error limits.
+The normal numerical draft and repeat-refusal behavior are
+unchanged; both commands share the bounded source parser.
+The new command provides exact-input repeat counts and mathematical
+lower bounds on observed errors (per-vector median for L1,
+half largest same-vector answer range for worst absolute error).
+All original records count. Exact rational arithmetic on parsed
+finite binary64 values avoids overflow of intermediate ranges and
+makes comparisons precise; displayed float bounds round down,
+not up. A zero displayed bound after subnormal rounding may still
+rule out zero error. No fitting or row removal, no group/raw answer
+values, no guarantee about future prediction or achievable quality.
+
+Public Concrete Strength CSV: 1,030 records, 992 vectors, 19 repeat
+vectors/57 records, 38 excess rows, 9 vectors with conflicting
+answers. Independent development audit agreed with both lower
+bounds: 0.08465048543689319 MAE and 16.5 MPa largest observed error.
+Illustrative proposed 0.08 MAE and 10 worst both impossible on
+this exact table, not a prospective task requirement. Existing
+Energy Efficiency draft output byte-identical to prior default.
+29 numerical and 6 light CLI tests passed; 80 seeded small
+integer tables matched exhaustive prediction enumeration for both
+exact bounds, signed zero and maximum/subnormal finite cases
+checked. No source changes or science imports in audit.
+
+Fresh wheel SHA-256
+`f284a0ffdb12b35440bbc73aa751e8b045e2079e3a759a44ec96f20b83a73c1f`
+installed offline using local dependencies into a Linux Python 3.12
+venv. Outside checkout, blocking scientific-stack imports and
+Python socket events, the official Concrete CSV produced a
+byte-identical report. No full regression after the latest change;
+no quality, field performance or SOTA claim.

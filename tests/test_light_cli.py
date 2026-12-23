@@ -121,3 +121,28 @@ main()
             self.assertEqual((report["training_pool_records"], report["validation_records"],
                               report["review_records"]), (12,4,4))
             self.assertEqual(list(Path(td).iterdir()),[path])
+
+    def test_numeric_repeat_summary_needs_no_training_dependencies_or_network(self):
+        with tempfile.TemporaryDirectory() as td:
+            source = Path(td) / "repeats.csv"
+            source.write_text("x,y\n1,0\n1,8\n")
+            program = """
+import sys
+class BlockML:
+    def find_spec(self, name, *args):
+        if name.split(".")[0] in {"numpy", "scipy", "sklearn", "joblib", "pandas", "threadpoolctl"}:
+            raise AssertionError(f"unnecessary import: {name}")
+sys.meta_path.insert(0, BlockML())
+def audit(event, args):
+    if event.startswith("socket."):
+        raise AssertionError(event)
+sys.addaudithook(audit)
+from agentic_automl.__main__ import main
+main()
+"""
+            r = subprocess.run([sys.executable, "-c", program, "check-numeric-repeats",
+                                "--csv", str(source), "--target", "y", "--feature-column", "x"],
+                               text=True, capture_output=True, check=True)
+            self.assertEqual(json.loads(r.stdout)["observed_error_lower_bounds"],
+                             {"mae":4.,"max_absolute_error":4.})
+            self.assertEqual(r.stderr,"")
