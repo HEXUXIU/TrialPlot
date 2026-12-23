@@ -103,3 +103,8 @@ first development regression probe, compare simulated known vs withheld
 geometry families, same acquisition counts, fixed numerical predictors.
 Geometry coverage is not synonymous with prediction quality. This is
 research, not yet a supported TrialPlot regression workflow.
+
+[Concrete whole-mixture intervals](CONCRETE-INTERVAL-DEV.md):
+same fit and calibration groups, row residuals versus group maxima.
+Report observed record and whole-group coverage alongside interval
+width; no product feature or engineering-use claim.
