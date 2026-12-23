@@ -3,6 +3,7 @@ import argparse
 import csv
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import subprocess
@@ -449,13 +450,91 @@ def smoke_review_snapshot(cwd, output, expected_review):
     review.unlink()
 
 
+def smoke_numeric(cwd):
+    """Exercise the installed numerical workflow, not accuracy on a real domain."""
+    import numpy as np
+
+    with tempfile.TemporaryDirectory(prefix="numeric-", dir=cwd) as tmp:
+        root = Path(tmp)
+        source, draft_path, bundle = (root / name for name in
+                                      ("measurements.csv", "draft.json", "numerical model"))
+        original = ("x,y,group,unused_answer\n" + "".join(
+            f"{i},{3*i+2},{i//5},{1000+i}\n" for i in range(40))).encode()
+        source.write_bytes(original)
+        args = ("check-numeric-target", "--csv", str(source), "--target", "y",
+                "--feature-column", "x", "--group-column", "group")
+        draft = cli(root, *args)
+        require(draft["state"] == "numeric_draft_not_started"
+                and set(root.iterdir()) == {source}, "numeric draft wrote a file")
+        draft_path.write_text(json.dumps(draft))
+        run = ("run-numeric", "--csv", str(source), "--draft", str(draft_path),
+               "--budget", "16", "--output", str(bundle))
+        source.write_bytes(original.replace(b",1000", b",2000", 1))
+        cli(root, *run, expected_error="changed since the numeric draft")
+        require(not bundle.exists(), "stale draft started a numerical run")
+        source.write_bytes(original)
+        report = cli(root, *run)
+        require(report["state"] == "numeric_model_exported"
+                and report["training_labels"] == 16, "numerical run lost budget")
+        saved = {p.name: p.read_bytes() for p in bundle.iterdir()}
+        require(set(saved) == {"numeric-model.joblib", "numeric-manifest.json",
+                               "report.json", "split.npz"}, "numerical bundle incomplete")
+        with np.load(bundle / "split.npz", allow_pickle=False) as split:
+            train, val, review = (split[k].tolist() for k in ("acquired", "validation", "review"))
+        groups = [set(i//5 for i in indices) for indices in (train, val, review)]
+        require(not (groups[0] & groups[1] or groups[0] & groups[2] or groups[1] & groups[2])
+                and len(train) == 16 and len(val) == len(review) == 5,
+                "numeric split mixed groups or counts")
+
+        # The model can travel without the training table or split archive.
+        portable = root / "portable"
+        portable.mkdir()
+        for name in ("numeric-model.joblib", "numeric-manifest.json"):
+            (portable / name).write_bytes(saved[name])
+        source.unlink()
+        draft_path.unlink()
+        measurements = root / "new measurements.csv"
+        measurements.write_text("x\n" + "".join(f"{i}\n" for i in review))
+        predict = ("predict-numeric", "--csv", str(measurements), "--bundle", str(portable))
+        cli(root, *predict, expected_error="--trust-local-model")
+        predictions = cli(root, *predict, "--trust-local-model")["predictions"]
+        require(len(predictions) == len(review), "numeric prediction count differs")
+        errors = [p-(3*i+2) for p,i in zip(predictions,review)]
+        expected = report["review"]
+        for key, value in (
+            ("mae", math.fsum(abs(e) for e in errors)/len(errors)),
+            ("rmse", math.sqrt(math.fsum(e*e for e in errors)/len(errors))),
+            ("signed_mean_error", math.fsum(errors)/len(errors)),
+            ("max_absolute_error", max(map(abs,errors))),
+        ):
+            require(math.isclose(expected[key], value, rel_tol=1e-12, abs_tol=1e-12),
+                    f"numerical review {key} differs from independent prediction recount")
+        require([expected[k] for k in ("overestimates","underestimates","exact_matches")]
+                == [sum(e>0 for e in errors), sum(e<0 for e in errors), sum(e==0 for e in errors)],
+                "numerical review directional counts differ")
+        model = portable / "numeric-model.joblib"
+        model.write_bytes(model.read_bytes() + b"changed")
+        cli(root, *predict, "--trust-local-model", expected_error="saved fingerprint")
+        require(saved == {p.name:p.read_bytes() for p in bundle.iterdir()},
+                "numeric prediction or rejection modified the original export")
+        return {"numerical_draft_run_reload": "verified", "numerical_training_records": len(train),
+                "numerical_review_records": len(review), "numerical_group_separation": True,
+                "numerical_error_profile_recounted": True, "numerical_tamper_rejected": True}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--header-only", action="store_true",
-                        help="verify the installed preview without exercising the training stack")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--header-only", action="store_true",
+                      help="verify the installed preview without exercising the training stack")
+    mode.add_argument("--numeric-only", action="store_true",
+                      help="verify only the installed numerical prediction workflow")
     flags = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="trialplot-installed-") as tmp:
         cwd = Path(tmp)
+        if flags.numeric_only:
+            print(json.dumps(smoke_numeric(cwd)))
+            return
         smoke_header(cwd)
         if flags.header_only:
             print(json.dumps({"header_preview": "verified", "body_decoded": False,
@@ -492,7 +571,8 @@ def main():
         smoke_review_snapshot(cwd, output, review)
         smoke_categorical(cwd)
         smoke_validation_slots(cwd, output)
-        print(json.dumps({"draft": "not_started", "bundle": "verified", "reviewed_examples": len(labels),
+        numeric = smoke_numeric(cwd)
+        print(json.dumps({**numeric, "draft": "not_started", "bundle": "verified", "reviewed_examples": len(labels),
                           "review_matches_prediction_counts": True,
                           "categorical_install_and_unseen_check": "verified",
                           "answer_summary_explicit_opt_in": "verified",

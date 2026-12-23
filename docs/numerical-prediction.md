@@ -99,3 +99,23 @@ measurements. Output is an ordered array of numerical predictions,
 not categories or probabilities. No retraining or new file is
 created by prediction. The numerical commands do not use the
 classification-specific check-bundle or model comparison interface.
+
+
+## Check your installation without project data
+
+From a checkout, run the numerical-only installed-package smoke test
+using your installed TrialPlot environment:
+
+```sh
+/path/to/your/venv/bin/python scripts/smoke_installed.py --numeric-only
+```
+
+The test builds a fictional 40-row table in a temporary directory,
+checks that a changed draft is refused before training, uses 16
+training answers, and verifies that the three acquired/validation/review
+sets do not share group IDs. It takes the model and manifest alone to
+a separate folder and recalculates the review error from prediction
+output; then it checks that an altered model is refused. It does not
+need or modify your real data. Python socket operations in the CLI
+subprocesses are denied as a regression guard, not an OS sandbox.
+The default full smoke test also runs this numerical check.

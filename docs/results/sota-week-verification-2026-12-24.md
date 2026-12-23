@@ -114,3 +114,33 @@ nonfinite values, empty arrays and shape mismatches. Full classification
 regression has not yet been rerun since adding numerical training.
 This is a descriptive aggregate for an already inspected development
 split, not a newly independent review or a SOTA/real-building claim.
+
+## 01:15 checkpoint: complete regression and installed numerical workflow
+
+Source revision `c5f69d47e84aeba01376b1e51e6bd519706fa183`:
+174 product tests (591.679 s), 150 agentic benchmark-tool tests
+(19.984 s), 52 active-learning tests (12.486 s), and 3 local-workflow
+tests (0.059 s) all passed, with single-thread BLAS/OMP limits.
+Total 379 tests across four independently invoked suites; times are
+observed elapsed times with overlapping suites, not benchmark speedups.
+
+The new `scripts/smoke_installed.py --numeric-only` builds its own
+fictional 40-row table, checks draft snapshot refusal, acquires 16
+training answers, and checks group separation. It copies only the
+model and manifest to a separate folder, removes the temporary training
+table and draft, and predicts five reserved fictional records. An
+independent arithmetic recount verifies MAE, RMSE, signed mean error,
+max error and directional counts; missing trust and an altered
+portable model are refused. The original export is unchanged.
+
+Built a local wheel without index or dependency resolution:
+SHA-256 `c4b7d84d51a5535078883f222bd3e88e7aadbd53d7a27ede9602b3d6d8f2b510`.
+Installed into a fresh Linux Python 3.12 venv using existing system
+dependencies, verified that the imported TrialPlot package was inside
+the venv, and ran outside the checkout. Numerical-only smoke passed
+in 9.217 s; full installed smoke (including the new numerical check,
+existing classification and label-workflow checks) passed in
+171.397 s; header-only passed in 0.276 s. Python socket events were
+denied in each CLI subprocess (not an OS-level isolation guarantee).
+These tests are product correctness/installation evidence, not a model
+quality benchmark, cross-platform guarantee, or SOTA result.
