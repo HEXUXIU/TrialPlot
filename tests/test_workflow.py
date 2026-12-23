@@ -221,6 +221,7 @@ class Workflow(unittest.TestCase):
                     "false_negatives": np.count_nonzero(truth & ~positive),
                     "false_positives": np.count_nonzero(~truth & positive),
                     "actual_positives": np.count_nonzero(truth),
+                    "predicted_positives": np.count_nonzero(positive),
                     "actual_negatives": np.count_nonzero(~truth),
                 })
                 policies.append(summary["threshold"])

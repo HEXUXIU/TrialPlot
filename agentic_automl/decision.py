@@ -79,4 +79,5 @@ def decision_counts(actual_positive, predicted_positive):
         "false_positives": int(np.count_nonzero(~actual_positive & predicted_positive)),
         "actual_positives": int(np.count_nonzero(actual_positive)),
         "actual_negatives": int(np.count_nonzero(~actual_positive)),
+        "predicted_positives": int(np.count_nonzero(predicted_positive)),
     }

@@ -28,6 +28,7 @@ class ValidationLimitsCLI(unittest.TestCase):
             val = report["validation_constraints"]
             self.assertEqual((val["false_negatives"], val["false_positives"]), (0, 0))
             self.assertEqual((val["actual_positives"], val["actual_negatives"]), (4, 3))
+            self.assertEqual(val["predicted_positives"], 4)
             self.assertEqual(report["acceptance"]["false_negatives"]["out_of"], 3)
             self.assertTrue((dest / "model.joblib").is_file())
 

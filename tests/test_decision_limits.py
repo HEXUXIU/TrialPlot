@@ -4,7 +4,7 @@ import unittest
 
 import numpy as np
 
-from agentic_automl.decision import fit_decision
+from agentic_automl.decision import decision_counts, fit_decision
 
 
 class DecisionLimitsTest(unittest.TestCase):
@@ -12,6 +12,11 @@ class DecisionLimitsTest(unittest.TestCase):
         bins = [(0.8, 3, 5), (0.55, 5, 2), (0.2, 2, 13)]
         scores = np.array([score for score, p, n in bins for _ in range(p + n)])
         actual = np.array([value for _, p, n in bins for value in [True] * p + [False] * n])
+        counts = [decision_counts(actual, flags) for flags in (
+            np.zeros_like(actual), scores >= 0.8, scores >= 0.55, scores >= 0.2,
+        )]
+        self.assertEqual([row["predicted_positives"] for row in counts], [0, 8, 15, 30])
+        self.assertEqual([row["false_positives"] for row in counts], [0, 5, 7, 20])
         bounds = dict(validation_max_misses=7, validation_max_false_alarms=5)
         for cost in (0.1, 0.4, 1.0, 5 / 3, 3.0, 100.0):
             with self.subTest(cost=cost):
