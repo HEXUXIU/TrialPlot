@@ -192,3 +192,24 @@ versions or platform compatibility.
 The installed workflow is still not an automatic partial-annotation
 import/resume or interactive interface. No comparative SOTA or human
 usability result follows from the regression pass.
+
+## 16:30 Taipei installed partial-answer check
+
+Fresh wheel built from `830263613cd6155f1a41a5c5609a4c7e9fff4de2`
+(SHA-256 `fe00e5d1b64bdfd3bc984ecc8be2c8e73eff0ce0973c5fa25e7987e7c7ce0126`),
+installed without resolving dependencies over the network in a new
+Linux system-site virtual environment. The extended full installed
+smoke and header-only smoke ran outside the checkout with Python
+socket events denied.
+
+The new smoke generates a local four-record proposal, edits exactly two
+fictional answers in a separate copy, checks both file hashes, exact
+completed/remaining record numbers, absence of the invented answer
+text in the JSON result, no training, repeatability, and unchanged
+files. An edited measurement and an answer outside the suggestion are
+rejected. A changed source and a mismatched plan both fail even when
+the answered copy is absent, before trying to open it. Rejections
+do not modify the checked inputs or create training output. Existing
+training, export, offline prediction and validation-limit smoke checks
+also passed. Only the smoke script and this verification note changed
+in this checkpoint; no new answer-import capability or SOTA result.

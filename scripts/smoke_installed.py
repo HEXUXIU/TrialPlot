@@ -1,5 +1,6 @@
 """Exercise the installed TrialPlot package from a fresh directory, with no user data."""
 import argparse
+import csv
 import hashlib
 import json
 import os
@@ -84,6 +85,74 @@ def smoke_first_answers(cwd):
     pool.unlink()
 
 
+def smoke_partial_answers(cwd):
+    pool = cwd / "unanswered.csv"
+    copy = cwd / "answered copy.csv"
+    plan_file = cwd / "local plan.json"
+    source = (FIXTURE / "first-answers.csv").read_bytes()
+    pool.write_bytes(source)
+    args = ("plan-labels", "--csv", str(pool), "--answer-column", "route",
+            "--feature-column", "length_cm", "--feature-column", "width_cm",
+            "--budget", "4", "--method", "representative")
+    plan = cli(cwd, *args)
+    plan_bytes = json.dumps(plan, ensure_ascii=False).encode("utf-8")
+    plan_file.write_bytes(plan_bytes)
+    selected = sorted(row["data_record"] for row in plan["suggested_records"])
+    rows = list(csv.reader(source.decode("utf-8").splitlines()))
+    marker = "invented-answer-not-in-report"
+    for i in selected[:2]:
+        rows[i][-1] = marker
+    with copy.open("w", encoding="utf-8", newline="") as f:
+        csv.writer(f).writerows(rows)
+    copy_bytes = copy.read_bytes()
+    flags = ("check-label-answers", "--original", str(pool), "--csv", str(copy),
+             "--plan", str(plan_file))
+    before = {p.name: p.read_bytes() for p in (pool, copy, plan_file)}
+    names = set(cwd.iterdir())
+    checked = cli(cwd, *flags)
+    require(checked["completed_records"] == selected[:2]
+            and checked["remaining_records"] == selected[2:]
+            and checked["requested_answers"] == 4
+            and checked["training_started"] is False
+            and checked["original_csv_sha256"] == hashlib.sha256(source).hexdigest()
+            and checked["answered_csv_sha256"] == hashlib.sha256(copy_bytes).hexdigest()
+            and marker not in json.dumps(checked),
+            "partial-answer check did not preserve record positions or privacy")
+    require(cli(cwd, *flags) == checked, "same answered copy must repeat")
+    require({p.name: p.read_bytes() for p in (pool, copy, plan_file)} == before
+            and set(cwd.iterdir()) == names, "partial-answer check wrote a file")
+
+    # A changed measurement is not just another answer.
+    changed = copy_bytes.replace(b"12,8,", b"13,8,", 1)
+    require(changed != copy_bytes, "fixture measurement change did not apply")
+    copy.write_bytes(changed)
+    cli(cwd, *flags, expected_error="a non-answer field changed")
+    require(copy.read_bytes() == changed, "failed check modified the edited copy")
+    unexpected = next(i for i in range(1, len(rows)) if i not in selected)
+    rows[unexpected][-1] = marker
+    with copy.open("w", encoding="utf-8", newline="") as f:
+        csv.writer(f).writerows(rows)
+    outside = copy.read_bytes()
+    cli(cwd, *flags, expected_error="answer outside the reviewed suggestion")
+    require(copy.read_bytes() == outside, "failed check modified the unexpected answer")
+
+    # Source/plan failures take precedence over opening the answered copy.
+    copy.unlink()
+    pool.write_bytes(source + b"\n")
+    cli(cwd, *flags, expected_error="original CSV changed")
+    require(pool.read_bytes() == source + b"\n", "failed check modified the changed source")
+    pool.write_bytes(source)
+    plan["suggested_records"][0]["data_record"] = unexpected
+    forged = json.dumps(plan).encode("utf-8")
+    plan_file.write_bytes(forged)
+    cli(cwd, *flags, expected_error="does not match a fresh local suggestion")
+    require(plan_file.read_bytes() == forged, "failed check modified the mismatched plan")
+    require(not copy.exists() and set(cwd.iterdir()) == names - {copy},
+            "rejected answers created a copy or training output")
+    pool.unlink()
+    plan_file.unlink()
+
+
 def smoke_categorical(cwd):
     art = FIXTURE.parent / "art-materials"
     output = cwd / "art demo"
@@ -151,6 +220,7 @@ def main():
                               "incompatible_arguments_rejected": True}))
             return
         smoke_first_answers(cwd)
+        smoke_partial_answers(cwd)
         output = cwd / "installed demo"
         proposed = cli(cwd, "draft-csv", "--csv", str(FIXTURE / "training.csv"),
                        "--goal", "Flag fictional oversized parcels", "--target", "route", "--output", str(output),
@@ -181,6 +251,7 @@ def main():
                           "review_matches_prediction_counts": True,
                           "categorical_install_and_unseen_check": "verified",
                           "first_answer_suggestions_read_only": "verified",
+                          "partial_answer_check_and_rejections": "verified",
                           "validation_slots_and_previous_bundle": "verified"}))
 
 
