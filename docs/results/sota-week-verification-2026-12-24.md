@@ -224,3 +224,27 @@ installed smoke 13.321 s, Python socket audit in CLI subprocesses.
 This is correctness evidence only; full regression last ran
 before this feature, and no new independent science evaluation
 or SOTA result is claimed.
+
+## 02:15 checkpoint: concrete repeated-observation bound and sampling
+
+[Concrete Strength development study](../../benchmarks/active-learning/CONCRETE-REGRESSION-DEV.md)
+adds a separate real numerical exercise using the official pinned
+UCI CSV. 1,030 rows, 992 distinct full input vectors, nine repeated
+vectors have differing answers, one same-input answer range
+33 MPa. By the triangle inequality, any deterministic predictor
+of these supplied inputs has maximum absolute error at least
+16.5 MPa on the observed two records; not a future error bound.
+The current product refuses repeated measurements before splitting.
+
+The development probe keeps all records, compares row and
+exact-ingredient-mixture folds with 12/24/48-record budgets,
+eight seeds and three label-free acquisitions. 240 paired cases,
+720 acquired sets and 1,440 regressors plus median references.
+At 12 records new-mixture Ridge MAE 12.18 uniform vs 10.80
+centers (26/40 wins); trees 11.19 vs 11.79 instead. At 48
+records trees 7.54 vs 9.53 (centers lose 38/40).
+No universally better acquisition, no product default change.
+An exact ingredient group is not an independently verified
+laboratory batch. Two 29.261/33.311-second replays produced
+byte-identical ledgers; 55 active-learning tests passed.
+No formal SOTA or engineering-use claim.
