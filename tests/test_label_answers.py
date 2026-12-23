@@ -1,12 +1,15 @@
 import csv
 import io
+import hashlib
+import os
 import json
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
-from agentic_automl.label_plan import plan_labels, check_label_answers
+from unittest.mock import patch
+from agentic_automl.label_plan import plan_labels, check_label_answers, export_label_answers
 
 
 class AnswerCheckTest(unittest.TestCase):
@@ -83,6 +86,69 @@ class AnswerCheckTest(unittest.TestCase):
         self.plan.write_text('{"plan_version":1,"plan_version":1}')
         with self.assertRaisesRegex(ValueError,"repeats a field"):
             check_label_answers(self.source,self.copy,self.plan)
+
+
+    def test_explicit_subset_export_is_exact_and_private(self):
+        n = min(self.picked)
+        self.edit(n,1,'  私人,"答案"\n下一行  ')
+        output = self.root / "subset.csv"
+        before = {p.name:p.read_bytes() for p in self.root.iterdir()}
+        result = subprocess.run([sys.executable,"-m","agentic_automl","export-label-answers",
+                                 "--original",str(self.source),"--csv",str(self.copy),
+                                 "--plan",str(self.plan),"--output",str(output)],
+                                capture_output=True,text=True)
+        self.assertEqual(result.returncode,0,result.stderr)
+        report = json.loads(result.stdout)
+        self.assertEqual(report["completed_records"],[n])
+        self.assertEqual(report["exported_records"],1)
+        self.assertFalse(report["training_started"])
+        self.assertEqual(report["exported_csv_sha256"],hashlib.sha256(output.read_bytes()).hexdigest())
+        self.assertNotIn("私人",result.stdout)
+        self.assertNotIn("private",output.read_text())
+        with output.open(newline="", encoding="utf-8") as f:
+            self.assertEqual(list(csv.reader(f)),[["x","answer"],[str(n),'  私人,"答案"\n下一行  ']])
+        self.assertEqual(before,{p.name:p.read_bytes() for p in self.root.iterdir() if p != output})
+        if os.name == "posix":
+            self.assertEqual(output.stat().st_mode & 0o077,0)
+
+    def test_export_refuses_empty_invalid_copy_and_existing_file(self):
+        output = self.root / "subset.csv"
+        with self.assertRaisesRegex(ValueError,"nothing to export"):
+            export_label_answers(self.source,self.copy,self.plan,output)
+        self.edit(min(self.picked),1,"true")
+        self.edit(4,2,"changed")
+        with self.assertRaisesRegex(ValueError,"non-answer field changed"):
+            export_label_answers(self.source,self.copy,self.plan,output)
+        self.assertFalse(output.exists())
+        for path in (self.source,self.copy,output):
+            if not path.exists():
+                path.write_bytes(b"existing")
+            old = path.read_bytes()
+            with self.assertRaisesRegex(ValueError,"already exists"):
+                export_label_answers(self.source,self.copy,self.plan,path)
+            self.assertEqual(path.read_bytes(),old)
+        self.assertFalse(any(p.name.startswith(".trialplot-answers-") for p in self.root.iterdir()))
+
+    def test_export_race_does_not_replace_competing_file(self):
+        self.edit(min(self.picked),1,"true")
+        output = self.root / "subset.csv"
+        def race(source,destination):
+            destination.write_bytes(b"other writer")
+            raise FileExistsError
+        with patch("agentic_automl.label_plan.os.link",side_effect=race):
+            with self.assertRaisesRegex(ValueError,"already exists"):
+                export_label_answers(self.source,self.copy,self.plan,output)
+        self.assertEqual(output.read_bytes(),b"other writer")
+        self.assertFalse(any(p.name.startswith(".trialplot-answers-") for p in self.root.iterdir()))
+
+    def test_export_failed_publish_removes_staging_file(self):
+        self.edit(min(self.picked),1,"true")
+        output = self.root / "subset.csv"
+        before = {p.name:p.read_bytes() for p in self.root.iterdir()}
+        with patch("agentic_automl.label_plan.os.link",side_effect=OSError("hard links unsupported")):
+            with self.assertRaisesRegex(OSError,"hard links unsupported"):
+                export_label_answers(self.source,self.copy,self.plan,output)
+        self.assertEqual(before,{p.name:p.read_bytes() for p in self.root.iterdir()})
 
 
 if __name__ == "__main__":

@@ -1,7 +1,10 @@
 """Read-only first-answer suggestions for a wholly unanswered numeric pool."""
+import csv
 import hashlib
 import io
 import json
+import os
+import tempfile
 from itertools import zip_longest
 from pathlib import Path
 
@@ -134,6 +137,11 @@ def _read_first_plan(path):
 
 def check_label_answers(original: Path, answered: Path, plan_path: Path):
     """Compare a manually answered copy with a locally generated proposal."""
+    report, _ = _check_label_answers(original, answered, plan_path, collect=False)
+    return report
+
+
+def _check_label_answers(original, answered, plan_path, *, collect):
     plan = _read_first_plan(plan_path)
     raw = _snapshot(original)
     source_hash = hashlib.sha256(raw).hexdigest()
@@ -146,7 +154,7 @@ def check_label_answers(original: Path, answered: Path, plan_path: Path):
     # Recompute choices and compare before reading the answered copy.
     wanted = {r["data_record"] for r in replay["suggested_records"]}
     changed = _snapshot(answered)
-    missing, complete = [], []
+    missing, complete, selected_rows = [], [], []
     with (io.TextIOWrapper(io.BytesIO(raw), newline="", encoding="utf-8-sig") as left,
           io.TextIOWrapper(io.BytesIO(changed), newline="", encoding="utf-8-sig") as right):
         originals, copies = _csv_records(left), _csv_records(right)
@@ -155,6 +163,7 @@ def check_label_answers(original: Path, answered: Path, plan_path: Path):
         if original_header != copy_header:
             raise ValueError("answered copy has different column names or order")
         answer = original_header.index(replay["answer_column"])
+        features = [original_header.index(name) for name in replay["feature_columns"]]
         for n, (a, b) in enumerate(zip_longest(originals, copies), 1):
             if a is None or b is None:
                 raise ValueError("answered copy has a different number of data records")
@@ -174,9 +183,51 @@ def check_label_answers(original: Path, answered: Path, plan_path: Path):
                 raise ValueError(f"answered data record {n}: answer exceeds 128 characters")
             else:
                 complete.append(n)
-    return {"original_csv_sha256": source_hash,
+                if collect:
+                    selected_rows.append([copy[i] for i in features] + [copy[answer]])
+    report = {"original_csv_sha256": source_hash,
             "answered_csv_sha256": hashlib.sha256(changed).hexdigest(),
             "requested_answers": len(wanted), "completed_records": complete,
             "remaining_records": missing, "training_started": False,
             "note": "Only record positions and answer presence were checked, not whether answers are correct. "
                     "No answers were changed or imported for training."}
+    return report, ([*replay["feature_columns"], replay["answer_column"]], selected_rows)
+
+
+def export_label_answers(original: Path, answered: Path, plan_path: Path, output: Path):
+    """Explicitly create a new local subset from the same checked snapshots."""
+    if output.suffix.lower() != ".csv":
+        raise ValueError("choose a new .csv file for the answered subset")
+    if os.path.lexists(output):
+        raise ValueError("answered-subset output already exists; choose a new file")
+    report, (header, rows) = _check_label_answers(original, answered, plan_path, collect=True)
+    if not rows:
+        raise ValueError("no suggested answers have been filled; nothing to export")
+    stream = io.StringIO(newline="")
+    writer = csv.writer(stream)
+    writer.writerow(header)
+    writer.writerows(rows)
+    payload = stream.getvalue().encode("utf-8")
+    # Stage with private permissions in the destination directory. Publishing
+    # via a hard link never replaces another file, including a racing writer.
+    # If the filesystem cannot support this, fail rather than fall back to overwrite.
+    staged = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="wb", dir=output.parent,
+                                         prefix=".trialplot-answers-", delete=False) as f:
+            staged = Path(f.name)
+            f.write(payload)
+            f.flush()
+            os.fsync(f.fileno())
+        try:
+            os.link(staged, output)
+        except FileExistsError:
+            raise ValueError("answered-subset output already exists; choose a new file") from None
+    finally:
+        if staged is not None:
+            staged.unlink()
+    return {**report, "exported_records": len(rows),
+            "exported_csv_sha256": hashlib.sha256(payload).hexdigest(),
+            "note": "Exported the checked, filled records and only the named measurement and answer columns. "
+                    "Answers are unverified user text. No training was started; this subset is not an independent "
+                    "evaluation set and its suitability for training has not been checked."}

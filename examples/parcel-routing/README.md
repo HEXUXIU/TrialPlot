@@ -478,3 +478,29 @@ This is presence and identity checking, not judging whether the
 answers are correct, deciding what to collect next, importing them
 into training, or running a model. You can stop with any number
 completed, including zero.
+
+### Keep just the answers you have chosen to provide
+
+After reviewing the check, you can explicitly create a separate local
+table containing only filled, suggested records and the measurement
+and answer columns you named when planning:
+
+```sh
+python -m agentic_automl export-label-answers --original examples/parcel-routing/first-answers.csv --csv my-answers.csv --plan first-answer-plan.json --output checked-answers.csv
+```
+
+Nothing is exported by the check alone. The export repeats the same
+checks on file snapshots; the new CSV keeps exact cell text in source
+record order, with the named measurement columns in proposal order
+and the answer last. Other columns are omitted. Empty results and
+existing destinations are refused. Use a destination directory that
+supports atomic hard links; the command does not fall back to
+overwriting on other filesystems. Review the exported data before
+sharing it. It contains your answer text verbatim, not values made
+safe for opening in a spreadsheet (untrusted text may be interpreted
+as a formula).
+
+This labeled subset does not itself establish that the answers are
+correct or sufficient to train a model. Do not treat examples chosen
+for labeling as an independent final evaluation set. No model is
+trained, and no later trial starts automatically.

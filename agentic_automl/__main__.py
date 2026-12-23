@@ -65,6 +65,11 @@ def main():
     answers.add_argument("--original", type=Path, required=True, help="unchanged original unanswered CSV")
     answers.add_argument("--csv", type=Path, required=True, help="manually answered copy")
     answers.add_argument("--plan", type=Path, required=True, help="JSON from your own plan-labels command")
+    export = sub.add_parser("export-label-answers", help="create a new CSV containing only checked, filled records; no training")
+    export.add_argument("--original", type=Path, required=True, help="unchanged original unanswered CSV")
+    export.add_argument("--csv", type=Path, required=True, help="manually answered copy")
+    export.add_argument("--plan", type=Path, required=True, help="JSON from your own plan-labels command")
+    export.add_argument("--output", type=Path, required=True, help="new .csv file; existing files are never replaced")
     draft = sub.add_parser("draft-csv", help="prepare a local CSV trial proposal without starting it")
     draft.add_argument("--csv", type=Path, required=True)
     draft.add_argument("--goal", required=True)
@@ -149,6 +154,9 @@ def main():
         elif a.command == "check-label-answers":
             from .label_plan import check_label_answers
             result = check_label_answers(a.original, a.csv, a.plan)
+        elif a.command == "export-label-answers":
+            from .label_plan import export_label_answers
+            result = export_label_answers(a.original, a.csv, a.plan, a.output)
         elif a.command == "check-csv":
             if a.also_count_marker is not None and a.blank_column is None:
                 raise ValueError("--also-count-marker requires --blank-column")
