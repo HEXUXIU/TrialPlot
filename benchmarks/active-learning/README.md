@@ -68,3 +68,8 @@ confirmatory result or a change to the product default.
 [First-batch cluster representatives across development writers](PENDIGITS-FIRST-BATCH-CENTERS.md):
 unchanged policy on the existing PenDigits training-cohort writer folds.
 No official test score or new confirmatory dataset.
+
+[PenDigits marginal continuation](PENDIGITS-FACILITY-CONTINUATION.md):
+five writer-disjoint development folds; continuation improves over entropy
+and reclustering, but falls short of one-shot clustering at 40 labels.
+The official holdout remains unopened.
