@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="780" viewBox="0 0 1100 780" role="img" aria-labelledby="title desc" xml:lang="zh-Hans">
+  <title id="title">试田｜模型留下了线索，也漏掉了一些</title>
+  <desc id="desc">基于 HTRU2 公开数据开发复跑的静态设计。代表性选择的模型在另留的3580条记录中找到328条候选中的256条，漏掉72条；3252条其他信号中误报42条，3210条正确排除。总共推荐复查298条。没有调整模型；另一次均匀选择的试验没有完成训练。讨论少漏或少复查的需求不等于批准重训。数据来自同一公开表，不证明新天区的效果。</desc>
+  <defs>
+    <pattern id="paper" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r=".32" fill="#92785c" opacity=".16"/></pattern>
+    <pattern id="miss" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#dfc5a8"/><path d="M0 0v5" stroke="#89522f" stroke-width="1.4"/></pattern>
+    <style>
+      text{font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;fill:#30291f}
+      .serif{font-family:"Noto Serif CJK SC","Songti SC",serif;fill:#263e30}
+      .quiet{fill:#645447}.pine{fill:#335846}.bronze{fill:#89522f}
+    </style>
+  </defs>
+  <rect width="1100" height="780" fill="#f6f0e5"/>
+  <rect width="1100" height="780" fill="url(#paper)"/>
+  <text id="brand" x="52" y="51" class="serif" font-size="26">试田 · 研究桌</text>
+  <text id="mode" x="1048" y="48" text-anchor="end" class="quiet" font-size="13">公开数据复跑 · 静态设计稿</text>
+  <path d="M52 76h996" stroke="#cabcaa"/>
+  <text id="crumb" x="52" y="112" class="quiet" font-size="14">射电天文  /  筛查脉冲星候选信号</text>
+  <text id="heading" x="50" y="166" class="serif" font-size="39">找到了线索，也漏掉了一些。</text>
+  <text id="subtitle" x="52" y="203" font-size="16">用另留的 3,580 条有记录答案的测量，看看这版模型能帮上什么。</text>
+  <rect x="880" y="142" width="168" height="46" rx="23" fill="#e5ecdf" stroke="#c6cdb9"/>
+  <circle cx="901" cy="165" r="4" fill="#335846"/>
+  <text id="badge" x="916" y="170" font-size="13" class="pine">模型已保存 · 未改动</text>
+
+  <rect x="52" y="234" width="558" height="410" rx="16" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text id="review-kicker" x="77" y="270" class="pine" font-size="13">这一轮 · 对照已有答案</text>
+  <text id="positives-title" x="77" y="307" font-size="16">328 条脉冲星候选</text>
+  <text id="positive-denom" x="585" y="307" class="quiet" font-size="13" text-anchor="end">每行以该类总数为准</text>
+  <rect x="77" y="322" width="508" height="16" rx="3" fill="#e1d6c4"/>
+  <rect id="tp-bar" x="77" y="322" width="396.487804878" height="16" rx="2" fill="#335846"/>
+  <rect id="fn-bar" x="473.487804878" y="322" width="111.512195122" height="16" rx="2" fill="url(#miss)"/>
+  <rect x="78" y="354" width="9" height="9" rx="2" fill="#335846"/>
+  <text id="tp-label" x="95" y="364" font-size="14">找到 256 条</text>
+  <rect x="503" y="354" width="9" height="9" rx="2" fill="url(#miss)"/>
+  <text id="fn-label" x="585" y="364" font-size="14" class="bronze" text-anchor="end">漏掉 72 条</text>
+  <text id="negatives-title" x="77" y="410" font-size="16">3,252 条其他信号</text>
+  <rect x="77" y="425" width="508" height="16" rx="3" fill="#e1d6c4"/>
+  <rect id="tn-bar" x="77" y="425" width="501.439114391" height="16" rx="2" fill="#b4a58d"/>
+  <rect id="fp-bar" x="578.439114391" y="425" width="6.560885609" height="16" fill="url(#miss)"/>
+  <rect x="78" y="457" width="9" height="9" rx="2" fill="#b4a58d"/>
+  <text id="tn-label" x="95" y="467" font-size="14">排除 3,210 条</text>
+  <rect x="503" y="457" width="9" height="9" rx="2" fill="url(#miss)"/>
+  <text id="fp-label" x="585" y="467" font-size="14" class="bronze" text-anchor="end">误报 42 条</text>
+  <path d="M77 492h508" stroke="#e0d3c2"/>
+  <text id="workload" x="77" y="547" class="serif" font-size="43">298</text>
+  <text id="workload-label" x="183" y="531" font-size="16">条会被推荐复查</text>
+  <text id="workload-breakdown" x="183" y="557" class="quiet" font-size="13">其中 256 条是候选，42 条是其他信号。</text>
+  <rect id="records-action" x="77" y="579" width="508" height="46" rx="9" fill="none" stroke="#a4937e"/>
+  <text id="records-label" x="331" y="608" text-anchor="middle" class="pine" font-size="14">查看漏掉和误报的记录</text>
+
+  <rect x="630" y="234" width="418" height="410" rx="16" fill="#e5ecdf" stroke="#c6cdb9"/>
+  <text id="owner" x="655" y="270" class="pine" font-size="13">负责人 · 留在桌上的便笺</text>
+  <text id="question1" x="654" y="314" class="serif" font-size="24">如果是你的筛查，</text>
+  <text id="question2" x="654" y="349" class="serif" font-size="24">你更想先改变什么？</text>
+  <text id="note1" x="655" y="381" font-size="14">多找出一些候选，可能需要多复查。</text>
+  <text id="note2" x="655" y="404" class="quiet" font-size="13">现在还不知道能少漏多少、多查多少。</text>
+  <rect id="miss-action" x="655" y="428" width="368" height="48" rx="9" fill="#fffaf0" stroke="#bdc8b6"/>
+  <text id="miss-label" x="674" y="458" class="pine" font-size="14">先聊聊怎样少漏一些</text>
+  <path d="M991 446l6 6-6 6" fill="none" stroke="#335846" stroke-width="1.5"/>
+  <rect id="load-action" x="655" y="485" width="368" height="48" rx="9" fill="#fffaf0" stroke="#bdc8b6"/>
+  <text id="load-label" x="674" y="515" class="pine" font-size="14">先聊聊可以复查多少条</text>
+  <path d="M991 503l6 6-6 6" fill="none" stroke="#335846" stroke-width="1.5"/>
+  <rect id="later-action" x="655" y="542" width="368" height="48" rx="9" fill="none" stroke="#a1b09c"/>
+  <text id="later-label" x="839" y="572" text-anchor="middle" class="pine" font-size="14">留在这里，有空再聊</text>
+  <text id="no-start" x="655" y="620" class="quiet" font-size="12">只讨论，不会自动改模型、重训或增加预算。</text>
+
+  <rect x="52" y="663" width="996" height="70" rx="12" fill="#eee3d0"/>
+  <text id="bounds1" x="76" y="690" class="quiet" font-size="14">这只是同一份公开数据中留出的记录，不代表对新天区或新设备也有效。</text>
+  <text id="bounds2" x="76" y="714" class="quiet" font-size="13">若把所有信号都说成其他信号，也能答对 3,252 条，却会漏掉全部 328 条候选。</text>
+  <text id="footer" x="1048" y="760" class="quiet" font-size="12" text-anchor="end">HTRU2 代表性采样试验 · 均匀采样的另一轮未训练 · 不催办</text>
+</svg>

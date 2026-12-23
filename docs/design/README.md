@@ -829,3 +829,37 @@ replay, not permanently hosted in a board; the static card shows how a
 future persistent workspace should retain that work. Another method's
 successful model is not silently substituted for this failed attempt.
 No interactive board, user study, or astronomy deployment was implemented.
+
+### A saved scientific model is not necessarily a good screening tool
+
+[Chinese desktop scientific review](pulsar-review-desktop-zh.svg)
+shows the **other, representative-selection arm** of the same
+[local HTRU2 handoff](../../benchmarks/local-workflow/htru2-model-handoff.json).
+The finished model was exported and its bundle was unchanged by review.
+On 3,580 previously reserved measurements there were 328 recorded pulsar
+candidates and 3,252 other signals: 256 found, 72 missed, 3,210 correctly
+excluded and 42 false alarms. If used exactly as evaluated to flag
+candidates for follow-up, the review queue would contain 298 records,
+not all 3,580. This is not a claim about actual astronomer time.
+
+The two bars normalize separately by recorded answer category; their
+lengths are not proportional to each category's overall prevalence.
+This makes the 72 missed candidates visible despite the high overall
+match count. An always-negative rule could match 3,252 records without
+finding any candidate. The card deliberately does not show a headline
+accuracy or let the coordinator choose a threshold on these review
+answers. It asks whether missing candidates or follow-up effort is the
+user's priority. The two discussion paths and “leave here” are not
+approval to adjust the model, retrain, purchase labels or repeat the
+evaluation; any new choice must be agreed and checked on fresh data.
+This same-table development fold has no verified independent physical
+source identities or new-sky/device measurements. The previous uniform
+arm did not train and has no comparable score.
+
+This is a static review-state draft. Viewing individual error records
+and the discussion/board actions shown are design intentions, not
+implemented UI. Counts and bar geometry were checked against actual
+recorded confusion outcomes; the 1,100 × 780 render was visually
+inspected, all 30 text elements fit without overlap, four action targets
+are at least 44 pixels high, and the checked text-color pairs have
+contrast ratios at least 5.70:1. No participant study has been done.
