@@ -25,32 +25,14 @@ def _minute_label(text, basis):
     return stamp.toordinal()*1440 + stamp.hour*60 + stamp.minute
 
 
-def check_forecast_data(path, time_column, target, *, time_basis, step_minutes,
-                        validation_start, review_start, lag_steps=()):
-    """Audit the nominated grid and exact past-label presence, without fitting."""
-    if (not isinstance(time_column, str) or not time_column.strip()
-            or not isinstance(target, str) or not target.strip() or target == time_column):
-        raise ValueError("name distinct timestamp and numerical answer columns")
-    if time_basis not in ("utc", "local-label"):
-        raise ValueError("choose utc or local-label explicitly")
-    if type(step_minutes) is not int or not 1 <= step_minutes <= 10080:
-        raise ValueError("step minutes must be an integer from 1 to 10080")
-    lags = list(lag_steps)
-    if (len(lags)>16 or any(type(lag) is not int or not 1<=lag<=10000 for lag in lags)
-            or len(set(lags)) != len(lags)):
-        raise ValueError("name at most 16 distinct positive lag steps from 1 to 10000")
-    lags.sort()
-    v = _minute_label(validation_start, time_basis)
-    r = _minute_label(review_start, time_basis)
-    if v >= r:
-        raise ValueError("validation must begin before the reserved review")
+def _read_series(path, time_column, target, time_basis):
     if not path.is_file():
         raise ValueError("CSV must be a local file")
     with path.open("rb") as f:
         raw = f.read(MAX_CSV_BYTES+1)
     if len(raw)>MAX_CSV_BYTES:
         raise ValueError("forecast CSV exceeds the local file size limit")
-    positions = {}
+    positions, answers = {}, {}
     descending = 0
     previous = None
     with io.TextIOWrapper(io.BytesIO(raw), newline="", encoding="utf-8-sig") as stream:
@@ -71,7 +53,7 @@ def check_forecast_data(path, time_column, target, *, time_basis, step_minutes,
                 raise ValueError(f"CSV record starting at line {line}: {exc}") from None
             if t in positions:
                 raise ValueError(f"CSV record starting at line {line}: repeated time label; clarify the single series before splitting")
-            _number(row[target_i],line,target_i,"numerical answer")
+            answers[t] = _number(row[target_i],line,target_i,"numerical answer")
             if previous is not None and t < previous:
                 descending += 1
             previous = t
@@ -79,6 +61,29 @@ def check_forecast_data(path, time_column, target, *, time_basis, step_minutes,
 
     if not positions:
         raise ValueError("CSV has no forecast records")
+    return hashlib.sha256(raw).hexdigest(), cols, positions, answers, descending
+
+
+def prepare_forecast(path, time_column, target, *, time_basis, step_minutes,
+                        validation_start, review_start, lag_steps=()):
+    """Audit the nominated grid and exact past-label presence, without fitting."""
+    if (not isinstance(time_column, str) or not time_column.strip()
+            or not isinstance(target, str) or not target.strip() or target == time_column):
+        raise ValueError("name distinct timestamp and numerical answer columns")
+    if time_basis not in ("utc", "local-label"):
+        raise ValueError("choose utc or local-label explicitly")
+    if type(step_minutes) is not int or not 1 <= step_minutes <= 10080:
+        raise ValueError("step minutes must be an integer from 1 to 10080")
+    lags = list(lag_steps)
+    if (len(lags)>16 or any(type(lag) is not int or not 1<=lag<=10000 for lag in lags)
+            or len(set(lags)) != len(lags)):
+        raise ValueError("name at most 16 distinct positive lag steps from 1 to 10000")
+    lags.sort()
+    v = _minute_label(validation_start, time_basis)
+    r = _minute_label(review_start, time_basis)
+    if v >= r:
+        raise ValueError("validation must begin before the reserved review")
+    digest, cols, positions, answers, descending = _read_series(path, time_column, target, time_basis)
     times = sorted(positions)
     first,last = times[0],times[-1]
     if any((t-first)%step_minutes for t in times):
@@ -105,9 +110,9 @@ def check_forecast_data(path, time_column, target, *, time_basis, step_minutes,
             indices[name].append(positions[t])
 
     eligible = sum(part["eligible_records"] for part in partitions.values())
-    return {
+    report = {
         "state":"forecast_data_checked_not_started",
-        "csv_sha256":hashlib.sha256(raw).hexdigest(),
+        "csv_sha256":digest,
         "time_column":time_column,"target_column":target,"time_basis":time_basis,
         "step_minutes":step_minutes,"lag_steps":lags,
         "validation_start":validation_start,"review_start":review_start,
@@ -127,3 +132,8 @@ def check_forecast_data(path, time_column, target, *, time_basis, step_minutes,
                 "This audit is not a trainable numerical draft. Counts do not prove data quality, "
                 "independence, sample sufficiency or accuracy."),
     }
+    return report, positions, answers, indices
+
+
+def check_forecast_data(path, time_column, target, **kwargs):
+    return prepare_forecast(path, time_column, target, **kwargs)[0]

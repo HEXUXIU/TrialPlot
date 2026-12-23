@@ -435,3 +435,36 @@ audit reports byte-identical (SHA
 `5dc6b23d9b0598103157ddf96303e59df396428557764ed79ab114f2607e9165`),
 outside checkout and blocking scientific imports and Python sockets.
 No cross-platform, independent benchmark or SOTA claim.
+
+## 05:00 checkpoint: rolling-time model creation and reload
+
+New separate run-forecast and predict-forecast commands use a
+reviewed forecast audit, explicit use of all eligible training
+history, chronological model selection and rolling review. Same
+single read snapshot for validation and fitting. Four calendar
+inputs and explicitly selected historical target lags only.
+No future targets as training inputs. Saved model and manifest
+checked before deserialization; new prediction time after audit,
+exact past inputs on grid, no same-time/future history, no recursive
+forecast or retraining. Existing point-regression workflow unchanged.
+
+On previously audited real Bike Sharing CSV, 11,127 fit, 1,464
+validation, 4,306 review records, ExtraTrees selected (validation
+MAE 38.2261); review MAE 42.9593, RMSE 71.1477, maximum error
+453.0625, median reference MAE 189.5569, 168-hour reference
+62.6075. Independent review recount agrees. Earlier audit output
+byte-identical. New timestamp 2013-01-01 00:00, history from source:
+prediction 30.25; no ground truth for that timestamp. No operational
+forecast or SOTA claim.
+
+12 forecast tests (7 existing audit + 5 new run tests): drift
+before fit, invalid empty partition, calendar-only, explicit consent,
+held-out answer changes preserve model bytes and recipe, actual
+past-only prediction, missing/late/off-grid/model/version refusal,
+no overwrite/untrusted load. New wheel SHA
+`83d5b1c8963a7a84b2020969729a254d543b54c8c6e038fcfecd5bd35741835f`,
+installed offline in Linux venv. With Python socket events denied,
+all four saved artifacts matched the source run byte-for-byte;
+portable model and manifest produce the same forecast from supplied
+history. This is same-machine verification, not cross-platform
+compatibility or real user validation.

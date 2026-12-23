@@ -73,3 +73,82 @@ missing a required lag. Eligible 16,897 records: 11,127 / 1,464 /
 These are the same overall lag-presence counts as the separate
 development probe; the split and training budgets are deliberately
 different and no forecast scores were collected here.
+
+## After reviewing the audit: train a local rolling forecast
+
+Save the displayed audit as JSON (redirect the check command output
+to a new file, for example `forecast-audit.json`). If the time basis,
+step, boundaries, and known past observations match the intended idea,
+explicitly choose to use all eligible training history:
+
+```sh
+python -m agentic_automl run-forecast --csv hourly.csv --audit forecast-audit.json --use-all-eligible-history --output my-forecast
+```
+
+The command revalidates the exact source bytes and the full saved audit
+before fitting. At least 8/4/4 eligible records are needed in training,
+validation and review respectively; there is no row-level fallback.
+It uses minute of day, day of week, month, day of month and the chosen
+past-answer lags. Other fields are ignored; the current recipe does
+not accept weather forecasts, holidays or other external predictors.
+All three fixed recipes (median, standardized Ridge alpha 1,
+ExtraTrees32 with seed 17) get all eligible training records. The
+lowest validation MAE chooses the recipe; a tie favors the earlier
+recipe in this list. The final review is evaluated only after model
+selection. Review uses actual earlier answers as rolling inputs,
+not only training-period answers; this is valid only if they would
+really be available when predicting. No automatic retry or refitting.
+The report gives MAE, RMSE, directional error counts and maximum
+absolute error, plus the median and each requested past-label
+reference. A low error does not prove future usefulness.
+
+The export in a new folder contains `forecast-model.joblib`,
+`forecast-manifest.json`, `report.json` and `split.npz`
+(eligible original record indices). A forecast model is distinct
+from an ordinary regression model. The audit is not signed
+training authorization; it is an editable local record of reviewed
+inputs. The run command explicitly requests training, refuses
+changed inputs and existing output folders.
+
+To make **one** later prediction, supply the same time basis and
+grid, choose a time after the last audited time, and provide the
+actual earlier observations (a separate CSV with the original
+time and answer column names):
+
+```sh
+python -m agentic_automl predict-forecast --bundle my-forecast --at 2026-08-01T00:00Z --history actual-past.csv --trust-local-model
+```
+
+Every time label in history must be earlier than the prediction
+time and on the saved grid. Each requested lag must be present at its
+exact label. Missing, duplicated, off-grid and same/future time
+labels refuse prediction instead of guessing. If no lags were
+selected, omit the history file. This does not prove the measurements
+are genuine or already available in the real world. No recursive
+generation of further inputs, no retraining and no future accuracy
+guarantee. A separate copy of model and manifest is sufficient with
+the trusted actual past answers (not the whole training table).
+The manifest records the grid anchor and latest audited local label
+as integer civil minutes; the model and report can contain properties
+of the original data. Review the bundle before sharing. Joblib can
+execute arbitrary code; only load a model you created and trust.
+File fingerprints and dependency version checks are not safety proof.
+
+### Actual development replay (not a new independent evaluation)
+
+Train on the audited UCI bicycle split above: 11,127 eligible past
+records, 1,464 model-choice records, 4,306 rolling review records.
+The fixed menu selected ExtraTrees (validation MAE 38.23 rentals).
+Review MAE 42.96, RMSE 71.15, maximum error 453.06; signed mean
+error −13.43 (underestimation on average). Median MAE 189.56;
+previous hour 86.32, previous day 79.74, previous week 62.61.
+The review error was independently recalculated from the exported
+model and exact historical inputs. From the trusted model and
+actual last source observations the next time label 2013-01-01
+00:00 predicts 30.25 rentals, with **no recorded answer** available
+in this dataset to score it. This is a numerical forecast, not a
+guarantee of an integer count or accuracy. The same-machine source
+and installed-wheel training outputs and portable predictions
+matched. Neither this comparison nor the earlier shorter-window
+study establishes comparative SOTA, deployment fitness or broad
+generalization.

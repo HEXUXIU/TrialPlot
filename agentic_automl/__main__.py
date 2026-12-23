@@ -84,6 +84,16 @@ def main():
     forecast.add_argument("--validation-start", required=True)
     forecast.add_argument("--review-start", required=True)
     forecast.add_argument("--lag-step", type=int, action="append", default=[], help="exact previous time-step count; repeat")
+    forecast_run = sub.add_parser("run-forecast", help="train a rolling one-step forecast from a reviewed audit")
+    forecast_run.add_argument("--csv", type=Path, required=True)
+    forecast_run.add_argument("--audit", type=Path, required=True)
+    forecast_run.add_argument("--output", type=Path, required=True)
+    forecast_run.add_argument("--use-all-eligible-history", action="store_true", required=True)
+    forecast_predict = sub.add_parser("predict-forecast", help="predict a single later time using trusted model and actual past answers")
+    forecast_predict.add_argument("--bundle", type=Path, required=True)
+    forecast_predict.add_argument("--at", required=True)
+    forecast_predict.add_argument("--history", type=Path)
+    forecast_predict.add_argument("--trust-local-model", action="store_true", required=True)
     numeric_run = sub.add_parser("run-numeric", help="explicitly train a single numerical target from a reviewed draft")
     numeric_run.add_argument("--csv", type=Path, required=True)
     numeric_run.add_argument("--draft", type=Path, required=True, help="saved check-numeric-target JSON")
@@ -228,6 +238,12 @@ def main():
             result = check_forecast_data(a.csv, a.time_column, a.target, time_basis=a.time_basis,
                                          step_minutes=a.step_minutes, validation_start=a.validation_start,
                                          review_start=a.review_start, lag_steps=a.lag_step)
+        elif a.command == "run-forecast":
+            from .forecast_run import run_forecast
+            result = run_forecast(a.csv, a.audit, a.output)
+        elif a.command == "predict-forecast":
+            from .forecast_run import predict_forecast
+            result = predict_forecast(a.bundle, a.at, a.history)
         elif a.command == "run-numeric":
             from .numeric_run import run_numeric
             result = run_numeric(a.csv, a.draft, a.budget, a.output)
@@ -371,7 +387,7 @@ def main():
                          validation_max_flagged=a.validation_max_flagged,
                          ignored_columns=a.ignore_column)
     except KeyboardInterrupt:
-        if a.command not in ("run", "run-numeric"):
+        if a.command not in ("run", "run-numeric", "run-forecast"):
             raise
         p.exit(130, "Trial interrupted. Check the output folder before starting another run. "
                     "No retry was started.\n")
@@ -384,7 +400,7 @@ def main():
         if a.command == "draft-csv":
             p.exit(2, "error: Not enough memory to prepare the draft. No training was started. "
                       "Try again with more available memory.\n")
-        if a.command in ("run", "run-numeric"):
+        if a.command in ("run", "run-numeric", "run-forecast"):
             p.exit(2, "error: Not enough memory to finish the trial. Check the output folder before "
                       "starting another run. No retry was started.\n")
         raise
