@@ -1,0 +1,36 @@
+{
+  "scope": "fictional_design_fixture",
+  "review_cap": 5,
+  "miss_cap": 7,
+  "whole_score_group_choices": [
+    {
+      "reviewed": 0,
+      "missed": 10,
+      "unnecessary": 0
+    },
+    {
+      "reviewed": 8,
+      "missed": 7,
+      "unnecessary": 5
+    },
+    {
+      "reviewed": 15,
+      "missed": 2,
+      "unnecessary": 7
+    },
+    {
+      "reviewed": 30,
+      "missed": 0,
+      "unnecessary": 20
+    }
+  ],
+  "whole_score_group_choices_meeting_both": 0,
+  "ways_to_fill_exactly_five_slots": 56,
+  "ways_by_misses": {
+    "7": 10,
+    "8": 30,
+    "9": 15,
+    "10": 1
+  },
+  "tie_splits_meeting_both": 10
+}

@@ -790,3 +790,30 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python benchmarks/local-workflow/batch_
 ```
 
 [Recorded run](batch-mix-probe.json). Two local replays matched.
+
+### Five review slots when eight examples share the top score
+
+The [30-example paper fixture](../../docs/design/README.md#capacity-or-preference--desktop)
+has eight top-scored parcels, including three damaged and five ordinary.
+A single inclusive cutoff either sends all eight or sends none before
+considering lower scores. No whole-score-group rule can both send at
+most five and miss at most seven of the ten damaged parcels.
+
+A quota can fill exactly five slots, but must break that tie. The
+[exhaustive fixture check](tied_capacity_probe.py) counts **56** distinct
+five-parcel subsets of the tied eight: **10** miss seven damaged parcels,
+**30** miss eight, **15** miss nine, and **1** misses all ten. All respect
+the workload cap; only 10 respect the miss cap as well. No tie-breaking
+method was selected or learned. The enumeration can see the fixture
+answers to count possibilities; a real decision cannot use those
+answers. A uniform draw would meet both conditions 10 times out of 56
+in this specific fictional batch, not in future data. File order is
+not a meaningful basis for which member of a tie to recheck.
+
+```sh
+python benchmarks/local-workflow/tied_capacity_probe.py
+```
+
+[Recorded run](tied-capacity-probe.json). Two runs match, and the
+distribution also follows from the independent binomial counts.
+No product setting, rule or deployed interface changed.
