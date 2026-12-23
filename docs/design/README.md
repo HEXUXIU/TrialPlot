@@ -928,3 +928,41 @@ overlap; both fields and both action targets are 46px high.
 Checked text contrast ≥5.99:1, and verified all three plotted
 lengths, common baseline, mean and maximum. This is a static design
 check, not a human study.
+
+### Repeated observations are a research question, not an instruction to delete
+
+[Chinese concrete strength discussion card](concrete-repeat-bound-desktop-zh.svg)
+uses real public observations from the
+[Concrete Strength development probe](../../benchmarks/active-learning/CONCRETE-REGRESSION-DEV.md)
+and the read-only repeat summary. Of 1,030 records, 19 distinct input
+vectors recur; nine have differing reported answers. The widest
+same-input group in the pinned CSV has four records: 22.9 MPa at
+data record 115 (file line 116), and 55.9 MPa at data records
+107, 110 and 112 (file lines 108, 111 and 113). All eight selected
+input values agree; identity of the physical specimen does not
+follow. The three points at 55.9 are stacked vertically only
+to make repeated observations visible, not a second numeric axis.
+
+The graphic uses the same scale for all points and bands:
+`x = 102 + 8*(MPa - 10)`. The example of a 10 MPa permitted
+individual difference is explicitly hypothetical, not the user's
+choice or a construction recommendation. Its two possible
+prediction ranges [12.9, 32.9] and [45.9, 65.9] cannot overlap.
+Even the midpoint 39.4 has maximum error 16.5 on these records,
+and no other single prediction can have smaller maximum error.
+This bound is for the supplied inputs on observed records, not
+future error or a prediction interval.
+
+The discussion agent asks whether missing conditions ought to be
+recorded, or whether the idea should instead explore predicting
+variation. The latter is a research possibility, not an implemented
+training mode. The coordinator does not decide which record is
+wrong, discard it, order additional experiments, or rush the owner.
+The original table and numerical draft guard remain intact.
+
+Rendered and visually inspected at 1100 × 800. All 41 text bounds
+fit without overlap; three action targets are at least 49 pixels
+high, and checked text contrast is at least 4.86:1. Verified
+actual group and counts from the pinned CSV, all four point
+positions, both tolerance-band endpoints and arithmetic. This is
+a static design and no human-use acceptance result is claimed.

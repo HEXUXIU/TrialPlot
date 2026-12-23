@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="800" viewBox="0 0 1100 800" role="img" aria-labelledby="title desc" xml:lang="zh-Hans">
+  <title id="title">试田｜同样的记录，为什么会有不同的答案？</title>
+  <desc id="desc">静态研究桌设计。UCI 混凝土强度公开数据1030条记录，19组同样的八个输入，9组有不同强度结果。其中一组四条记录：22.9 MPa一次，55.9 MPa三次。示例要求单次误差不超过10 MPa，两种答案允许预测区间12.9至32.9与45.9至65.9不相交。最佳折中39.4距两端16.5，任何一个固定预测的最大观测误差至少16.5 MPa。不是未来误差的保证，也不证明有错误数据。讨论补充实验条件或改为预测范围，或保留草稿，不删除记录、不训练。预测范围尚未实现。</desc>
+  <defs>
+    <pattern id="paper" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r=".32" fill="#92785c" opacity=".16"/></pattern>
+    <style>
+      text{font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;fill:#30291f}
+      .serif{font-family:"Noto Serif CJK SC","Songti SC",serif;fill:#263e30}
+      .quiet{fill:#645447}.pine{fill:#335846}.bronze{fill:#89522f}.cream{fill:#fffaf0}
+    </style>
+  </defs>
+  <rect width="1100" height="800" fill="#f6f0e5"/>
+  <rect width="1100" height="800" fill="url(#paper)"/>
+  <text id="brand" x="52" y="51" font-size="26" class="serif">试田 · 研究桌</text>
+  <text id="mode" x="1048" y="48" font-size="13" class="quiet" text-anchor="end">公开数据 · 静态设计稿</text>
+  <path d="M52 76h996" stroke="#cabcaa"/>
+  <text id="crumb" x="52" y="112" font-size="14" class="quiet">材料研究  /  预测混凝土强度</text>
+  <text id="heading" x="50" y="164" class="serif" font-size="38">同样的记录，为什么答案不同？</text>
+  <text id="subheading" x="52" y="204" font-size="16">1,030 条已记录结果中，有 19 组输入完全相同，其中 9 组对应不同强度。</text>
+  <rect x="878" y="140" width="170" height="46" rx="23" fill="#e5ecdf" stroke="#b6c1ae"/>
+  <circle cx="898" cy="163" r="4" fill="#335846"/>
+  <text id="status" x="914" y="169" class="pine" font-size="13">还在讨论 · 未训练</text>
+
+  <rect x="52" y="234" width="610" height="487" rx="16" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text id="example-title" x="78" y="268" class="pine" font-size="14">真实记录 · 8 项输入相同的 4 条结果</text>
+  <text id="axis-caption" x="78" y="294" class="quiet" font-size="12">记录的抗压强度（MPa）</text>
+
+  <!-- Common numeric scale: x = 102 + 8 * (MPa - 10). -->
+  <line x1="102" y1="380" x2="582" y2="380" stroke="#b9ab96"/>
+  <g stroke="#b9ab96">
+    <path d="M102 376v8M182 376v8M262 376v8M342 376v8M422 376v8M502 376v8M582 376v8"/>
+  </g>
+  <g font-size="12" class="quiet" text-anchor="middle">
+    <text id="tick-10" x="102" y="400">10</text><text id="tick-20" x="182" y="400">20</text>
+    <text id="tick-30" x="262" y="400">30</text><text id="tick-40" x="342" y="400">40</text>
+    <text id="tick-50" x="422" y="400">50</text><text id="tick-60" x="502" y="400">60</text>
+    <text id="tick-70" x="582" y="400">70</text>
+  </g>
+  <path d="M205.2 344H469.2" stroke="#c5b5a1" stroke-width="1.5"/>
+  <text id="observed-spread" x="337.2" y="331" text-anchor="middle" class="serif" font-size="26">相差 33</text>
+  <circle id="observed-low" cx="205.2" cy="344" r="5" fill="#335846"/>
+  <circle id="observed-high-1" cx="469.2" cy="344" r="5" fill="#89522f"/>
+  <circle id="observed-high-2" cx="469.2" cy="333" r="4" fill="#89522f"/>
+  <circle id="observed-high-3" cx="469.2" cy="322" r="4" fill="#89522f"/>
+  <text id="observed-low-value" x="205.2" y="369" font-size="13" text-anchor="middle" class="pine">22.9 · 1 条</text>
+  <text id="observed-high-value" x="469.2" y="369" font-size="13" text-anchor="middle" class="bronze">55.9 · 3 条</text>
+
+  <path d="M78 421H636" stroke="#e3d8c6"/>
+  <text id="illustration" x="78" y="448" font-size="14">假如希望每次预测都相差不超过 10 MPa</text>
+  <rect id="band-low" x="125.2" y="467" width="160" height="24" rx="5" fill="#e5ecdf" stroke="#7d9378"/>
+  <rect id="band-high" x="389.2" y="467" width="160" height="24" rx="5" fill="#f1ded0" stroke="#b88b6c"/>
+  <text id="low-band-label" x="205.2" y="484" text-anchor="middle" font-size="12" class="pine">12.9 – 32.9</text>
+  <text id="high-band-label" x="469.2" y="484" text-anchor="middle" font-size="12" class="bronze">45.9 – 65.9</text>
+  <path d="M285.2 504H389.2M285.2 500v8M389.2 500v8" stroke="#89522f"/>
+  <text id="gap" x="337.2" y="525" class="bronze" font-size="13" text-anchor="middle">没有交集</text>
+
+  <rect x="78" y="546" width="558" height="147" rx="12" fill="#f6f0e5" stroke="#d9cbb7"/>
+  <text id="bound-kicker" x="99" y="575" class="quiet" font-size="12">只凭这 8 项输入，预测一个固定数字</text>
+  <text id="bound" x="98" y="622" class="serif" font-size="32">至少有一次差 16.5 MPa 或更多</text>
+  <text id="bound-detail-1" x="99" y="651" font-size="14">即使选两端的正中间 39.4，也只能做到这样。</text>
+  <text id="bound-detail-2" x="99" y="674" class="quiet" font-size="13">这是这组记录的数学限制，不是未来误差或推荐指标。</text>
+
+  <rect x="682" y="234" width="366" height="487" rx="16" fill="#e5ecdf" stroke="#b6c1ae"/>
+  <circle cx="711" cy="266" r="11" fill="#335846"/>
+  <path d="M706 266h10M711 261v10" stroke="#fffaf0" stroke-width="1.4"/>
+  <text id="discussion" x="732" y="271" class="pine" font-size="13">讨论桌 · 一起找原因</text>
+  <text id="question" x="704" y="317" class="serif" font-size="25">这也许是新的线索。</text>
+  <text id="discussion-line1" x="705" y="350" font-size="14">相同的记录不一定是同一个试件。</text>
+  <text id="discussion-line2" x="705" y="374" font-size="14">先不判断哪条错了，你怎么看？</text>
+  <rect id="action-one" x="704" y="402" width="322" height="80" rx="11" fill="#fffaf0" stroke="#b6c1ae"/>
+  <text id="action-one-title" x="721" y="428" font-size="15">查一查还缺哪些实验条件</text>
+  <text id="action-one-sub" x="721" y="453" class="quiet" font-size="12">例如试件来源、批次、养护条件。</text>
+  <text id="action-one-arrow" x="1006" y="442" font-size="16" text-anchor="end" class="pine">›</text>
+  <rect id="action-two" x="704" y="493" width="322" height="93" rx="11" fill="#fffaf0" stroke="#b6c1ae"/>
+  <text id="action-two-title" x="721" y="519" font-size="15">聊聊能不能预测变化范围</text>
+  <text id="action-two-sub1" x="721" y="544" class="quiet" font-size="12">如果重复实验本来就有波动，</text>
+  <text id="action-two-sub2" x="721" y="565" class="quiet" font-size="12">可以讨论新的目标，尚未实现训练。</text>
+  <text id="action-two-arrow" x="1006" y="537" font-size="16" text-anchor="end" class="pine">›</text>
+  <rect id="action-later" x="704" y="604" width="322" height="49" rx="10" fill="none" stroke="#9fae99"/>
+  <text id="later" x="865" y="634" text-anchor="middle" class="pine" font-size="14">先留在这里，回头再想</text>
+  <text id="no-pressure" x="705" y="688" class="quiet" font-size="13">不删记录，不开始训练，也不催你选。</text>
+
+  <path d="M52 744H1048" stroke="#cabcaa"/>
+  <text id="source" x="52" y="774" class="quiet" font-size="12">来源：UCI Concrete Compressive Strength · CC BY 4.0</text>
+  <text id="footer" x="1048" y="774" class="quiet" font-size="12" text-anchor="end">只读记录 · 不作工程判断</text>
+</svg>
