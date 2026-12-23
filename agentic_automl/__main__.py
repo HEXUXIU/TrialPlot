@@ -54,6 +54,13 @@ def main():
     c.add_argument("--target", help="label column for full checks (default: target)")
     c.add_argument("--seed", type=int, help="split seed for full checks (default: 17)")
     c.add_argument("--group-column", help="keep matching CSV group IDs together; exclude this column from features")
+    labels = sub.add_parser("plan-labels", help="suggest first answers for a wholly unanswered numeric CSV without training")
+    labels.add_argument("--csv", type=Path, required=True)
+    labels.add_argument("--answer-column", required=True, help="existing column with only empty answers")
+    labels.add_argument("--feature-column", action="append", required=True, help="numeric measurement column; repeat for each")
+    labels.add_argument("--budget", type=int, required=True)
+    labels.add_argument("--method", choices=("uniform", "representative"), required=True)
+    labels.add_argument("--seed", type=int, default=17)
     draft = sub.add_parser("draft-csv", help="prepare a local CSV trial proposal without starting it")
     draft.add_argument("--csv", type=Path, required=True)
     draft.add_argument("--goal", required=True)
@@ -132,6 +139,9 @@ def main():
     try:
         if a.command == "catalog":
             result = CATALOG_DESCRIPTIONS
+        elif a.command == "plan-labels":
+            from .label_plan import plan_labels
+            result = plan_labels(a.csv, a.answer_column, a.feature_column, a.budget, a.method, a.seed)
         elif a.command == "check-csv":
             if a.also_count_marker is not None and a.blank_column is None:
                 raise ValueError("--also-count-marker requires --blank-column")

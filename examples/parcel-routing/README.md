@@ -423,3 +423,31 @@ model. If the real decision is already an exact threshold like this,
 use the rule directly. If it isn't, ask the project owner for examples
 near the decisions that matter. Don't quietly change the goal, and
 don't use an examined challenge again as a final blind test.
+
+## If you have measurements but no answers yet
+
+The invented `first-answers.csv` has 12 different measurements and
+an empty answer column. Try asking for four examples to look at first:
+
+```sh
+python -m agentic_automl plan-labels --csv examples/parcel-routing/first-answers.csv --answer-column route --feature-column length_cm --feature-column width_cm --budget 4 --method representative
+```
+
+This is an experimental local suggestion, not a training run. It
+prints the data record numbers (starting at 1, after the header) and
+physical starting line numbers, so you can find those examples in the
+exact file. It does not output measurements or fill in answers. Use
+`--method uniform` if you would rather choose a random sample without
+favoring representative regions. Neither option guarantees that rare
+cases are included. If two measurements are identical, the command
+stops and asks you to clarify whether they are separate samples.
+
+Only use a candidate pool, not your held-back evaluation examples.
+Keep samples from the same real object together before asking for
+suggestions; the command does not know sample groups. The pool must
+have wholly empty answers, 1–64 explicitly named numeric measurement
+columns, up to 20,000 rows and a request of 1–200 answers. Column
+names outside the chosen measurements are not fed into selection.
+Review the suggested rows before manually recording answers in a copy.
+There is not yet an automatic partial-answer import or resume flow;
+the training example above uses a fully labeled table.
