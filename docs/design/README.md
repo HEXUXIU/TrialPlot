@@ -759,3 +759,25 @@ candidate answers, each also labeled numerically. The two disagreements
 do not trigger a new training run or ask the user to hurry. This
 static view does not claim real user accuracy, independent sampling,
 or implemented interaction.
+
+### Clarify overlapping review examples without deleting them
+
+[Chinese mobile sample-source question](review-overlap-mobile-zh.svg)
+uses an actual `check-review-separation --locate-overlaps` result on the
+fictional 12-row first-answer candidate CSV and a two-record review CSV.
+Candidate record 3 starts at physical line 4; review record 1 starts at
+line 2. Their two named numeric measurements are exactly equal.
+No group ID was supplied, so neither common physical identity nor
+independence can be inferred; the coordinator asks the person instead.
+The three equally styled options are unselected, including a way to leave
+the question on the board. Picking any answer would only inform a later
+discussion, not remove data or start training. The other review record
+has no exact match, which does not prove its independence either.
+This is a static visual specification; no interaction was implemented.
+The example can be replayed locally:
+
+```sh
+printf 'length_cm,width_cm,route\n15.0,9.0,standard\n55,32,oversize\n' > /tmp/trialplot-review-example.csv
+python -m agentic_automl check-review-separation --pool examples/parcel-routing/first-answers.csv --review /tmp/trialplot-review-example.csv --feature-column length_cm --feature-column width_cm --locate-overlaps
+# Expected exit: 2; one exact matching measurement in each table.
+```

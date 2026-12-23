@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="782" viewBox="0 0 360 782" role="img" aria-labelledby="title desc" xml:lang="zh-Hans">
+  <title id="title">试田｜这两条记录是同一个包裹吗</title>
+  <desc id="desc">静态手机设计：虚构候选表十二条、检查表两条，其中候选第3条（文件第4行）与检查第1条（文件第2行）测量完全相同。尚未训练，也没有删除记录。询问是否同一个包裹；三个同等选项可供讨论，不替用户决定。</desc>
+  <defs>
+    <pattern id="paper" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r=".33" fill="#92785c" opacity=".16"/></pattern>
+    <style>
+      text{font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;fill:#30291f}
+      .serif{font-family:"Noto Serif CJK SC","Songti SC",serif;fill:#263e30}
+      .quiet{fill:#645447}.pine{fill:#335846}
+    </style>
+  </defs>
+  <rect width="360" height="782" fill="#f6f0e5"/>
+  <rect width="360" height="782" fill="url(#paper)"/>
+  <text id="brand" x="23" y="38" class="serif" font-size="21">试田</text>
+  <text id="mode" x="337" y="36" text-anchor="end" class="quiet" font-size="12">设计稿 · 包裹练习</text>
+  <path d="M23 55h314" stroke="#cabcaa"/>
+  <text id="crumb" x="23" y="84" class="quiet" font-size="12">研究桌  /  准备另表检查</text>
+
+  <text id="heading" x="23" y="128" class="serif" font-size="27">这两条记录，</text>
+  <text id="heading-2" x="23" y="165" class="serif" font-size="27">是同一个包裹吗？</text>
+  <text id="summary" x="23" y="198" font-size="13" class="quiet">两份待检查的记录里，有一份与</text>
+  <text id="summary-2" x="23" y="218" font-size="13" class="quiet">原候选表中的测量完全相同。</text>
+
+  <rect x="23" y="237" width="314" height="171" rx="15" fill="#fffaf0" stroke="#d9cbb7"/>
+  <rect x="39" y="254" width="131" height="104" rx="10" fill="#ede7dc"/>
+  <rect x="190" y="254" width="131" height="104" rx="10" fill="#e5ecdf"/>
+  <text id="source" x="52" y="278" class="quiet" font-size="12">原候选表 · 12 条</text>
+  <text id="source-row" x="52" y="309" class="serif" font-size="21">第 3 条</text>
+  <text id="source-line" x="52" y="337" class="quiet" font-size="12">文件第 4 行</text>
+  <text id="review" x="203" y="278" class="pine" font-size="12">检查表 · 2 条</text>
+  <text id="review-row" x="203" y="309" class="serif" font-size="21">第 1 条</text>
+  <text id="review-line" x="203" y="337" class="quiet" font-size="12">文件第 2 行</text>
+  <circle cx="180" cy="307" r="13" fill="#fffaf0" stroke="#d9cbb7"/>
+  <path d="M175 304h10m-10 6h10" stroke="#335846" stroke-width="1.6" stroke-linecap="round"/>
+  <text id="meaning" x="39" y="387" class="quiet" font-size="12">尺寸相同，并不一定是同一件东西。</text>
+
+  <text id="ask" x="23" y="439" class="quiet" font-size="13">你比我更了解样本的来源。</text>
+  <rect id="same-control" x="23" y="456" width="314" height="48" rx="9" fill="#fffaf0" stroke="#cdbfae"/>
+  <circle cx="43" cy="480" r="6" fill="none" stroke="#95816b"/>
+  <text id="same" x="58" y="485" font-size="14">是同一件包裹的记录</text>
+  <rect id="different-control" x="23" y="514" width="314" height="48" rx="9" fill="#fffaf0" stroke="#cdbfae"/>
+  <circle cx="43" cy="538" r="6" fill="none" stroke="#95816b"/>
+  <text id="different" x="58" y="543" font-size="14">是两件不同的，尺寸碰巧相同</text>
+  <rect id="later-control" x="23" y="572" width="314" height="48" rx="9" fill="#fffaf0" stroke="#cdbfae"/>
+  <circle cx="43" cy="596" r="6" fill="none" stroke="#95816b"/>
+  <text id="later" x="58" y="601" font-size="14">还不确定，先留在桌上</text>
+
+  <rect x="23" y="644" width="314" height="91" rx="12" fill="#e5ecdf"/>
+  <circle cx="42" cy="666" r="5" fill="#335846"/>
+  <text id="status" x="56" y="671" class="pine" font-size="13">还没有开始训练</text>
+  <text id="promise-1" x="39" y="698" class="quiet" font-size="12">回答只用于讨论下一步怎么检查，</text>
+  <text id="promise-2" x="39" y="717" class="quiet" font-size="12">不会自动删记录或训练。</text>
+  <text id="footer" x="180" y="762" class="quiet" text-anchor="middle" font-size="11">静态预览 · 不需要现在回答</text>
+</svg>
