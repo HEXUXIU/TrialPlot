@@ -108,3 +108,8 @@ research, not yet a supported TrialPlot regression workflow.
 same fit and calibration groups, row residuals versus group maxima.
 Report observed record and whole-group coverage alongside interval
 width; no product feature or engineering-use claim.
+
+[Adaptive whole-mixture intervals](CONCRETE-ADAPTIVE-INTERVAL.md):
+tree-prediction spread as a scale with group-max calibration.
+On reused concrete data this failed to give a consistent width
+and coverage improvement; no product default change.
