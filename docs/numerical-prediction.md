@@ -271,4 +271,12 @@ a separate folder and recalculates the review error from prediction
 output; then it checks that an altered model is refused. It does not
 need or modify your real data. Python socket operations in the CLI
 subprocesses are denied as a regression guard, not an OS sandbox.
-The default full smoke test also runs this numerical check.
+The smoke also uses a separate 82-record fictional table with
+two repeat vectors and ten original groups linked into eight.
+It checks the mathematical repeat audit, default refusal,
+explicit repeat draft, preservation of every record across the
+three partitions, separate review consent, and refusal of vector
+and sample-group overlap even after consent. Review errors are
+recounted from offline predictions; the original file and exported
+bundle remain unchanged. The default full smoke test also runs
+these numerical checks.

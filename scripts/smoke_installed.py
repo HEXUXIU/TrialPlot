@@ -551,6 +551,87 @@ def smoke_numeric(cwd):
                 "fresh_numerical_review_and_overlap_refusal": True}
 
 
+
+def smoke_numeric_repeats(cwd):
+    """Check deliberate repeated observations on a fresh installed wheel."""
+    import numpy as np
+
+    with tempfile.TemporaryDirectory(prefix="numeric-repeats-", dir=cwd) as tmp:
+        root = Path(tmp)
+        source = root / "repeated measurements.csv"
+        draft_path = root / "draft.json"
+        bundle = root / "repeat model"
+        rows = [(i, 3*i+2, i//8) for i in range(80)]
+        # Two different answers for old vectors, joining groups 0, 1 and 2.
+        rows.extend([("-0.0", 42, 1), (8, 46, 2)])
+        original = ("x,y,group\n" + "".join(f"{x},{y},{g}\n" for x,y,g in rows)).encode()
+        source.write_bytes(original)
+        roles = ("--csv", str(source), "--target", "y", "--feature-column", "x")
+        audit = cli(root, "check-numeric-repeats", *roles, "--max-absolute-error", "19")
+        require(audit["records"] == 82 and audit["distinct_vectors"] == 80
+                and audit["repeated_vectors_with_different_answers"] == 2
+                and audit["observed_error_lower_bounds"]["max_absolute_error"] == 20.
+                and audit["proposed_limit_checks"]["max_absolute_error"]["status"]
+                == "impossible_on_observed_records", "repeat audit lost an observed answer or bound")
+        args = ("check-numeric-target", *roles, "--group-column", "group")
+        cli(root, *args, expected_error="repeated measurements need clarification")
+        draft = cli(root, *args, "--keep-repeated-measurements")
+        require(draft["keep_repeated_measurements"] is True
+                and draft["records"] == 82 and draft["distinct_measurement_vectors"] == 80
+                and draft["original_group_count"] == 10 and draft["linked_measurement_groups"] == 8
+                and not draft["training_started"] and set(root.iterdir()) == {source},
+                "repeated measurements were not kept in a read-only draft")
+        draft_path.write_text(json.dumps(draft))
+        report = cli(root, "run-numeric", "--csv", str(source), "--draft", str(draft_path),
+                     "--budget", "24", "--output", str(bundle))
+        require(report["training_labels"] == 24 and report["draft"] == draft,
+                "repeat run changed the reviewed draft or budget")
+        with np.load(bundle/"split.npz", allow_pickle=False) as split:
+            parts = [split[k].tolist() for k in ("training_pool", "validation", "review")]
+        require(sorted(i for part in parts for i in part) == list(range(82)),
+                "repeat run removed or duplicated a recorded observation")
+        membership = {i:n for n,part in enumerate(parts) for i in part}
+        require(len({membership[i] for i in list(range(24))+[80,81]}) == 1
+                and all(membership[i] == membership[j]
+                        for i in range(82) for j in range(i)
+                        if rows[i][2] == rows[j][2] or float(rows[i][0]) == float(rows[j][0])),
+                "repeat run separated linked observations")
+        saved = {p.name:p.read_bytes() for p in bundle.iterdir()}
+        review = root / "new recorded measurements.csv"
+        review.write_text("x,y,group\n100,301,10\n100,305,11\n101,304,10\n")
+        checking = ("check-numeric-model", "--bundle", str(bundle), "--pool", str(source),
+                    "--csv", str(review), "--trust-local-model")
+        cli(root, *checking, expected_error="repeated measurements need clarification")
+        checked = cli(root, *checking, "--keep-repeated-measurements")
+        require(checked["review_records"] == 3
+                and checked["review_distinct_measurement_vectors"] == 2
+                and checked["original_kept_repeated_measurements"]
+                and checked["review_kept_repeated_measurements"]
+                and not checked["training_started"], "review omitted a repeated observation")
+        prediction = root / "new inputs.csv"
+        prediction.write_text("x\n100\n100\n101\n")
+        predicted = cli(root, "predict-numeric", "--csv", str(prediction),
+                        "--bundle", str(bundle), "--trust-local-model")["predictions"]
+        errors = [p-y for p,y in zip(predicted, (301,305,304))]
+        require(len(predicted) == 3 and predicted[0] == predicted[1]
+                and math.isclose(checked["review"]["mae"], math.fsum(map(abs,errors))/3,
+                                 rel_tol=1e-12), "review did not count all three recorded answers")
+        review.write_text("x,y,group\n-0.0,1,10\n0,2,11\n")
+        cli(root, *checking, "--keep-repeated-measurements",
+            expected_error="2 matching measurements")
+        review.write_text("x,y,group\n100,1,0\n100,2,11\n")
+        cli(root, *checking, "--keep-repeated-measurements",
+            expected_error="1 records in shared sample groups")
+        require(source.read_bytes() == original
+                and saved == {p.name:p.read_bytes() for p in bundle.iterdir()},
+                "repeat review changed the source or fitted bundle")
+        return {"repeated_numerical_audit": "verified",
+                "repeated_numerical_records_preserved": 82,
+                "repeated_numerical_linked_groups": 8,
+                "repeated_numerical_review_records": 3,
+                "repeated_numerical_cross_table_overlap_refused": True}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
@@ -562,7 +643,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="trialplot-installed-") as tmp:
         cwd = Path(tmp)
         if flags.numeric_only:
-            print(json.dumps(smoke_numeric(cwd)))
+            print(json.dumps({**smoke_numeric(cwd), **smoke_numeric_repeats(cwd)}))
             return
         smoke_header(cwd)
         if flags.header_only:
@@ -600,7 +681,7 @@ def main():
         smoke_review_snapshot(cwd, output, review)
         smoke_categorical(cwd)
         smoke_validation_slots(cwd, output)
-        numeric = smoke_numeric(cwd)
+        numeric = {**smoke_numeric(cwd), **smoke_numeric_repeats(cwd)}
         print(json.dumps({**numeric, "draft": "not_started", "bundle": "verified", "reviewed_examples": len(labels),
                           "review_matches_prediction_counts": True,
                           "categorical_install_and_unseen_check": "verified",

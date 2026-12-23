@@ -284,3 +284,80 @@ venv. Outside checkout, blocking scientific-stack imports and
 Python socket events, the official Concrete CSV produced a
 byte-identical report. No full regression after the latest change;
 no quality, field performance or SOTA claim.
+
+## 03:00 checkpoint: whole-mixture interval exploration
+
+[Concrete interval development experiment](../../benchmarks/active-learning/CONCRETE-INTERVAL-DEV.md):
+random group-disjoint fit/calibration/review partitions, four seeds
+and five folds, two fixed models, two coverage levels. Compare row
+residuals with per-group maximum residuals using a finite-sample
+order statistic. At 90%, whole-group coverage for Ridge increased
+83.61% to 91.22% (full width 36.52 to 45.98 MPa); for ExtraTrees
+83.72% to 89.87% (19.37 to 24.04 MPa). The latter missed the
+observed coverage requirement, with worst fold 75.58%. Counts
+are repeated visits to the same public data, not independent
+observations. The conditional exchangeability premise for the
+rank bound is not established for future physical specimens.
+Two byte-identical 80-pair ledgers, 60 active-learning tests.
+No interval predictor added to the shipped local workflow.
+
+## 03:15 checkpoint: explicit choice to keep repeated records
+
+`check-numeric-target --keep-repeated-measurements` preserves each
+record and places connected components formed by exact numeric
+vector and configured group equality in one partition. The
+default still refuses repeats. Signed zero, linked groups across
+multiple IDs, transitive closure, no fallback when groups are
+infeasible, and target-independent splits tested. Group closure
+matches a brute graph computation on 100 seeded small graphs.
+Saved draft binds the option and is replayed before fitting.
+For new review, the original explicit choice is honored only
+with matching original CSV bytes; repeated new review records
+require their own explicit choice. Cross-table exact vectors and
+group overlaps still refuse scoring.
+
+On the pinned UCI Concrete CSV, constructing the mixture proxy
+from the seven ingredient values retains 1,030 records / 992
+distinct full vectors / 427 groups and gives 621/206/203 records
+at seed 17. All three partitions are disjoint in exact vectors
+and mixture proxies. Fit budget 48: ExtraTrees selected, reserved
+review MAE 7.95184 MPa, max error 35.17250 MPa. These are recorded
+mixtures, not verified specimen IDs. This is a product development
+replay, not independent field evidence, interval validation or SOTA.
+35 numerical tests passed; 6 new tests re-run after error-message
+adjustment. The ordinary Energy draft and all four exported files
+at budget 48 were byte-identical to the earlier unbounded default.
+
+## 03:30 checkpoint: installed-package repeat workflow
+
+The expanded smoke explicitly checks the complete duplicate lifecycle
+on a separately invented 82-record table with 80 distinct input
+vectors and 10 original IDs linked into 8 components. It verifies
+the mathematical bound (20 units maximum-error floor), refusal
+without consent, all 82 record indices preserved in whole linked
+partitions, a 24-record run and a new review of 3 recorded answers
+at 2 distinct inputs. It checks that repeated new review needs its
+own explicit choice, recounts the review MAE against the saved
+model's predictions, and refuses shared exact input and sample IDs
+even with the option. Original CSV and model bundle remain unchanged.
+No real-domain accuracy claim.
+
+Fresh wheel SHA-256
+`86554d3aaca850e5eac3d689670b0d2a822a909e31b17656f0a422572c92dfd4`
+built without dependency downloads, installed in a Linux Python
+3.12.16 venv with existing system dependencies. Import verified
+from the installed site-packages outside the checkout. Numeric-only
+smoke passed in 33.315 s, full installed smoke passed in 152.157 s;
+both execute CLI subprocesses with Python socket operations denied
+(a regression guard, not a sandbox). It is a same-machine Linux
+test, not cross-platform compatibility.
+
+Complete source regression at parent `6f8ab36` (product sources
+unchanged by this smoke/docs checkpoint): 196 product tests in
+559.479 s, 150 agentic benchmark-tool tests in 23.761 s,
+60 active-learning tests in 7.392 s, 3 local-workflow tests in
+0.019 s; **409 tests passed**. Used one BLAS/OpenMP/MKL thread
+per process and repository root on PYTHONPATH, with installed
+smoke running alongside part of the source suite. These are
+correctness and reproducibility checks, not comparative Agent
+capability, user research, or an SOTA claim.
