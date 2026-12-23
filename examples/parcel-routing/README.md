@@ -504,3 +504,34 @@ This labeled subset does not itself establish that the answers are
 correct or sufficient to train a model. Do not treat examples chosen
 for labeling as an independent final evaluation set. No model is
 trained, and no later trial starts automatically.
+
+### Check that the planned review does not reuse the candidate pool
+
+Before training anything, keep the review examples in a separate
+table. Compare them to the **entire** original candidate pool (not just
+the two exported answers):
+
+```sh
+python -m agentic_automl check-review-separation --pool examples/parcel-routing/first-answers.csv --review my-future-review.csv --feature-column length_cm --feature-column width_cm
+```
+
+The command reads named numeric measurements in both local tables and
+reports counts of exactly matching parsed vectors, repeated vectors
+within each table, and the file fingerprints. Column order may differ.
+If the same physical specimen or parcel can have several measurements,
+give it a stable matching ID and name the same ID column in both
+tables with `--group-column`. Group names are compared as trimmed,
+case-sensitive text, and shared groups are counted even when
+measurements differ. Missing or blank group IDs are refused rather
+than silently assuming independence. No labels or measurement values
+are printed.
+
+An overlap or repeated measurements produces a review-needed JSON
+result and exit status 2; it does not remove any examples. A result of
+`no_exact_matches_found` means only that the supplied columns have
+no exact matches, **not** that the data are independent, representative,
+correctly labeled, or safe to use as final evaluation. Two measurements
+of the same object can differ without a shared ID; two distinct
+objects can legitimately have identical measurements. Confirm which
+one applies before running a trial. The command never starts training,
+changes files or seals a test set.

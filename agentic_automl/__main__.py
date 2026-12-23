@@ -70,6 +70,11 @@ def main():
     export.add_argument("--csv", type=Path, required=True, help="manually answered copy")
     export.add_argument("--plan", type=Path, required=True, help="JSON from your own plan-labels command")
     export.add_argument("--output", type=Path, required=True, help="new .csv file; existing files are never replaced")
+    separation = sub.add_parser("check-review-separation", help="look for exact shared measurements or sample groups before training")
+    separation.add_argument("--pool", type=Path, required=True, help="entire candidate pool, including unanswered records")
+    separation.add_argument("--review", type=Path, required=True, help="separate local table intended for checking the model")
+    separation.add_argument("--feature-column", action="append", required=True, help="same numeric measurement column in both tables; repeat")
+    separation.add_argument("--group-column", help="same sample group column in both tables, if known")
     draft = sub.add_parser("draft-csv", help="prepare a local CSV trial proposal without starting it")
     draft.add_argument("--csv", type=Path, required=True)
     draft.add_argument("--goal", required=True)
@@ -157,6 +162,9 @@ def main():
         elif a.command == "export-label-answers":
             from .label_plan import export_label_answers
             result = export_label_answers(a.original, a.csv, a.plan, a.output)
+        elif a.command == "check-review-separation":
+            from .review_separation import check_review_separation
+            result = check_review_separation(a.pool, a.review, a.feature_column, a.group_column)
         elif a.command == "check-csv":
             if a.also_count_marker is not None and a.blank_column is None:
                 raise ValueError("--also-count-marker requires --blank-column")
@@ -261,6 +269,8 @@ def main():
         p.exit(130, "Trial interrupted. Check the output folder before starting another run. "
                     "No retry was started.\n")
     except MemoryError:
+        if a.command == "check-review-separation":
+            p.exit(2, "error: Not enough memory to check both tables. No training was started.\n")
         if a.command == "check-csv":
             p.exit(2, "error: Not enough memory to finish checking this file. No training was started. "
                       "Try again with more available memory, or check a smaller copy as a separate trial.\n")
@@ -274,6 +284,8 @@ def main():
     except (OSError, ValueError, csv.Error) as exc:
         p.exit(2, f"error: {exc}\n")
     print(json.dumps(result, indent=2, ensure_ascii=False))
+    if a.command == "check-review-separation" and result["status"] != "no_exact_matches_found":
+        raise SystemExit(2)
     if a.command == "check-bundle" and (
             result["integrity"] != "matches_manifest" or result["installed_version_differences"]):
         raise SystemExit(2)
