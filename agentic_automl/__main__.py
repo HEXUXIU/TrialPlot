@@ -59,7 +59,7 @@ def main():
     labels.add_argument("--answer-column", required=True, help="existing answer column; empty unless --continue-existing")
     labels.add_argument("--feature-column", action="append", required=True, help="numeric measurement column; repeat for each")
     labels.add_argument("--budget", type=int, required=True)
-    labels.add_argument("--method", choices=("uniform", "representative"), required=True)
+    labels.add_argument("--method", choices=("uniform", "representative", "marginal-coverage"), required=True)
     labels.add_argument("--seed", type=int, default=17)
     labels.add_argument("--continue-existing", action="store_true",
                         help="keep existing answers and suggest only additional unanswered records")

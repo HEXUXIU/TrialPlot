@@ -603,3 +603,24 @@ measurement/answer columns. It can export the retained answers even
 if none of the new suggestions are filled yet. The source, edit copy
 and plan are unchanged. No training or automatic next batch starts.
 These answers have not been judged correct or independent.
+
+For a small numeric pool with some answers already present, you can
+also explicitly choose `--method marginal-coverage --continue-existing`.
+This experimental option tries to cover parts of the measurement
+space that are not already well represented by an earlier answer.
+It standardizes the entire pool and greedily chooses each new record
+to decrease total distance to the nearest answered or suggested
+record. It uses existing answer **positions**, not answer values.
+Unlike the remaining-centers option it accounts for previous
+selections. The seed is stored in the proposal but does not change
+this deterministic geometric rule.
+
+To bound the local work, this option allows at most 2,000 total
+candidate records and 40 new answers; the full distance array is at
+most 32 MB (not the program's peak memory). Larger inputs or batches
+are refused rather than silently changing the method. Ordinary
+uniform and representative suggestions retain their existing limits.
+A coverage gain is not a guarantee of correct answers or model quality;
+the [development results](../../benchmarks/active-learning/PENDIGITS-FACILITY-CONTINUATION.md)
+are mixed, and no product default changed. The same proposal replay,
+prior-answer preservation and explicit export checks apply.

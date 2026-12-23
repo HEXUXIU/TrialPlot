@@ -14,6 +14,7 @@ from sklearn.preprocessing import StandardScaler
 from threadpoolctl import threadpool_limits
 
 from .csv_header import MAX_CSV_BYTES, _csv_records, _validated_columns
+from .coverage import MAX_COVERAGE_BUDGET, MAX_COVERAGE_ROWS, select_coverage
 
 MAX_ROWS = 20_000
 MAX_FEATURES = 64
@@ -31,8 +32,13 @@ def _snapshot(path):
 
 
 def plan_labels(path: Path, answer_column: str, feature_columns, budget: int, method: str, seed: int, *, snapshot=None, continue_existing=False):
-    if method not in ("uniform", "representative"):
-        raise ValueError("choose uniform or representative explicitly")
+    if method not in ("uniform", "representative", "marginal-coverage"):
+        raise ValueError("choose uniform, representative or marginal-coverage explicitly")
+    if method == "marginal-coverage":
+        if not continue_existing:
+            raise ValueError("marginal-coverage requires --continue-existing and existing answers")
+        if budget > MAX_COVERAGE_BUDGET:
+            raise ValueError("marginal coverage supports at most 40 new answers; choose a smaller batch or another method")
     if not 1 <= budget <= MAX_REQUEST:
         raise ValueError("choose between 1 and 200 new answers for this batch" if continue_existing else
                          "choose between 1 and 200 answers for this first batch")
@@ -52,6 +58,8 @@ def plan_labels(path: Path, answer_column: str, feature_columns, budget: int, me
         answer = cols.index(answer_column)
         features = [cols.index(c) for c in feature_columns]
         for line, row in reader:
+            if method == "marginal-coverage" and len(rows) >= MAX_COVERAGE_ROWS:
+                raise ValueError("marginal coverage supports at most 2,000 records; choose another method")
             if len(rows) >= MAX_ROWS:
                 raise ValueError("first-answer planning supports at most 20,000 records")
             if len(row) != len(cols):
@@ -83,7 +91,7 @@ def plan_labels(path: Path, answer_column: str, feature_columns, budget: int, me
     if len(np.unique(x, axis=0)) != len(x):
         raise ValueError("some records have identical measurements; clarify whether they are separate samples before choosing answers")
     available = np.asarray(blanks, dtype=int)
-    x = x[available] if continue_existing else x
+    x = x[available] if continue_existing and method != "marginal-coverage" else x
     with threadpool_limits(limits=1):
         if method == "uniform":
             selected = np.random.default_rng(seed).permutation(len(x))[:budget]
@@ -95,16 +103,19 @@ def plan_labels(path: Path, answer_column: str, feature_columns, budget: int, me
                 raise ValueError("measurements are too large to safely compare; review their units") from None
             if not np.isfinite(scaled).all():
                 raise ValueError("measurements cannot be safely compared; review their units")
-            km = KMeans(n_clusters=budget, n_init=1, max_iter=100, random_state=seed)
-            assigned = km.fit_predict(scaled)
-            selected = []
-            for group in range(budget):
-                members = np.flatnonzero(assigned == group)
-                if not len(members):
-                    raise ValueError("could not find a separate representative for every requested answer")
-                delta = scaled[members] - km.cluster_centers_[group]
-                selected.append(members[np.einsum("ij,ij->i", delta, delta).argmin()])
-    if continue_existing:
+            if method == "marginal-coverage":
+                selected = select_coverage(scaled, available, budget)
+            else:
+                km = KMeans(n_clusters=budget, n_init=1, max_iter=100, random_state=seed)
+                assigned = km.fit_predict(scaled)
+                selected = []
+                for group in range(budget):
+                    members = np.flatnonzero(assigned == group)
+                    if not len(members):
+                        raise ValueError("could not find a separate representative for every requested answer")
+                    delta = scaled[members] - km.cluster_centers_[group]
+                    selected.append(members[np.einsum("ij,ij->i", delta, delta).argmin()])
+    if continue_existing and method != "marginal-coverage":
         selected = available[selected]
     result = {"plan_version": 2 if continue_existing else 1, "answer_column": answer_column,
             "feature_columns": list(feature_columns),
@@ -120,6 +131,11 @@ def plan_labels(path: Path, answer_column: str, feature_columns, budget: int, me
                           "Representative selection clusters the remaining records without using the earlier labels. "
                           "Review the suggested records in this exact file. No model was trained; "
                           "this is not a training or final evaluation split.")
+    if method == "marginal-coverage":
+        result["note"] = ("Existing answers remain unchanged. Each suggested record reduces the pool's total "
+                          "distance to answered or already suggested records as much as possible at that step. "
+                          "The earlier answer values and seed do not affect this deterministic geometry. "
+                          "It may still miss important cases; no model was trained and these are not independent review examples.")
     if len(json.dumps(result, indent=2, ensure_ascii=False).encode("utf-8")) + 1 > 65536:
         raise ValueError("first-answer plan exceeds 64 KiB; use shorter column names")
     return result
