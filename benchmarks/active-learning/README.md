@@ -91,3 +91,9 @@ for downstream accuracy. No claim about unseen physical sources.
 target-focused ranking clears count shortfalls faster but has worse
 downstream scores than uncertainty. Separate readiness from accuracy,
 and never automatically spend additional labels.
+
+[HTRU2 gated sequential recovery](HTRU2-GATED-RECOVERY.md):
+stop high-target acquisition at the observed count threshold, then
+switch to uncertainty. Recovers part of the quality loss, but still
+trails uncertainty and incurs more fits than fixed-batch ranking.
+No automatic retry, product default, or confirmatory claim.
