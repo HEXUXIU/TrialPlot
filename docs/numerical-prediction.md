@@ -299,3 +299,8 @@ and sample-group overlap even after consent. Review errors are
 recounted from offline predictions; the original file and exported
 bundle remain unchanged. The default full smoke test also runs
 these numerical checks.
+
+If your objective is to predict later observations from a chronological
+series, see the separate [forecast data audit](forecast-preparation.md).
+It checks explicit time boundaries and past-label availability without
+fitting, rather than treating every row as an exchangeable example.

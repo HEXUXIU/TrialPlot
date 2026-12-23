@@ -75,6 +75,15 @@ def main():
     repeats.add_argument("--max-mean-absolute-error", type=float, help="optional proposed average absolute error")
     repeats.add_argument("--max-absolute-error", type=float, help="optional proposed largest absolute error")
     repeats.add_argument("--locate", action="store_true", help="explicitly include anonymous repeated-record positions, not values")
+    forecast = sub.add_parser("check-forecast-data", help="audit a timestamp grid and exact past answers without training")
+    forecast.add_argument("--csv", type=Path, required=True)
+    forecast.add_argument("--time-column", required=True)
+    forecast.add_argument("--target", required=True)
+    forecast.add_argument("--time-basis", choices=("utc", "local-label"), required=True)
+    forecast.add_argument("--step-minutes", type=int, required=True)
+    forecast.add_argument("--validation-start", required=True)
+    forecast.add_argument("--review-start", required=True)
+    forecast.add_argument("--lag-step", type=int, action="append", default=[], help="exact previous time-step count; repeat")
     numeric_run = sub.add_parser("run-numeric", help="explicitly train a single numerical target from a reviewed draft")
     numeric_run.add_argument("--csv", type=Path, required=True)
     numeric_run.add_argument("--draft", type=Path, required=True, help="saved check-numeric-target JSON")
@@ -214,6 +223,11 @@ def main():
             result = check_numeric_repeats(a.csv, a.target, a.feature_column,
                                            max_mean_absolute_error=a.max_mean_absolute_error,
                                            max_absolute_error=a.max_absolute_error, locate=a.locate)
+        elif a.command == "check-forecast-data":
+            from .forecast_check import check_forecast_data
+            result = check_forecast_data(a.csv, a.time_column, a.target, time_basis=a.time_basis,
+                                         step_minutes=a.step_minutes, validation_start=a.validation_start,
+                                         review_start=a.review_start, lag_steps=a.lag_step)
         elif a.command == "run-numeric":
             from .numeric_run import run_numeric
             result = run_numeric(a.csv, a.draft, a.budget, a.output)
@@ -364,7 +378,7 @@ def main():
     except MemoryError:
         if a.command in ("check-review-separation", "check-numeric-model"):
             p.exit(2, "error: Not enough memory to check both tables. No training was started.\n")
-        if a.command in ("check-csv", "check-numeric-target", "check-numeric-repeats"):
+        if a.command in ("check-csv", "check-numeric-target", "check-numeric-repeats", "check-forecast-data"):
             p.exit(2, "error: Not enough memory to finish checking this file. No training was started. "
                       "Try again with more available memory, or check a smaller copy as a separate trial.\n")
         if a.command == "draft-csv":

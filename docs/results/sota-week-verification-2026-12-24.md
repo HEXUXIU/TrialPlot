@@ -397,3 +397,41 @@ Numeric-only installed smoke 20.679 s passed, including exact
 repeat-location expected records with Python socket events denied.
 Latest complete source regression precedes this change (03:30);
 no new independent benchmark, cross-platform or SOTA claim.
+
+## 04:45 checkpoint: read-only forecast preparation
+
+New separate command `check-forecast-data`: owner-named time and
+numeric target columns, explicit UTC or local minute labels,
+fixed step, validation/review start boundaries and optional
+exact positive lag counts. Uses finite recorded answers only for
+validation, not for planning. Unsorted inputs ordered by timestamp,
+duplicate labels and off-grid inputs refused; gap and lag presence
+counts computed from the observed label index without dense grid
+allocation. Each of the three partitions reports total and eligible
+records/missing-lag counts. The audit does not certify that past
+answers would arrive on time, resolve timezones/DST, interpolate
+missing times, or train. The ordinary numerical training command
+rejects this audit. It is not a forecast model.
+
+Pinned UCI Bike Sharing hourly source converted explicitly to two
+fields (local minute label and recorded cnt). Derived CSV SHA
+`9c58a87530105f6c0f9185c57c7ee90cefce8a621a93f83d7dcb00d2af5978b0`.
+Hourly 1/24/168 lag audit, 17,379 records, 165 unrecorded slots,
+75 gaps, 482 records missing at least one lag; 16,897 eligible,
+matching the earlier separate forecast study. At May/July 2012
+boundaries, eligible 11,127/1,464/4,306; audit only, no forecast
+accuracy evaluated.
+
+Seven forecast-check tests, six light CLI tests and forty numerical
+tests passed. Tests cover sparse millennia (over five billion grid
+slots without allocation), rank-independent timestamps, exact-lag
+gaps, invalid dates/time basis, off-grid/duplicate records,
+none/all-missing lags, science imports and socket operations blocked,
+and refusal to train a forecast-audit JSON as a numeric draft.
+Fresh wheel SHA
+`c42ba57aa946ea42c51c8cb4f67355ac313f2d3954fcb224d094647bd2404d68`
+installed offline in Linux venv. Source/installed actual dataset
+audit reports byte-identical (SHA
+`5dc6b23d9b0598103157ddf96303e59df396428557764ed79ab114f2607e9165`),
+outside checkout and blocking scientific imports and Python sockets.
+No cross-platform, independent benchmark or SOTA claim.
