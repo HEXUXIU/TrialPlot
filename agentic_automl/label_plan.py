@@ -1,4 +1,4 @@
-"""Read-only first-answer suggestions for a wholly unanswered numeric pool."""
+"""Read-only answer suggestions for numeric pools, with explicit continuation."""
 import csv
 import hashlib
 import io
@@ -30,18 +30,19 @@ def _snapshot(path):
     return raw
 
 
-def plan_labels(path: Path, answer_column: str, feature_columns, budget: int, method: str, seed: int, *, snapshot=None):
+def plan_labels(path: Path, answer_column: str, feature_columns, budget: int, method: str, seed: int, *, snapshot=None, continue_existing=False):
     if method not in ("uniform", "representative"):
         raise ValueError("choose uniform or representative explicitly")
     if not 1 <= budget <= MAX_REQUEST:
-        raise ValueError("choose between 1 and 200 answers for this first batch")
+        raise ValueError("choose between 1 and 200 new answers for this batch" if continue_existing else
+                         "choose between 1 and 200 answers for this first batch")
     if not 0 <= seed < 2**32:
         raise ValueError("seed must be between 0 and 4294967295")
     if (not 1 <= len(feature_columns) <= MAX_FEATURES or
             len(set(feature_columns)) != len(feature_columns) or answer_column in feature_columns):
         raise ValueError("name 1–64 distinct numeric measurement columns, separate from the answer")
     raw = _snapshot(path) if snapshot is None else snapshot
-    rows, lines = [], []
+    rows, lines, blanks = [], [], []
     with io.TextIOWrapper(io.BytesIO(raw), newline="", encoding="utf-8-sig") as stream:
         reader = _csv_records(stream)
         _, header = next(reader, (1, None))
@@ -55,8 +56,14 @@ def plan_labels(path: Path, answer_column: str, feature_columns, budget: int, me
                 raise ValueError("first-answer planning supports at most 20,000 records")
             if len(row) != len(cols):
                 raise ValueError(f"CSV record starting at line {line}: wrong field count")
-            if row[answer].strip():
-                raise ValueError(f"CSV record starting at line {line}: answer already present; use a wholly unanswered candidate pool")
+            value = row[answer].strip()
+            if value:
+                if not continue_existing:
+                    raise ValueError(f"CSV record starting at line {line}: answer already present; use a wholly unanswered candidate pool")
+                if len(value) > 128:
+                    raise ValueError(f"CSV record starting at line {line}: answer exceeds 128 characters")
+            else:
+                blanks.append(len(rows))
             record = []
             for column in features:
                 try:
@@ -68,11 +75,15 @@ def plan_labels(path: Path, answer_column: str, feature_columns, budget: int, me
                 record.append(value)
             rows.append(record)
             lines.append(line)
-    if len(rows) < budget:
+    if len(blanks) < budget:
         raise ValueError("not enough unanswered records for this requested batch")
+    if continue_existing and len(blanks) == len(rows):
+        raise ValueError("no existing answers to continue; use the first-answer suggestion instead")
     x = np.asarray(rows, dtype=np.float64)
     if len(np.unique(x, axis=0)) != len(x):
         raise ValueError("some records have identical measurements; clarify whether they are separate samples before choosing answers")
+    available = np.asarray(blanks, dtype=int)
+    x = x[available] if continue_existing else x
     with threadpool_limits(limits=1):
         if method == "uniform":
             selected = np.random.default_rng(seed).permutation(len(x))[:budget]
@@ -93,14 +104,22 @@ def plan_labels(path: Path, answer_column: str, feature_columns, budget: int, me
                     raise ValueError("could not find a separate representative for every requested answer")
                 delta = scaled[members] - km.cluster_centers_[group]
                 selected.append(members[np.einsum("ij,ij->i", delta, delta).argmin()])
-    result = {"plan_version": 1, "answer_column": answer_column,
+    if continue_existing:
+        selected = available[selected]
+    result = {"plan_version": 2 if continue_existing else 1, "answer_column": answer_column,
             "feature_columns": list(feature_columns),
             "csv_sha256": hashlib.sha256(raw).hexdigest(), "method": method,
-            "seed": seed, "unanswered_records": len(rows), "requested_answers": budget,
+            "seed": seed, "unanswered_records": len(blanks), "requested_answers": budget,
             "suggested_records": [{"data_record": int(i) + 1, "starting_file_line": lines[i]} for i in selected],
             "training_started": False,
             "note": "Review these record numbers in this exact file. No answers were filled in; no model was trained. "
                     "Representative selection may miss uncommon cases; this is not a training or final evaluation split."}
+    if continue_existing:
+        result["existing_answered_records"] = len(rows) - len(blanks)
+        result["note"] = ("New suggestions are chosen only among unanswered records; prior answers are retained. "
+                          "Representative selection clusters the remaining records without using the earlier labels. "
+                          "Review the suggested records in this exact file. No model was trained; "
+                          "this is not a training or final evaluation split.")
     if len(json.dumps(result, indent=2, ensure_ascii=False).encode("utf-8")) + 1 > 65536:
         raise ValueError("first-answer plan exceeds 64 KiB; use shorter column names")
     return result
@@ -125,7 +144,7 @@ def _read_first_plan(path):
     except (UnicodeError, json.JSONDecodeError, RecursionError):
         raise ValueError("first-answer plan must be a valid JSON object") from None
     if (type(plan) is not dict or type(plan.get("plan_version")) is not int or
-            plan["plan_version"] != 1 or not isinstance(plan.get("answer_column"), str) or
+            plan["plan_version"] not in (1, 2) or not isinstance(plan.get("answer_column"), str) or
             not isinstance(plan.get("feature_columns"), list) or
             not all(isinstance(c, str) for c in plan["feature_columns"]) or
             type(plan.get("requested_answers")) is not int or
@@ -148,13 +167,15 @@ def _check_label_answers(original, answered, plan_path, *, collect):
     if plan.get("csv_sha256") != source_hash:
         raise ValueError("original CSV changed since the first-answer plan; review a fresh plan")
     replay = plan_labels(original, plan["answer_column"], plan["feature_columns"],
-                         plan["requested_answers"], plan["method"], plan["seed"], snapshot=raw)
+                         plan["requested_answers"], plan["method"], plan["seed"], snapshot=raw,
+                         continue_existing=plan["plan_version"] == 2)
     if json.dumps(replay, sort_keys=True) != json.dumps(plan, sort_keys=True):
         raise ValueError("first-answer plan does not match a fresh local suggestion; review it again")
     # Recompute choices and compare before reading the answered copy.
     wanted = {r["data_record"] for r in replay["suggested_records"]}
     changed = _snapshot(answered)
     missing, complete, selected_rows = [], [], []
+    retained = 0
     with (io.TextIOWrapper(io.BytesIO(raw), newline="", encoding="utf-8-sig") as left,
           io.TextIOWrapper(io.BytesIO(changed), newline="", encoding="utf-8-sig") as right):
         originals, copies = _csv_records(left), _csv_records(right)
@@ -174,6 +195,13 @@ def _check_label_answers(original, answered, plan_path, *, collect):
             if row[:answer] != copy[:answer] or row[answer+1:] != copy[answer+1:]:
                 raise ValueError(f"answered data record {n}: a non-answer field changed; return to the original copy")
             value = copy[answer].strip()
+            if replay["plan_version"] == 2 and row[answer].strip():
+                if copy[answer] != row[answer]:
+                    raise ValueError(f"answered data record {n}: a previously provided answer changed; review a fresh plan")
+                retained += 1
+                if collect:
+                    selected_rows.append([copy[i] for i in features] + [copy[answer]])
+                continue
             if n not in wanted:
                 if value:
                     raise ValueError(f"answered data record {n}: answer outside the reviewed suggestion")
@@ -191,6 +219,10 @@ def _check_label_answers(original, answered, plan_path, *, collect):
             "remaining_records": missing, "training_started": False,
             "note": "Only record positions and answer presence were checked, not whether answers are correct. "
                     "No answers were changed or imported for training."}
+    if replay["plan_version"] == 2:
+        report["retained_answered_records"] = retained
+        report["note"] = ("Previously provided answers are unchanged. Only newly suggested answer presence "
+                          "was checked, not correctness. No answers were changed or imported for training.")
     return report, ([*replay["feature_columns"], replay["answer_column"]], selected_rows)
 
 
@@ -228,6 +260,8 @@ def export_label_answers(original: Path, answered: Path, plan_path: Path, output
             staged.unlink()
     return {**report, "exported_records": len(rows),
             "exported_csv_sha256": hashlib.sha256(payload).hexdigest(),
-            "note": "Exported the checked, filled records and only the named measurement and answer columns. "
-                    "Answers are unverified user text. No training was started; this subset is not an independent "
-                    "evaluation set and its suitability for training has not been checked."}
+            "note": (("Exported retained prior answers and newly checked, filled suggestions. "
+                      if "retained_answered_records" in report else
+                      "Exported the checked, filled records and only the named measurement and answer columns. ") +
+                    "Answers are unverified user text. No training was started; this subset is not an independent ")
+                    + "evaluation set and its suitability for training has not been checked."}

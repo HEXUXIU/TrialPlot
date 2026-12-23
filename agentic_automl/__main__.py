@@ -54,19 +54,21 @@ def main():
     c.add_argument("--target", help="label column for full checks (default: target)")
     c.add_argument("--seed", type=int, help="split seed for full checks (default: 17)")
     c.add_argument("--group-column", help="keep matching CSV group IDs together; exclude this column from features")
-    labels = sub.add_parser("plan-labels", help="suggest first answers for a wholly unanswered numeric CSV without training")
+    labels = sub.add_parser("plan-labels", help="suggest answers for a numeric CSV without training; opt in to continuing earlier work")
     labels.add_argument("--csv", type=Path, required=True)
-    labels.add_argument("--answer-column", required=True, help="existing column with only empty answers")
+    labels.add_argument("--answer-column", required=True, help="existing answer column; empty unless --continue-existing")
     labels.add_argument("--feature-column", action="append", required=True, help="numeric measurement column; repeat for each")
     labels.add_argument("--budget", type=int, required=True)
     labels.add_argument("--method", choices=("uniform", "representative"), required=True)
     labels.add_argument("--seed", type=int, default=17)
-    answers = sub.add_parser("check-label-answers", help="check a manually answered copy against a local first-answer suggestion")
-    answers.add_argument("--original", type=Path, required=True, help="unchanged original unanswered CSV")
+    labels.add_argument("--continue-existing", action="store_true",
+                        help="keep existing answers and suggest only additional unanswered records")
+    answers = sub.add_parser("check-label-answers", help="check a manually answered copy against a local answer suggestion")
+    answers.add_argument("--original", type=Path, required=True, help="unchanged CSV from before choosing the next answers")
     answers.add_argument("--csv", type=Path, required=True, help="manually answered copy")
     answers.add_argument("--plan", type=Path, required=True, help="JSON from your own plan-labels command")
-    export = sub.add_parser("export-label-answers", help="create a new CSV containing only checked, filled records; no training")
-    export.add_argument("--original", type=Path, required=True, help="unchanged original unanswered CSV")
+    export = sub.add_parser("export-label-answers", help="create a new CSV containing checked, filled records; no training")
+    export.add_argument("--original", type=Path, required=True, help="unchanged CSV from before choosing the next answers")
     export.add_argument("--csv", type=Path, required=True, help="manually answered copy")
     export.add_argument("--plan", type=Path, required=True, help="JSON from your own plan-labels command")
     export.add_argument("--output", type=Path, required=True, help="new .csv file; existing files are never replaced")
@@ -158,7 +160,8 @@ def main():
             result = CATALOG_DESCRIPTIONS
         elif a.command == "plan-labels":
             from .label_plan import plan_labels
-            result = plan_labels(a.csv, a.answer_column, a.feature_column, a.budget, a.method, a.seed)
+            result = plan_labels(a.csv, a.answer_column, a.feature_column, a.budget, a.method, a.seed,
+                                 continue_existing=a.continue_existing)
         elif a.command == "check-label-answers":
             from .label_plan import check_label_answers
             result = check_label_answers(a.original, a.csv, a.plan)

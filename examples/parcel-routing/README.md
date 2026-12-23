@@ -566,3 +566,40 @@ review samples were independent, their answers were not consulted
 during training, or the models are trusted. The usual explicit
 model-trust flag is still required. The command does not edit files,
 train, or automatically choose a winner.
+
+### Continue without asking for answers you already provided
+
+If you already answered some candidate records yourself, keep that
+partially answered file intact as the source for the next suggestion.
+There is no need to remove the existing answers or purchase them again.
+
+```sh
+python -m agentic_automl plan-labels --csv my-answers.csv --answer-column route --feature-column length_cm --feature-column width_cm --budget 2 --method representative --continue-existing > next-plan.json
+```
+
+Here the budget is **two new answers**, not two in total. The option
+is explicit: without it the first-answer command still refuses a
+mixed table. Existing answer text is not used to rank the records.
+The representative method clusters only the still-blank measurements;
+it is not yet an active classifier or a marginal-coverage model,
+and it can still miss unusual examples. Repeated numeric measurement
+vectors remain refused until their identity is clarified.
+
+Create a separate copy of the partial source, edit only suggested
+blank answer cells (you may fill fewer than two), and use the same
+`check-label-answers` and `export-label-answers` commands with
+`--original my-answers.csv --csv next-copy.csv --plan next-plan.json`.
+The continuation plan has version 2; the old first-answer plan and
+its existing checks remain version 1. Changing or removing a prior
+answer is refused, as are changed non-answer cells or unreviewed new
+answers. If a previously provided answer needs correction, revise the
+source separately and generate a fresh plan.
+
+The check reports the number of retained earlier answers and the
+newly completed/remaining suggestions. Export, when explicitly
+requested, creates a new file with **all the retained earlier answers
+and any new checked answers**, in source order, using only the named
+measurement/answer columns. It can export the retained answers even
+if none of the new suggestions are filled yet. The source, edit copy
+and plan are unchanged. No training or automatic next batch starts.
+These answers have not been judged correct or independent.
