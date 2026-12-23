@@ -668,3 +668,13 @@ record, not an exported model; a previous model, if present, retains its own
 record and has not passed the new limits. Both actions open records, not
 training. This is a static continuation, not a working history or notification
 system.
+
+### Does that score answer the next-batch question?
+
+[Chinese mobile result](later-batch-result-mobile-zh.svg) from the
+[fictional shift probe](../../benchmarks/local-workflow/batch-shift-probe.json).
+Both checks have 64 examples, but the mixed check includes six old
+batches. The later-batch check asks a different question rather than
+changing how the same 64 examples are scored. Returning to the board
+does not rerun, schedule, or authorize anything. This mock does not
+add chronological splitting to the product.
