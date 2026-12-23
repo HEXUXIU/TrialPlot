@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="900" viewBox="0 0 360 900" xml:lang="zh-Hans" role="img" aria-labelledby="title desc">
+  <title id="title">试田｜想知道一次结果，还是整组的变化？</title>
+  <desc id="desc">静态手机讨论稿。公开混凝土数据的 ExtraTrees 开发比较：同一模型，90%覆盖目标，按单条记录校准平均全宽19.37 MPa，记录覆盖87.77%，整组覆盖83.72%；按配方组最大误差校准平均全宽24.04 MPa，记录覆盖92.99%，整组覆盖89.87%。四次重复划分共4120条记录次和1708组次，不是独立新实验。第二种实测整组覆盖仍未达到90%。范围预测是研究功能，尚未实现。用户可讨论一次测量或同一配方整组的结果，或以后再想；不启动训练，也不替用户选择。</desc>
+  <defs>
+    <pattern id="paper" width="8" height="8" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="3" r=".34" fill="#92785c" opacity=".16"/>
+    </pattern>
+    <style>
+      text{font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;fill:#30291f}
+      .serif{font-family:"Noto Serif CJK SC","Songti SC",serif;fill:#263e30}
+      .quiet{fill:#645447}.pine{fill:#335846}.bronze{fill:#89522f}.cream{fill:#fffaf0}
+      .numeric{font-variant-numeric:tabular-nums}
+    </style>
+  </defs>
+  <rect width="360" height="900" fill="#f6f0e5"/>
+  <rect width="360" height="900" fill="url(#paper)"/>
+  <text id="brand" x="23" y="46" font-size="25" class="serif">试田</text>
+  <text id="draft" x="337" y="43" text-anchor="end" font-size="12" class="quiet">手机设计稿</text>
+  <path d="M22 66h316" stroke="#cabcaa"/>
+  <text id="crumb" x="23" y="95" class="quiet" font-size="12">混凝土强度 / 继续聊想法</text>
+  <circle cx="31" cy="119" r="7" fill="#e5ecdf" stroke="#b6c1ae"/>
+  <circle cx="31" cy="119" r="2.5" fill="#335846"/>
+  <text id="discussion" x="45" y="123" class="pine" font-size="12">探索范围预测 · 尚未实现</text>
+  <text id="headline-a" x="22" y="165" class="serif" font-size="29">想知道一次结果，</text>
+  <text id="headline-b" x="22" y="203" class="serif" font-size="29">还是整组的变化？</text>
+  <text id="intro-a" x="23" y="235" font-size="14">同样的配方，做几次测量，</text>
+  <text id="intro-b" x="23" y="257" font-size="14">结果也可能有些不同。</text>
+
+  <rect x="22" y="278" width="316" height="334" rx="16" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text id="example" x="40" y="303" class="quiet" font-size="11">真实公开数据 · 同一模型的研究比较</text>
+  <text id="goal" x="40" y="329" class="serif" font-size="17">都以覆盖 90% 为目标</text>
+  <text id="width-label" x="40" y="355" class="quiet" font-size="12">平均范围宽度（MPa）</text>
+  <!-- Width in MPa on one 0–30 x-axis: 7.4 pixels per unit. -->
+  <path d="M40 388v18m0 27v18M114 388v18m0 27v18M188 388v18m0 27v18M262 388v18m0 27v18" stroke="#e4d9c7"/>
+  <text id="row-label" x="40" y="382" font-size="12">按单次记录设范围</text>
+  <rect id="row-width" x="40" y="390" width="143.338" height="13" rx="3" fill="#b8a68d"/>
+  <text id="row-width-label" x="320" y="403" text-anchor="end" font-size="14" class="numeric">19.37</text>
+  <text id="group-label" x="40" y="427" font-size="12">按整组记录设范围</text>
+  <rect id="group-width" x="40" y="435" width="177.896" height="13" rx="3" fill="#78907a"/>
+  <text id="group-width-label" x="320" y="448" text-anchor="end" font-size="14" class="numeric">24.04</text>
+  <g class="quiet" font-size="10" text-anchor="middle">
+    <text id="zero" x="40" y="469">0</text><text id="ten" x="114" y="469">10</text>
+    <text id="twenty" x="188" y="469">20</text><text id="thirty" x="262" y="469">30</text>
+  </g>
+  <path d="M40 482h280" stroke="#e3d8c6"/>
+  <text id="coverage" x="40" y="503" class="quiet" font-size="12">实际落入范围的比例</text>
+  <text id="row-head" x="221" y="522" text-anchor="end" class="quiet" font-size="11">单次设范围</text>
+  <text id="group-head" x="320" y="522" text-anchor="end" class="quiet" font-size="11">整组设范围</text>
+  <text id="per-record" x="40" y="544" font-size="12">单条记录</text>
+  <text id="row-record" x="221" y="544" text-anchor="end" class="numeric" font-size="14">87.8%</text>
+  <text id="group-record" x="320" y="544" text-anchor="end" class="numeric" font-size="14">93.0%</text>
+  <text id="per-group" x="40" y="566" font-size="12">整组每条都在</text>
+  <text id="row-group" x="221" y="566" text-anchor="end" class="numeric" font-size="14">83.7%</text>
+  <text id="group-group" x="320" y="566" text-anchor="end" class="numeric bronze" font-size="14">89.9%</text>
+  <text id="takeaway" x="40" y="594" class="bronze" font-size="12">范围变宽了，整组仍未达到 90%。</text>
+
+  <text id="limitation-a" x="23" y="634" class="quiet" font-size="11">同一批公开记录反复划分：4,120 条次，1,708 组次。</text>
+  <text id="limitation-b" x="23" y="653" class="quiet" font-size="11">按相同配方分组，不是独立批次；不保证未来结果。</text>
+
+  <text id="question" x="23" y="687" class="serif" font-size="18">你的想法，更关心哪种？</text>
+  <rect id="single-button" x="22" y="702" width="316" height="49" rx="11" fill="#fffaf0" stroke="#cabcaa"/>
+  <circle cx="42" cy="726.5" r="7" fill="none" stroke="#78907a"/>
+  <text id="single-option" x="58" y="732" font-size="14">一次测量大约会落在哪里</text>
+  <path d="M318 722l4 4-4 4" stroke="#645447" fill="none"/>
+  <rect id="group-button" x="22" y="759" width="316" height="49" rx="11" fill="#fffaf0" stroke="#cabcaa"/>
+  <circle cx="42" cy="783.5" r="7" fill="none" stroke="#78907a"/>
+  <text id="group-option" x="58" y="789" font-size="14">同一配方的整组测量都在范围里</text>
+  <path d="M318 779l4 4-4 4" stroke="#645447" fill="none"/>
+  <rect id="other-button" x="22" y="818" width="153" height="46" rx="10" fill="none" stroke="#b9ab96"/>
+  <text id="other" x="98.5" y="847" text-anchor="middle" class="pine" font-size="14">还有别的想法</text>
+  <rect id="later-button" x="185" y="818" width="153" height="46" rx="10" fill="none" stroke="#b9ab96"/>
+  <text id="later" x="261.5" y="847" text-anchor="middle" class="pine" font-size="14">先放一放</text>
+  <text id="safe" x="180" y="888" text-anchor="middle" class="quiet" font-size="12">只是讨论，不替你选，也不开始训练。</text>
+</svg>

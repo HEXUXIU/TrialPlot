@@ -966,3 +966,33 @@ high, and checked text contrast is at least 4.86:1. Verified
 actual group and counts from the pinned CSV, all four point
 positions, both tolerance-band endpoints and arithmetic. This is
 a static design and no human-use acceptance result is claimed.
+
+### A range is a choice of what to predict, not a better accuracy badge
+
+[Chinese interval-objective mobile draft](interval-objective-mobile-zh.svg)
+uses the fixed-width ExtraTrees comparison in the
+[whole-mixture development experiment](../../benchmarks/active-learning/CONCRETE-INTERVAL-DEV.md).
+Both methods use the same point model and requested 90% coverage.
+Calibration by individual records: mean full width 19.37 MPa,
+87.77% of row-visits and 83.72% of whole-mixture visits covered.
+Calibration by group maximum: 24.04 MPa, 92.99% and 89.87%.
+The graphic rounds observed coverage to one decimal and explicitly
+keeps the missed 90% group target visible. Neither method guarantees
+future group results. The 4,120 row-visits and 1,708 group-visits
+come from repeated partitions of the same public data, not newly
+measured specimens or verified independent batches. Both width bars
+use x=40+7.4·width (MPa), with a shared zero baseline.
+
+The question is what the scientist wants to know, not which
+calibration algorithm to run. Both choices are initially unselected.
+An alternative idea and a pause are separate, equally accessible
+actions; recording an objective does not trigger training. Point
+prediction is supported in the current local numerical workflow;
+ranges are still research only. Do not surface this interaction as
+a working product flow or promise a confidence guarantee.
+
+Rendered 720 × 1800 and inspected at 360px logical width. Verified
+both bars and all four coverage figures against the JSON ledger,
+37 text bounds with no intersections/clipping, four action targets
+at least 46px high, and text contrast at least 5.59:1 against the
+paper/panel backgrounds. No human-use test or implementation.
