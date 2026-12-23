@@ -286,7 +286,13 @@ def smoke_continued_answers(cwd):
                 "first batch was not verified")
         first_bytes = first.read_bytes()
 
-        b = propose(first, 2, "marginal-coverage", "--continue-existing")
+        def next_flags(source, copy, plan):
+            return ("plan-next-labels", "--original", str(source), "--csv", str(copy),
+                    "--plan", str(plan), "--budget", "2", "--method", "marginal-coverage")
+
+        b = cli(root, *next_flags(original, first, plan1))
+        require(b == propose(first, 2, "marginal-coverage", "--continue-existing"),
+                "verified continuation should preserve the ordinary v2 proposal")
         require(b["plan_version"] == 2 and b["existing_answered_records"] == 2
                 and b["unanswered_records"] == 10 and b["requested_answers"] == 2
                 and b["csv_sha256"] == hashlib.sha256(first_bytes).hexdigest()
@@ -307,12 +313,14 @@ def smoke_continued_answers(cwd):
         write_rows(second)
         bad = second.read_bytes()
         cli(root, *export_flags, expected_error="previously provided answer changed")
+        cli(root, *next_flags(first, second, plan2), expected_error="previously provided answer changed")
         require(second.read_bytes() == bad and not subset.exists(), "rejected edit wrote output")
         rows[6][-1] = "  invented-old-six  "
         rows[1][-1] = "unreviewed"
         write_rows(second)
         bad = second.read_bytes()
         cli(root, *export_flags, expected_error="outside the reviewed suggestion")
+        cli(root, *next_flags(first, second, plan2), expected_error="outside the reviewed suggestion")
         require(second.read_bytes() == bad and not subset.exists(), "unreviewed addition wrote output")
 
         second.write_bytes(second_bytes)
@@ -337,7 +345,7 @@ def smoke_continued_answers(cwd):
 
         # A further proposal starts only on the full checked copy; it never re-asks
         # completed records, and previously verified inputs remain unchanged.
-        c = propose(second, 2, "marginal-coverage", "--continue-existing")
+        c = cli(root, *next_flags(first, second, plan2))
         require(c["existing_answered_records"] == 3 and c["unanswered_records"] == 9
                 and c["requested_answers"] == 2
                 and not {3, 6, 11} & {r["data_record"] for r in c["suggested_records"]},

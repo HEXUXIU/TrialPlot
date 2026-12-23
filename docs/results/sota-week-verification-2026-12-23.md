@@ -397,3 +397,39 @@ The complete product source regression at the same revision passed
 independent model-quality experiments. Only the smoke script and this
 verification record changed at this checkpoint; the wheel's product code
 is unchanged.
+
+## 23:45 Taipei checkpoint: verify the preceding batch when continuing
+
+An earlier continuation accepted any explicitly supplied partial table.
+For users returning to an earlier TrialPlot request, the new optional
+`plan-next-labels --original OLD --csv FULL_ANSWERED_COPY --plan OLD_PLAN
+--budget N --method METHOD` checks the previous proposal and answered
+copy first, inherits answer/measurement columns, and plans against
+the same bounded snapshot that passed verification. The ordinary v2
+plan format and manual continuation remain unchanged. This proves
+consistency with the supplied previous plan and data, not answer
+correctness, identity of all earlier sources, or a signed history.
+The user must keep each prior source and plan. No training, writing,
+or automatic labeling takes place.
+
+Thirty label-related source tests (six new), plus four light CLI
+tests, passed in 55.802 and 2.828 seconds respectively. New cases
+cover matching manual continuation for all three methods, source or
+plan drift before reading a missing copy, off-plan answers and changed
+non-answer fields, preserved prior answer text across two batches,
+zero completed answers, and a changed file after successful verification.
+The last case proves the next proposal still uses the checked bytes;
+a later verification against the changed file would reject its hash.
+
+A fresh Linux virtual environment installed an offline wheel without
+resolving dependencies. Wheel SHA-256:
+`b696323655709c449f4194cce10da6a459688ac91899749004161d235bc66c56`.
+The targeted installed continuation smoke (36.648 seconds, outside
+the source tree with Python socket events denied) checked the actual
+12-row fictional table, first answers 6 and 11, second suggestions 3
+and 8, then one new answer 3. It refused an edited old answer and an
+off-plan answer before proposing a next batch, preserved all earlier
+bytes, and generated a third proposal without re-requesting any of
+the three completed answers. The verified second proposal exactly
+matched the standalone version 2 plan. Full regression was not
+rerun after this code change; there is no new model-quality claim.

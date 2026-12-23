@@ -577,6 +577,27 @@ There is no need to remove the existing answers or purchase them again.
 python -m agentic_automl plan-labels --csv my-answers.csv --answer-column route --feature-column length_cm --feature-column width_cm --budget 2 --method representative --continue-existing > next-plan.json
 ```
 
+If the answers came from a previous TrialPlot suggestion, prefer
+the following command instead. It verifies that the full answered
+copy still matches that suggestion before proposing another batch,
+and inherits the exact earlier answer and measurement columns:
+
+```sh
+python -m agentic_automl plan-next-labels --original examples/parcel-routing/first-answers.csv --csv my-answers.csv --plan first-answer-plan.json --budget 2 --method representative > next-plan.json
+```
+
+The previous source, plan and full answered copy are required.
+A changed prior answer, an edit to a measurement or note, an
+off-plan answer, or a mismatched previous plan stops the command.
+The next proposal uses precisely the bytes that passed the check,
+not a second read of the file. It returns the same version 2 format
+as the manual continuation. Keep the earlier source and plan for
+each batch; checking one step does not authenticate all earlier
+history or prove the answers correct. If you already have a partial
+table without a previous TrialPlot plan, the first command above
+is still available. Neither command fills answers, edits files or
+starts training.
+
 Here the budget is **two new answers**, not two in total. The option
 is explicit: without it the first-answer command still refuses a
 mixed table. Existing answer text is not used to rank the records.

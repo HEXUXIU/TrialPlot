@@ -172,8 +172,21 @@ def _read_first_plan(path):
 
 def check_label_answers(original: Path, answered: Path, plan_path: Path):
     """Compare a manually answered copy with a locally generated proposal."""
-    report, _ = _check_label_answers(original, answered, plan_path, collect=False)
+    report, _, _ = _check_label_answers(original, answered, plan_path, collect=False)
     return report
+
+
+def plan_next_labels(original: Path, answered: Path, plan_path: Path,
+                     budget: int, method: str, seed: int):
+    """Verify one previous batch, then plan against the exact checked bytes.
+
+    The earlier column roles are inherited. This returns a normal v2 plan,
+    not a certificate that authenticates all earlier history.
+    """
+    _, (header, _), snapshot = _check_label_answers(
+        original, answered, plan_path, collect=False)
+    return plan_labels(answered, header[-1], header[:-1], budget, method, seed,
+                       snapshot=snapshot, continue_existing=True)
 
 
 def _check_label_answers(original, answered, plan_path, *, collect):
@@ -239,7 +252,7 @@ def _check_label_answers(original, answered, plan_path, *, collect):
         report["retained_answered_records"] = retained
         report["note"] = ("Previously provided answers are unchanged. Only newly suggested answer presence "
                           "was checked, not correctness. No answers were changed or imported for training.")
-    return report, ([*replay["feature_columns"], replay["answer_column"]], selected_rows)
+    return report, ([*replay["feature_columns"], replay["answer_column"]], selected_rows), changed
 
 
 def export_label_answers(original: Path, answered: Path, plan_path: Path, output: Path):
@@ -248,7 +261,7 @@ def export_label_answers(original: Path, answered: Path, plan_path: Path, output
         raise ValueError("choose a new .csv file for the answered subset")
     if os.path.lexists(output):
         raise ValueError("answered-subset output already exists; choose a new file")
-    report, (header, rows) = _check_label_answers(original, answered, plan_path, collect=True)
+    report, (header, rows), _ = _check_label_answers(original, answered, plan_path, collect=True)
     if not rows:
         raise ValueError("no suggested answers have been filled; nothing to export")
     stream = io.StringIO(newline="")

@@ -65,6 +65,13 @@ def main():
     labels.add_argument("--seed", type=int, default=17)
     labels.add_argument("--continue-existing", action="store_true",
                         help="keep existing answers and suggest only additional unanswered records")
+    next_labels = sub.add_parser("plan-next-labels", help="verify the previous answered copy, then suggest more unanswered records without training")
+    next_labels.add_argument("--original", type=Path, required=True, help="unchanged CSV for the previous plan")
+    next_labels.add_argument("--csv", type=Path, required=True, help="full manually answered copy of that CSV")
+    next_labels.add_argument("--plan", type=Path, required=True, help="previous local answer plan")
+    next_labels.add_argument("--budget", type=int, required=True, help="additional answer requests")
+    next_labels.add_argument("--method", choices=("uniform", "representative", "marginal-coverage"), required=True)
+    next_labels.add_argument("--seed", type=int, default=17)
     answers = sub.add_parser("check-label-answers", help="check a manually answered copy against a local answer suggestion")
     answers.add_argument("--original", type=Path, required=True, help="unchanged CSV from before choosing the next answers")
     answers.add_argument("--csv", type=Path, required=True, help="manually answered copy")
@@ -164,6 +171,9 @@ def main():
             from .label_plan import plan_labels
             result = plan_labels(a.csv, a.answer_column, a.feature_column, a.budget, a.method, a.seed,
                                  continue_existing=a.continue_existing)
+        elif a.command == "plan-next-labels":
+            from .label_plan import plan_next_labels
+            result = plan_next_labels(a.original, a.csv, a.plan, a.budget, a.method, a.seed)
         elif a.command == "check-label-answers":
             from .label_plan import check_label_answers
             result = check_label_answers(a.original, a.csv, a.plan)
