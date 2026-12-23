@@ -113,3 +113,8 @@ width; no product feature or engineering-use claim.
 tree-prediction spread as a scale with group-max calibration.
 On reused concrete data this failed to give a consistent width
 and coverage improvement; no product default change.
+
+[One-hour demand forecasting](BIKE-FORECAST-DEV.md): real public
+hourly bike data, exact historical lags and time-ordered reviews,
+contrasted with a deliberately invalid equal-count future-data
+control. No supported time-series feature or deployment claim.
