@@ -861,3 +861,13 @@ on scikit-learn 1.8.0. In a real trial, keep later examples in their own
 file and collect their expected answers independently. The CLI does
 not infer time order from row position, and this replay does not
 estimate the effect of real-world changes.
+
+Add `--fixed-baseline` to compare against the preselected answer `0`,
+without changing the fit or either set of checks. In the
+[paired output](later-batch-fixed-answer.json), the fixed answer is
+right on 32/64 in both balanced batches. With the stable rule, the
+model gets those 32 plus the other 32. With the reverse rule, the
+model gets none and only the fixed answer gets 32. Both replays
+matched exactly and none of the four bundle files changed. This
+shows why a plain fallback is a useful comparison, not why it
+should be adopted after seeing the same answers.

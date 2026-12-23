@@ -1,0 +1,36 @@
+{
+  "early_rows": 128,
+  "training_labels": 64,
+  "early_holdback_examples": 26,
+  "early_holdback_balanced_accuracy": 1.0,
+  "later_review": {
+    "stable_rule": {
+      "matched": 64,
+      "examples": 64,
+      "fixed_answer_comparison": {
+        "both_matched": 32,
+        "model_only_matched": 32,
+        "fixed_only_matched": 0,
+        "neither_matched": 0,
+        "fixed_matched": 32
+      }
+    },
+    "reversed_rule": {
+      "matched": 0,
+      "examples": 64,
+      "fixed_answer_comparison": {
+        "both_matched": 0,
+        "model_only_matched": 0,
+        "fixed_only_matched": 32,
+        "neither_matched": 32,
+        "fixed_matched": 32
+      }
+    }
+  },
+  "bundle_files_unchanged": [
+    "model-manifest.json",
+    "model.joblib",
+    "report.json",
+    "split.npz"
+  ]
+}
