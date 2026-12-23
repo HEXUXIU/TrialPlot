@@ -40,6 +40,24 @@ class SummaryTest(unittest.TestCase):
         self.assertEqual(out["macro_delta_T_B"], -.25)
         self.assertEqual(paired_summary(list(reversed(cells))), out)
 
+    def test_equal_failure_rates_can_hide_different_failed_pairs(self):
+        cells = []
+        for seed, (t, b, f) in enumerate([
+            (True, True, True), (True, False, True),
+            (False, True, False), (False, False, False),
+        ]):
+            for arm, ok in (("T", t), ("B", b), ("F", f)):
+                cells.append(dict(dataset_id="A", dataset_version=1, seed=seed, outer_fold=0, arm=arm,
+                                  balanced_accuracy=.75 if ok else 0, status="ok" if ok else "timeout"))
+        out = paired_summary(cells)
+        self.assertEqual(out["macro_failure_rates"], {"T": .5, "B": .5, "F": .5})
+        self.assertEqual(out["paired_completion_counts"], {
+            "B": {"both_ok": 1, "only_T_ok": 1, "only_comparator_ok": 1, "neither_ok": 1},
+            "F": {"both_ok": 2, "only_T_ok": 0, "only_comparator_ok": 0, "neither_ok": 2},
+        })
+        self.assertEqual(out["datasets"][0]["paired_completion_counts"], out["paired_completion_counts"])
+        self.assertEqual(paired_summary(list(reversed(cells))), out)
+
     def test_one_dataset_can_prop_up_the_complete_suite_mean(self):
         from fractions import Fraction
 

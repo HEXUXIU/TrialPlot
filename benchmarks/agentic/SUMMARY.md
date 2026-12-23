@@ -27,6 +27,14 @@ rates, not an automatic pass or deployment guarantee. The summary does not
 certify that a registry was frozen in advance, determine a pass, or produce
 a leaderboard rank. Resource and secondary metric audits remain separate.
 
+The `paired_completion_counts` blocks join each run by dataset, version,
+fold and seed. A four-way tally is shown for T versus B and T versus F,
+overall and per dataset: both completed, T alone completed, comparator
+alone completed, or neither completed. Equal failure rates can hide
+different failed pairs. These are raw paired run counts (not
+dataset-weighted rates) and do not say whether any successful result was
+better. They never remove failures from the primary score.
+
 The leave-one-dataset-out diagnostic repeats the equal-weight mean after
 each single omission, using the same failure-inclusive scores. Inspect the
 range and individual omissions to see whether one dataset supports the

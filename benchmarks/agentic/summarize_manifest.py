@@ -29,17 +29,34 @@ def paired_interval(deltas):
     return {"seed": SEED, "draws": DRAWS, "interval_95": [percentile(.025), percentile(.975)]}
 
 
+
+def paired_outcomes(statuses):
+    """Count joint completion, not quality or statistical significance."""
+    report = {arm: dict.fromkeys(("both_ok", "only_T_ok", "only_comparator_ok", "neither_ok"), 0)
+              for arm in ("B", "F")}
+    for ok in statuses:
+        for arm, counts in report.items():
+            if ok["T"]:
+                bucket = "both_ok" if ok[arm] else "only_T_ok"
+            else:
+                bucket = "only_comparator_ok" if ok[arm] else "neither_ok"
+            counts[bucket] += 1
+    return report
+
+
 def paired_summary(cells):
     """Reduce validated cells: seeds within folds, folds within datasets."""
     scores = defaultdict(lambda: defaultdict(lambda: defaultdict(list)))
     observed = defaultdict(lambda: defaultdict(lambda: defaultdict(list)))
     failures = defaultdict(lambda: defaultdict(lambda: defaultdict(list)))
+    pair_status = defaultdict(lambda: defaultdict(dict))
     counts = {arm: {"ok": 0, "failed": 0} for arm in ARMS}
     for cell in cells:
         key = cell["dataset_id"], cell["dataset_version"]
         arm, fold = cell["arm"], cell["outer_fold"]
         ok = cell["status"] == "ok"
         counts[arm]["ok" if ok else "failed"] += 1
+        pair_status[key][fold, cell["seed"]][arm] = ok
         value = cell["balanced_accuracy"] if ok else 0
         scores[key][fold][arm].append(value)
         failures[key][fold][arm].append(int(not ok))
@@ -55,6 +72,7 @@ def paired_summary(cells):
         by_arm = {arm: reduce(scores[key], arm) for arm in ARMS}
         rows.append({"dataset_id": key[0], "dataset_version": key[1], "scores": by_arm,
                      "success_only": {arm: reduce(observed[key], arm) for arm in ARMS},
+                     "paired_completion_counts": paired_outcomes(pair_status[key].values()),
                      "failure_rates": {arm: reduce(failures[key], arm) for arm in ARMS},
                      "delta_T_B": by_arm["T"] - by_arm["B"],
                      "delta_T_F": by_arm["T"] - by_arm["F"]})
@@ -84,6 +102,8 @@ def paired_summary(cells):
         # Same sorted dataset order and resampling indices as T−B.
         "bootstrap_T_F": paired_interval(strong_deltas),
         "counts": counts,
+        "paired_completion_counts": paired_outcomes(
+            pair for by_dataset in pair_status.values() for pair in by_dataset.values()),
         "macro_failure_rates": failure_rates,
         "failure_rate_delta_T_B": failure_rates["T"] - failure_rates["B"],
         "failure_rate_delta_T_F": failure_rates["T"] - failure_rates["F"],
