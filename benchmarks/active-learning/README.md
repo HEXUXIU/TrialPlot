@@ -64,3 +64,7 @@ sample choices did not reliably improve a single equal-budget first fit.
 a larger gain on the reused Digits development split than earlier fixed
 mixtures, less consistent on Wine. A feature-only first batch, not a
 confirmatory result or a change to the product default.
+
+[First-batch cluster representatives across development writers](PENDIGITS-FIRST-BATCH-CENTERS.md):
+unchanged policy on the existing PenDigits training-cohort writer folds.
+No official test score or new confirmatory dataset.
