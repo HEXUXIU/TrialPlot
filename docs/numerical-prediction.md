@@ -3,12 +3,12 @@
 A material's strength, a heating load, or the time a task takes may
 be a numerical result. The new separate **read-only preparation**
 command checks a local numeric CSV without treating every distinct
-answer as a classification category. It does not train, score, or
-export a regressor yet. The existing classification commands are
-unchanged.
+answer as a classification category. It does not itself train, score, or
+export a model. A separate explicit run is available after reviewing it.
+The existing classification commands are unchanged.
 
 ```sh
-python -m agentic_automl check-numeric-target --csv measurements.csv --target heating_load --feature-column wall_area --feature-column glazing_area --group-column design_id
+python -m agentic_automl check-numeric-target --csv measurements.csv --target heating_load --feature-column wall_area --feature-column glazing_area --group-column design_id > numeric-draft.json
 ```
 
 Explicitly name one answer column and every measurement the future
@@ -43,3 +43,52 @@ case-sensitively. Output includes column names and counts but no raw
 numerical answers, feature vectors or group IDs. No file is written
 by the command. Fingerprints and counts do not prove units, measurement
 independence, suitable model performance, or that any model was trained.
+
+
+## After reviewing the draft: train, inspect, take the model home
+
+If the proposed rows, grouping and inputs match the intended
+experiment, choose an explicit number of training answers (at least
+eight and no more than the proposed training pool) and a new folder:
+
+```sh
+python -m agentic_automl run-numeric --csv measurements.csv --draft numeric-draft.json --budget 24 --output my-heating-model
+```
+
+The run rechecks the entire saved draft against the exact local CSV
+snapshot and refuses changes in data, column roles or split. It selects
+training rows uniformly with the seed from the draft, fits a median-only
+baseline, a standardized Ridge regressor and an ExtraTrees regressor
+(32 trees). All share the same acquired training records; the lowest
+validation mean absolute error wins (ties prefer the earlier simpler
+recipe). No model selection or training uses reserved review answers.
+After selection, the chosen predictor and fixed median reference are
+scored once on the reserved review records. The report separates
+training, additional validation and review answers. This is not a
+measurement-acquisition service: all answers must already be recorded
+and parsed to check the table. The program does not purchase labels.
+
+The reported mean absolute error and root mean squared error are in
+the supplied answer scale. A poor score or a failure to beat the median
+is not fixed by silently retrying. A better score is not proof of
+usefulness outside this test. The fixed recipe menu is deliberately
+small; there is no active regression sampling, tuning or leaderboard
+claim. The model directory contains a numerical-only manifest,
+trusted-local Joblib model, JSON report and zero-based split record
+indices. These are separate from classification bundles.
+
+Create a new CSV with only the exact ordered measurement columns
+(no answer or group column). Prediction runs locally:
+
+```sh
+python -m agentic_automl predict-numeric --bundle my-heating-model --csv new-measurements.csv --trust-local-model
+```
+
+Only load models you generated and trust: Joblib can execute code.
+The command verifies the saved model-file fingerprint and recorded
+dependency versions before loading; that does not prove safety,
+cross-platform compatibility or that the model is suitable for new
+measurements. Output is an ordered array of numerical predictions,
+not categories or probabilities. No retraining or new file is
+created by prediction. The numerical commands do not use the
+classification-specific check-bundle or model comparison interface.

@@ -1,0 +1,200 @@
+"""Bounded single-target local regression, distinct from classification."""
+import hashlib
+import io
+import json
+import math
+import random
+
+from .csv_header import MAX_CSV_BYTES, _csv_records, _validated_columns
+from .numeric_trial import MAX_ROWS, _number, prepare_numeric
+
+MODEL_KIND = "trialplot_numeric_v1"
+MODELS = ("median", "ridge", "extra_trees")
+MAX_DRAFT_BYTES = 65_536
+MAX_MODEL_BYTES = 128 * 1024 * 1024
+
+
+def _read_json(path):
+    def unique(pairs):
+        result = {}
+        for k, v in pairs:
+            if k in result:
+                raise ValueError("local JSON repeats a field")
+            result[k] = v
+        return result
+    with path.open("rb") as f:
+        raw = f.read(MAX_DRAFT_BYTES+1)
+    if len(raw) > MAX_DRAFT_BYTES:
+        raise ValueError("local JSON exceeds 64 KiB")
+    try:
+        result = json.loads(raw.decode("utf-8"), object_pairs_hook=unique)
+    except (UnicodeError, json.JSONDecodeError, RecursionError):
+        raise ValueError("expected valid local JSON") from None
+    if not isinstance(result, dict):
+        raise ValueError("expected a local JSON object")
+    return result
+
+
+def _same_json(a, b):
+    return json.dumps(a, sort_keys=True) == json.dumps(b, sort_keys=True)
+
+
+def checked_draft(path, draft_path):
+    draft = _read_json(draft_path)
+    if (draft.get("state") != "numeric_draft_not_started"
+            or not isinstance(draft.get("target_column"), str)
+            or not isinstance(draft.get("feature_columns"), list)
+            or not all(isinstance(c, str) for c in draft["feature_columns"])
+            or "group_column" not in draft
+            or (draft["group_column"] is not None and not isinstance(draft["group_column"], str))
+            or type(draft.get("seed")) is not int):
+        raise ValueError("use a saved check-numeric-target draft")
+    report, x, y, split = prepare_numeric(path, draft["target_column"], draft["feature_columns"],
+                                         draft["group_column"], draft["seed"])
+    if not _same_json(report, draft):
+        raise ValueError("CSV, column roles or split changed since the numeric draft; review a fresh draft")
+    return report, x, y, split
+
+
+def metrics(y, pred):
+    import numpy as np
+    try:
+        with np.errstate(over="raise", invalid="raise"):
+            error = np.asarray(pred, dtype=float) - np.asarray(y, dtype=float)
+            mae = float(np.abs(error).mean())
+            rmse = float(np.sqrt((error**2).mean()))
+    except FloatingPointError:
+        raise ValueError("numerical errors are too large to measure safely; review the measurement units") from None
+    if not (math.isfinite(mae) and math.isfinite(rmse)):
+        raise ValueError("model produced a nonfinite prediction or error; review the measurement units")
+    return {"mae": mae, "rmse": rmse}
+
+
+def fit_menu(x, y, acquired, validation, seed):
+    import numpy as np
+    from sklearn.dummy import DummyRegressor
+    from sklearn.ensemble import ExtraTreesRegressor
+    from sklearn.linear_model import Ridge
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import StandardScaler
+
+    models = (DummyRegressor(strategy="median"),
+              make_pipeline(StandardScaler(), Ridge(alpha=1.0)),
+              ExtraTreesRegressor(n_estimators=32, random_state=seed, n_jobs=1))
+    scores = []
+    for name, model in zip(MODELS, models):
+        with np.errstate(over="raise", invalid="raise"):
+            model.fit(x[acquired], y[acquired])
+        scores.append({"model": name, **metrics(y[validation], model.predict(x[validation]))})
+    winner = min(range(len(models)), key=lambda i: scores[i]["mae"])
+    return models[winner], models[0], scores, MODELS[winner]
+
+
+def run_numeric(path, draft_path, budget, output):
+    from .core import validate_new_run_path, new_run
+    validate_new_run_path(output)
+    draft, x, y, (pool, validation, review) = checked_draft(path, draft_path)
+    if type(budget) is not int or not 8 <= budget <= len(pool):
+        raise ValueError("choose at least 8 training answers and no more than the drafted training pool")
+    import joblib
+    import numpy as np
+    import sklearn
+    import scipy
+    from threadpoolctl import threadpool_limits
+
+    acquired = sorted(random.Random(draft["seed"]).sample(pool, budget))
+    x, y = np.asarray(x, dtype=float), np.asarray(y, dtype=float)
+    # Both recipe selection and preprocessing see only acquired labels and validation.
+    try:
+        with threadpool_limits(limits=1):
+            selected, baseline, scores, name = fit_menu(x, y, acquired, validation, draft["seed"])
+            # Only the selected model and fixed median reference see review predictors.
+            review_score = metrics(y[review], selected.predict(x[review]))
+            baseline_score = metrics(y[review], baseline.predict(x[review]))
+    except FloatingPointError:
+        raise ValueError("numerical fitting overflowed; review measurement units") from None
+    report = {
+        "state": "numeric_model_exported", "draft": draft,
+        "training_labels": budget, "validation_labels": len(validation),
+        "review_labels": len(review), "remaining_training_pool_records": len(pool)-budget, "selection": "uniform seeded training rows; minimum validation MAE",
+        "validation": scores, "selected_model": name, "review": review_score,
+        "median_reference_review": baseline_score,
+        "review_beats_median_mae": review_score["mae"] < baseline_score["mae"],
+        "note": ("Review error is in the numerical answer's supplied scale. All three candidates "
+                 "use the same acquired training records and validation records. Review is not used "
+                 "for selection or retry. Even lower error than the median does not establish usefulness "
+                 "on new data. These are recorded answers, not measurements purchased by the program."),
+    }
+    with new_run(output) as tmp:
+        model_path = tmp / "numeric-model.joblib"
+        joblib.dump({"kind": MODEL_KIND, "model": selected,
+                     "feature_columns": draft["feature_columns"]}, model_path, compress=3)
+        with model_path.open("rb") as f:
+            raw = f.read(MAX_MODEL_BYTES+1)
+        if len(raw) > MAX_MODEL_BYTES:
+            raise ValueError("exported numerical model exceeds 128 MiB")
+        manifest = {"kind": MODEL_KIND, "model_file": model_path.name,
+                    "model_sha256": hashlib.sha256(raw).hexdigest(),
+                    "feature_columns": draft["feature_columns"], "target_column": draft["target_column"],
+                    "dependencies": {"numpy": np.__version__, "scipy": scipy.__version__,
+                                     "sklearn": sklearn.__version__, "joblib": joblib.__version__},
+                    "note": "Load only a model you generated and trust. Joblib can execute code. "
+                            "The fingerprint checks file consistency, not safety or compatibility."}
+        (tmp / "numeric-manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2)+"\n")
+        (tmp / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False)+"\n")
+        np.savez_compressed(tmp / "split.npz", training_pool=pool, acquired=acquired,
+                            validation=validation, review=review)
+    return report
+
+
+def _prediction_rows(path, columns):
+    with path.open("rb") as f:
+        raw = f.read(MAX_CSV_BYTES+1)
+    if len(raw) > MAX_CSV_BYTES:
+        raise ValueError("prediction CSV exceeds the file size limit")
+    result = []
+    with io.TextIOWrapper(io.BytesIO(raw), newline="", encoding="utf-8-sig") as stream:
+        rows = _csv_records(stream)
+        _, header = next(rows, (1, None))
+        if _validated_columns(header) != columns:
+            raise ValueError("prediction CSV must have precisely the saved measurement columns in order")
+        for line, row in rows:
+            if len(result) >= MAX_ROWS or len(row) != len(columns):
+                raise ValueError("prediction CSV exceeds record limit or has wrong field count")
+            result.append([_number(v, line, i, "measurement") for i,v in enumerate(row)])
+    if not result:
+        raise ValueError("prediction CSV has no measurements")
+    return result
+
+
+def predict_numeric(bundle, path):
+    manifest = _read_json(bundle / "numeric-manifest.json")
+    columns = manifest.get("feature_columns")
+    if (manifest.get("kind") != MODEL_KIND or manifest.get("model_file") != "numeric-model.joblib"
+            or not isinstance(columns, list) or not 1 <= len(columns) <= 64
+            or not all(isinstance(v,str) and v.strip() for v in columns)
+            or len(columns) != len(set(columns))):
+        raise ValueError("not a valid numerical model manifest")
+    with (bundle / "numeric-model.joblib").open("rb") as f:
+        raw = f.read(MAX_MODEL_BYTES+1)
+    if len(raw) > MAX_MODEL_BYTES or hashlib.sha256(raw).hexdigest() != manifest.get("model_sha256"):
+        raise ValueError("numeric model file does not match its saved fingerprint")
+    rows = _prediction_rows(path, columns)
+    import joblib
+    import numpy as np
+    import sklearn
+    import scipy
+    from threadpoolctl import threadpool_limits
+    versions = {"numpy":np.__version__, "scipy":scipy.__version__,
+                "sklearn":sklearn.__version__, "joblib":joblib.__version__}
+    if versions != manifest.get("dependencies"):
+        raise ValueError("numeric model dependency versions differ; restore the recorded environment before loading")
+    model = joblib.load(io.BytesIO(raw))
+    if (not isinstance(model,dict) or model.get("kind") != MODEL_KIND
+            or model.get("feature_columns") != columns or not callable(getattr(model.get("model"), "predict", None))):
+        raise ValueError("numeric model contents do not match its manifest")
+    with threadpool_limits(limits=1):
+        output = np.asarray(model["model"].predict(np.asarray(rows,dtype=float)),dtype=float)
+    if output.shape != (len(rows),) or not np.isfinite(output).all():
+        raise ValueError("model produced invalid numerical predictions")
+    return {"predictions": output.tolist()}

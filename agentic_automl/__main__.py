@@ -62,6 +62,15 @@ def main():
     numeric.add_argument("--feature-column", action="append", required=True, help="explicit measurement column; repeat")
     numeric.add_argument("--group-column", help="keep same sample or configuration together")
     numeric.add_argument("--seed", type=int, default=17)
+    numeric_run = sub.add_parser("run-numeric", help="explicitly train a single numerical target from a reviewed draft")
+    numeric_run.add_argument("--csv", type=Path, required=True)
+    numeric_run.add_argument("--draft", type=Path, required=True, help="saved check-numeric-target JSON")
+    numeric_run.add_argument("--budget", type=int, required=True, help="acquired training records")
+    numeric_run.add_argument("--output", type=Path, required=True, help="new numeric model directory")
+    numeric_predict = sub.add_parser("predict-numeric", help="predict with your trusted local numeric model")
+    numeric_predict.add_argument("--bundle", type=Path, required=True)
+    numeric_predict.add_argument("--csv", type=Path, required=True)
+    numeric_predict.add_argument("--trust-local-model", action="store_true", required=True)
     labels = sub.add_parser("plan-labels", help="suggest answers for a numeric CSV without training; opt in to continuing earlier work")
     labels.add_argument("--csv", type=Path, required=True)
     labels.add_argument("--answer-column", required=True, help="existing answer column; empty unless --continue-existing")
@@ -176,6 +185,12 @@ def main():
         elif a.command == "check-numeric-target":
             from .numeric_trial import check_numeric_target
             result = check_numeric_target(a.csv, a.target, a.feature_column, a.group_column, a.seed)
+        elif a.command == "run-numeric":
+            from .numeric_run import run_numeric
+            result = run_numeric(a.csv, a.draft, a.budget, a.output)
+        elif a.command == "predict-numeric":
+            from .numeric_run import predict_numeric
+            result = predict_numeric(a.bundle, a.csv)
         elif a.command == "plan-labels":
             from .label_plan import plan_labels
             result = plan_labels(a.csv, a.answer_column, a.feature_column, a.budget, a.method, a.seed,
@@ -309,20 +324,20 @@ def main():
                          validation_max_flagged=a.validation_max_flagged,
                          ignored_columns=a.ignore_column)
     except KeyboardInterrupt:
-        if a.command != "run":
+        if a.command not in ("run", "run-numeric"):
             raise
         p.exit(130, "Trial interrupted. Check the output folder before starting another run. "
                     "No retry was started.\n")
     except MemoryError:
         if a.command == "check-review-separation":
             p.exit(2, "error: Not enough memory to check both tables. No training was started.\n")
-        if a.command == "check-csv":
+        if a.command in ("check-csv", "check-numeric-target"):
             p.exit(2, "error: Not enough memory to finish checking this file. No training was started. "
                       "Try again with more available memory, or check a smaller copy as a separate trial.\n")
         if a.command == "draft-csv":
             p.exit(2, "error: Not enough memory to prepare the draft. No training was started. "
                       "Try again with more available memory.\n")
-        if a.command == "run":
+        if a.command in ("run", "run-numeric"):
             p.exit(2, "error: Not enough memory to finish the trial. Check the output folder before "
                       "starting another run. No retry was started.\n")
         raise

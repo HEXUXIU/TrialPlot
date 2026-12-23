@@ -35,3 +35,53 @@ as the source CLI. Wheel SHA-256:
 `8ec4799d76e7d1cd000dea1a6ba93b648239d3113bbdeae10f5e78c226bde310`.
 This is preparation only, not regression model fitting/export,
 independent production validation, or a SOTA claim.
+
+## 00:30 checkpoint: first bounded numerical training and handoff
+
+The independent experimental `run-numeric` accepts a reviewed
+`check-numeric-target` JSON snapshot and an explicit training budget.
+It checks that the draft still exactly matches the supplied file and
+split before fitting. A fixed median reference, standardized Ridge and
+32-tree ExtraTrees are evaluated on the same validation examples; select
+by minimum validation MAE, then score the selected model and reference
+on the held-back review set once. No retry or selection is driven by
+review errors. Export creates a separate numerical-only bundle.
+`predict-numeric` requires explicit trust, verifies model fingerprint
+and library versions before loading, then reads only named ordered
+numerical measurement columns. It is not a classifier.
+
+On the same 768-row public simulated Energy Efficiency geometry split
+from the previous checkpoint: 48 acquired training records out of 512,
+128 validation answers, 128 separately reserved review answers; 464
+other training-pool records were not fitted. All original outcomes
+were parsed during validation, not purchased or newly obtained.
+Validation MAE median 7.231875, Ridge 5.405203, ExtraTrees 6.237011;
+Ridge selected. Review MAE 4.773288 and RMSE 5.254499, compared with
+median MAE 14.034453 and RMSE 14.592939, in the supplied response scale.
+Independent recount from exported predictions matched the reported
+errors exactly. Two separate source runs produced byte-identical
+reports and model bytes.
+
+Fresh Linux virtual environment installed a local wheel with no
+dependency resolution. Wheel SHA-256:
+`34bd725d5aa5e0ac068b553add9680795cb154b28f73d241472f0e884e351c15`.
+An installed run outside the checkout, with Python socket events
+denied, produced the same report and model bytes. The exported model
+SHA-256 was
+`7dedbd95621c24ca5f97de1e675f43363d079d4e28bb2d665765ee12ad358ed8`.
+The numerical model and manifest alone (972 + 562 bytes) were copied
+into a separate local folder; an installed prediction of 128 records
+reproduced the source predictions byte for byte. No original training
+table was supplied to the prediction command.
+
+Twelve numerical tests (five new training/handoff tests) and five
+light CLI tests passed, including changed review-only outcomes
+preserving validation and model bytes on a new draft, draft/split
+integrity, invalid budget, model-file tamper and dependency mismatch
+before deserialization, missing trust flag, invalid feature schema
+and explicit overflow rejection. Full classification regression has
+not been rerun after the numeric feature; classification code path
+was left alone. The model selection is deliberately bounded and
+uniform, not an autonomous general regression optimizer. This is
+real archived simulated data, not operational building performance
+or SOTA evidence.
