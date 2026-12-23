@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="670" viewBox="0 0 1080 670" role="img" aria-labelledby="title description">
+  <title id="title">试田：固定答案在规则反转的那批更准</title>
+  <desc id="description">虚构检查。规则没变时模型答对 64/64，固定答案答对 32/64；规则反转时模型 0/64，固定答案 32/64。没有替换模型。</desc>
+  <style>
+    text{font-family:"Noto Sans CJK SC",sans-serif;fill:#30291f}
+    .serif{font-family:"Noto Serif CJK SC",serif;fill:#263e30}
+    .muted{fill:#645447}
+    .pine{fill:#335846}
+  </style>
+  <rect width="1080" height="670" fill="#f6f0e5"/>
+  <path d="M56 77H1024M56 607H1024" stroke="#cabcaa" fill="none"/>
+  <text id="brand" x="56" y="51" font-size="27" class="serif">试田</text>
+  <text id="section" x="1024" y="49" font-size="14" text-anchor="end" class="muted">研究桌 / 设计稿</text>
+  <text id="tag" x="56" y="122" font-size="14" class="pine">结果便笺 · 和原来的办法比</text>
+  <text id="heading" x="54" y="183" font-size="42" class="serif">规则一变，原模型没答对。</text>
+  <text id="intro" x="56" y="222" font-size="16" class="muted">每种情况都用同一批 64 条来比较。固定答案在检查之前选好。</text>
+  <rect x="56" y="258" width="619" height="312" rx="16" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text id="leftLabel" x="80" y="301" font-size="14" class="muted">检查情况</text>
+  <text id="modelLabel" x="350" y="301" font-size="14" class="muted">原模型答对</text>
+  <text id="fixedLabel" x="507" y="301" font-size="14" class="muted">总答「0」答对</text>
+  <path d="M80 319H651" stroke="#d9cbb7"/>
+  <text id="stable" x="80" y="372" font-size="18" class="serif">规则没变</text>
+  <text id="stableModel" x="350" y="373" font-size="25" class="serif">64 / 64</text>
+  <text id="stableFixed" x="507" y="373" font-size="25" class="serif">32 / 64</text>
+  <rect x="72" y="397" width="587" height="72" rx="10" fill="#e5ecdf"/>
+  <text id="shift" x="80" y="443" font-size="18" class="serif">规则反转</text>
+  <text id="shiftModel" x="350" y="443" font-size="25" class="serif">0 / 64</text>
+  <text id="shiftFixed" x="507" y="443" font-size="25" class="serif">32 / 64</text>
+  <text id="agreement" x="80" y="505" font-size="14">在反转那批，只有固定答案答对了 32 条；</text>
+  <text id="neither" x="80" y="531" font-size="14">另外 32 条，两边都答错了。</text>
+  <rect x="699" y="258" width="325" height="312" rx="16" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text id="owner" x="723" y="301" class="pine" font-size="14">负责人留的话</text>
+  <text id="next" x="723" y="355" class="serif" font-size="24">先弄清规则怎么变了。</text>
+  <text id="against" x="723" y="395" font-size="14">这批更准，不等于以后该总答「0」。</text>
+  <text id="noReplace" x="723" y="423" font-size="14">原模型还在，没有替换或重训。</text>
+  <rect x="723" y="478" width="136" height="46" rx="10" fill="none" stroke="#335846"/>
+  <text id="return" x="791" y="506" class="pine" font-size="14" text-anchor="middle">回研究桌</text>
+  <text id="notReal" x="56" y="643" class="muted" font-size="13">虚构试验 · 静态设计</text>
+  <text id="quiet" x="1024" y="643" class="muted" font-size="13" text-anchor="end">不用现在决定。</text>
+</svg>

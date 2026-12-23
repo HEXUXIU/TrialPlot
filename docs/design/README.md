@@ -678,3 +678,13 @@ batches. The later-batch check asks a different question rather than
 changing how the same 64 examples are scored. Returning to the board
 does not rerun, schedule, or authorize anything. This mock does not
 add chronological splitting to the product.
+
+### When the fixed answer does better
+
+[Chinese desktop result](fixed-answer-check-desktop-zh.svg) reads the
+[fixed-answer replay](../../benchmarks/local-workflow/later-batch-fixed-answer.json).
+The same saved model is shown under stable and reversed fictional rules:
+the result names both the limits of the stored model and the misses from
+the fixed answer. It does not treat the fixed answer as a replacement or
+ask for an immediate decision. This is a static mock, not a live result
+viewer.
