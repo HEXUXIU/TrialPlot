@@ -1,5 +1,6 @@
 """Exercise the installed TrialPlot package from a fresh directory, with no user data."""
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -51,6 +52,36 @@ def smoke_header(cwd):
     require(path.read_bytes() == original and list(cwd.iterdir()) == [path],
             "header preview wrote or changed a local file")
     path.unlink()
+
+
+def smoke_first_answers(cwd):
+    pool = cwd / "first answers.csv"
+    original = (FIXTURE / "first-answers.csv").read_bytes()
+    pool.write_bytes(original)
+    before = set(cwd.iterdir())
+    common = ("plan-labels", "--csv", str(pool), "--answer-column", "route",
+              "--feature-column", "length_cm", "--feature-column", "width_cm",
+              "--budget", "4")
+    for method in ("uniform", "representative"):
+        args = (*common, "--method", method)
+        plan = cli(cwd, *args)
+        rows = plan["suggested_records"]
+        require(plan["csv_sha256"] == hashlib.sha256(original).hexdigest()
+                and plan["training_started"] is False
+                and plan["unanswered_records"] == 12
+                and len({r["data_record"] for r in rows}) == 4
+                and all(1 <= r["data_record"] <= 12 and
+                        r["starting_file_line"] == r["data_record"] + 1 for r in rows),
+                "first-answer proposal has wrong source, record positions or count")
+        require(cli(cwd, *args) == plan, "same first-answer proposal must repeat")
+    require(pool.read_bytes() == original and set(cwd.iterdir()) == before,
+            "first-answer planning changed or created a file")
+    changed = original.replace(b"12,8,\n", b"12,8,standard\n", 1)
+    pool.write_bytes(changed)
+    cli(cwd, *common, "--method", "representative", expected_error="answer already present")
+    require(pool.read_bytes() == changed and set(cwd.iterdir()) == before,
+            "mixed-answer rejection changed or created a file")
+    pool.unlink()
 
 
 def smoke_categorical(cwd):
@@ -119,6 +150,7 @@ def main():
             print(json.dumps({"header_preview": "verified", "body_decoded": False,
                               "incompatible_arguments_rejected": True}))
             return
+        smoke_first_answers(cwd)
         output = cwd / "installed demo"
         proposed = cli(cwd, "draft-csv", "--csv", str(FIXTURE / "training.csv"),
                        "--goal", "Flag fictional oversized parcels", "--target", "route", "--output", str(output),
@@ -148,6 +180,7 @@ def main():
         print(json.dumps({"draft": "not_started", "bundle": "verified", "reviewed_examples": len(labels),
                           "review_matches_prediction_counts": True,
                           "categorical_install_and_unseen_check": "verified",
+                          "first_answer_suggestions_read_only": "verified",
                           "validation_slots_and_previous_bundle": "verified"}))
 
 

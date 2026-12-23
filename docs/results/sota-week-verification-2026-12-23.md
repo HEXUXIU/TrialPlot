@@ -154,3 +154,41 @@ export byte for byte. The script itself did not change the installed
 package. The full smoke and its header-only mode both ran outside the
 checkout using the same offline wheel as the preceding section; the
 package source files match those at `cf9a7ee9b4cb03bf5227d330c8163fc7d7450e74`.
+
+## 15:30 Taipei regression and installed first-answer planner
+
+On revision `247788f184990aa21337eb6173c57e553693938c`, all four suites
+passed using the same Linux, Python and library versions as above:
+
+| Check | Passed |
+| --- | ---: |
+| Product | 117 (270.044 s) |
+| Agent benchmark tools | 150 |
+| Active-learning benchmark tools | 28 |
+| Local workflow probe tests | 3 |
+
+The full suite includes the explicit experimental `plan-labels`
+command for entirely unanswered numeric candidate tables, alongside
+existing labeled training, export, review and draft checks. It refuses
+mixed answers, repeated predictor records, unsafe numeric inputs and
+impossible budgets. The product test checks original file bytes and
+logical/physical record locations; the research-tool test matches
+the representative selections with the existing development rule.
+
+A fresh wheel of the tested package (SHA-256
+`3d64ff47979c0fa080c3484f7d932510fd639422de2ada861674e55183240bef`)
+installed without network dependency resolution in a separate Linux
+virtual environment using existing system-site libraries. From outside
+the checkout, `scripts/smoke_installed.py` now exercises both first-answer
+selection methods on 12 invented records: four distinct suggestions,
+same result on repeat, source fingerprint and line numbers checked.
+No file is created or modified by the planner. After a manual answer
+is added, the command refuses to process the mixed table and leaves
+the file unchanged. The existing full training/handoff checks and
+separate header-only smoke passed too. Python socket events were denied
+in subprocesses; this is not OS-level isolation, independent dependency
+versions or platform compatibility.
+
+The installed workflow is still not an automatic partial-annotation
+import/resume or interactive interface. No comparative SOTA or human
+usability result follows from the regression pass.
