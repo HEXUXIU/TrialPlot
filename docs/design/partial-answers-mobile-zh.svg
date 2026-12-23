@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="752" viewBox="0 0 360 752" role="img" aria-labelledby="title desc" xml:lang="zh-Hans">
+  <title id="title">试田｜两份答案已核对</title>
+  <desc id="desc">静态手机设计稿。四份建议中第六和十一份已填写，第三和第八份未填写。只核对记录位置及是否填写，不判断对错，也没有开始训练。可以回到研究桌，不必继续填写。</desc>
+  <defs>
+    <pattern id="paper" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r=".33" fill="#92785c" opacity=".16"/></pattern>
+    <style>
+      text{font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;fill:#30291f}
+      .serif{font-family:"Noto Serif CJK SC","Songti SC",serif;fill:#263e30}
+      .quiet{fill:#645447}.pine{fill:#335846}.light{fill:#fffaf0}
+    </style>
+  </defs>
+  <rect width="360" height="752" fill="#f6f0e5"/>
+  <rect width="360" height="752" fill="url(#paper)"/>
+  <text id="brand" x="23" y="38" class="serif" font-size="21">试田</text>
+  <text id="mode" x="337" y="36" text-anchor="end" class="quiet" font-size="12">设计稿 · 包裹练习</text>
+  <path d="M23 55h314" stroke="#cabcaa"/>
+  <text id="crumb" x="23" y="84" class="quiet" font-size="12">研究桌  /  第一批答案</text>
+  <text id="heading" x="23" y="130" class="serif" font-size="30">两份答案已填。</text>
+  <text id="intro1" x="23" y="165" class="quiet" font-size="14">表格的其他内容没有被改动。</text>
+  <text id="intro2" x="23" y="189" class="quiet" font-size="14">这里只核对位置和是否填写。</text>
+
+  <rect x="23" y="214" width="314" height="246" rx="15" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text id="tabletitle" x="40" y="245" class="serif" font-size="17">这次核对的四份</text>
+  <text id="sort" x="320" y="244" text-anchor="end" class="quiet" font-size="11">按原表顺序</text>
+  <path d="M40 258h280m-280 46h280m-280 46h280m-280 46h280" stroke="#dfd2bd"/>
+  <text id="record3" x="40" y="286" font-size="15">第 3 份</text>
+  <circle cx="236" cy="281" r="6" stroke="#8c7865" fill="none"/>
+  <text id="empty3" x="250" y="286" class="quiet" font-size="13">未填写</text>
+  <text id="record6" x="40" y="332" font-size="15">第 6 份</text>
+  <circle cx="236" cy="327" r="7" fill="#e5ecdf"/>
+  <path d="m232 327 3 3 5-6" stroke="#335846" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text id="filled6" x="250" y="332" class="pine" font-size="13">已填写</text>
+  <text id="record8" x="40" y="378" font-size="15">第 8 份</text>
+  <circle cx="236" cy="373" r="6" stroke="#8c7865" fill="none"/>
+  <text id="empty8" x="250" y="378" class="quiet" font-size="13">未填写</text>
+  <text id="record11" x="40" y="424" font-size="15">第 11 份</text>
+  <circle cx="236" cy="419" r="7" fill="#e5ecdf"/>
+  <path d="m232 419 3 3 5-6" stroke="#335846" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text id="filled11" x="250" y="424" class="pine" font-size="13">已填写</text>
+  <text id="tablefoot" x="40" y="448" class="quiet" font-size="11">没有判断答案对错</text>
+
+  <rect x="23" y="478" width="314" height="118" rx="14" fill="#e5ecdf" stroke="#c6cdb9"/>
+  <text id="agent" x="40" y="506" class="pine" font-size="12">负责人留的话</text>
+  <text id="question" x="39" y="537" class="serif" font-size="18">先放在桌上也很好。</text>
+  <text id="note1" x="40" y="563" class="quiet" font-size="13">答案还只在你编辑的副本里。</text>
+  <text id="note2" x="40" y="584" class="quiet" font-size="13">不用填完，也不会自动开始训练。</text>
+
+  <rect x="23" y="614" width="314" height="46" rx="9" fill="#335846"/>
+  <text id="back" x="180" y="643" class="light" text-anchor="middle" font-size="14">回研究桌</text>
+  <rect x="23" y="670" width="314" height="46" rx="9" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text id="discuss" x="180" y="699" class="pine" text-anchor="middle" font-size="14">聊聊这些答案</text>
+  <text id="footer" x="180" y="739" class="quiet" text-anchor="middle" font-size="11">静态预览 · 未导入答案 · 未训练</text>
+</svg>

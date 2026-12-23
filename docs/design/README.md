@@ -717,3 +717,16 @@ but has no partial-answer import or automated resume yet. The
 discussion entry leaves space for domain-specific rare cases and
 does not change the budget, label the examples, or train anything.
 This is a static design, not an implemented interaction.
+
+### Returning with only some of the answers
+
+[Chinese mobile return](partial-answers-mobile-zh.svg) follows the
+first-suggestions mock using the local `check-label-answers` example:
+the unchanged fictional source and its separate edited copy produced
+completed records 6 and 11, remaining records 3 and 8. The four rows
+are displayed in source order with neutral status words rather than
+an overdue badge, a countdown, or a completion target. The check
+verified record identity and answer presence, not correctness.
+Neither returning to the board nor discussing the answers imports
+them or starts training. The CLI currently only verifies the copy;
+the board, controls and conversation shown here are static design.
