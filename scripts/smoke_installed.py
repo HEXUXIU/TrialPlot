@@ -209,6 +209,110 @@ def smoke_partial_answers(cwd):
     plan_file.unlink()
 
 
+def smoke_continued_answers(cwd):
+    """Resume from the verified full copy, not the smaller exported subset."""
+    with tempfile.TemporaryDirectory(prefix="continue-", dir=cwd) as tmp:
+        root = Path(tmp)
+        original, first, second = (root / name for name in ("original.csv", "first.csv", "second.csv"))
+        plan1, plan2, subset = (root / name for name in ("first.json", "second.json", "saved.csv"))
+        original.write_bytes((FIXTURE / "first-answers.csv").read_bytes())
+        original_bytes = original.read_bytes()
+        rows = list(csv.reader(original_bytes.decode("utf-8").splitlines()))
+
+        def propose(source, count, method, *extra):
+            return cli(root, "plan-labels", "--csv", str(source), "--answer-column", "route",
+                       "--feature-column", "length_cm", "--feature-column", "width_cm",
+                       "--budget", str(count), "--method", method, *extra)
+
+        def write_rows(path):
+            with path.open("w", newline="", encoding="utf-8") as f:
+                csv.writer(f).writerows(rows)
+
+        def check_flags(source, copy, plan):
+            return ("check-label-answers", "--original", str(source), "--csv", str(copy),
+                    "--plan", str(plan))
+
+        # Two of the four first requests are answered. Exact values, including whitespace,
+        # must survive future exports. These are invented labels, not quality evidence.
+        a = propose(original, 4, "representative")
+        selected = {r["data_record"] for r in a["suggested_records"]}
+        require({6, 11} <= selected and a["plan_version"] == 1,
+                "initial plan no longer matches the fictional continuation example")
+        rows[6][-1], rows[11][-1] = "  invented-old-six  ", "invented-old-eleven"
+        write_rows(first)
+        plan1.write_text(json.dumps(a), encoding="utf-8")
+        first_flags = check_flags(original, first, plan1)
+        checked = cli(root, *first_flags)
+        require(checked["completed_records"] == [6, 11]
+                and set(checked["remaining_records"]) == selected - {6, 11},
+                "first batch was not verified")
+        first_bytes = first.read_bytes()
+
+        b = propose(first, 2, "marginal-coverage", "--continue-existing")
+        require(b["plan_version"] == 2 and b["existing_answered_records"] == 2
+                and b["unanswered_records"] == 10 and b["requested_answers"] == 2
+                and b["csv_sha256"] == hashlib.sha256(first_bytes).hexdigest()
+                and [r["data_record"] for r in b["suggested_records"]] == [3, 8]
+                and not b["training_started"]
+                and "invented-old" not in json.dumps(b),
+                "continuation did not keep the first two answers and select only new ones")
+        plan2.write_text(json.dumps(b), encoding="utf-8")
+        rows[3][-1] = "invented-new-three"
+        write_rows(second)
+        second_bytes = second.read_bytes()
+        flags = check_flags(first, second, plan2)
+        export_flags = ("export-label-answers", *flags[1:], "--output", str(subset))
+        watched = {p: p.read_bytes() for p in (original, first, plan1, plan2)}
+
+        # No replacement of earlier answers or off-plan additions may reach an export.
+        rows[6][-1] = rows[6][-1].strip()
+        write_rows(second)
+        bad = second.read_bytes()
+        cli(root, *export_flags, expected_error="previously provided answer changed")
+        require(second.read_bytes() == bad and not subset.exists(), "rejected edit wrote output")
+        rows[6][-1] = "  invented-old-six  "
+        rows[1][-1] = "unreviewed"
+        write_rows(second)
+        bad = second.read_bytes()
+        cli(root, *export_flags, expected_error="outside the reviewed suggestion")
+        require(second.read_bytes() == bad and not subset.exists(), "unreviewed addition wrote output")
+
+        second.write_bytes(second_bytes)
+        checked = cli(root, *flags)
+        exported = cli(root, *export_flags)
+        require(checked["retained_answered_records"] == 2
+                and checked["completed_records"] == [3]
+                and checked["remaining_records"] == [8]
+                and exported["exported_records"] == 3
+                and not checked["training_started"] and not exported["training_started"]
+                and "invented-" not in json.dumps([checked, exported]),
+                "continuation check/export lost prior/new distinctions or exposed answers")
+        with subset.open(newline="", encoding="utf-8") as f:
+            saved = list(csv.reader(f))
+        require(saved == [["length_cm", "width_cm", "route"],
+                          ["15", "9", "invented-new-three"],
+                          ["24", "15", "  invented-old-six  "],
+                          ["44", "29", "invented-old-eleven"]],
+                "saved answers changed values or original order")
+        subset_bytes = subset.read_bytes()
+        cli(root, *export_flags, expected_error="output already exists")
+
+        # A further proposal starts only on the full checked copy; it never re-asks
+        # completed records, and previously verified inputs remain unchanged.
+        c = propose(second, 2, "marginal-coverage", "--continue-existing")
+        require(c["existing_answered_records"] == 3 and c["unanswered_records"] == 9
+                and c["requested_answers"] == 2
+                and not {3, 6, 11} & {r["data_record"] for r in c["suggested_records"]},
+                "further proposal re-requested a completed answer")
+        require(cli(root, *first_flags)["completed_records"] == [6, 11]
+                and original.read_bytes() == original_bytes
+                and second.read_bytes() == second_bytes
+                and subset.read_bytes() == subset_bytes
+                and all(p.read_bytes() == data for p, data in watched.items())
+                and set(root.iterdir()) == {*watched, second, subset},
+                "continuation changed an earlier snapshot or made an unrequested artifact")
+
+
 def smoke_categorical(cwd):
     art = FIXTURE.parent / "art-materials"
     output = cwd / "art demo"
@@ -313,6 +417,7 @@ def main():
             return
         smoke_first_answers(cwd)
         smoke_partial_answers(cwd)
+        smoke_continued_answers(cwd)
         output = cwd / "installed demo"
         proposed = cli(cwd, "draft-csv", "--csv", str(FIXTURE / "training.csv"),
                        "--goal", "Flag fictional oversized parcels", "--target", "route", "--output", str(output),
@@ -345,6 +450,7 @@ def main():
                           "categorical_install_and_unseen_check": "verified",
                           "first_answer_suggestions_read_only": "verified",
                           "partial_answer_check_and_rejections": "verified",
+                          "continued_answers_preserved_across_batches": "verified",
                           "answer_subset_export_and_review_separation": "verified",
                           "review_locations_and_checked_snapshot": "verified",
                           "validation_slots_and_previous_bundle": "verified"}))

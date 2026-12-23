@@ -289,3 +289,37 @@ the failed commands. This checks file-version consistency only;
 independent samples, correct answers, a trusted model, and general
 accuracy remain separate concerns. No interactive UI, independent
 dependency/platform comparison or SOTA claim follows from the pass.
+
+## 21:30 Taipei checkpoint: continue a checked batch without losing answers
+
+Product revision `f0456de19441d43fd7b3b013ed67109ecf4fd760`.
+Fresh Linux virtual environment (system-site dependencies, installation
+without resolving dependencies); Python 3.12.16, NumPy 2.3.5,
+SciPy 1.17.0, scikit-learn 1.8.0, joblib 1.5.3.
+Wheel SHA-256:
+`340ff4d19204f7b9003b47354fa858926f8a83016b5f25dabbdf6f5d14f05d01`.
+Verified the import came from installed site-packages outside the checkout.
+Full installed smoke and header-only smoke passed with Python socket
+events denied. Nine targeted source tests for continuation and marginal
+coverage also passed (8.424 s); no new full-suite run.
+
+The new smoke creates a four-record representative proposal from the
+fictional 12-record pool, fills and verifies records 6 and 11, and
+explicitly resumes from that **full checked copy**, not the smaller
+exported subset. The two-record marginal-coverage proposal selects
+3 and 8; only record 3 is answered. Both removing whitespace from a
+previous answer and adding an off-plan answer cause export to fail without
+writing output. A valid export contains exactly records 3, 6 and 11 in
+source order with the old answer text preserved, including whitespace.
+The result reports one newly answered and one outstanding record;
+two previous answers remain retained. A third proposal on the full
+checked copy sees three completed, nine unanswered and requests two
+distinct unanswered records. Earlier plans/copies and the verified
+subset remain byte-for-byte unchanged; a repeated export refuses
+overwrite. JSON does not expose the invented answer values, and none
+of these labeling operations starts training.
+
+This is integration evidence for local CLI handoff, not a true annotation
+study, model-accuracy gain, automatic session history, or a SOTA result.
+The operator explicitly supplies the previous checked copy each time.
+Only the smoke script and this verification note changed.
