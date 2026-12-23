@@ -3,7 +3,7 @@ import json
 from statistics import mean
 
 
-def run(changed):
+def make_rows(changed):
     # Unique measurements; center 0 is not observed. Later batches
     # optionally reverse the relationship, without changing class balance.
     rows = {}
@@ -14,6 +14,11 @@ def run(changed):
             rows[batch, index] = ((2 * side - 1) * magnitude,
                                   side ^ int(changed and batch >= 6))
     assert len({x for x, _ in rows.values()}) == len(rows)
+    return rows
+
+
+def run(changed):
+    rows = make_rows(changed)
 
     def evaluate(train, test):
         assert not set(train) & set(test)

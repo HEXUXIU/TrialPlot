@@ -846,3 +846,18 @@ It is not evidence that the model works on a new batch, or that a
 particular train/test ratio fixes drift. This is an intentional stress
 case, not a measured failure rate. The product's local CSV split did
 not change and does not promise a time-based test.
+
+To try that question with the actual local tool, run
+`python benchmarks/local-workflow/later_batch_review.py`.
+This is a separate replay from the fixed-orientation probe above.
+TrialPlot trains logistic regression with 64 labels from an earlier
+128-row CSV; its 26-row holdback gives balanced accuracy 1.0. Only
+after the export does the fixture write its two later review tables.
+The same saved model gets 64/64 when the fictional rule stays the same
+and 0/64 when the expected labels reverse on the same new measurements.
+Each call to `check-model` leaves all four export files byte-identical.
+[Two runs returned identical aggregate results](later-batch-review.json)
+on scikit-learn 1.8.0. In a real trial, keep later examples in their own
+file and collect their expected answers independently. The CLI does
+not infer time order from row position, and this replay does not
+estimate the effect of real-world changes.

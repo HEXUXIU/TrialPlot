@@ -1,0 +1,22 @@
+{
+  "early_rows": 128,
+  "training_labels": 64,
+  "early_holdback_examples": 26,
+  "early_holdback_balanced_accuracy": 1.0,
+  "later_review": {
+    "stable_rule": {
+      "matched": 64,
+      "examples": 64
+    },
+    "reversed_rule": {
+      "matched": 0,
+      "examples": 64
+    }
+  },
+  "bundle_files_unchanged": [
+    "model-manifest.json",
+    "model.joblib",
+    "report.json",
+    "split.npz"
+  ]
+}
