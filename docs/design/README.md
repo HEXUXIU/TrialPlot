@@ -1027,3 +1027,36 @@ logical width. All 37 text bounds fit without intersections, four
 action targets at least 46px high, text contrast at least 5.25:1.
 Three reported counts checked against the actual audit and report.
 No interactive implementation or human-use test.
+
+### Review an unfamiliar source before promising generalization
+
+[Chinese text-source mobile discussion](text-source-mobile-zh.svg)
+continues the idea-first workflow after a real local text model has
+been exported. It uses the verified 07:30 text-classification
+experiment in [text preparation](../text-preparation.md). The two
+bars have a shared 280px full scale: 119/160 = 74.375% on Amazon/Yelp
+validation used to select a model, and 641/996 = 64.3574% on IMDb-only
+review used after selection. The green segment is correct answers,
+the hatched part incorrect answers. Both sets have equal category
+counts, and the 355 errors on the reserved source are explicitly
+visible. This is neither a causal comparison of sources nor a
+future-performance guarantee; the two sets have different roles
+and sources. Do not conflate this single run with the separate
+paired transfer study.
+
+The discussion agent asks which readers the model should serve.
+The user can choose the original sources, new sources, another
+idea, or pause without pressure. Both choices call for new,
+previously unused examples, not reuse of the scored IMDb records
+as a final evaluation after tuning. Neither is preselected. The
+coordinator keeps the existing trial and model available; a choice
+only opens further discussion, and does not authorize additional
+data collection, training, or changing the existing model. The
+local text export and prediction path is real; this screen and
+any next-trial interaction remain a static design, not a deployed UI.
+
+Rendered 720 × 1990, inspected at 360px logical width. All 29 text
+bounds fit without intersections, four action targets at least
+46px high, conservative text contrast at least 5.09:1. Checked
+the counts and both bar widths against the actual trial report.
+No participant testing or interactive implementation.

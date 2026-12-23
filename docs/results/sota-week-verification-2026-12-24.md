@@ -582,3 +582,16 @@ and six light CLI tests passed. No trained model or SOTA.
   tamper and input refusal before deserialization, and two-file handoff.
   Local bounded text classification only; no claim of general language
   model training, human usability validation, or SOTA.
+
+### 07:45 Taipei — design for text source transfer
+
+Static Chinese mobile discussion card: actual 480 fit, 119/160
+validation (Amazon/Yelp) and 641/996 held-out-source review (IMDb).
+Both bars use the same scale; 355 errors visible. Different source
+and role, not causal evidence or future guarantee. The owner's intended
+source is an open question; each choice calls for fresh previously unused
+examples, and the coordinator preserves the current model without
+starting new training. Rendered/inspected at 360px logical width;
+29 text bounds no intersections, four targets at least 46px high,
+minimum checked contrast 5.09:1. Visual draft only, no interactive
+implementation or human-use result.
