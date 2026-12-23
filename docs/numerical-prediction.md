@@ -29,7 +29,7 @@ specified each row is its own group. Unequal group sizes can yield
 unequal row counts; a too-small planned partition is refused rather
 than silently splitting groups. This is a simple explicit proposal,
 not a proof that all possible group splits have been explored.
-At least 20 distinct rows, at least five groups when explicitly
+By default, at least 20 distinct rows, at least five groups when explicitly
 grouping, and 8/4/4 rows respectively in the resulting partitions are
 required. These are local bounds, not evidence of sample sufficiency.
 
@@ -89,6 +89,44 @@ data: review before sharing. The [Concrete Strength development
 study](../benchmarks/active-learning/CONCRETE-REGRESSION-DEV.md)
 has a real example with a 16.5 MPa lower bound on the largest
 observed error; it is not a structural engineering decision.
+
+## If you intend to preserve repeated experiments
+
+After discussing the repeated observations, keep them explicitly using
+`--keep-repeated-measurements` when drafting the numerical target:
+
+```sh
+python -m agentic_automl check-numeric-target --csv measurements.csv --target strength --feature-column ingredient_a --feature-column curing_age --group-column sample_id --keep-repeated-measurements > numeric-draft.json
+```
+
+Only choose a group column if it has the correct sample/configuration
+meaning. A shared measurement vector or named group links its records
+into one component, including indirect links: if A shares a vector
+with B, and B shares a sample ID with C, all three stay in the same
+partition. This does not say A, B and C are physically identical.
+Without a named group, exactly matching measurement vectors are kept
+together, but unknown specimen identity is still unknown.
+
+The draft counts all records, distinct measurement vectors, original
+named groups (if supplied), linked groups and their allocation. It
+requires at least 20 records, five linked groups, and the same
+8/4/4 minimum partition sizes; no row-level fallback. No answer is
+averaged or discarded. Each acquired record counts toward the training
+budget; each reserved record counts in errors, including repeats.
+The reviewed draft carries the explicit choice through training.
+This preserves repeat variation, but still fits a point predictor,
+not a distribution or interval. [Interval research](../benchmarks/active-learning/CONCRETE-INTERVAL-DEV.md)
+is separate from the product.
+
+On the previously studied UCI Concrete data, an explicitly constructed
+mixture proxy (the first seven ingredient measurements, not verified
+batch identity) gives 427 linked groups, keeps all 1,030 recorded
+answers and 992 distinct full vectors, and produces 621/206/203
+pool/validation/review records at seed 17. A 48-record training run
+selected ExtraTrees and measured review MAE 7.95 MPa, maximum absolute
+error 35.17 MPa. Every pair of partitions was disjoint in both exact
+vectors and mixture proxies. This is a development replay only, not
+a new independent benchmark or a safe engineering predictor.
 
 ## After reviewing the draft: train, inspect, take the model home
 
@@ -184,10 +222,17 @@ python -m agentic_automl check-numeric-model --bundle my-heating-model --pool me
 
 The command checks the original CSV fingerprint against the saved
 draft in the report, checks model bytes and dependency versions
-before loading, and refuses repeated vectors or any exact matching
-measurements or configured sample-group overlap with **the entire
+before loading, and by default refuses repeated vectors within either
+table. It always refuses any exact matching measurements or configured
+sample-group overlap with **the entire
 original table**, including records not used for training and the
 original reserved review. It never silently removes an example.
+An original draft explicitly permitting repeats is honored when the
+original CSV matches its snapshot. If the new review itself contains
+legitimate repeats, separately confirm them with
+`--keep-repeated-measurements` on the review command. All its answers
+then count separately; cross-table matching still refuses scoring,
+even with the option. The choice is not inherited from the draft.
 If the original trial did not specify a group column there is no
 group check; different numeric values alone do not establish new
 specimens, independence, units or correct answers.

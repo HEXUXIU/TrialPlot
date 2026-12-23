@@ -88,8 +88,48 @@ def _read_numeric_table(path, target, features, group, roles, *, allow_repeated=
     return hashlib.sha256(raw).hexdigest(), cols, x, y, groups
 
 
+def _linked_measurement_groups(x, groups):
+    """Connected components of exact-vector and explicit group equality."""
+    parent = list(range(len(x)))
+    size = [1]*len(x)
+
+    def root(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    def join(i, j):
+        i, j = root(i), root(j)
+        if i == j:
+            return
+        if size[i] < size[j]:
+            i, j = j, i
+        parent[j] = i
+        size[i] += size[j]
+
+    for rows in groups.values():
+        for i in rows[1:]:
+            join(rows[0], i)
+    seen = {}
+    for i, vector in enumerate(x):
+        join(i, seen.setdefault(vector, i))
+    components = {}
+    for i in range(len(x)):
+        components.setdefault(root(i), []).append(i)
+    return components
+
+
+def _numeric_schema(target, features, group, keep_repeated):
+    roles = [target, features, group]
+    if keep_repeated:
+        roles.append("keep_repeated_measurements")
+    return _digest(roles)
+
+
 def prepare_numeric(path, target, features, group=None, seed=17, *,
-                    max_mean_absolute_error=None, max_absolute_error=None):
+                    max_mean_absolute_error=None, max_absolute_error=None,
+                    keep_repeated_measurements=False):
     """Return the exact local data snapshot and split; no fitting or writes.
 
     Target values validate file shape/type only; no target influences splitting.
@@ -100,11 +140,21 @@ def prepare_numeric(path, target, features, group=None, seed=17, *,
     features, roles = _numeric_roles(target, features, group)
     if type(seed) is not int or not 0 <= seed < 2**32:
         raise ValueError("seed must be between 0 and 4294967295")
-    digest, cols, x, y, groups = _read_numeric_table(path, target, features, group, roles)
+    if type(keep_repeated_measurements) is not bool:
+        raise ValueError("repeated measurement choice must be explicit")
+    digest, cols, x, y, groups = _read_numeric_table(
+        path, target, features, group, roles, allow_repeated=keep_repeated_measurements)
+    original_group_count = len(groups)
+    if keep_repeated_measurements:
+        groups = _linked_measurement_groups(x, groups)
 
     # Stable insertion order + explicit seeded shuffle of whole groups, not rows.
     # Without a group column each row is its own group.
     keys = list(groups)
+    if keep_repeated_measurements and len(x) < 20:
+        raise ValueError("need at least 20 recorded measurements")
+    if keep_repeated_measurements and len(keys) < 5:
+        raise ValueError("need at least 5 separate linked measurement groups; no records were removed")
     if (group is not None and len(keys) < 5) or len(x) < 20:
         raise ValueError("need at least 20 distinct records and, when grouping, at least 5 different groups")
     random.Random(seed).shuffle(keys)
@@ -117,7 +167,7 @@ def prepare_numeric(path, target, features, group=None, seed=17, *,
     report = {
         "state": "numeric_draft_not_started",
         "csv_sha256": digest,
-        "schema_sha256": _digest([target, features, group]),
+        "schema_sha256": _numeric_schema(target, features, group, keep_repeated_measurements),
         "split_sha256": _digest(split),
         "target_column": target, "feature_columns": features, "group_column": group,
         "seed": seed, "records": len(x),
@@ -131,16 +181,31 @@ def prepare_numeric(path, target, features, group=None, seed=17, *,
                  "A split does not prove independent measurements, correct units or useful predictions. "
                  "No model was fitted; this numerical workflow is a separate draft, not classification."),
     }
+    if keep_repeated_measurements:
+        report.update(
+            keep_repeated_measurements=True,
+            distinct_measurement_vectors=len(set(x)),
+            original_group_count=original_group_count if group is not None else None,
+            linked_measurement_groups=len(groups),
+            groups_per_partition=[len(p) for p in parts],
+            repeat_note=("Every recorded answer is kept and counts separately. Identical "
+                         "measurement vectors and configured sample groups are kept together "
+                         "transitively. Linked groups are a split constraint, not proof of "
+                         "physical sample identity. No aggregation or deletion; this does not "
+                         "make a single prediction able to reproduce different answers."),
+        )
     if limits:
         report["review_limits"] = limits
     return report, x, y, split
 
 
 def check_numeric_target(path, target, features, group=None, seed=17, *,
-                         max_mean_absolute_error=None, max_absolute_error=None):
+                         max_mean_absolute_error=None, max_absolute_error=None,
+                         keep_repeated_measurements=False):
     return prepare_numeric(path, target, features, group, seed,
                            max_mean_absolute_error=max_mean_absolute_error,
-                           max_absolute_error=max_absolute_error)[0]
+                           max_absolute_error=max_absolute_error,
+                           keep_repeated_measurements=keep_repeated_measurements)[0]
 
 
 

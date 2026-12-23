@@ -62,6 +62,8 @@ def main():
     numeric.add_argument("--feature-column", action="append", required=True, help="explicit measurement column; repeat")
     numeric.add_argument("--group-column", help="keep same sample or configuration together")
     numeric.add_argument("--seed", type=int, default=17)
+    numeric.add_argument("--keep-repeated-measurements", action="store_true",
+                         help="explicitly preserve every measurement and keep linked records together")
     numeric.add_argument("--max-mean-absolute-error", type=float,
                          help="optional agreed maximum average absolute review error, in the answer's units")
     numeric.add_argument("--max-absolute-error", type=float,
@@ -87,6 +89,8 @@ def main():
     numeric_check.add_argument("--csv", type=Path, required=True, help="new measurements and recorded numerical answers")
     numeric_check.add_argument("--expected-csv-sha256", help="require the exact previously checked review CSV bytes")
     numeric_check.add_argument("--trust-local-model", action="store_true", required=True)
+    numeric_check.add_argument("--keep-repeated-measurements", action="store_true",
+                               help="explicitly count all repeated answers within this new review")
     labels = sub.add_parser("plan-labels", help="suggest answers for a numeric CSV without training; opt in to continuing earlier work")
     labels.add_argument("--csv", type=Path, required=True)
     labels.add_argument("--answer-column", required=True, help="existing answer column; empty unless --continue-existing")
@@ -202,7 +206,8 @@ def main():
             from .numeric_trial import check_numeric_target
             result = check_numeric_target(a.csv, a.target, a.feature_column, a.group_column, a.seed,
                                           max_mean_absolute_error=a.max_mean_absolute_error,
-                                          max_absolute_error=a.max_absolute_error)
+                                          max_absolute_error=a.max_absolute_error,
+                                          keep_repeated_measurements=a.keep_repeated_measurements)
         elif a.command == "check-numeric-repeats":
             from .numeric_trial import check_numeric_repeats
             result = check_numeric_repeats(a.csv, a.target, a.feature_column,
@@ -216,7 +221,8 @@ def main():
             result = predict_numeric(a.bundle, a.csv)
         elif a.command == "check-numeric-model":
             from .numeric_run import check_numeric_model
-            result = check_numeric_model(a.bundle, a.pool, a.csv, expected_csv_sha256=a.expected_csv_sha256)
+            result = check_numeric_model(a.bundle, a.pool, a.csv, expected_csv_sha256=a.expected_csv_sha256,
+                                         keep_repeated_measurements=a.keep_repeated_measurements)
         elif a.command == "plan-labels":
             from .label_plan import plan_labels
             result = plan_labels(a.csv, a.answer_column, a.feature_column, a.budget, a.method, a.seed,

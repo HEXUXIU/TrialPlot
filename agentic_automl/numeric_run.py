@@ -6,7 +6,7 @@ import math
 import random
 
 from .csv_header import MAX_CSV_BYTES, _csv_records, _validated_columns
-from .numeric_trial import MAX_ROWS, _digest, _number, _review_limits, prepare_numeric
+from .numeric_trial import MAX_ROWS, _numeric_schema, _number, _review_limits, prepare_numeric
 
 MODEL_KIND = "trialplot_numeric_v1"
 MODELS = ("median", "ridge", "extra_trees")
@@ -55,7 +55,8 @@ def checked_draft(path, draft_path):
     report, x, y, split = prepare_numeric(path, draft["target_column"], draft["feature_columns"],
                                          draft["group_column"], draft["seed"],
                                          max_mean_absolute_error=limits.get("mae"),
-                                         max_absolute_error=limits.get("max_absolute_error"))
+                                         max_absolute_error=limits.get("max_absolute_error"),
+                                         keep_repeated_measurements=draft.get("keep_repeated_measurements", False))
     if not _same_json(report, draft):
         raise ValueError("CSV, column roles or split changed since the numeric draft; review a fresh draft")
     return report, x, y, split
@@ -282,7 +283,8 @@ def _review_rows(path, columns, target, group, expected_sha):
     return result, answers, groups, digest
 
 
-def check_numeric_model(bundle, pool, review, *, expected_csv_sha256=None):
+def check_numeric_model(bundle, pool, review, *, expected_csv_sha256=None,
+                        keep_repeated_measurements=False):
     """Score a trusted saved predictor only after same-snapshot overlap checks."""
     from .review_separation import _read_records
     if expected_csv_sha256 is not None and (
@@ -304,7 +306,10 @@ def check_numeric_model(bundle, pool, review, *, expected_csv_sha256=None):
     if group is not None and (
             not isinstance(group, str) or not group.strip() or group in [*columns, target]):
         raise ValueError("original report has an invalid sample group role")
-    if draft.get("schema_sha256") != _digest([target, columns, group]):
+    original_kept = draft.get("keep_repeated_measurements", False)
+    if type(original_kept) is not bool or type(keep_repeated_measurements) is not bool:
+        raise ValueError("repeated measurement choice must be explicit")
+    if draft.get("schema_sha256") != _numeric_schema(target, columns, group, original_kept):
         raise ValueError("original report has inconsistent numerical column roles")
     saved_limits = draft.get("review_limits", {})
     if not isinstance(saved_limits, dict) or set(saved_limits) - {"mae", "max_absolute_error"}:
@@ -319,7 +324,8 @@ def check_numeric_model(bundle, pool, review, *, expected_csv_sha256=None):
         raise ValueError("original CSV does not match the saved numerical draft")
     xs, ys, groups, review_sha = _review_rows(review, columns, target, group, expected_csv_sha256)
     aset = set(original)
-    if len(aset) != len(original) or len(set(xs)) != len(xs):
+    if ((not original_kept and len(aset) != len(original))
+            or (not keep_repeated_measurements and len(set(xs)) != len(xs))):
         raise ValueError("repeated measurements need clarification before scoring")
     matching = sum(x in aset for x in xs)
     original_group_set = set(original_groups)
@@ -337,6 +343,12 @@ def check_numeric_model(bundle, pool, review, *, expected_csv_sha256=None):
                          "This does not establish independent samples, matching units or correct recorded answers. "
                          "Use the original trusted report; its fingerprint records file consistency, not proof "
                          "of training provenance. No records were removed; no fitting or retry was started.")}
+    if original_kept or keep_repeated_measurements:
+        response.update(original_kept_repeated_measurements=original_kept,
+                        review_kept_repeated_measurements=keep_repeated_measurements,
+                        review_distinct_measurement_vectors=len(set(xs)),
+                        repeat_note=("Each recorded answer counts separately in the reported "
+                                     "errors. Repeated measurements are not independent evidence."))
     if limits:
         response["review_acceptance"] = _acceptance(
             scores, limits,
