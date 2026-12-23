@@ -86,6 +86,21 @@ def validation_fit(x,y,fit,val):
     return models,scores,base,added,expanded,w,loss(y[val],blended)
 
 
+def review_record(times,x,y,fit,val,test,start,end):
+    """Evaluate frozen validation selection on a later, disjoint block."""
+    assert max(times[fit])<min(times[val]) and max(times[val])<min(times[test])
+    models,scores,base,added,expanded,w,blend_val=validation_fit(x,y,fit,val)
+    # Only chosen recipes see review predictors; no adaptive review tuning.
+    def predict(i):
+        return models[i].predict(x[test])+(x[test,-1] if i>=4 else 0.)
+    a,b=predict(base),predict(added)
+    selected=a if expanded==base else b
+    combined=a+w*(b-a)
+    return [start,end,len(fit),len(val),len(test),scores,NAMES[base],
+            NAMES[added],NAMES[expanded],w,blend_val,loss(y[test],a),loss(y[test],selected),
+            loss(y[test],combined),loss(y[test],x[test,-1])]
+
+
 def run(path):
     times,_,lagged,y=features(read_source(path))
     x=product_features(times,lagged)
@@ -93,17 +108,7 @@ def run(path):
     with threadpool_limits(limits=1):
         for start,end in REVIEW_WINDOWS:
             fit,val,test=split(times,start,end)
-            assert max(times[fit])<min(times[val]) and max(times[val])<min(times[test])
-            models,scores,base,added,expanded,w,blend_val=validation_fit(x,y,fit,val)
-            # Only chosen recipes see review predictors; no adaptive review tuning.
-            def predict(i):
-                return models[i].predict(x[test])+(x[test,-1] if i>=4 else 0.)
-            a,b=predict(base),predict(added)
-            selected=a if expanded==base else b
-            combined=a+w*(b-a)
-            rows.append([start,end,len(fit),len(val),len(test),scores,NAMES[base],
-                         NAMES[added],NAMES[expanded],w,blend_val,loss(y[test],a),loss(y[test],selected),
-                         loss(y[test],combined),loss(y[test],x[test,-1])])
+            rows.append(review_record(times,x,y,fit,val,test,start,end))
     return {"scope":"development_only_same_bike_data_l1_convex_validation_blend",
             "source_sha256":SOURCE_SHA,"candidate_names":NAMES,
             "score_values":["mae_rentals","rmse_rentals"],
