@@ -56,6 +56,12 @@ def main():
     c.add_argument("--target", help="label column for full checks (default: target)")
     c.add_argument("--seed", type=int, help="split seed for full checks (default: 17)")
     c.add_argument("--group-column", help="keep matching CSV group IDs together; exclude this column from features")
+    numeric = sub.add_parser("check-numeric-target", help="draft a separate numerical prediction split without training")
+    numeric.add_argument("--csv", type=Path, required=True)
+    numeric.add_argument("--target", required=True, help="one finite numeric answer column to predict")
+    numeric.add_argument("--feature-column", action="append", required=True, help="explicit measurement column; repeat")
+    numeric.add_argument("--group-column", help="keep same sample or configuration together")
+    numeric.add_argument("--seed", type=int, default=17)
     labels = sub.add_parser("plan-labels", help="suggest answers for a numeric CSV without training; opt in to continuing earlier work")
     labels.add_argument("--csv", type=Path, required=True)
     labels.add_argument("--answer-column", required=True, help="existing answer column; empty unless --continue-existing")
@@ -167,6 +173,9 @@ def main():
     try:
         if a.command == "catalog":
             result = CATALOG_DESCRIPTIONS
+        elif a.command == "check-numeric-target":
+            from .numeric_trial import check_numeric_target
+            result = check_numeric_target(a.csv, a.target, a.feature_column, a.group_column, a.seed)
         elif a.command == "plan-labels":
             from .label_plan import plan_labels
             result = plan_labels(a.csv, a.answer_column, a.feature_column, a.budget, a.method, a.seed,

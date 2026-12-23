@@ -67,6 +67,15 @@ If the check says it ran out of memory, no training started and no partial check
 
 For the one remote catalog entry, UCI Seeds, downloading is opt-in: run `agentic-automl run --goal "Classify wheat kernels" --allow-public-data --budget 100 --output runs/seeds`. The runner checks a pinned checksum. [Dataset and attribution](https://doi.org/10.24432/C5H30K).
 
+### When the answer is a numerical measurement
+
+The experimental [numerical prediction preparation](docs/numerical-prediction.md)
+now checks one continuous target with explicitly named measurement columns
+and optional whole-sample groups. It proposes a split without training
+or treating exact numeric answers as separate categories. Regression
+training, model export and scoring are not yet part of the supported
+product workflow.
+
 ### Explicit categorical columns
 
 For a local CSV only, repeat `--categorical-column COLUMN` in full preflight and training for each string-valued feature. Without the option, features still have to be numeric. Target and group columns cannot be categorical features. Category values are case-sensitive and kept as written; blank values error, and no value is imputed.

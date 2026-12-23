@@ -91,3 +91,33 @@ main()
                     self.assertIn(message, r.stderr)
                     self.assertEqual(r.stdout, "")
                     self.assertFalse(out.exists())
+
+
+    def test_numeric_preparation_needs_no_science_imports(self):
+        program = """
+import sys
+class BlockML:
+    def find_spec(self, name, *args):
+        if name == "agentic_automl.core" or name.split(".")[0] in {
+            "numpy", "scipy", "sklearn", "joblib", "pandas", "threadpoolctl",
+        }:
+            raise AssertionError(f"unnecessary import: {name}")
+sys.meta_path.insert(0, BlockML())
+def audit(event, args):
+    if event.startswith("socket."):
+        raise AssertionError("unnecessary network")
+sys.addaudithook(audit)
+from agentic_automl.__main__ import main
+main()
+"""
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "numeric.csv"
+            path.write_text("x,y\n" + "".join(f"{i},{i/3}\n" for i in range(20)))
+            r = subprocess.run([sys.executable, "-c", program, "check-numeric-target",
+                                "--csv", str(path), "--target", "y", "--feature-column", "x"],
+                               text=True, capture_output=True, check=True, timeout=10)
+            report = json.loads(r.stdout)
+            self.assertFalse(report["training_started"])
+            self.assertEqual((report["training_pool_records"], report["validation_records"],
+                              report["review_records"]), (12,4,4))
+            self.assertEqual(list(Path(td).iterdir()),[path])
