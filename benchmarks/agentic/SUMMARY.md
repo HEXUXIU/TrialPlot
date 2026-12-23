@@ -15,7 +15,15 @@ so differences between them are not paired evidence.
 The 95% percentile bootstrap resamples paired dataset differences 10,000
 times (seed 88441, at most 256 datasets). It represents sensitivity to which
 datasets are in this suite, not independent replicate runs or confidence
-over every task. The output includes exact run failure counts. It does not
+over every task. The output includes exact run failure counts and dataset-level
+failure rates averaged across seeds, then folds. `macro_failure_rates` gives
+each dataset equal weight; the signed `failure_rate_delta_T_B` and
+`failure_rate_delta_T_F` are positive when TrialPlot failed more often.
+A dataset with extra seeds does not get extra weight. For example, if one
+dataset has nine successful seeds on one fold and one failure on a second
+fold, and a second dataset has only one successful run, the raw failure
+count is 1/11 but the equal-dataset rate is 25%. These are descriptive
+rates, not an automatic pass or deployment guarantee. The summary does not
 certify that a registry was frozen in advance, determine a pass, or produce
 a leaderboard rank. Resource and secondary metric audits remain separate.
 

@@ -33,6 +33,7 @@ def paired_summary(cells):
     """Reduce validated cells: seeds within folds, folds within datasets."""
     scores = defaultdict(lambda: defaultdict(lambda: defaultdict(list)))
     observed = defaultdict(lambda: defaultdict(lambda: defaultdict(list)))
+    failures = defaultdict(lambda: defaultdict(lambda: defaultdict(list)))
     counts = {arm: {"ok": 0, "failed": 0} for arm in ARMS}
     for cell in cells:
         key = cell["dataset_id"], cell["dataset_version"]
@@ -41,6 +42,7 @@ def paired_summary(cells):
         counts[arm]["ok" if ok else "failed"] += 1
         value = cell["balanced_accuracy"] if ok else 0
         scores[key][fold][arm].append(value)
+        failures[key][fold][arm].append(int(not ok))
         if ok:
             observed[key][fold][arm].append(value)
 
@@ -53,6 +55,7 @@ def paired_summary(cells):
         by_arm = {arm: reduce(scores[key], arm) for arm in ARMS}
         rows.append({"dataset_id": key[0], "dataset_version": key[1], "scores": by_arm,
                      "success_only": {arm: reduce(observed[key], arm) for arm in ARMS},
+                     "failure_rates": {arm: reduce(failures[key], arm) for arm in ARMS},
                      "delta_T_B": by_arm["T"] - by_arm["B"],
                      "delta_T_F": by_arm["T"] - by_arm["F"]})
 
@@ -70,6 +73,7 @@ def paired_summary(cells):
         "range": [min(omitted), max(omitted)] if omitted else None,
     }
     strong_deltas = [row["delta_T_F"] for row in rows]
+    failure_rates = {arm: mean(row["failure_rates"][arm] for row in rows) for arm in ARMS}
     return {
         "datasets": rows,
         "leave_one_dataset_out_sensitivity": sensitivity,
@@ -80,6 +84,9 @@ def paired_summary(cells):
         # Same sorted dataset order and resampling indices as T−B.
         "bootstrap_T_F": paired_interval(strong_deltas),
         "counts": counts,
+        "macro_failure_rates": failure_rates,
+        "failure_rate_delta_T_B": failure_rates["T"] - failure_rates["B"],
+        "failure_rate_delta_T_F": failure_rates["T"] - failure_rates["F"],
     }
 
 
