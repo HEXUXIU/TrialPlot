@@ -658,3 +658,13 @@ python -m agentic_automl run --csv examples/parcel-routing/training.csv \
 接在[已确认总名额的纸面验收](../vibeml-usability-gate.md#a-capacity-limit-is-not-a-preference)之后，
 不是问用户同一个问题第二次。「接着聊」可以探索别的做法，不会改已经定好的上限，
 也不会为显示结果而打开最后一批。这是 30 件虚构练习批的静态稿，不是经过真人验收的界面。
+
+### Return after neither cutoff fits the limits
+
+[Chinese desktop board](limits-return-desktop-zh.svg). Continue the fictional
+five-slot review: no cutoff fits both limits. When the person comes back,
+the coordinator's note says what was not done. The new attempt remains a
+record, not an exported model; a previous model, if present, retains its own
+record and has not passed the new limits. Both actions open records, not
+training. This is a static continuation, not a working history or notification
+system.
