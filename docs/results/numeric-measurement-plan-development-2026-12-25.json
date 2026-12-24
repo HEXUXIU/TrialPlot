@@ -1,0 +1,59 @@
+{
+  "both_plans_twice_exact": true,
+  "candidate_csv_sha256": "c29bb7ab30d9f5fc12178429a513e30402666a1019f0e052dbf2ecc5fa1bac80",
+  "candidates": 308,
+  "complete_table_draft_sha256": "7f083e68e7c877e057a52441fdc33202b3237b3a1a2fdcc2027f7075e8f424a5",
+  "complete_table_draft_unchanged": true,
+  "plan_sha256": {
+    "representative": "7a44fcdd597c56653d71c67a29800f48c544aa71295478744392a1f9703d2f82",
+    "uniform": "aefa14eb8eafbeb4f485938f79f2159d5f9b5680da2549cdc09fdc80720d8c44"
+  },
+  "plans": {
+    "representative": {
+      "fit": {
+        "requested_answers": 12,
+        "requested_groups": 12,
+        "reserved_groups": 14,
+        "reserved_records": 196
+      },
+      "review": {
+        "requested_answers": 8,
+        "requested_groups": 4,
+        "reserved_groups": 4,
+        "reserved_records": 56
+      },
+      "validation": {
+        "requested_answers": 8,
+        "requested_groups": 4,
+        "reserved_groups": 4,
+        "reserved_records": 56
+      }
+    },
+    "uniform": {
+      "fit": {
+        "requested_answers": 12,
+        "requested_groups": 8,
+        "reserved_groups": 14,
+        "reserved_records": 196
+      },
+      "review": {
+        "requested_answers": 8,
+        "requested_groups": 4,
+        "reserved_groups": 4,
+        "reserved_records": 56
+      },
+      "validation": {
+        "requested_answers": 8,
+        "requested_groups": 4,
+        "reserved_groups": 4,
+        "reserved_records": 56
+      }
+    }
+  },
+  "reserved_split_sha256": "9d87c3c625f9a08a28ff9ae9290af464e01c68ddc1114c56f8a350cfbb869110",
+  "review_and_validation_locations_identical": true,
+  "scope": "wholly_unanswered_public_development_candidate_table",
+  "source_archive_sha256": "aa52b68f88c4bb552187a53ef4c5753fa178f6a36035a3771c5bc04e078487ac",
+  "total_requested_answers": 28,
+  "training_started": false
+}

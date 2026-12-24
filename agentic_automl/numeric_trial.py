@@ -53,7 +53,7 @@ def _numeric_roles(target, features, group):
 
 
 def _read_numeric_table(path, target, features, group, roles, *, allow_repeated=False,
-                        record_lines=None):
+                        record_lines=None, require_blank_target=False):
     if not path.is_file():
         raise ValueError("CSV must be a local file")
     with path.open("rb") as f:
@@ -77,7 +77,12 @@ def _read_numeric_table(path, target, features, group, roles, *, allow_repeated=
                 if vector in seen:
                     raise ValueError(f"CSV record starting at line {line}: repeated measurements need clarification before splitting; no records were removed")
                 seen.add(vector)
-            answer = _number(row[ti], line, ti, "numerical answer")
+            if require_blank_target:
+                if row[ti].strip():
+                    raise ValueError(f"CSV record starting at line {line}: answer already present; use a wholly unanswered candidate table")
+                answer = None
+            else:
+                answer = _number(row[ti], line, ti, "numerical answer")
             key = row[gi].strip() if gi is not None else len(x)
             if key == "":
                 raise ValueError(f"CSV record starting at line {line}: sample group must not be blank")
@@ -129,6 +134,25 @@ def _numeric_schema(target, features, group, keep_repeated):
     return _digest(roles)
 
 
+def _split_numeric_groups(groups,record_count,group,seed,keep_repeated_measurements=False):
+    # Stable insertion order + explicit seeded shuffle of whole groups, not rows.
+    # Without a group column each row is its own group.
+    keys = list(groups)
+    if keep_repeated_measurements and record_count < 20:
+        raise ValueError("need at least 20 recorded measurements")
+    if keep_repeated_measurements and len(keys) < 5:
+        raise ValueError("need at least 5 separate linked measurement groups; no records were removed")
+    if (group is not None and len(keys) < 5) or record_count < 20:
+        raise ValueError("need at least 20 distinct records and, when grouping, at least 5 different groups")
+    random.Random(seed).shuffle(keys)
+    fifth = len(keys) // 5
+    parts = (keys[2*fifth:], keys[:fifth], keys[fifth:2*fifth])
+    split = tuple(sorted(i for g in part for i in groups[g]) for part in parts)
+    if any(len(rows) < minimum for rows, minimum in zip(split, (8, 4, 4))):
+        raise ValueError("too few measurements in a planned partition; review the group sizes before training")
+    return split, parts
+
+
 def prepare_numeric(path, target, features, group=None, seed=17, *,
                     max_mean_absolute_error=None, max_absolute_error=None,
                     keep_repeated_measurements=False, acquisition="uniform"):
@@ -154,21 +178,7 @@ def prepare_numeric(path, target, features, group=None, seed=17, *,
     if keep_repeated_measurements:
         groups = _linked_measurement_groups(x, groups)
 
-    # Stable insertion order + explicit seeded shuffle of whole groups, not rows.
-    # Without a group column each row is its own group.
-    keys = list(groups)
-    if keep_repeated_measurements and len(x) < 20:
-        raise ValueError("need at least 20 recorded measurements")
-    if keep_repeated_measurements and len(keys) < 5:
-        raise ValueError("need at least 5 separate linked measurement groups; no records were removed")
-    if (group is not None and len(keys) < 5) or len(x) < 20:
-        raise ValueError("need at least 20 distinct records and, when grouping, at least 5 different groups")
-    random.Random(seed).shuffle(keys)
-    fifth = len(keys) // 5
-    parts = (keys[2*fifth:], keys[:fifth], keys[fifth:2*fifth])
-    split = tuple(sorted(i for g in part for i in groups[g]) for part in parts)
-    if any(len(rows) < minimum for rows, minimum in zip(split, (8, 4, 4))):
-        raise ValueError("too few measurements in a planned partition; review the group sizes before training")
+    split, parts = _split_numeric_groups(groups,len(x),group,seed,keep_repeated_measurements)
     train, validation, review = split
     report = {
         "state": "numeric_draft_not_started",

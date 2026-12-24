@@ -531,3 +531,74 @@ reports matched byte-for-byte, and the ordinary summary matched the
 previous version byte-for-byte. See the [location receipt](results/numeric-pair-locations-development-2026-12-25.json).
 These are pointers for discussion, not evidence of a cause or
 instructions to exclude observations.
+
+## Before you've recorded the answers: reserve a measurement budget
+
+If your measurements or candidate experiment settings exist, but
+collecting the numerical answer needs time or money, discuss how
+many new results you can actually obtain. To make the entire
+measurement bill visible, separately budget fitting answers,
+answers used to choose the model, and answers kept aside to check
+the chosen model. All three cost real work. A small validation
+or review set will not establish strong generalization.
+
+Use a local candidate CSV with the named target column **blank on
+every record**, named finite numeric input measurements, and (when
+new specimens/configurations matter) an explicitly named group.
+This currently supports distinct input vectors only, not repeat
+measurements or continuation. It reserves whole groups exactly
+as the complete numerical draft would before selecting any
+specific suggested records.
+
+```sh
+python -m agentic_automl plan-numeric-measurements \
+ --csv candidate-measurements.csv --target strength \
+ --feature-column ingredient_a --feature-column curing_age \
+ --group-column mixture_id --fit-answers 12 --validation-answers 8 \
+ --review-answers 8 --acquisition representative > measurement-plan.json
+```
+
+The example proposes **28 total new answers**, not just 12.
+The read-only plan checks at least 8/4/4 answers, at most 200
+total, and available records in each reserved partition; any
+infeasible budget or repeated input refuses before a suggestion.
+The user explicitly chooses uniform or representative fitting
+acquisition. Validation and review suggestions are separately
+seeded uniform samples from their own disjoint reserved pools;
+changing fitting acquisition does not change either. The
+output includes the exact candidate CSV fingerprint and reserved
+split fingerprint, counts and record locations (data record
+number after header and physical starting line), not input
+values, raw group names or answers. It never inserts placeholder
+answers, edits the CSV or starts model training. Choosing
+representatives may miss rare conditions; even an exact group
+split doesn't prove experimental independence. Check units and
+what a group means first.
+
+**Current boundary:** this is a local proposed measurement plan
+only. A verified partial-answer continuation and training runner
+are not yet implemented. The existing complete-table numerical
+workflow still requires every target answer. Do not fill dummy
+values or discard unselected candidate rows and resplit the
+subset to make training appear to work; that would silently
+change the reserved evaluation. Discuss any changed plan before
+collecting more answers and keep review results away from recipe
+selection.
+
+### Real input-only development replay
+
+Used the previously inspected public [Yacht table](../benchmarks/active-learning/YACHT-BLEND-DEV.md)
+only as a local candidate-feature example, with all 308 target
+cells blank, and exact geometry tuple giving 22 groups. The
+candidate draft reserved 196/56/56 records and proposed 12/8/8
+answers, total 28. Uniform fit suggestions cover eight groups,
+representative fit suggestions cover twelve; both use the same
+four validation and four review groups and the exact same
+validation/review record positions. Only input features enter
+representative acquisition. This counts group coverage, not
+quality or a causal claim. Both proposals reproduced byte-for-byte.
+A separate, all-answers-present copy yielded the exact same
+reserved split; the ordinary complete-table draft was byte-for-byte
+unchanged from the prior release branch. See the
+[receipt](results/numeric-measurement-plan-development-2026-12-25.json).
+No new labels collected, no model fitted.

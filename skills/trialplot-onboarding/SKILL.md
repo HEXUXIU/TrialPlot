@@ -62,6 +62,12 @@ wants, not by imposing a model architecture:
 
 - Category from a small table: use the CSV workflow below.
 - Number from measured inputs: [numerical prediction](../../docs/numerical-prediction.md).
+  If a numerical candidate table exists but the answers are all blank, ask
+  how many fitting, model-choice and independent review measurements they
+  can afford in total. Use `plan-numeric-measurements` with explicit counts
+  and acquisition method to propose separate locations without training.
+  The partial-answer continuation/runner is not implemented; do not
+  fabricate answers or silently resplit only observed rows.
   With a small measurement budget, discuss uniform selection versus selecting
   representatives of different measured inputs. Only put
   `--acquisition representative` into the numerical draft after the person

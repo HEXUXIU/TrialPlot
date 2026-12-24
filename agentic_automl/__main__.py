@@ -124,6 +124,16 @@ def main():
                          help="optional agreed maximum average absolute review error, in the answer's units")
     numeric.add_argument("--max-absolute-error", type=float,
                          help="optional agreed maximum individual absolute review error, in the answer's units")
+    measurements = sub.add_parser("plan-numeric-measurements", help="reserve fitting, selection and review answers before measurements are recorded")
+    measurements.add_argument("--csv",type=Path,required=True)
+    measurements.add_argument("--target",required=True,help="blank numerical answer column")
+    measurements.add_argument("--feature-column",action="append",required=True)
+    measurements.add_argument("--group-column")
+    measurements.add_argument("--seed",type=int,default=17)
+    measurements.add_argument("--fit-answers",type=int,required=True)
+    measurements.add_argument("--validation-answers",type=int,required=True)
+    measurements.add_argument("--review-answers",type=int,required=True)
+    measurements.add_argument("--acquisition",choices=("uniform","representative"),required=True)
     repeats = sub.add_parser("check-numeric-repeats", help="inspect repeated inputs and observed error lower bounds without training")
     repeats.add_argument("--csv", type=Path, required=True)
     repeats.add_argument("--target", required=True, help="one numerical answer column")
@@ -433,6 +443,11 @@ def main():
                                           max_absolute_error=a.max_absolute_error,
                                           keep_repeated_measurements=a.keep_repeated_measurements,
                                           acquisition=a.acquisition)
+        elif a.command == "plan-numeric-measurements":
+            from .numeric_measurement_plan import plan_numeric_measurements
+            result=plan_numeric_measurements(a.csv,a.target,a.feature_column,a.group_column,a.seed,
+                                             a.fit_answers,a.validation_answers,a.review_answers,
+                                             acquisition=a.acquisition)
         elif a.command == "check-numeric-repeats":
             from .numeric_trial import check_numeric_repeats
             result = check_numeric_repeats(a.csv, a.target, a.feature_column,
@@ -664,7 +679,7 @@ def main():
     except MemoryError:
         if a.command in ("check-review-separation", "check-table-time-model", "check-numeric-model", "compare-numeric-models", "check-forecast-model", "check-text-model", "check-image-model", "check-audio-model"):
             p.exit(2, "error: Not enough memory to check both tables. No training was started.\n")
-        if a.command in ("check-csv", "check-table-time", "draft-table-time", "check-numeric-target", "check-numeric-repeats", "check-forecast-data", "check-text-data", "draft-text", "check-image-data", "draft-image", "check-audio-data", "draft-audio"):
+        if a.command in ("check-csv", "check-table-time", "draft-table-time", "check-numeric-target", "plan-numeric-measurements", "check-numeric-repeats", "check-forecast-data", "check-text-data", "draft-text", "check-image-data", "draft-image", "check-audio-data", "draft-audio"):
             p.exit(2, "error: Not enough memory to finish checking this file. No training was started. "
                       "Try again with more available memory, or check a smaller copy as a separate trial.\n")
         if a.command == "draft-csv":
