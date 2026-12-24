@@ -84,6 +84,16 @@ wants, not by imposing a model architecture:
   recording is the answer (not personal identity, transcription or sound-event locations).
   Keep other audio ideas as research-only; never turn them into classification.
 
+Before touching personal files, check the **chosen workflow** in that
+Python, not just the base installation. Use one of the named routes in
+`python -m agentic_automl.doctor --workflow image-classification --language zh`
+(substitute the agreed route and language; see [workflow setup checks](../../docs/workflow-setup.md)).
+Base `imports_ok` does not establish picture or recording readiness. A
+scoped pass is preliminary, not permission to train or a guarantee of
+results. If the current machine lacks safe media-folder access, keep the
+idea open; do not silently replace its inputs, install WSL, or prompt for
+system-level configuration. Offer a public local example only if useful.
+
 Use the mode's own check and reviewed draft (where available), then its run,
 prediction and separate review commands from the linked guide. Do not use
 `draft-csv` or its `run_arguments` for other kinds of draft. Those experimental

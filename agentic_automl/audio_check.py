@@ -10,7 +10,7 @@ import struct
 
 from .bounded_io import read_bounded
 from .csv_header import MAX_CSV_BYTES, _csv_records, _validated_columns
-from .local_media import local_parts, read_regular_file
+from .local_media import local_parts, read_regular_file, supports_safe_media_open
 
 MIN_FRAMES=440
 MAX_FRAMES=80_000
@@ -71,7 +71,7 @@ def _audio_records(path,root,audio_column,target=None,*,source_column=None):
     roles=[audio_column]+([target] if target is not None else [])+([source_column] if source_column is not None else [])
     if any(not isinstance(c,str) or not c.strip() for c in roles) or len(set(roles))!=len(roles):
         raise ValueError("name distinct audio path, answer and optional recording source columns")
-    if not hasattr(os,"O_NOFOLLOW") or not hasattr(os,"O_DIRECTORY") or os.open not in os.supports_dir_fd:
+    if not supports_safe_media_open():
         raise ValueError("safe local recording-folder checking currently requires POSIX descriptor-relative file access")
     with path.open("rb") as f:
         table = read_bounded(f, MAX_CSV_BYTES, "audio table exceeds the local CSV size limit")

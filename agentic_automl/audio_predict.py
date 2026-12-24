@@ -9,7 +9,7 @@ from .audio_features import DIMENSIONS, VIEWS, AcousticFeatures
 from .audio_run import KIND, MODEL, MANIFEST
 from .forecast_run import _versions
 from .numeric_run import MAX_DRAFT_BYTES, MAX_MODEL_BYTES, _decode_json, _same_json
-from .local_media import read_regular_file
+from .local_media import read_regular_file, supports_safe_media_open
 
 
 def _validate_manifest(m):
@@ -28,7 +28,7 @@ def _validate_manifest(m):
 
 
 def read_audio_bundle(bundle):
-    if not hasattr(os,"O_NOFOLLOW") or not hasattr(os,"O_DIRECTORY") or os.open not in os.supports_dir_fd:
+    if not supports_safe_media_open():
         raise ValueError("safe local model-folder reading requires POSIX descriptor-relative file access")
     try:
         fd=os.open(bundle,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)

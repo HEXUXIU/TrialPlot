@@ -6,6 +6,12 @@ from pathlib import PurePosixPath
 from .bounded_io import read_bounded
 
 
+def supports_safe_media_open(os_module=os):
+    """Capabilities needed by the bounded reader; not a filesystem probe."""
+    return (all(hasattr(os_module, name) for name in ("O_NOFOLLOW", "O_DIRECTORY", "O_NONBLOCK"))
+            and getattr(os_module, "open", None) in getattr(os_module, "supports_dir_fd", ()))
+
+
 def local_parts(value, suffixes, error):
     parts=value.split("/")
     if (len(value)>1024 or len(parts)>32 or any(not p or p in (".","..")

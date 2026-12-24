@@ -1,0 +1,198 @@
+{
+  "base_doctor_old_new_bytes_equal": true,
+  "base_smoke": {
+    "answer_subset_export_and_review_separation": "verified",
+    "answer_summary_explicit_opt_in": "verified",
+    "bundle": "verified",
+    "categorical_install_and_unseen_check": "verified",
+    "continued_answers_preserved_across_batches": "verified",
+    "draft": "not_started",
+    "first_answer_suggestions_read_only": "verified",
+    "forecast_completion": "verified",
+    "forecast_eligible_records": 47,
+    "forecast_lag_gap_overlap_source_drift_refused": true,
+    "forecast_portable_prediction": "verified",
+    "fresh_numerical_review_and_overlap_refusal": true,
+    "later_forecast_review_records": 8,
+    "numerical_draft_run_reload": "verified",
+    "numerical_drafted_error_limits_checked": true,
+    "numerical_error_profile_recounted": true,
+    "numerical_group_separation": true,
+    "numerical_review_records": 5,
+    "numerical_tamper_rejected": true,
+    "numerical_training_records": 16,
+    "partial_answer_check_and_rejections": "verified",
+    "repeated_numerical_audit": "verified",
+    "repeated_numerical_cross_table_overlap_refused": true,
+    "repeated_numerical_linked_groups": 8,
+    "repeated_numerical_locations": "verified",
+    "repeated_numerical_records_preserved": 82,
+    "repeated_numerical_review_records": 3,
+    "review_locations_and_checked_snapshot": "verified",
+    "review_matches_prediction_counts": true,
+    "reviewed_examples": 2,
+    "validation_slots_and_previous_bundle": "verified"
+  },
+  "base_wheel_bytes": 60999496,
+  "diagnostics": {
+    "audio-classification": {
+      "base_state": "imports_ok",
+      "image_codecs": "not_required",
+      "limit": "只检查依赖能否加载及所需能力；未检查你的文件、内存、训练或预测，也没有安装任何东西。",
+      "media_folder_capability": "available",
+      "next_read_only_check": "check-audio-data",
+      "next_step": "环境初步检查通过。等你选好样本和想验证的答案，再检查数据；现在不会训练。",
+      "python": "3.12.16",
+      "state": "workflow_checks_passed",
+      "training_started": false,
+      "unavailable": [],
+      "workflow": "audio-classification"
+    },
+    "image-classification": {
+      "base_state": "imports_ok",
+      "image_codecs": "not_checked",
+      "limit": "只检查依赖能否加载及所需能力；未检查你的文件、内存、训练或预测，也没有安装任何东西。",
+      "media_folder_capability": "available",
+      "next_read_only_check": null,
+      "next_step": "这项想法需要的环境还没准备好。可以先保留想法，确认后再补齐所缺的部分。",
+      "python": "3.12.16",
+      "state": "setup_needed",
+      "training_started": false,
+      "unavailable": [
+        {
+          "module": "PIL",
+          "reason": "not_installed"
+        }
+      ],
+      "workflow": "image-classification"
+    },
+    "image-with-pillow": {
+      "base_state": "imports_ok",
+      "image_codecs": "available",
+      "limit": "只检查依赖能否加载及所需能力；未检查你的文件、内存、训练或预测，也没有安装任何东西。",
+      "media_folder_capability": "available",
+      "next_read_only_check": "check-image-data",
+      "next_step": "环境初步检查通过。等你选好样本和想验证的答案，再检查数据；现在不会训练。",
+      "python": "3.12.16",
+      "state": "workflow_checks_passed",
+      "training_started": false,
+      "unavailable": [],
+      "workflow": "image-classification"
+    },
+    "table-classification": {
+      "base_state": "imports_ok",
+      "image_codecs": "not_required",
+      "limit": "只检查依赖能否加载及所需能力；未检查你的文件、内存、训练或预测，也没有安装任何东西。",
+      "media_folder_capability": "not_required",
+      "next_read_only_check": "check-csv",
+      "next_step": "环境初步检查通过。等你选好样本和想验证的答案，再检查数据；现在不会训练。",
+      "python": "3.12.16",
+      "state": "workflow_checks_passed",
+      "training_started": false,
+      "unavailable": [],
+      "workflow": "table-classification"
+    }
+  },
+  "image_smoke": {
+    "image_completion": "verified",
+    "image_review_records": 4,
+    "original_pixel_overlap_refused": true,
+    "representation_saved": "color-distribution"
+  },
+  "image_wheel_bytes": 68144038,
+  "installed_image_doctor_socket_events_denied_replay_equal": true,
+  "installed_smoke_python_socket_events_denied": true,
+  "libc": [
+    "glibc",
+    "2.41"
+  ],
+  "media_platform_missing_capability_fixture": "simulated, not native Windows run",
+  "package_source_files": {
+    "agentic_automl/__init__.py": "b886f6042555c719d95f87009fea5aa2014bc9559adc4e26c74b04a78b3179b5",
+    "agentic_automl/__main__.py": "1aa67336e149c851abd91cb9219fd2064459598dfbd9c164bab19ed048b3caf2",
+    "agentic_automl/audio_check.py": "972fd4c839f846670472ac43e4ecb335fb2f15c8f42d3210b5e32922e18a4119",
+    "agentic_automl/audio_features.py": "f10588c4c9c569393c9f7a35860fff291514be654cedc490cd98f70993c623b7",
+    "agentic_automl/audio_predict.py": "60b00820356ced4ceb79ebd548bd3835d37f39620fb8ee2b38e3667fb6ed5ec0",
+    "agentic_automl/audio_review.py": "651010b3cb34d9c39bcded378f05dfca2b5dcc1f2b2a0f51626b88459d429ef1",
+    "agentic_automl/audio_run.py": "4ce7a3634b378addc7bf8a3f04da52a893c2d1ef94eb8c2511d057d08c583d53",
+    "agentic_automl/audio_trial.py": "887689b2a5d2ca81306390710216986ec4257a8460dc9988daf61bc9f2c56394",
+    "agentic_automl/bounded_io.py": "667a14aedbe880287324a481b0663fc5a44f78904215d6269c33b055ad3315b9",
+    "agentic_automl/bundle_check.py": "e37e9aafbfa08306b7acb0d68f7e4a573cac91eb1ea05583b844a26f4bbd347a",
+    "agentic_automl/categorical.py": "732ae5abc988d2895bd405b66c2b3902b88e249311d49275dfbbd61398d22f3c",
+    "agentic_automl/core.py": "bd00ac746b4552f581c5c7df1533c3368311203abb6434f5e986129d5b807f53",
+    "agentic_automl/coverage.py": "f6de6887e1a509271da135dcf55dbfc7528e84ab8ea94e113f82f47fb47d786f",
+    "agentic_automl/csv_header.py": "e39b8ec3fa1a12c4c34a6817d3208c5df6b9ff6bf21d0989c0dd4e9a02b6a91a",
+    "agentic_automl/decision.py": "74fffbfa6ea7bd97fb4730bf9a0845ae12c78a1e3eb1dbad4ff8a94ac9dceaa2",
+    "agentic_automl/doctor.py": "bb4f28ac84e03e75e05472c128d9d8762c8681eb0681076f8376483b249117ab",
+    "agentic_automl/forecast_check.py": "6d138d25a701631853bdfe1ff7cd47ccab41c27e15062719018c2eaac8d0add7",
+    "agentic_automl/forecast_run.py": "d0732c51d0e0f95e6c920711532ed7925c47f2c539d1a1de907cab75855260e7",
+    "agentic_automl/image_check.py": "499bd10dd0cc2d1bde1f44e725c381510b9a45b7f66cc3fae3fb56d19ecde23f",
+    "agentic_automl/image_features.py": "f2a6299bfff9cbece76fec54ec20ab1c23a5fb1288ec025149c7c4f7ea38246c",
+    "agentic_automl/image_run.py": "d872264b5622954985bba19cfc4e2ddeee42a7cb51a231b0648520742e4e2589",
+    "agentic_automl/image_trial.py": "0a74b34205f10c21a7fdc54da00541cc0bd249b7c397784b91ccba3824292149",
+    "agentic_automl/intent.py": "b07444d833889c75ac5eceae7a7d2231f6efcd5de35b919b2d298b8ff110495c",
+    "agentic_automl/label_plan.py": "091e98ee1943b8eebeef2216fa83c8d5ff06b27bc3337a5096c016962004d26f",
+    "agentic_automl/labelled_split.py": "74d3c3a8a11aeff3abd087d248b54668a3d78300a873f0c1c7121ad423120384",
+    "agentic_automl/local_media.py": "bb06ccaf4afaa9e226d6dca56916e8ffe07764620ba0295b7bc46c5bd5a3749d",
+    "agentic_automl/numeric_run.py": "1813c65291801feca12c9176722ec2d8f45eb006194a3ccb8816ae53b1cf4ee8",
+    "agentic_automl/numeric_trial.py": "05d9b779086af7b95802df47912660844304e82275e1a259476c2d8a261f7fb1",
+    "agentic_automl/options.py": "8459988f72261f5381933fabb78d1ae75fabab9f42ca8721340afd43498a18ae",
+    "agentic_automl/proposal.py": "d832554cbc06381ec6fe6f6c650e3601a19c33bee67e60e6a90a484ead5b6c9f",
+    "agentic_automl/review_separation.py": "5087f3bfb69a27dca26a8d2891a3882c319628bc350e91915bb0d09ba2222ae6",
+    "agentic_automl/sources.py": "889d17bec28c6d4428c9a1d3b2d9b492d045bf869656f6a38e6aa81e804608b6",
+    "agentic_automl/table_time.py": "192351aa3673d3e16769574af581398e1a9a1cc072fbdf64294e72efc4b65cbf",
+    "agentic_automl/table_time_review.py": "74ea9977a4b01e937bb5cbbefa6d552d6126d67c9647ca7c71596293d06e9963",
+    "agentic_automl/table_time_run.py": "557002b990333c3896e53420b643bd5837ee9c9a6087aeb4fb27797967371f1b",
+    "agentic_automl/table_time_trial.py": "3a7f9936e3a3d8640c4f193c6da4a061f7052d13b5a64872b75d8c671752618e",
+    "agentic_automl/text_check.py": "243d94c37bc6baaed97c47def93bb8d182a9dcdea24dda09b6ad0d5cbd4eab1c",
+    "agentic_automl/text_run.py": "da4ce62b9eef44aa6504377f61bf71ce5c67862a4cc400d3f7babe76ea38ee6c",
+    "agentic_automl/text_trial.py": "1fceb8a9fa2cda5206e88d0d50a6461ae5839df76ac5f5f0461fb4460ea27baf"
+  },
+  "package_source_sha256": "d08eafd8a75c26f0f5b1273cf9cae49ef68a4b15a0baeb2a799622cfe59aeb0f",
+  "platform": "x86_64",
+  "python": "3.12.16",
+  "scope": "local Linux development setup recipe; no published binary kit, blank-machine or cross-platform acceptance",
+  "source_parent": "f47151c0c949023f6a6ad7f42582215e2ff22305",
+  "targeted_tests": {
+    "audio": 31,
+    "doctor": 9,
+    "image": 24
+  },
+  "wheel_files": [
+    {
+      "bytes": 124649,
+      "filename": "agentic_automl-0.4.0-py3-none-any.whl",
+      "sha256": "3b08d3520340e41d9c061a4d1d0bdd92d9f8fb6da886b6b2e907d08b9c664654"
+    },
+    {
+      "bytes": 309071,
+      "filename": "joblib-1.5.3-py3-none-any.whl",
+      "sha256": "5fc3c5039fc5ca8c0276333a188bbd59d6b7ab37fe6632daa76bc7f9ec18e713"
+    },
+    {
+      "bytes": 16606086,
+      "filename": "numpy-2.3.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "0d8163f43acde9a73c2a33605353a4f1bc4798745a8b1d73183b28e5b435ae28"
+    },
+    {
+      "bytes": 7144542,
+      "filename": "pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "42d63be3af4f9b951b199b0a9d23365d37ab14687e6d77b74940432c8515c4ca"
+    },
+    {
+      "bytes": 8931904,
+      "filename": "scikit_learn-1.8.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "a0bcfe4d0d14aec44921545fd2af2338c7471de9cb701f1da4c9d85906ab847a"
+    },
+    {
+      "bytes": 35009148,
+      "filename": "scipy-1.17.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "9eeb9b5f5997f75507814ed9d298ab23f62cf79f5a3ef90031b1ee2506abdb5b"
+    },
+    {
+      "bytes": 18638,
+      "filename": "threadpoolctl-3.6.0-py3-none-any.whl",
+      "sha256": "43a0b8fd5a2928500110039e43a5eed8480b918967083ea48dc3ab9f13c4a7fb"
+    }
+  ]
+}

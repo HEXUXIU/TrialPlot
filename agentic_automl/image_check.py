@@ -9,7 +9,7 @@ from pathlib import PurePosixPath
 
 from .bounded_io import read_bounded
 from .csv_header import MAX_CSV_BYTES, _csv_records, _validated_columns
-from .local_media import local_parts, read_regular_file
+from .local_media import local_parts, read_regular_file, supports_safe_media_open
 
 MAX_IMAGE_ROWS = 4000
 MAX_IMAGE_BYTES = 5_000_000
@@ -122,7 +122,7 @@ def read_image_table(path,root,image_column,target=None,*,source_column=None,cap
     roles=[image_column]+([target] if target is not None else [])+([source_column] if source_column is not None else [])
     if any(not isinstance(c,str) or not c.strip() for c in roles) or len(set(roles))!=len(roles):
         raise ValueError("name distinct image path, answer and optional source columns")
-    if not hasattr(os,"O_NOFOLLOW") or not hasattr(os,"O_DIRECTORY") or os.open not in os.supports_dir_fd:
+    if not supports_safe_media_open():
         raise ValueError("safe local image-folder checking currently requires a POSIX system with descriptor-relative file access")
     with path.open("rb") as f:
         table = read_bounded(f, MAX_CSV_BYTES, "image table exceeds the local CSV size limit")
