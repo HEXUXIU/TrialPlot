@@ -1063,8 +1063,8 @@ seen or that groups are independent. Discuss measurement units, old
 selection history and the actual prospective review separately. The
 plan fingerprints the input, reserved partitions and previously recorded
 positions. It neither collects data nor starts fitting. A separate
-supplemental worksheet is available below; a separate training runner
-is still needed. The ordinary all-blank worksheet and runner intentionally
+supplemental worksheet and explicitly confirmed fitting step are available below.
+The ordinary all-blank worksheet and runner intentionally
 refuse this different plan state.
 
 Historical public acoustic development replay: from the previously
@@ -1102,7 +1102,7 @@ fitting answers separately from newly recorded fitting, selection and
 review answers. Missing planned answers are listed by record number;
 other blank cells are not outstanding tasks. No answers themselves are
 shown, no files are written and no training begins. A checked plan and
-answer copy are not yet a runnable training bundle.
+answer copy still require separate explicit approval before fitting.
 
 A historical acoustic replay preserved all 25 prior records in both
 copies. With one omitted new measurement per role the checker reported
@@ -1152,3 +1152,44 @@ order with a repeated identical sheet produced identical output. Two
 copies yielded 20/28 without training. The complete answered CSV
 matched the direct answer-check replay byte for byte.
 [Receipt](results/numeric-supplement-worksheet-development-2026-12-25.json).
+
+
+### Train after the supplemental answers are complete
+
+Review the returned counts: old answers will be used only for fitting,
+along with the new fitting answers. New selection and review records
+stay in their original distinct groups. If any of the requested new
+answers are missing, the fitting command stops without an output folder.
+Use the exact fingerprints from the reviewed answer check (including
+the check within a worksheet import manifest):
+
+```sh
+agentic-automl run-numeric-supplement \
+ --original partial.csv --plan supplement.json \
+ --answered checked-new-answers/answered.csv \
+ --confirmed-plan-sha256 "$REVIEWED_PLAN_SHA256" \
+ --confirmed-answered-sha256 "$REVIEWED_ANSWERED_SHA256" \
+ --output my-supplemental-model
+```
+
+The separate local bundle contains the selected numerical predictor
+and report plus the original zero-based fitting, validation and review
+record positions in `split.npz`. `prior_fit` lists the previously recorded
+answers. The same fixed inexpensive model menu and selection rule as
+the other numerical workflow are used. Review answers are excluded
+from all fitting and selection arrays. No retry, new measurement or
+upload is started automatically. Use the ordinary `predict-numeric`
+inference command with this trusted bundle. Separate-source review and
+model comparison for supplemental exports are not available yet.
+
+In a historical acoustic replay, 25 previously recorded answers plus
+12 new fitting answers were used to train; 8 new records each were used
+for selection and review, from 32 fitting groups and one distinct group
+each for selection and review. Ridge was selected; review MAE was
+2.925 dB versus 3.393 dB for the fitting median reference, and maximum
+absolute error was 6.582 dB. Two runs produced identical model,
+manifest, split and report bytes; reloading the models produced
+identical predictions for 324 other input records. The 8-review-record
+single-group result is only a historical development replay, not
+a fresh independent test or a measured generalization improvement.
+[Receipt](results/numeric-supplement-training-development-2026-12-25.json).

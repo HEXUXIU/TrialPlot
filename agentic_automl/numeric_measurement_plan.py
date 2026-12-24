@@ -182,11 +182,32 @@ def _check_answered_snapshot(raw,replay,plan_sha,changed):
 def check_measurement_answers(candidate,answered,plan_path):
     return checked_measurement_answers(candidate,answered,plan_path)[0]
 
+def _fit_measured_roles(fit,validation,review,seed):
+    """Train on only fit answers, choose on validation, then score review."""
+    from .numeric_run import fit_menu, metrics
+    import numpy as np
+    from threadpoolctl import threadpool_limits
+    x, y = zip(*(fit+validation))
+    x, y = np.asarray(x,dtype=float), np.asarray(y,dtype=float)
+    acquired=np.arange(len(fit))
+    selection=np.arange(len(fit),len(fit)+len(validation))
+    try:
+        with threadpool_limits(limits=1):
+            selected, reference, scores, name=fit_menu(x,y,acquired,selection,seed)
+            rx,ry=zip(*review)
+            rx=np.asarray(rx,dtype=float)
+            review_score=metrics(ry,selected.predict(rx),profile=True)
+            baseline_score=metrics(ry,reference.predict(rx),profile=True)
+    except FloatingPointError:
+        raise ValueError("numerical fitting overflowed; review measurement units") from None
+    return selected,scores,name,review_score,baseline_score
+
+
 def run_measurement_model(candidate, answered, plan_path, output, *,
                           confirmed_plan_sha256, confirmed_answered_sha256):
     """Fit only the named answer roles; never repartition filled records."""
     from .core import validate_new_run_path
-    from .numeric_run import fit_menu, metrics, _export_numeric, _acceptance
+    from .numeric_run import _export_numeric, _acceptance
     validate_new_run_path(output)
     checked, plan, snapshot = checked_measurement_answers(candidate, answered, plan_path)
     for supplied, field in ((confirmed_plan_sha256, "plan_sha256"),
@@ -215,25 +236,12 @@ def run_measurement_model(candidate, answered, plan_path, output, *,
         return [role_rows[role][r["data_record"]]
                 for r in plan["partitions"][role]["record_locations"]]
     import numpy as np
-    from threadpoolctl import threadpool_limits
-    fit, validation = rows("fit"), rows("validation")
-    x, y = zip(*(fit+validation))
-    x, y = np.asarray(x,dtype=float), np.asarray(y,dtype=float)
-    acquired=np.arange(len(fit))
-    selection=np.arange(len(fit),len(fit)+len(validation))
-    try:
-        with threadpool_limits(limits=1):
-            selected, reference, scores, name=fit_menu(x,y,acquired,selection,plan["seed"])
-            rx,ry=zip(*rows("review"))
-            rx=np.asarray(rx,dtype=float)
-            review_score=metrics(ry,selected.predict(rx),profile=True)
-            baseline_score=metrics(ry,reference.predict(rx),profile=True)
-    except FloatingPointError:
-        raise ValueError("numerical fitting overflowed; review measurement units") from None
+    fit,validation,review=(rows(k) for k in ROLES)
+    selected,scores,name,review_score,baseline_score=_fit_measured_roles(fit,validation,review,plan["seed"])
     report={"state":"numeric_measurement_model_exported",
             "plan":plan, "checked_answers":checked,
             "training_labels":len(fit), "validation_labels":len(validation),
-            "review_labels":len(ry), "selected_model":name, "validation":scores,
+            "review_labels":len(review), "selected_model":name, "validation":scores,
             "review":review_score,"median_reference_review":baseline_score,
             "review_beats_median_mae":review_score["mae"]<baseline_score["mae"],
             "note":("Only explicitly requested, supplied answers entered this trial. No unrequested "

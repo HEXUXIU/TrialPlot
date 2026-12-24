@@ -276,3 +276,59 @@ class SupplementTest(unittest.TestCase):
         p.write_text(json.dumps(dict(plan,note="anything")))
         with self.assertRaisesRegex(ValueError,"does not match"):
             check_supplement_answers(self.path,out,p)
+
+    def test_train_only_confirmed_roles_and_review_does_not_change_winner(self):
+        from agentic_automl.numeric_supplement import check_supplement_answers,run_supplement_model
+        import numpy as np
+        plan,p,out,requested,rows,save=self._answer_fixture()
+        checked=check_supplement_answers(self.path,out,p)
+        kw={"confirmed_plan_sha256":checked["plan_sha256"],
+            "confirmed_answered_sha256":checked["answered_csv_sha256"]}
+        first=self.root/"model-a";second=self.root/"model-b"
+        r=cli("run-numeric-supplement","--original",self.path,"--answered",out,"--plan",p,
+              "--confirmed-plan-sha256",kw["confirmed_plan_sha256"],
+              "--confirmed-answered-sha256",kw["confirmed_answered_sha256"],"--output",first)
+        self.assertEqual(r.returncode,0,r.stderr)
+        a=json.loads(r.stdout)
+        self.assertEqual(a["state"],"numeric_supplement_model_exported")
+        self.assertEqual((a["training_labels"],a["previous_training_labels"],a["new_training_labels"],
+                          a["validation_labels"],a["review_labels"]),(12,8,4,5,6))
+        with np.load(first/"split.npz",allow_pickle=False) as split:
+            prior=[i for i,r in enumerate(self.rows) if r[1]]
+            self.assertEqual(split["prior_fit"].tolist(),prior)
+            self.assertEqual(split["acquired"].tolist(),sorted(prior+requested["fit"]))
+            for role in ("validation","review"):self.assertEqual(split[role].tolist(),requested[role])
+            self.assertFalse(set(split["acquired"]) & set(split["review"]))
+        # Change only the reviewed answers, never fitting or selection.
+        for i in requested["review"]:rows[i][1]="-999"
+        save(rows)
+        kw["confirmed_answered_sha256"]=hashlib.sha256(out.read_bytes()).hexdigest()
+        b=run_supplement_model(self.path,out,p,second,**kw)
+        self.assertEqual(a["selected_model"],b["selected_model"])
+        self.assertEqual(a["validation"],b["validation"])
+        self.assertNotEqual(a["review"],b["review"])
+        self.assertEqual((first/"numeric-model.joblib").read_bytes(),(second/"numeric-model.joblib").read_bytes())
+        new=self.root/"new.csv";new.write_text("x\n1\n3\n")
+        # Use the ordinary local numeric predictor, not a supplemental-specific serializer.
+        from agentic_automl.numeric_run import predict_numeric
+        result=predict_numeric(first,new)
+        self.assertEqual(len(result["predictions"]),2)
+
+    def test_train_refuses_unconfirmed_partial_and_overwritten_old_before_fit(self):
+        from agentic_automl.numeric_supplement import run_supplement_model
+        plan,p,out,requested,rows,save=self._answer_fixture()
+        sha=hashlib.sha256(p.read_bytes()).hexdigest()
+        fresh=self.root/"refused"
+        with patch("agentic_automl.numeric_run.fit_menu",side_effect=AssertionError("fit")):
+            with self.assertRaisesRegex(ValueError,"changed"):
+                run_supplement_model(self.path,out,p,fresh,confirmed_plan_sha256=sha,
+                                     confirmed_answered_sha256="wrong")
+            rows[requested["review"][0]][1]="";save(rows)
+            with self.assertRaisesRegex(ValueError,"still missing"):
+                run_supplement_model(self.path,out,p,fresh,confirmed_plan_sha256=sha,
+                                     confirmed_answered_sha256=hashlib.sha256(out.read_bytes()).hexdigest())
+            rows[0][1]="100.0";save(rows)
+            with self.assertRaisesRegex(ValueError,"previously recorded"):
+                run_supplement_model(self.path,out,p,fresh,confirmed_plan_sha256=sha,
+                                     confirmed_answered_sha256=hashlib.sha256(out.read_bytes()).hexdigest())
+        self.assertFalse(fresh.exists())

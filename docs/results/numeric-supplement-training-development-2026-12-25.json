@@ -1,0 +1,261 @@
+{
+  "scope": "Historical acoustic development replay. Prior measurements explicitly repurposed for fit; no claim of independent review, new measurements or SOTA.",
+  "model_files_sha256": {
+    "numeric-model.joblib": "643e9a010f9f03656227a3f10c20f3b65966d2efbd1acbc387f6a466816deb16",
+    "numeric-manifest.json": "056c7fa68a4525a1b60c2c50306c642b03a54edba3d6a0d2e50c5502b08d688b",
+    "split.npz": "5edb6944bce437ede39fff3efdaaa7eb331bd1af261488d9a212e5cc0f385887",
+    "report.json": "93a06c0fcece0626819ca36904977d0f870bc479a22f1fd46938357617b38cfd"
+  },
+  "held_roles_group_counts": {
+    "acquired": 32,
+    "validation": 1,
+    "review": 1
+  },
+  "prior_fit_count": 25,
+  "report": {
+    "state": "numeric_supplement_model_exported",
+    "plan": {
+      "state": "numeric_supplement_proposed_not_started",
+      "plan_version": 1,
+      "mixed_csv_sha256": "242245dcaa5f1a754fba7e02cdf2fe085b52f27f9bf00e53e9c197767b024840",
+      "schema_sha256": "67fa0945d7e6b7c9f88c84ec942ec481e1185493320e3b1c8905e53872bcea6c",
+      "reserved_split_sha256": "1a1911b042db66f71f2142ea4a5367079a0cad08aecd4c999ab7981d165fb94a",
+      "existing_fit_records_sha256": "84804ae17d3c174f06fa73e7fa4c19a3bd2138210aadfc17c81e6eac74321a88",
+      "target_column": "sound_pressure",
+      "feature_columns": [
+        "frequency",
+        "angle",
+        "chord",
+        "flow",
+        "thickness"
+      ],
+      "group_column": "condition",
+      "seed": 17,
+      "candidate_records": 1179,
+      "existing_answers_for_fit": 25,
+      "total_requested_new_answers": 28,
+      "total_proposed_fit_answers": 37,
+      "wholly_blank_groups": 61,
+      "minimum_reserved_selection_review_rows": 17,
+      "unused_column_count": 0,
+      "partitions": {
+        "fit": {
+          "reserved_records": 1162,
+          "reserved_groups": 82,
+          "available_blank_records": 1137,
+          "requested_new_answers": 12,
+          "record_locations": [
+            {
+              "data_record": 56,
+              "starting_file_line": 57
+            },
+            {
+              "data_record": 229,
+              "starting_file_line": 230
+            },
+            {
+              "data_record": 364,
+              "starting_file_line": 365
+            },
+            {
+              "data_record": 520,
+              "starting_file_line": 521
+            },
+            {
+              "data_record": 581,
+              "starting_file_line": 582
+            },
+            {
+              "data_record": 606,
+              "starting_file_line": 607
+            },
+            {
+              "data_record": 635,
+              "starting_file_line": 636
+            },
+            {
+              "data_record": 764,
+              "starting_file_line": 765
+            },
+            {
+              "data_record": 802,
+              "starting_file_line": 803
+            },
+            {
+              "data_record": 865,
+              "starting_file_line": 866
+            },
+            {
+              "data_record": 1110,
+              "starting_file_line": 1111
+            },
+            {
+              "data_record": 1148,
+              "starting_file_line": 1149
+            }
+          ]
+        },
+        "validation": {
+          "reserved_records": 8,
+          "reserved_groups": 1,
+          "available_blank_records": 8,
+          "requested_new_answers": 8,
+          "record_locations": [
+            {
+              "data_record": 1045,
+              "starting_file_line": 1046
+            },
+            {
+              "data_record": 1046,
+              "starting_file_line": 1047
+            },
+            {
+              "data_record": 1047,
+              "starting_file_line": 1048
+            },
+            {
+              "data_record": 1048,
+              "starting_file_line": 1049
+            },
+            {
+              "data_record": 1049,
+              "starting_file_line": 1050
+            },
+            {
+              "data_record": 1050,
+              "starting_file_line": 1051
+            },
+            {
+              "data_record": 1051,
+              "starting_file_line": 1052
+            },
+            {
+              "data_record": 1052,
+              "starting_file_line": 1053
+            }
+          ]
+        },
+        "review": {
+          "reserved_records": 9,
+          "reserved_groups": 1,
+          "available_blank_records": 9,
+          "requested_new_answers": 8,
+          "record_locations": [
+            {
+              "data_record": 1061,
+              "starting_file_line": 1062
+            },
+            {
+              "data_record": 1062,
+              "starting_file_line": 1063
+            },
+            {
+              "data_record": 1063,
+              "starting_file_line": 1064
+            },
+            {
+              "data_record": 1065,
+              "starting_file_line": 1066
+            },
+            {
+              "data_record": 1066,
+              "starting_file_line": 1067
+            },
+            {
+              "data_record": 1067,
+              "starting_file_line": 1068
+            },
+            {
+              "data_record": 1068,
+              "starting_file_line": 1069
+            },
+            {
+              "data_record": 1069,
+              "starting_file_line": 1070
+            }
+          ]
+        }
+      },
+      "training_started": false,
+      "note": "All previously recorded answers are proposed for fitting only, never selection or review. Wholly blank groups are reserved disjointly for new selection and review answers, minimizing their combined reserved row count, not expected error. If no group is named, each row is its own group; confirm independence separately. Uniform choices and original record locations are tied to the exact mixed CSV. Lack of an answer does not prove it has never been inspected. This proposal has no compatible supplemental worksheet or training runner yet. No answers, model or files changed. Do not use the ordinary all-blank or complete-table runner for this design."
+    },
+    "checked_answers": {
+      "state": "numeric_supplement_checked",
+      "mixed_csv_sha256": "242245dcaa5f1a754fba7e02cdf2fe085b52f27f9bf00e53e9c197767b024840",
+      "plan_sha256": "a1f94196c15fafa5aaf5bf5ca455ec3eadf289e982c085e9abf70660fd13c672",
+      "answered_csv_sha256": "9cbecabaa90fc66685b91b47114c5a0a9084804a7fd38118efb6edd8523a2afa",
+      "reserved_split_sha256": "1a1911b042db66f71f2142ea4a5367079a0cad08aecd4c999ab7981d165fb94a",
+      "preserved_existing_fit_answers": 25,
+      "total_requested_new_answers": 28,
+      "total_recorded_new_answers": 28,
+      "total_missing_new_answers": 0,
+      "partitions": {
+        "fit": {
+          "requested_new_answers": 12,
+          "recorded_new_answers": 12,
+          "missing_record_numbers": [],
+          "prior_answers": 25
+        },
+        "validation": {
+          "requested_new_answers": 8,
+          "recorded_new_answers": 8,
+          "missing_record_numbers": [],
+          "prior_answers": 0
+        },
+        "review": {
+          "requested_new_answers": 8,
+          "recorded_new_answers": 8,
+          "missing_record_numbers": [],
+          "prior_answers": 0
+        }
+      },
+      "training_started": false,
+      "note": "Previously recorded answers and unrequested cells must remain unchanged. Only requested new answers may be added; no values are listed. Completeness is not correctness or proof of independent evidence. No model was fitted or file changed; use a separate explicit training step only after reviewing the fingerprints."
+    },
+    "training_labels": 37,
+    "previous_training_labels": 25,
+    "new_training_labels": 12,
+    "validation_labels": 8,
+    "review_labels": 8,
+    "selected_model": "ridge",
+    "validation": [
+      {
+        "model": "median",
+        "mae": 7.043499999999998,
+        "rmse": 7.563754292677674
+      },
+      {
+        "model": "ridge",
+        "mae": 2.7297062332830855,
+        "rmse": 3.3641671741959653
+      },
+      {
+        "model": "extra_trees",
+        "mae": 2.875113281249998,
+        "rmse": 3.8248985037947203
+      }
+    ],
+    "review": {
+      "mae": 2.924634364602893,
+      "rmse": 3.4313579288302436,
+      "signed_mean_error": 0.7495576207378161,
+      "max_absolute_error": 6.581943968508483,
+      "overestimates": 4,
+      "underestimates": 4,
+      "exact_matches": 0
+    },
+    "median_reference_review": {
+      "mae": 3.392749999999994,
+      "rmse": 3.923458741977538,
+      "signed_mean_error": -0.8772499999999912,
+      "max_absolute_error": 6.594000000000008,
+      "overestimates": 3,
+      "underestimates": 5,
+      "exact_matches": 0
+    },
+    "review_beats_median_mae": true,
+    "note": "Previously recorded answers were explicitly used for fitting only. New fitting, selection and review answers follow the reviewed positions; no resplitting, extra measurement, retry or upload. Only the selected predictor and fixed median reference see the reserved review. Completeness and disjoint groups do not prove independence or future quality. split.npz uses original zero-based positions; prior_fit identifies old fitting answers. Use predict-numeric for trusted local inference. Separate-source review and comparisons of supplemental exports are not yet supported."
+  },
+  "reopened_prediction_count": 324,
+  "reopened_predictions_sha256": "326dcccf184ba1873a9338e2520ee1e25a19ea61c71ff5cd81ea25d858bfd5fd"
+}

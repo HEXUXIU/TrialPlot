@@ -1,5 +1,6 @@
-"""Read-only supplemental numerical measurement planning and answer-copy verification."""
+"""Supplemental measurement planning, copy verification and explicit local fitting."""
 import hashlib
+import io
 import json
 import random
 from collections import Counter
@@ -7,8 +8,8 @@ from collections import Counter
 from .numeric_trial import _numeric_roles, _read_numeric_table, _digest, _numeric_schema, _number
 from .numeric_measurement_plan import (MAX_TOTAL_ANSWERS, ROLES, _local_snapshot, _answer_copy_rows,
                                        _measurement_sheet_parts, _worksheet_bytes, _collect_sheet_answers,
-                                       _restore_sheet_answers, MAX_IMPORT_SHEETS)
-from .csv_header import MAX_CSV_BYTES
+                                       _restore_sheet_answers, MAX_IMPORT_SHEETS, _fit_measured_roles)
+from .csv_header import MAX_CSV_BYTES, _csv_records
 from .numeric_run import _decode_json, _same_json
 
 
@@ -194,7 +195,7 @@ def _check_supplement_snapshot(raw,replay,plan_sha,changed):
             "note":("Previously recorded answers and unrequested cells must remain unchanged. "
                     "Only requested new answers may be added; no values are listed. "
                     "Completeness is not correctness or proof of independent evidence. "
-                    "No model was fitted or file changed; a separate supplemental training runner is not yet available.")}
+                    "No model was fitted or file changed; use a separate explicit training step only after reviewing the fingerprints.")}
 
 
 def check_supplement_answers(original,answered,plan_path):
@@ -258,3 +259,64 @@ def import_supplement_sheet(original,plan_path,sheet_path,output,*,confirmed_pla
         (tmp/"answered.csv").write_bytes(changed)
         (tmp/"import-manifest.json").write_text(json.dumps(receipt,ensure_ascii=False,indent=2)+"\n")
     return receipt
+
+def run_supplement_model(original,answered,plan_path,output,*,confirmed_plan_sha256,confirmed_answered_sha256):
+    """Fit old plus requested new fitting answers only; keep the planned split."""
+    from .core import validate_new_run_path
+    from .numeric_run import _export_numeric
+    validate_new_run_path(output)
+    raw,plan,sha=_checked_supplement_plan(original,plan_path)
+    snapshot=_local_snapshot(answered,MAX_CSV_BYTES,"answered CSV exceeds the local file size limit")
+    checked=_check_supplement_snapshot(raw,plan,sha,snapshot)
+    if confirmed_plan_sha256!=sha or confirmed_answered_sha256!=checked["answered_csv_sha256"]:
+        raise ValueError("confirmed supplemental plan or answered copy changed; review the latest check before training")
+    if checked["total_missing_new_answers"]:
+        raise ValueError("some requested new answers are still missing; keep the draft until all three roles are complete")
+    requested={r["data_record"]:role for role in ROLES
+               for r in plan["partitions"][role]["record_locations"]}
+    # Use only the verified snapshots. Old answers enter fitting, not
+    # validation/review; all other unrequested rows remain unused.
+    with io.TextIOWrapper(io.BytesIO(raw),newline="",encoding="utf-8-sig") as stream:
+        _,header=next(_csv_records(stream))
+    columns=[header.index(c) for c in plan["feature_columns"]]
+    values={k:[] for k in ROLES};positions={k:[] for k in ROLES}
+    prior=[]
+    for n,line,old,row,target in _answer_copy_rows(raw,snapshot,plan["target_column"]):
+        role=requested.get(n)
+        if old[target].strip():
+            if role is not None:
+                raise ValueError("supplemental plan overlaps a previously recorded answer")
+            prior.append(n-1)
+            role="fit"
+        if role is not None:
+            positions[role].append(n-1)
+            values[role].append(([_number(row[j],line,j,"measurement") for j in columns],
+                                 _number(row[target],line,target,"numerical answer")))
+    if (_digest(prior)!=plan["existing_fit_records_sha256"]
+            or len(values["fit"])!=plan["total_proposed_fit_answers"]
+            or any(len(values[k])!=plan["partitions"][k]["requested_new_answers"]
+                   for k in ("validation","review"))):
+        raise ValueError("supplemental fitting positions do not match the reviewed plan")
+    selected,scores,name,review_score,baseline_score=_fit_measured_roles(
+        values["fit"],values["validation"],values["review"],plan["seed"])
+    report={"state":"numeric_supplement_model_exported","plan":plan,"checked_answers":checked,
+            "training_labels":len(values["fit"]),"previous_training_labels":len(prior),
+            "new_training_labels":len(values["fit"])-len(prior),
+            "validation_labels":len(values["validation"]),"review_labels":len(values["review"]),
+            "selected_model":name,"validation":scores,"review":review_score,
+            "median_reference_review":baseline_score,
+            "review_beats_median_mae":review_score["mae"]<baseline_score["mae"],
+            "note":("Previously recorded answers were explicitly used for fitting only. New fitting, "
+                    "selection and review answers follow the reviewed positions; no resplitting, extra "
+                    "measurement, retry or upload. Only the selected predictor and fixed median reference "
+                    "see the reserved review. Completeness and disjoint groups do not prove independence "
+                    "or future quality. split.npz uses original zero-based positions; prior_fit identifies "
+                    "old fitting answers. Use predict-numeric for trusted local inference. Separate-source "
+                    "review and comparisons of supplemental exports are not yet supported.")}
+    import numpy as np
+    _export_numeric(output,selected,plan,report,
+                    acquired=np.asarray(positions["fit"],dtype=np.int64),
+                    validation=np.asarray(positions["validation"],dtype=np.int64),
+                    review=np.asarray(positions["review"],dtype=np.int64),
+                    prior_fit=np.asarray(prior,dtype=np.int64))
+    return report

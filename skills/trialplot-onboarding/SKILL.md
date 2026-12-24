@@ -87,8 +87,11 @@ wants, not by imposing a model architecture:
   supplemental plan and separate answered copy; verify that prior
   answers remain unchanged. Use dedicated `export-numeric-supplement-sheet`
   and `import-numeric-supplement-sheet` only after plan fingerprint approval;
-  only new requested records leave the original file. It still has no
-  training runner. Never fill missing answers by
+  the export contains only new requested records. Once every requested
+  new answer is present, `run-numeric-supplement` requires both exact
+  reviewed plan and answer-copy fingerprints. Existing answers are for
+  fitting only; do not resplit. Separate-source review is not yet
+  supported for these exports. Never fill missing answers by
   guessing or reuse a previously inspected review as new evidence.
   With a small measurement budget, discuss uniform selection versus selecting
   representatives of different measured inputs. Only put

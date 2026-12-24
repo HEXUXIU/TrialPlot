@@ -151,6 +151,13 @@ def main():
     supplement_check.add_argument("--original",type=Path,required=True,help="original mixed answer CSV")
     supplement_check.add_argument("--answered",type=Path,required=True,help="separate copy with requested new answers")
     supplement_check.add_argument("--plan",type=Path,required=True)
+    supplement_run = sub.add_parser("run-numeric-supplement",help="fit using the reviewed old and new answers with separate new selection and review")
+    supplement_run.add_argument("--original",type=Path,required=True)
+    supplement_run.add_argument("--answered",type=Path,required=True)
+    supplement_run.add_argument("--plan",type=Path,required=True)
+    supplement_run.add_argument("--confirmed-plan-sha256",required=True)
+    supplement_run.add_argument("--confirmed-answered-sha256",required=True)
+    supplement_run.add_argument("--output",type=Path,required=True)
     supplement_sheet = sub.add_parser("export-numeric-supplement-sheet",help="export only new requested measurements")
     supplement_sheet.add_argument("--original",type=Path,required=True)
     supplement_sheet.add_argument("--plan",type=Path,required=True)
@@ -519,6 +526,11 @@ def main():
         elif a.command == "check-numeric-supplement-answers":
             from .numeric_supplement import check_supplement_answers
             result=check_supplement_answers(a.original,a.answered,a.plan)
+        elif a.command == "run-numeric-supplement":
+            from .numeric_supplement import run_supplement_model
+            result=run_supplement_model(a.original,a.answered,a.plan,a.output,
+                                        confirmed_plan_sha256=a.confirmed_plan_sha256,
+                                        confirmed_answered_sha256=a.confirmed_answered_sha256)
         elif a.command == "export-numeric-supplement-sheet":
             from .numeric_supplement import export_supplement_sheet
             result=export_supplement_sheet(a.original,a.plan,a.output,confirmed_plan_sha256=a.confirmed_plan_sha256)
@@ -771,7 +783,7 @@ def main():
     except KeyboardInterrupt:
         if a.command in ("export-numeric-measurement-sheet", "import-numeric-measurement-sheet", "export-numeric-supplement-sheet", "import-numeric-supplement-sheet"):
             p.exit(130, "Worksheet operation interrupted. Check the output folder before retrying. No training started.\n")
-        if a.command not in ("run", "run-numeric", "run-numeric-measurements", "run-forecast", "run-text", "run-image", "run-table-time", "run-audio"):
+        if a.command not in ("run", "run-numeric", "run-numeric-measurements", "run-numeric-supplement", "run-forecast", "run-text", "run-image", "run-table-time", "run-audio"):
             raise
         p.exit(130, "Trial interrupted. Check the output folder before starting another run. "
                     "No retry was started.\n")
@@ -786,7 +798,7 @@ def main():
         if a.command == "draft-csv":
             p.exit(2, "error: Not enough memory to prepare the draft. No training was started. "
                       "Try again with more available memory.\n")
-        if a.command in ("run", "run-numeric", "run-numeric-measurements", "run-forecast", "run-text", "run-image", "run-table-time", "run-audio"):
+        if a.command in ("run", "run-numeric", "run-numeric-measurements", "run-numeric-supplement", "run-forecast", "run-text", "run-image", "run-table-time", "run-audio"):
             p.exit(2, "error: Not enough memory to finish the trial. Check the output folder before "
                       "starting another run. No retry was started.\n")
         raise
