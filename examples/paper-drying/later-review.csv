@@ -1,0 +1,13 @@
+thickness_mm,air_temp_c,drying_minutes,paper_batch
+1.5,22,31.9,batch-11
+1.54,24,31.86,batch-11
+1.58,26,31.82,batch-11
+1.62,28,30.28,batch-11
+1.66,30,30.24,batch-11
+1.7,32,28.7,batch-11
+1.61,23,33.49,batch-12
+1.65,25,33.45,batch-12
+1.69,27,31.91,batch-12
+1.73,29,31.87,batch-12
+1.77,31,31.83,batch-12
+1.81,33,30.29,batch-12

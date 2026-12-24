@@ -1,0 +1,102 @@
+{
+  "source_parent": "77019955a65d659fa01d17dc9003306ac6bd2792",
+  "environment": {
+    "platform": "Linux",
+    "python": "3.12.16",
+    "sklearn": "1.8.0",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "joblib": "1.5.3",
+    "install": "wheel installed into fresh venv with existing system dependencies; isolated CLI (-I), outside checkout, Python socket audit denied (not OS sandbox)"
+  },
+  "wheel_sha256": "6cddca297e22463579f48a6152cf8cc11e993d14c9e71d67d5e616b3f46c629e",
+  "two_replays_byte_identical": true,
+  "replay_sha256": "cf7d018ff10ec08b9b2a57e244d01cf09ec94e0c803e3481a548b9de0cbbb197",
+  "replay": {
+    "fixture": "fictional paper drying, not a scientific result",
+    "input_hashes": {
+      "candidates.csv": "8333ffa62a91f2469902feba78f8757ac8468744daec5d0a7a7abfc9976aa193",
+      "pretend-measurements.csv": "547e8bb248e0d8b11f88f7de83efa73cbabd4f5ae06113716d57d1044499f141",
+      "new-samples.csv": "fd2f9b65e9d12f551c25e1a01988fb2355729e343474d334a87fed2b5be98901",
+      "later-review.csv": "56de2d75c16ae554129f7d0f94623eb525582b2fdd2f194eb6d9b60a54eaeaaf"
+    },
+    "candidate_records": 60,
+    "requested_answers": 28,
+    "partial_recorded": 25,
+    "partial_training_refused": true,
+    "fit_selection_review": [
+      12,
+      8,
+      8
+    ],
+    "selected_model": "extra_trees",
+    "reserved_review": {
+      "mae": 1.7536718749999984,
+      "rmse": 1.9921496503757383,
+      "signed_mean_error": 0.4766406250000008,
+      "max_absolute_error": 3.184687499999999,
+      "overestimates": 5,
+      "underestimates": 3,
+      "exact_matches": 0
+    },
+    "reserved_limits": {
+      "checks": {
+        "mae": {
+          "maximum": 2.0,
+          "observed": 1.7536718749999984,
+          "met": true
+        },
+        "max_absolute_error": {
+          "maximum": 5.0,
+          "observed": 3.184687499999999,
+          "met": true
+        }
+      },
+      "all_met": true,
+      "note": "Limits agreed in the measurement plan, checked on the reserved review after selection. Missing a limit still exports the model and report. No automatic retry, change or extra measurement; meeting limits does not certify future quality."
+    },
+    "separate_review": {
+      "mae": 2.7203124999999857,
+      "rmse": 2.8590738741712625,
+      "signed_mean_error": -2.7203124999999857,
+      "max_absolute_error": 4.206874999999993,
+      "overestimates": 0,
+      "underestimates": 12,
+      "exact_matches": 0
+    },
+    "separate_limits": {
+      "checks": {
+        "mae": {
+          "maximum": 2.0,
+          "observed": 2.7203124999999857,
+          "met": false
+        },
+        "max_absolute_error": {
+          "maximum": 5.0,
+          "observed": 4.206874999999993,
+          "met": true
+        }
+      },
+      "all_met": false,
+      "note": "Limits recorded in the original draft, checked on these supplied review records. No model change or retry; met limits do not certify future quality."
+    },
+    "predictions": [
+      30.36625000000001,
+      30.208750000000016,
+      29.145625000000024,
+      28.078437500000014,
+      27.84125000000001,
+      27.27843750000001,
+      30.66437500000001,
+      29.753125000000022,
+      28.690000000000026,
+      27.663125000000008,
+      28.028437500000013,
+      27.27843750000001
+    ],
+    "input_files_unchanged": true,
+    "reload_matches": true,
+    "later_error_recount_matches": true,
+    "python_socket_audit_denied": true
+  }
+}
