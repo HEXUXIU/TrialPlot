@@ -161,8 +161,8 @@ is loaded. Joblib can execute arbitrary code; a fingerprint is
 not proof of trust. Review the draft/report for private column and
 batch names, and the model/manifest for answer names and potentially
 retained fitting examples. No upload or public deployment. Prediction
-alone is not an independent evaluation; a further separate
-chronological-model review command is not yet implemented.
+alone is not an independent evaluation; use the separate later-batch
+review below for a recorded new chronological batch.
 
 ### Real research-only development replay
 
@@ -192,3 +192,77 @@ selected recipe predicts the final batch, no overwrite, no silent
 train on a changed CSV, strict trust/confirmation flags, and mismatch
 refusal before deserialization. The development comparison is not
 an independent test, safety validation, or SOTA evidence.
+
+## A genuinely later batch arrives
+
+Keep the trained bundle and original full CSV. If the person confirms
+a new batch occurred after every original batch, score it without
+changing the model, even if a prior result was poor:
+
+```sh
+agentic-automl check-table-time-model --bundle runs/first-chronological \
+  --original measurements.csv --csv later-labelled.csv \
+  --later-batch autumn --trust-local-model
+```
+
+Here the later CSV needs the same named measurements, recorded answer,
+batch and (if present in the original) sample group. Every row must
+be from the one explicitly named later batch, which must differ from
+all named original batches. The owner, not alphabetical sorting or the
+command, establishes chronology. The command replays the original
+draft from the full bundle's report, checks the original CSV hash and
+partition hash, and refuses exact measurement overlap or shared specimens
+with **any** original row, including unused fitting or validation
+records. Repeated measurements in the new batch, missing categories,
+unknown categories or fewer than two records in a category also stop
+before loading the fitted model. No score is issued, no examples
+deleted or replaced. New exports bind the full draft fingerprint in
+the manifest; earlier local exports can still be checked using the
+original trusted report, original CSV, partition and model integrity
+checks, but lack this additional draft fingerprint. The model and
+manifest alone suffice for prediction, not this provenance-aware review.
+
+The report returns anonymous category accuracy and the constant
+reference on the same records. A clean overlap check is not proof of
+independent specimens, measurement compatibility, actual chronology
+or absence of other previously reviewed records. Do not use a scored
+batch as a new final evaluation after choosing a different model.
+No refit or automatic adoption.
+
+### First fixed-model review on batch 9 (research-only)
+
+Before scoring, keep both previously saved logistic classifiers,
+with exactly the preceding 120/180/294 partitions. No selection,
+tuning, added training labels, or model modification based on batch 9;
+batch 10 not read for this run. Source CSV for batch 9 uses the same
+32 recorded features and one named batch. All 470 records, category
+supports 61/55/100/75/78/101, are scored on both.
+
+| Frozen fitting history | Correct / 470 | Balanced accuracy | Category hits (manifest order) |
+| --- | ---: | ---: | --- |
+| All earlier batches | 146 / 470 | 25.23% | 0/0/100/17/0/29 |
+| Latest fitting batch | 230 / 470 | 49.35% | 0/55/0/24/50/101 |
+
+The latest-history recipe is better here in aggregate but **completely
+misses two categories**; all-history misses three. Neither is a reliable
+instrument. The category with 100 hits in all-history has zero hits in
+latest-history. Overall scores can hide this difference. No assertion
+that time causes the change, or that one training choice is universally
+best. This was the first model scoring of batch 9 in this project,
+but the source audit inspected its metadata/keys and it belongs to the
+same experiment; not new-device evidence or a formal SOTA test.
+
+Batch-9 local CSV SHA-256
+`b044ae9da41f8364f44ceb4429f99784900ee0feaa1c76c3ec13ce493d529c39`.
+Both old frozen bundles yielded identical reports twice, with every
+file byte unchanged. Replayed new exports have byte-identical model,
+split and training report; only the manifest additionally binds the
+full draft. Their later-review JSONs are also identical to the old
+bundles, SHA-256 all
+`0981a493ff0679401d909dc335e30a2d9906a7397151b26f6b00304bf6e3953d`,
+latest `054793c658580298b9b38c8beb59a189ef490ecec8d3c63f56315fa090811e79`.
+Original audit JSON also remains byte-identical. Python sockets
+denied in the actual CLI replay. No source rows, predictions, or
+model weights published. 26 chronological tests, including overlap
+with unused original records, specimen overlap, changed draft,
+changed original and model hash refusal before deserialization.

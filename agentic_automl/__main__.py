@@ -88,6 +88,12 @@ def main():
     time_predict.add_argument("--csv", type=Path, required=True)
     time_predict.add_argument("--bundle", type=Path, required=True)
     time_predict.add_argument("--trust-local-model", action="store_true", required=True)
+    later = sub.add_parser("check-table-time-model", help="score a trusted fixed classifier on one explicitly later batch")
+    later.add_argument("--bundle", type=Path, required=True)
+    later.add_argument("--original", type=Path, required=True)
+    later.add_argument("--csv", type=Path, required=True)
+    later.add_argument("--later-batch", required=True, help="distinct batch value confirmed by owner to occur after all original batches")
+    later.add_argument("--trust-local-model", action="store_true", required=True)
     numeric = sub.add_parser("check-numeric-target", help="draft a separate numerical prediction split without training")
     numeric.add_argument("--csv", type=Path, required=True)
     numeric.add_argument("--target", required=True, help="one finite numeric answer column to predict")
@@ -343,6 +349,9 @@ def main():
         elif a.command == "predict-table-time":
             from .table_time_run import predict_table_time
             result = predict_table_time(a.bundle, a.csv)
+        elif a.command == "check-table-time-model":
+            from .table_time_review import check_table_time_model
+            result = check_table_time_model(a.bundle, a.original, a.csv, a.later_batch)
         elif a.command == "check-numeric-target":
             from .numeric_trial import check_numeric_target
             result = check_numeric_target(a.csv, a.target, a.feature_column, a.group_column, a.seed,
@@ -554,7 +563,7 @@ def main():
         p.exit(130, "Trial interrupted. Check the output folder before starting another run. "
                     "No retry was started.\n")
     except MemoryError:
-        if a.command in ("check-review-separation", "check-numeric-model", "check-forecast-model", "check-text-model", "check-image-model"):
+        if a.command in ("check-review-separation", "check-table-time-model", "check-numeric-model", "check-forecast-model", "check-text-model", "check-image-model"):
             p.exit(2, "error: Not enough memory to check both tables. No training was started.\n")
         if a.command in ("check-csv", "check-table-time", "draft-table-time", "check-numeric-target", "check-numeric-repeats", "check-forecast-data", "check-text-data", "draft-text", "check-image-data", "draft-image"):
             p.exit(2, "error: Not enough memory to finish checking this file. No training was started. "

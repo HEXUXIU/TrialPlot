@@ -11,7 +11,7 @@ from .review_separation import MAX_ROWS, MAX_FEATURES
 ROLES = ("fit", "validation", "review")
 
 
-def prepare_table_time(path, target, features, batch_column, batches, group_column=None):
+def read_table_time_rows(path, target, features, batch_column, batches, group_column=None):
     # The order is supplied by the owner; neither lexicographic order nor CSV
     # record order is evidence of chronological order.
     columns = [target, batch_column, *features]
@@ -20,9 +20,9 @@ def prepare_table_time(path, target, features, batch_column, batches, group_colu
     if (not 1 <= len(features) <= MAX_FEATURES or len(set(columns)) != len(columns)
             or any(not c.strip() for c in columns)):
         raise ValueError("name 1–64 distinct measurements, a separate answer and batch, and optional sample group")
-    if (not 3 <= len(batches) <= 256 or len(set(batches)) != len(batches)
+    if (not 1 <= len(batches) <= 256 or len(set(batches)) != len(batches)
             or any(not b or b != b.strip() for b in batches)):
-        raise ValueError("name 3–256 distinct nonblank batches explicitly, from earliest to latest")
+        raise ValueError("name 1–256 distinct nonblank batches explicitly")
     if not path.is_file():
         raise ValueError("CSV must be a local file")
     with path.open("rb") as f:
@@ -30,11 +30,6 @@ def prepare_table_time(path, target, features, batch_column, batches, group_colu
     if len(raw) > MAX_CSV_BYTES:
         raise ValueError("CSV exceeds the local file size limit")
     order = dict(zip(batches, range(len(batches))))
-    counts = [Counter() for _ in batches]
-    role_counts = {r: Counter() for r in ROLES}
-    role_vectors = {r: Counter() for r in ROLES}
-    role_groups = {r: set() for r in ROLES}
-    role_rows = {r: [] for r in ROLES}
     answers = set()
     records = []
     with io.TextIOWrapper(io.BytesIO(raw), newline="", encoding="utf-8-sig") as stream:
@@ -66,18 +61,37 @@ def prepare_table_time(path, target, features, batch_column, batches, group_colu
                     raise ValueError
             except ValueError:
                 raise ValueError(f"record starting at line {line}: measurements must be finite numbers") from None
-            role = ("review" if batch == len(batches) - 1 else
-                    "validation" if batch == len(batches) - 2 else "fit")
-            counts[batch][label] += 1
-            role_counts[role][label] += 1
-            role_vectors[role][vector] += 1
-            role_rows[role].append(row_index)
-            records.append((vector, label, batch))
+            group = None
             if gi is not None:
                 group = row[gi].strip()
                 if not group:
                     raise ValueError(f"record starting at line {line}: blank sample group")
-                role_groups[role].add(group)
+            records.append((vector, label, batch, group))
+    if not records:
+        raise ValueError("CSV has no records")
+    return hashlib.sha256(raw).hexdigest(), records
+
+
+def prepare_table_time(path, target, features, batch_column, batches, group_column=None):
+    if not 3 <= len(batches) <= 256:
+        raise ValueError("name 3–256 distinct nonblank batches explicitly, from earliest to latest")
+    csv_sha, records = read_table_time_rows(path, target, features, batch_column, batches, group_column)
+    counts = [Counter() for _ in batches]
+    role_counts = {r: Counter() for r in ROLES}
+    role_vectors = {r: Counter() for r in ROLES}
+    role_groups = {r: set() for r in ROLES}
+    role_rows = {r: [] for r in ROLES}
+    answers = set()
+    for row_index, (vector, label, batch, group) in enumerate(records):
+        answers.add(label)
+        role = ("review" if batch == len(batches) - 1 else
+                "validation" if batch == len(batches) - 2 else "fit")
+        counts[batch][label] += 1
+        role_counts[role][label] += 1
+        role_vectors[role][vector] += 1
+        role_rows[role].append(row_index)
+        if group is not None:
+            role_groups[role].add(group)
     if not all(counts):
         raise ValueError("at least one named batch has no records; no automatic removal or reordering")
     if len(answers) < 2:
@@ -104,7 +118,7 @@ def prepare_table_time(path, target, features, batch_column, batches, group_colu
     def digest(value):
         return hashlib.sha256(json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
     report = {
-        "status": status, "csv_sha256": hashlib.sha256(raw).hexdigest(),
+        "status": status, "csv_sha256": csv_sha,
         "requested_roles_sha256": digest([target, list(features), batch_column, list(batches), group_column]),
         "batches_in_owner_order": [{"position": i+1, **summary(c)} for i, c in enumerate(counts)],
         "roles": {r: {**summary(role_counts[r]),

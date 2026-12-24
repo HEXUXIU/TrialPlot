@@ -15,6 +15,10 @@ MANIFEST = "table-time-manifest.json"
 MAX_ABS_MEASUREMENT = 1e100
 
 
+def draft_sha256(draft):
+    return hashlib.sha256(json.dumps(draft, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
+
+
 def _matrix(values):
     import numpy as np
     x = np.asarray(values, dtype=np.float64)
@@ -106,7 +110,8 @@ def run_table_time(path, draft_path, output):
                     "model_sha256": hashlib.sha256(raw).hexdigest(),
                     "config": config, "dependencies": _versions(),
                     "review_origin": {"csv_sha256": draft["audit"]["csv_sha256"],
-                                      "partition_sha256": draft["partition_sha256"]},
+                                      "partition_sha256": draft["partition_sha256"],
+                                      "draft_sha256": draft_sha256(draft)},
                     "note": "Contains private column and answer names; may retain fitting examples. "
                             "Keep private unless reviewed; only load your own trusted Joblib, which can execute code. "
                             "Matching fingerprints do not guarantee trust."}
@@ -138,12 +143,10 @@ def _read_bundle(bundle):
         raise ValueError("model file does not match its saved fingerprint")
     if _versions()!=manifest.get("dependencies"):
         raise ValueError("model dependency versions differ; restore the recorded environment")
-    return c, raw
+    return manifest, c, raw
 
 
-def predict_table_time(bundle, path):
-    config, raw = _read_bundle(bundle)
-    x = _matrix(_prediction_rows(path, config["feature_columns"]))
+def _checked_predictions(config, raw, x):
     import joblib
     from threadpoolctl import threadpool_limits
     loaded = joblib.load(io.BytesIO(raw))
@@ -155,5 +158,12 @@ def predict_table_time(bundle, path):
         prediction = _predict(loaded["model"], x).tolist()
     if len(prediction)!=len(x) or any(v not in config["categories"] for v in prediction):
         raise ValueError("model returned invalid category predictions")
+    return prediction
+
+
+def predict_table_time(bundle, path):
+    _, config, raw = _read_bundle(bundle)
+    x = _matrix(_prediction_rows(path, config["feature_columns"]))
+    prediction = _checked_predictions(config, raw, x)
     return {"state":"table_time_predictions", "records":len(x), "predictions":prediction,
             "note":"Predictions follow CSV order. No new training; answers can be wrong."}

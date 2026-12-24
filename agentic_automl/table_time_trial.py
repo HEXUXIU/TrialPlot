@@ -92,7 +92,12 @@ def draft_table_time(path, audit_path, **kwargs):
 
 def checked_table_time_draft(path, draft_path):
     """Reproduce an exact saved draft before a future explicitly authorized run."""
-    draft = _read_json(draft_path)
+    return checked_table_time_draft_object(path, _read_json(draft_path))
+
+
+def checked_table_time_draft_object(path, draft):
+    if not isinstance(draft, dict):
+        raise ValueError("use a saved draft-table-time proposal")
     settings = draft.get("settings")
     if (draft.get("state") != "table_time_draft_not_started" or not isinstance(settings, dict)
             or set(settings) != set(SETTINGS) or not isinstance(draft.get("audit"), dict)):

@@ -14,7 +14,7 @@ MAX_DRAFT_BYTES = 65_536
 MAX_MODEL_BYTES = 128 * 1024 * 1024
 
 
-def _read_json(path):
+def _read_json(path, *, max_bytes=MAX_DRAFT_BYTES):
     def unique(pairs):
         result = {}
         for k, v in pairs:
@@ -23,9 +23,9 @@ def _read_json(path):
             result[k] = v
         return result
     with path.open("rb") as f:
-        raw = f.read(MAX_DRAFT_BYTES+1)
-    if len(raw) > MAX_DRAFT_BYTES:
-        raise ValueError("local JSON exceeds 64 KiB")
+        raw = f.read(max_bytes+1)
+    if len(raw) > max_bytes:
+        raise ValueError(f"local JSON exceeds {max_bytes // 1024} KiB")
     try:
         result = json.loads(raw.decode("utf-8"), object_pairs_hook=unique)
     except (UnicodeError, json.JSONDecodeError, RecursionError):
