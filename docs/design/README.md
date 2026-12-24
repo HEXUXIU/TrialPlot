@@ -1120,3 +1120,38 @@ Rendered 720×1880 and visually reviewed at 360px logical width.
 25 text bounds fit without intersection, four action targets
 at least 46px high, minimum text/background contrast 5.99:1.
 Static design only, no interactive UI or human testing.
+
+### Keep an unsupported idea on the research table, not in an error inbox
+
+[Chinese two-phone exploration/board storyboard](research-only-board-storyboard-zh.svg)
+uses the explicit read-only intent contract in
+[the discussion guide](../intent-discussion.md). The invented
+brief is preserved exactly: “从叶片照片定位每一个病斑”. The
+two original leaf drawings contrast a whole-image category with
+positions of individual spots, not real photos or model output.
+The latter goal is not implemented by the current local image
+classifier. The discussion does not replace it with the former,
+promise localization, or ask for training data before agreeing
+on the intended research. It offers a focused question about
+what would count as the location being correct, a neutral
+choice to leave it for later, and space to keep talking.
+
+The second screen illustrates the result **if** the person
+chooses to leave the new idea on the board. The coordinator
+keeps the original wording apart from a finished development
+example. The 68/90 correct number is the actual known-source
+Beans color-distribution run recorded in
+[image preparation](../image-preparation.md), with a clear
+no-reliable-diagnosis limit. It is not the user's data or a
+localization result. No task is silently queued, no prompt to
+return at a certain time, no automatic notification.
+
+Replayed `draft-intent` with the explicit unsupported answer
+and image input, then with pause: actual states `research_only`
+and `intent_paused` preserve the goal, have no route and do not
+start training. The persistent board and interaction in the
+storyboard are **design**, not an implemented saving mechanism
+or live UI. Rendered 1488×1776, two 360px logical phone panels;
+41 text bounds fit with no intersections, all five action
+targets at least 44px, conservative text contrast at least
+5.99:1. Visually inspected; no human participant test.

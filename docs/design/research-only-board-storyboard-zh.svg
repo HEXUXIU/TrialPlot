@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="744" height="888" viewBox="0 0 744 888" xml:lang="zh-Hans" role="img" aria-labelledby="title desc">
+  <title id="title">试田｜还不会做，也可以继续想</title>
+  <desc id="desc">双手机静态设计稿。左侧讨论用户想定位每一个叶片病斑，而当前小图流程只能判断整张图的类别。两种示意叶片并非实际模型输出。用户可以讨论怎样验证位置、留在桌上、或说其他想法。右侧是选择暂放后的研究桌，已知公开开发示例的68/90结果仍保留，新的定位想法单独放在探索栏，没有开始训练且无需马上处理。不是已实现交互或病害诊断。</desc>
+  <defs>
+    <pattern id="paper" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r=".34" fill="#92785c" opacity=".16"/></pattern>
+    <style>
+      text {font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;fill:#30291f}
+      .serif {font-family:"Noto Serif CJK SC","Songti SC",serif;fill:#263e30}
+      .quiet {fill:#645447}.pine {fill:#335846}
+    </style>
+    <g id="leaf">
+      <path d="M0 45C-37 19-52-17-3-49C49-17 41 19 0 45Z" fill="#bacead" stroke="#496951" stroke-width="1.6"/>
+      <path d="M-3-47L0 50M-2-22L-22-35M-1-7L-35-18M-1 8L-31-4M0 23L-21 14M-2-25L17-36M-1-9L32-22M0 7L31-6M0 22L20 11" stroke="#557760" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+      <path d="M0 45v12" stroke="#496951" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M-17-13q7-4 12 3t-3 10q-8 2-10-4t1-9ZM15 4q7-3 11 3t-6 10q-7 1-8-5t3-8ZM5-31q6-3 10 2t-3 9q-6 0-9-4t2-7Z" fill="#9a6948" stroke="#8d674d" stroke-width=".7"/>
+    </g>
+  </defs>
+  <rect width="744" height="888" rx="4" fill="#e8ddcf"/>
+  <!-- Discussion phone -->
+  <g>
+    <rect width="360" height="888" fill="#f6f0e5"/>
+    <rect width="360" height="888" fill="url(#paper)"/>
+    <text id="brand1" x="23" y="46" font-size="25" class="serif">试田</text>
+    <text id="draft1" x="337" y="43" text-anchor="end" class="quiet" font-size="12">手机设计稿 · 01</text>
+    <path d="M22 66h316" stroke="#cabcaa"/>
+    <text id="crumb1" x="23" y="95" font-size="12" class="quiet">叶片研究 / 讨论新想法</text>
+    <circle cx="31" cy="119" r="7" fill="#e5ecdf" stroke="#b6c1ae"/><circle cx="31" cy="119" r="2.5" fill="#335846"/>
+    <text id="status1" x="45" y="123" font-size="12" class="pine">探索 · 还未进入实验</text>
+    <text id="head11" x="22" y="167" font-size="29" class="serif">这个想法，</text>
+    <text id="head12" x="22" y="205" font-size="29" class="serif">值得单独研究。</text>
+    <rect x="22" y="229" width="316" height="78" rx="12" fill="#fffaf0" stroke="#d9cbb7"/>
+    <path d="M36 244v48" stroke="#a7ba9d" stroke-width="2.4" stroke-linecap="round"/>
+    <text id="quote-label" x="46" y="253" class="quiet" font-size="11">你刚才的想法</text>
+    <text id="quote" x="46" y="282" class="serif" font-size="17">“从叶片照片定位每一个病斑”</text>
+    <text id="intro11" x="23" y="337" font-size="14">现在能判断整张图的类别，但你在</text>
+    <text id="intro12" x="23" y="358" font-size="14">问每一个位置。不是同一种任务。</text>
+    <rect x="22" y="379" width="316" height="228" rx="16" fill="#fffaf0" stroke="#d9cbb7"/>
+    <text id="legend" x="40" y="406" class="quiet" font-size="11">两种目标示意 · 不是模型的实际输出</text>
+    <rect x="40" y="421" width="129" height="113" rx="9" fill="#e9e8db"/>
+    <g transform="translate(104.5 475) scale(.83)"><use href="#leaf"/></g>
+    <rect x="191" y="421" width="129" height="113" rx="9" fill="#e9e8db"/>
+    <g transform="translate(255.5 475) scale(.83)">
+      <use href="#leaf"/>
+      <g stroke="#805739" fill="none" stroke-width="1.5" stroke-dasharray="3 2">
+        <rect x="-22" y="-19" width="25" height="25" rx="3"/>
+        <rect x="10" y="-2" width="21" height="22" rx="3"/>
+        <rect x="0" y="-36" width="19" height="21" rx="3"/>
+      </g>
+    </g>
+    <text id="left-label" x="104.5" y="559" text-anchor="middle" class="serif" font-size="15">整张图类别</text>
+    <text id="right-label" x="255.5" y="559" text-anchor="middle" class="serif" font-size="15">斑点的位置</text>
+    <text id="left-limit" x="104.5" y="584" text-anchor="middle" class="quiet" font-size="12">已有小图流程</text>
+    <text id="right-limit" x="255.5" y="584" text-anchor="middle" class="pine" font-size="12">仍待探索</text>
+    <text id="question" x="23" y="645" class="serif" font-size="19">我们怎么继续都可以。</text>
+    <rect id="talk-target" x="22" y="664" width="316" height="55" rx="11" fill="#fffaf0" stroke="#cabcaa"/>
+    <circle cx="42" cy="691.5" r="7" fill="none" stroke="#78907a"/>
+    <text id="talk" x="58" y="696" font-size="14">先聊聊怎样算位置找得对</text>
+    <rect id="later-target" x="22" y="727" width="316" height="55" rx="11" fill="#fffaf0" stroke="#cabcaa"/>
+    <circle cx="42" cy="754.5" r="7" fill="none" stroke="#78907a"/>
+    <text id="later" x="58" y="759" font-size="14">先留在研究桌上</text>
+    <rect id="other-target" x="22" y="790" width="316" height="46" rx="10" fill="none" stroke="#b9ab96"/>
+    <text id="other" x="180" y="819" text-anchor="middle" class="pine" font-size="14">继续说我的想法</text>
+    <text id="safe1" x="180" y="862" text-anchor="middle" class="quiet" font-size="11.5">负责 · 不会擅自改成整图分类或开始训练</text>
+  </g>
+
+  <!-- Board after a deliberate pause, same workspace -->
+  <g transform="translate(384 0)">
+    <rect width="360" height="888" fill="#f6f0e5"/>
+    <rect width="360" height="888" fill="url(#paper)"/>
+    <text id="brand2" x="23" y="46" class="serif" font-size="25">试田</text>
+    <text id="draft2" x="337" y="43" text-anchor="end" class="quiet" font-size="12">手机设计稿 · 02</text>
+    <path d="M22 66h316" stroke="#cabcaa"/>
+    <text id="crumb2" x="23" y="95" class="quiet" font-size="12">研究桌 / 叶片研究</text>
+    <text id="head21" x="22" y="152" font-size="29" class="serif">想法都在这里。</text>
+    <text id="intro2" x="23" y="184" font-size="14" class="quiet">按自己的节奏回来就好。</text>
+    <rect x="22" y="207" width="316" height="104" rx="14" fill="#e5ecdf" stroke="#c6cdb9"/>
+    <circle cx="41" cy="234" r="6.5" fill="#b6c1ae"/><circle cx="41" cy="234" r="2" fill="#335846"/>
+    <text id="coord" x="55" y="238" font-size="12" class="pine">负责人留的话</text>
+    <text id="coord2" x="41" y="270" font-size="14">新想法已保留，不改动之前的结果。</text>
+    <text id="coord3" x="41" y="290" font-size="12" class="quiet">暂时没有需要你处理的事。</text>
+
+    <text id="done-heading" x="23" y="348" font-size="12" class="pine">已完成 · 公开开发示例</text>
+    <path d="M22 359h316" stroke="#cabcaa"/>
+    <rect x="22" y="374" width="316" height="167" rx="14" fill="#fffaf0" stroke="#d9cbb7"/>
+    <text id="done-title" x="40" y="405" class="serif" font-size="19">整张叶片的类别</text>
+    <text id="done-number" x="40" y="448" class="serif" font-size="27">68 / 90</text>
+    <text id="done-correct" x="151" y="446" font-size="12" class="quiet">答对 · 同源开发照片</text>
+    <text id="done-limit" x="40" y="474" class="quiet" font-size="12">还不能用来可靠判断病害。</text>
+    <rect id="result-target" x="40" y="486" width="280" height="44" rx="10" fill="none" stroke="#cabcaa"/>
+    <text id="result-button" x="180" y="514" text-anchor="middle" class="pine" font-size="14">查看这一轮结果</text>
+
+    <text id="later-heading" x="23" y="582" font-size="12" class="pine">探索 · 先放着</text>
+    <path d="M22 593h316" stroke="#cabcaa"/>
+    <rect x="22" y="608" width="316" height="190" rx="14" fill="#fffaf0" stroke="#d9cbb7"/>
+    <rect x="40" y="625" width="79" height="22" rx="11" fill="#e5ecdf"/>
+    <text id="paused" x="79.5" y="640" font-size="11" text-anchor="middle" class="pine">想法已保留</text>
+    <text id="later-title" x="40" y="677" class="serif" font-size="19">定位每一个病斑</text>
+    <text id="later-note1" x="40" y="704" font-size="13">下次可以聊：怎样确定位置正确？</text>
+    <text id="later-note2" x="40" y="725" class="quiet" font-size="12">尚未开始实验，不会自动开下一轮。</text>
+    <rect id="resume-target" x="40" y="744" width="280" height="44" rx="10" fill="none" stroke="#cabcaa"/>
+    <text id="resume" x="180" y="772" text-anchor="middle" class="pine" font-size="14">想聊的时候，再打开</text>
+    <text id="safe2" x="180" y="850" text-anchor="middle" font-size="12" class="quiet">看板是备忘，不是催办清单。</text>
+  </g>
+</svg>
