@@ -106,6 +106,44 @@ class ImageRunTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"invalid saved square"):
                 predict_image(self.out,path,fresh)
 
+    def test_color_distribution_opt_in_roundtrip_and_no_silent_switch(self):
+        import numpy as np
+        from agentic_automl.image_features import color_descriptor,color_texture
+        from agentic_automl.image_run import predict_image,read_image_bundle
+        for i,(name,label,source) in enumerate(self.rows):
+            a=np.random.default_rng(i).integers(0,128,size=(64,64,3),dtype=np.uint8)
+            a[...,0 if label=="a" else 1]+=128
+            Image.fromarray(a).save(self.root/name)
+        for view,dimension in (("color-distribution",200),("color-and-texture",290)):
+            d=self.prepare("original-rgb",view,fit_square=64)
+            self.assertEqual(d["feature_view"],view)
+            self.assertEqual(d["selected_feature_distinctness"]["distinct_retained"],80)
+            out=self.base/view
+            r=run_image(self.csv,self.root,self.draft,out,8)
+            self.assertEqual(r["review"]["correct"],40)
+            self.assertEqual(r["selected_recipe"],view+"_rbf")
+            _,config,_=read_image_bundle(out);self.assertEqual(config["feature_view"],view)
+            path=self.base/"color-predict.csv"
+            path.write_text("file\n0.png\n20.png\n")
+            self.assertEqual(predict_image(out,path,self.root)["predictions"],["a","b"])
+            a=np.stack([np.asarray(Image.open(self.root/name)) for name,_,_ in self.rows])
+            a=np.concatenate((a,a))
+            direct=color_texture(a)
+            np.testing.assert_array_equal(color_descriptor(a),direct[0])
+            expected=direct[0] if view=="color-distribution" else direct[2]
+            actual=feature_matrix([v.tobytes() for v in a],64,64,3,view)
+            self.assertEqual(actual.shape,(160,dimension))
+            np.testing.assert_array_equal(actual,expected)
+        # Small RGB intensity changes can disappear in a coarse color bin.
+        for i,(name,label,source) in enumerate(self.rows):
+            Image.new("RGB",(64,64),(i,0,0)).save(self.root/name)
+        with self.assertRaisesRegex(ValueError,"retained pictures identical to the model"):
+            self.prepare("original-rgb","color-distribution",fit_square=64)
+
+    def test_color_distribution_rejects_non_rgb_view(self):
+        with self.assertRaisesRegex(ValueError,"color distribution features currently require"):
+            self.prepare("original-gray","color-distribution",fit_square=28)
+
     def test_explicit_feature_views_roundtrip(self):
         import numpy as np
         import joblib

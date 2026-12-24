@@ -469,3 +469,76 @@ exercises the new square-fit option on substantially larger
 images, with matched preparation and later review. Neither
 small input view is strong enough to claim reliable disease
 recognition; keep the result and discuss the research goal.
+
+## Choose color distribution only when the idea warrants it
+
+Two additional explicitly reviewed views, for 28×28, 32×32 or
+64×64 RGB inputs (including an explicitly agreed square fit):
+
+- `--feature-view color-distribution`: summarize colors in
+  the whole picture and four regions (200 features).
+- `--feature-view color-and-texture`: add local brightness
+  changes and patterns (290 features).
+
+Both lose exact spatial detail. Neither is a general image
+quality upgrade; neither is selected automatically. A grayscale
+file explicitly expanded to RGB supplies no new color. The
+optional view is included in the saved draft and bundle
+manifest. Same exact prepared-input and representation
+collision checks as existing views; a repeated representation
+pauses the draft or new labelled review before model load or
+training. No silent file changes, dropping examples or switching.
+
+The feature code used by the Beans development benchmark is now
+shared with the local product, not reimplemented. Color-only
+does not compute the unused texture descriptor. On the separate
+[Fashion/CIFAR transfer check](results/color-texture-transfer-development-2026-12-24.md)
+both histogram views lost useful information relative to shape
+and pixels. The [Beans signal](results/beans-color-texture-development-2026-12-24.md)
+motivates an optional user-agreed view, not an expanded default
+search menu.
+
+### Known-data workflow replay, not a new independent score
+
+On the earlier [360+60 real Beans photographs](results/beans-square-development-2026-12-24.md),
+take the same 64×64 fit, seed1701, 180 fit, 60 validation, 90 in-table
+review and 60 separately reviewed photos. Append the explicit
+feature option to the earlier `draft-image` command. Fit one
+fixed RBF per selected view. All 360 prepared pixel inputs and
+feature signatures are distinct, and both sets of 60 new inputs
+are disjoint from the original in each check. Export/prediction/
+review all use the saved representation. Matched original
+split archive hash unchanged.
+
+| View | Validation correct / 60 | Review correct / 90 | Later correct / 60 | Bundle model bytes |
+| --- | ---: | ---: | ---: | ---: |
+| Original pixel RBF 64², earlier result | 38 | 50 | 43 | 4,231,488 |
+| Color distribution | 43 | 68 | 49 | 63,384 |
+| Color and texture | 40 | 67 | 50 | 98,586 |
+
+Color scores +18/90 and uses a 66.76× smaller serialized model
+than the earlier pixel RBF. But the previously examined
+development review cannot establish new generalization, and
+there are still 22 missed answers in the 90-photo review.
+Color-only and joint view differ in strengths; no automatically
+selected winner and no disease diagnosis/farm deployment
+claim. Full first run elapsed 9.694s / 6.345s respectively;
+these individual times include the audit and different
+background load, not an isolated speed comparison.
+
+24 image workflow and 94 active-learning tests pass, including
+shape, explicit RGB restrictions, the saved color feature view,
+collision refusal for coarse colors, direct-color versus joint
+descriptor equality, and chunked execution. The prior 50-fit
+Beans development ledger and original Fashion-MNIST default
+four exports reproduce byte-for-byte after sharing the code.
+
+Repeated each local workflow with Python socket operations
+denied; all four export files matched byte for byte. Independent
+Pillow resize and feature extraction/reloaded-model prediction
+recounted the 68/49 and 67/50 matches. New labelled review JSON
+and bundle files unchanged. Model SHA-256:
+color `e508667916c4b341059eafb3c65bf0cfe5aa02d6bdbc9d381a5ce176da96abcc`;
+color+texture
+`3a95d77b25d73a90849794684996e11cc0b3a4584f178f1d406322c63c8de40f`.
+No raw images or trained models committed.

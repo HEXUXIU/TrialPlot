@@ -6,7 +6,7 @@ import random
 import warnings
 
 from .forecast_run import _versions
-from .image_trial import prepare_image_trial
+from .image_trial import prepare_image_trial,valid_feature_view
 from .numeric_run import MAX_MODEL_BYTES, _read_json, _same_json
 from .text_run import _metrics
 
@@ -171,8 +171,7 @@ def read_image_bundle(bundle):
     if "fit_square" in c and (type(c["fit_square"]) is not int or c["fit_square"] not in FIT_SQUARE_SIDES
                                or c["width"]!=c["fit_square"] or c["height"]!=c["fit_square"]):
         raise ValueError("invalid saved square image representation")
-    if "feature_view" in c and (c["feature_view"] not in ("shape","pixels-and-shape")
-            or (c["width"],c["height"],c["image_view"]) not in ((28,28,"original-gray"),(32,32,"original-rgb"))):
+    if "feature_view" in c and not valid_feature_view(c["feature_view"],c["width"],c["height"],c["image_view"]):
         raise ValueError("invalid saved image feature view")
     with (bundle/"image-model.joblib").open("rb") as f: raw=f.read(MAX_MODEL_BYTES+1)
     if len(raw)>MAX_MODEL_BYTES or hashlib.sha256(raw).hexdigest()!=m.get("model_sha256"):

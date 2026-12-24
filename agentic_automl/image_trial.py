@@ -7,6 +7,15 @@ from .numeric_run import _read_json, _same_json
 from .numeric_trial import _digest
 
 AUDIT_FIELDS=("image_column","target_column","source_column","review_source")
+FEATURE_VIEWS=("shape","pixels-and-shape","color-distribution","color-and-texture")
+
+
+def valid_feature_view(view,width,height,image_view):
+    if view in ("shape","pixels-and-shape"):
+        return (width,height,image_view) in ((28,28,"original-gray"),(32,32,"original-rgb"))
+    if view in ("color-distribution","color-and-texture"):
+        return width==height and width in (28,32,64) and image_view=="original-rgb"
+    return False
 
 
 def checked_image_audit(path,root,audit,capture_view=None,fit_square=None):
@@ -40,10 +49,12 @@ def prepare_image_trial(path,root,audit,*,image_view,validation_per_category,
     if image_view=="original-gray" and set(report["image_modes"])!={"L"}:
         raise ValueError("original grayscale requires grayscale files; discuss whether color matters before converting")
     if feature_view is not None:
-        if feature_view not in ("shape","pixels-and-shape"):
+        if feature_view not in FEATURE_VIEWS:
             raise ValueError("unknown image feature view")
-        if (width,height,image_view) not in ((28,28,"original-gray"),(32,32,"original-rgb")):
-            raise ValueError("shape features currently require 28x28 grayscale or 32x32 RGB")
+        if not valid_feature_view(feature_view,width,height,image_view):
+            if feature_view in ("shape","pixels-and-shape"):
+                raise ValueError("shape features currently require 28x28 grayscale or 32x32 RGB")
+            raise ValueError("color distribution features currently require 28x28, 32x32 or 64x64 RGB")
     if report["images_with_color_profile"]:
         raise ValueError("images have color profiles; agree on a shared color representation before drafting")
     if type(seed) is not int or not 0<=seed<2**32:
@@ -137,8 +148,12 @@ def prepare_image_trial(path,root,audit,*,image_view,validation_per_category,
     if feature_view is not None:
         draft["feature_view"]=feature_view
         draft["selected_feature_distinctness"]={"distinct_retained":len(by_feature),"method":"exact feature bytes"}
-        draft["feature_note"]=("Shape uses brightness gradients and discards color and some detail. "
-             if feature_view=="shape" else "Pixels and shape uses separately normalized pixels and brightness gradients. ")
+        draft["feature_note"]={
+            "shape":"Shape uses brightness gradients and discards color and some detail. ",
+            "pixels-and-shape":"Pixels and shape uses separately normalized pixels and brightness gradients. ",
+            "color-distribution":"Color distribution counts colors and color differences in the whole picture and four regions, losing spatial detail. ",
+            "color-and-texture":"Color and texture adds local brightness changes and patterns to the color counts, losing spatial detail. "
+        }[feature_view]
         draft["feature_note"]+="One fixed RBF classifier, not a guarantee of improvement. Different pictures can share feature values; exact repeated retained representations stop this draft. Original files unchanged."
     return draft,rows,parts,exclusions
 

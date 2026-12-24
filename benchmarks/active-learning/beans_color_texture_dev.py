@@ -17,6 +17,7 @@ import joblib
 import numpy as np
 from sklearn.svm import SVC
 from threadpoolctl import threadpool_limits
+from agentic_automl.image_features import hist_regions,color_texture
 
 ARCHIVE_SHA="284fe8456ce20687f4367ae7ad94a64577e7f9fde2c2c6b1c74340ab5dc82715"
 CATEGORIES=("angular_leaf_spot","bean_rust","healthy")
@@ -75,47 +76,6 @@ def read_development(archive):
     if any(len({p.tobytes() for p in x})!=360 for x in (a,b)):
         raise ValueError("prepared image overlap in new subset")
     return a,b,np.asarray(y),prior,chosen,dict(skips)
-
-
-def hist_regions(v,bins):
-    """Whole-image plus 2×2 regions, square-root normalized histograms."""
-    if v.ndim!=3 or v.shape[1]!=v.shape[2] or v.shape[1]%2 or not len(v):
-        raise ValueError("expected nonempty even square bin images")
-    if np.any(v<0) or np.any(v>=bins):raise ValueError("bin outside range")
-    n,s,_=v.shape
-    k=np.arange(n,dtype=np.int64)[:,None,None]*5*bins
-    yy,xx=np.indices((s,s))
-    region=1+(yy//(s//2))*2+xx//(s//2)
-    all_hist=np.bincount((k+v).ravel(),minlength=n*5*bins)
-    local_hist=np.bincount((k+region[None,:,:]*bins+v).ravel(),minlength=n*5*bins)
-    counts=(all_hist+local_hist).reshape(n,5,bins)
-    denominator=np.sum(counts,axis=-1,keepdims=True)
-    return np.sqrt(counts/denominator).reshape(n,-1).astype(np.float32)
-
-
-def color_texture(images):
-    if (images.dtype!=np.uint8 or images.ndim!=4 or images.shape[-1]!=3
-            or images.shape[1]!=images.shape[2] or images.shape[1] not in (28,32,64)):
-        raise ValueError("expected 28x28, 32x32 or 64x64 uint8 RGB")
-    u=images.astype(np.int16)
-    r,g,b=(u[...,i] for i in range(3))
-    color=np.concatenate([hist_regions(v,8) for v in
-                  (r>>5,g>>5,b>>5,(r-g+255)//64,(g-b+255)//64)],axis=1)
-    # Exact rounded integer luminance. Texture excludes the one-pixel boundary.
-    lum=((77*r.astype(np.int32)+150*g.astype(np.int32)+29*b.astype(np.int32)+128)>>8).astype(np.int16)
-    center=lum[:,1:-1,1:-1]
-    neighbors=(lum[:,:-2,:-2],lum[:,:-2,1:-1],lum[:,:-2,2:],lum[:,1:-1,2:],
-               lum[:,2:,2:],lum[:,2:,1:-1],lum[:,2:,:-2],lum[:,1:-1,:-2])
-    gt=np.stack([v>=center for v in neighbors],axis=-1)
-    transitions=np.count_nonzero(gt!=np.roll(gt,1,axis=-1),axis=-1)
-    lbp=np.where(transitions<=2,np.count_nonzero(gt,axis=-1),9)
-    mag=np.abs(lum[:,1:-1,2:]-lum[:,1:-1,:-2])+np.abs(lum[:,2:,1:-1]-lum[:,:-2,1:-1])
-    texture=np.concatenate([hist_regions(lbp,10),hist_regions(mag*8//511,8)],axis=1)
-    # Equal energy per family; no training/label-dependent normalization.
-    def unit(z):
-        return z/np.maximum(np.linalg.norm(z,axis=1,keepdims=True),1e-6)
-    color,texture=unit(color),unit(texture)
-    return color,texture,np.concatenate((color,texture),axis=1)
 
 
 def partitions(y,seed,budget):

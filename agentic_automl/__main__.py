@@ -88,7 +88,7 @@ def main():
     image_draft.add_argument("--audit", type=Path, required=True)
     image_draft.add_argument("--image-view", choices=("original-gray","original-rgb"), required=True)
     image_draft.add_argument("--fit-square", type=int, choices=(28,32,64), help="explicitly fit the whole image within a square; shrink only, neutral gray padding, no crop")
-    image_draft.add_argument("--feature-view", choices=("shape","pixels-and-shape"), help="optional: shape discards color and detail; pixels-and-shape adds normalized gradients; default keeps existing pixel recipes")
+    image_draft.add_argument("--feature-view", choices=("shape","pixels-and-shape","color-distribution","color-and-texture"), help="optional: shape discards color; color distributions discard spatial detail; default keeps existing pixel recipes")
     image_draft.add_argument("--validation-per-category", type=int, required=True)
     image_draft.add_argument("--review-per-category", type=int)
     image_draft.add_argument("--seed", type=int, default=17)
