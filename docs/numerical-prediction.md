@@ -851,3 +851,49 @@ roles. Each import was repeated with identical files, independently
 checked by the existing answer checker, and left all inputs unchanged.
 No new measurements or model fitting occurred.
 [Import receipt](results/numeric-measurement-sheet-import-development-2026-12-25.json).
+
+### Before trying the model on new measurements
+
+If a new specimen is thicker, larger, hotter or otherwise outside the
+original measurements, you may want to discuss that before relying on
+a prediction. For exported numerical models, run this local read-only
+descriptive check:
+
+```sh
+agentic-automl check-numeric-input-range --bundle runs/numeric-model \
+ --pool original.csv --csv new-inputs.csv --locate
+```
+
+Use the full original CSV associated with the model's report; for a
+measurement-plan export this is the **full unanswered candidate table**,
+not the filled answer copy. Supply the same ordered feature columns as
+`predict-numeric`. The check verifies the original table and model file
+fingerprints, validates finite new input values, and counts records below
+or above the minimum and maximum of each original feature, as well as
+records outside at least one range. Equality sits within range. Optional
+`--locate` gives the first 20 one-based data-record numbers outside any
+range. The report pins the exact input bytes and identifies column names,
+but does not print measurement values, bounds, answers, or sample IDs.
+Keep column names private if needed. No model is deserialized and no
+prediction, fitting, or new task starts. This command is not an
+authorization to load an untrusted model, and does not certify dependency
+compatibility.
+
+A result of zero outside does **not** mean the model has encountered the
+combinations. The reference is the whole original table, including rows
+never presented to the model for fitting. A check of independent
+coordinate ranges cannot detect all changes in data distribution,
+unmeasured confounders, or extrapolation within the bounding box. This is
+a warning to discuss a change, not a learned uncertainty estimate or a
+reason to automatically decline the user's intended task. It does not
+change the existing prediction command.
+
+In the fictional paper-drying exercise, 9 of 12 new records exceed the
+original thickness range (none exceed the temperature range); the other
+3 still need their actual answers checked. In the previously inspected
+public acoustic development case, all 324 distinct later-condition
+records lie within every individual original range despite the existing
+error profile. Both counts matched independent recounts, repeated exactly,
+and left the original model files and predictions unchanged. This is a
+mechanics test, not a model-quality or SOTA result.
+[Receipt](results/numeric-input-range-development-2026-12-25.json).

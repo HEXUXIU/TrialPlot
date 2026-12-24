@@ -77,13 +77,17 @@ agentic-automl run-numeric-measurements \
 
 ## 5 · 用没见过的纸样试一下
 
-让刚才这个模型预测新纸样，接着用另一批已有答案核对。两条命令都不会重新训练。
+先看看这些纸样有没有超出最初的测量范围，再让刚才的模型预测，接着用另一批已有答案核对。这三条命令都不会重新训练。
 
 ```sh
+agentic-automl check-numeric-input-range --bundle my-model --pool candidates.csv \
+  --csv new-samples.csv --locate
 agentic-automl predict-numeric --bundle my-model --csv new-samples.csv --trust-local-model
 agentic-automl check-numeric-model --bundle my-model --pool candidates.csv \
   --csv later-review.csv --trust-local-model
 ```
+
+这次虚构练习中，12 条里有 9 条超过最初的厚度范围，温度都在原范围内。其余 3 条也不代表模型就熟悉这些组合。范围检查只提供一个讨论线索，不是可信度保证。
 
 如果后来那批效果更差，这不是「再试一个直到分数好看」的理由，而是一个值得讨论的新问题：是不是需要测一些更厚的纸样？是否还缺湿度之类的重要输入？这个练习不能告诉你真实原因。新想法应先形成新方案，再留出没用来选模型的新数据检验。
 

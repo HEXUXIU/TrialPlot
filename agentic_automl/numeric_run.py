@@ -200,7 +200,7 @@ def _export_numeric(output, selected, draft, report, **split_arrays):
         np.savez_compressed(tmp / "split.npz", **split_arrays)
 
 
-def _prediction_rows(path, columns):
+def _prediction_rows(path, columns, *, with_digest=False):
     with path.open("rb") as f:
         raw = read_bounded(f, MAX_CSV_BYTES, "prediction CSV exceeds the file size limit")
     result = []
@@ -215,7 +215,7 @@ def _prediction_rows(path, columns):
             result.append([_number(v, line, i, "measurement") for i,v in enumerate(row)])
     if not result:
         raise ValueError("prediction CSV has no measurements")
-    return result
+    return (result,hashlib.sha256(raw).hexdigest()) if with_digest else result
 
 
 def _checked_model_snapshot(bundle):
@@ -377,6 +377,55 @@ def _checked_review_source(bundle,pool,*,same_pool_source=None):
     return dict(manifest=manifest,raw_model=raw_model,group=group,
                 original_kept=original_kept,limits=limits,original=original,
                 original_groups=original_groups,pool_sha=pool_sha,planned=planned)
+
+
+def check_numeric_input_range(bundle,pool,path,*,locate=False):
+    """Count measurements beyond the exact full original source's column ranges.
+
+    This is a descriptive check, not a learned support/OOD test, prediction
+    or permission to rely on the fitted model.
+    """
+    if type(locate) is not bool:
+        raise ValueError("choose record locations explicitly")
+    source=_checked_review_source(bundle,pool)
+    columns=source["manifest"]["feature_columns"]
+    original=source["original"]
+    rows,digest=_prediction_rows(path,columns,with_digest=True)
+    bounds=[(min(v),max(v)) for v in zip(*original)]
+    counts=[{"measurement":name,"below_original_minimum":0,"above_original_maximum":0}
+            for name in columns]
+    outside=0
+    locations=[]
+    for n,row in enumerate(rows,1):
+        differs=False
+        for value,(lo,hi),count in zip(row,bounds,counts):
+            if value<lo:
+                count["below_original_minimum"]+=1
+                differs=True
+            elif value>hi:
+                count["above_original_maximum"]+=1
+                differs=True
+        if differs:
+            outside+=1
+            if locate and len(locations)<20:
+                locations.append(n)
+    result={"state":"numeric_input_range_checked",
+            "original_source":"full unanswered candidate table" if source["planned"] else "full original numerical table",
+            "original_csv_sha256":source["pool_sha"],"prediction_csv_sha256":digest,
+            "original_records":len(original),"prediction_records":len(rows),
+            "records_outside_any_original_column_range":outside,
+            "records_within_all_original_column_ranges":len(rows)-outside,
+            "measurements":counts,"training_started":False,"prediction_started":False,
+            "note":("Compared with the full original table, including rows not used for fitting. "
+                    "Equality at a recorded minimum or maximum stays within range. Counts are "
+                    "per column and per record; a record can exceed several ranges. Staying "
+                    "inside all ranges does not mean the model has seen that combination, "
+                    "was trained on it, or will be accurate. No answer values or actual "
+                    "bounds are listed. No model was deserialized, run, changed or fitted. "
+                    "Review measurement names before sharing this report.")}
+    if locate:
+        result["first_outside_record_numbers"]=locations
+    return result
 
 
 def _check_review_overlap(original,original_groups,original_kept,xs,groups,keep_repeated_measurements):

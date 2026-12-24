@@ -1,0 +1,96 @@
+{
+  "note": "Descriptive per-column bounds, not model support or new scientific evidence. Previously inspected public acoustic development data; paper example is fictional.",
+  "cases": {
+    "fictional_paper": {
+      "range_check": {
+        "state": "numeric_input_range_checked",
+        "original_source": "full unanswered candidate table",
+        "original_csv_sha256": "8333ffa62a91f2469902feba78f8757ac8468744daec5d0a7a7abfc9976aa193",
+        "prediction_csv_sha256": "fd2f9b65e9d12f551c25e1a01988fb2355729e343474d334a87fed2b5be98901",
+        "original_records": 60,
+        "prediction_records": 12,
+        "records_outside_any_original_column_range": 9,
+        "records_within_all_original_column_ranges": 3,
+        "measurements": [
+          {
+            "measurement": "thickness_mm",
+            "below_original_minimum": 0,
+            "above_original_maximum": 9
+          },
+          {
+            "measurement": "air_temp_c",
+            "below_original_minimum": 0,
+            "above_original_maximum": 0
+          }
+        ],
+        "training_started": false,
+        "prediction_started": false,
+        "note": "Compared with the full original table, including rows not used for fitting. Equality at a recorded minimum or maximum stays within range. Counts are per column and per record; a record can exceed several ranges. Staying inside all ranges does not mean the model has seen that combination, was trained on it, or will be accurate. No answer values or actual bounds are listed. No model was deserialized, run, changed or fitted. Review measurement names before sharing this report.",
+        "first_outside_record_numbers": [
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ]
+      },
+      "independent_recount_matches": true,
+      "repeat_exact": true,
+      "model_and_inputs_unchanged": true,
+      "predictions_unchanged": true,
+      "model_sha256": "40af9202107120cfe3084520561d50c9573c82e6c1b989d1d634eaf046c570eb"
+    },
+    "historical_acoustic": {
+      "range_check": {
+        "state": "numeric_input_range_checked",
+        "original_source": "full unanswered candidate table",
+        "original_csv_sha256": "141c52249e8c32ab24e998b6a5d1135cf9d805ef198dc7f55e0df34a52fd6e00",
+        "prediction_csv_sha256": "c8495870ddc05866878bf172c716ff792899c2125c8746691da45c3dbef59766",
+        "original_records": 1179,
+        "prediction_records": 324,
+        "records_outside_any_original_column_range": 0,
+        "records_within_all_original_column_ranges": 324,
+        "measurements": [
+          {
+            "measurement": "frequency",
+            "below_original_minimum": 0,
+            "above_original_maximum": 0
+          },
+          {
+            "measurement": "angle",
+            "below_original_minimum": 0,
+            "above_original_maximum": 0
+          },
+          {
+            "measurement": "chord",
+            "below_original_minimum": 0,
+            "above_original_maximum": 0
+          },
+          {
+            "measurement": "flow",
+            "below_original_minimum": 0,
+            "above_original_maximum": 0
+          },
+          {
+            "measurement": "thickness",
+            "below_original_minimum": 0,
+            "above_original_maximum": 0
+          }
+        ],
+        "training_started": false,
+        "prediction_started": false,
+        "note": "Compared with the full original table, including rows not used for fitting. Equality at a recorded minimum or maximum stays within range. Counts are per column and per record; a record can exceed several ranges. Staying inside all ranges does not mean the model has seen that combination, was trained on it, or will be accurate. No answer values or actual bounds are listed. No model was deserialized, run, changed or fitted. Review measurement names before sharing this report.",
+        "first_outside_record_numbers": []
+      },
+      "independent_recount_matches": true,
+      "repeat_exact": true,
+      "model_and_inputs_unchanged": true,
+      "predictions_unchanged": true,
+      "model_sha256": "12ae3fe88298ac946bc164874383f41a5bf7a4aca8492dd0de8e2eb72518dd75"
+    }
+  }
+}

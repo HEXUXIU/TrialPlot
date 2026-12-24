@@ -299,6 +299,11 @@ def main():
     numeric_predict.add_argument("--bundle", type=Path, required=True)
     numeric_predict.add_argument("--csv", type=Path, required=True)
     numeric_predict.add_argument("--trust-local-model", action="store_true", required=True)
+    numeric_range = sub.add_parser("check-numeric-input-range", help="before prediction, count inputs outside the full original table's individual measurement ranges")
+    numeric_range.add_argument("--bundle",type=Path,required=True,help="original numerical export with its report")
+    numeric_range.add_argument("--pool",type=Path,required=True,help="full original numerical or unanswered candidate table")
+    numeric_range.add_argument("--csv",type=Path,required=True,help="new input-only CSV")
+    numeric_range.add_argument("--locate",action="store_true",help="include the first 20 outside-range data-record numbers")
     numeric_check = sub.add_parser("check-numeric-model", help="check a trusted numeric model on new recorded answers")
     numeric_check.add_argument("--bundle", type=Path, required=True, help="original export with its report")
     numeric_check.add_argument("--pool", type=Path, required=True, help="original full numerical CSV or full unanswered measurement candidate table")
@@ -569,6 +574,9 @@ def main():
         elif a.command == "predict-numeric":
             from .numeric_run import predict_numeric
             result = predict_numeric(a.bundle, a.csv)
+        elif a.command == "check-numeric-input-range":
+            from .numeric_run import check_numeric_input_range
+            result=check_numeric_input_range(a.bundle,a.pool,a.csv,locate=a.locate)
         elif a.command == "check-numeric-model":
             from .numeric_run import check_numeric_model
             result = check_numeric_model(a.bundle, a.pool, a.csv, expected_csv_sha256=a.expected_csv_sha256,
@@ -721,7 +729,7 @@ def main():
     except MemoryError:
         if a.command in ("export-numeric-measurement-sheet", "import-numeric-measurement-sheet"):
             p.exit(2, "error: Not enough memory to finish the worksheet operation. Check the output folder. No training started.\n")
-        if a.command in ("check-review-separation", "check-table-time-model", "check-numeric-model", "compare-numeric-models", "check-forecast-model", "check-text-model", "check-image-model", "check-audio-model"):
+        if a.command in ("check-review-separation", "check-table-time-model", "check-numeric-input-range", "check-numeric-model", "compare-numeric-models", "check-forecast-model", "check-text-model", "check-image-model", "check-audio-model"):
             p.exit(2, "error: Not enough memory to check both tables. No training was started.\n")
         if a.command in ("check-csv", "check-table-time", "draft-table-time", "check-numeric-target", "plan-numeric-measurements", "check-numeric-measurement-answers", "check-numeric-repeats", "check-forecast-data", "check-text-data", "draft-text", "check-image-data", "draft-image", "check-audio-data", "draft-audio"):
             p.exit(2, "error: Not enough memory to finish checking this file. No training was started. "
