@@ -88,6 +88,33 @@ class HandoffTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 prepare_handoff(self.idea,digest(self.idea),environment=wrong_check)
 
+    def test_numeric_idea_needs_explicit_answer_availability_and_new_confirmation(self):
+        from agentic_automl.doctor import diagnose_workflow
+        calls=[]
+        def env(workflow,language):
+            calls.append(workflow)
+            return diagnose_workflow((3,12,0),lambda n:None,workflow,language=language)
+        unknown=raw(draft_intent("paper","number","table"))
+        self.assertEqual(prepare_handoff(unknown,digest(unknown),environment=env)["state"],"discussion_open")
+        self.assertEqual(calls,[])
+        blank=raw(draft_intent("paper","number","table",numeric_answers="blank"))
+        self.assertEqual(prepare_handoff(blank,digest(unknown),environment=env)["state"],"idea_changed")
+        self.assertEqual(calls,[])
+        self.assertEqual(prepare_handoff(blank,digest(blank),environment=env)["next_read_only_check"],"plan-numeric-measurements")
+        planned=raw(draft_intent("paper","number","table",numeric_answers="planned"))
+        self.assertEqual(prepare_handoff(planned,digest(planned),environment=env)["next_read_only_check"],"check-numeric-measurement-answers")
+        mixed=raw(draft_intent("paper","number","table",numeric_answers="mixed"))
+        self.assertEqual(prepare_handoff(mixed,digest(mixed),environment=env)["state"],"research_open")
+        self.assertEqual(calls,["numeric-measurements","numeric-measurement-resume"])
+        legacy=json.loads(blank)
+        del legacy["proposed"]["numeric_answers"]
+        del legacy["scope_note"]
+        legacy["route"]="numeric-prediction";legacy["next_read_only_check"]="check-numeric-target"
+        b=raw(legacy)
+        with self.assertRaisesRegex(ValueError,"older numerical idea"):
+            prepare_handoff(b,digest(b),environment=env)
+        self.assertEqual(len(calls),2)
+
     def test_unconfirmed_cli_without_ml_or_sockets(self):
         program="""
 import sys

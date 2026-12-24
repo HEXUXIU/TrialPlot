@@ -10,8 +10,10 @@ Handle the commands yourself when their chosen computer is available.
 Explain technical terms when asked, not as a prerequisite to trying.
 
 - **Just trying it:** use the fictional parcel files in
-  [the walkthrough](../../examples/parcel-routing/README.md). Do not ask
-  for their data, an account, a GPU, or an API key.
+  [the walkthrough](../../examples/parcel-routing/README.md) or the
+  [fictional measurement project](../../examples/paper-drying/README.md)
+  if a numerical question better matches their idea. Do not ask for
+  personal data, an account, a GPU, or an API key.
 - **Their project:** clarify what to decide, when that decision is
   needed, and which column holds the answer. Ask only the missing
   questions that change the trial. A field written after the answer
@@ -62,14 +64,21 @@ wants, not by imposing a model architecture:
 
 - Category from a small table: use the CSV workflow below.
 - Number from measured inputs: [numerical prediction](../../docs/numerical-prediction.md).
-  If a numerical candidate table exists but the answers are all blank, ask
-  how many fitting, model-choice and independent review measurements they
-  can afford in total. Use `plan-numeric-measurements` with explicit counts
-  and acquisition method to propose separate locations without training.
-  Use `check-numeric-measurement-answers` on a separate answered copy to
-  retain the fixed reserved split and show missing counts by role. An
-  explicit partial-answer training runner is not implemented; never
-  fabricate answers or silently resplit only observed rows.
+  Confirm whether answers are complete, all blank, from an earlier
+  measurement plan, or a mixed table without such a plan. Record the
+  choice using `draft-intent --numeric-answers` instead of guessing from
+  the file type. For all-blank answers, agree on affordable fitting,
+  model-choice and review counts and acquisition method. Use the
+  read-only `plan-numeric-measurements`; export a small worksheet only
+  after actual plan approval. When returning with measured answers,
+  keep the original candidate and plan; verify the full answered copy
+  or explicitly import/merge compatible worksheets (no secret
+  overwrite, conflicts require review). Partial answers stay saved but
+  cannot start fitting. The confirmed plan and full answer fingerprints
+  are both required for `run-numeric-measurements`. Do not re-request
+  existing answers or resplit only the measured rows. A mixed table
+  without a plan remains open for discussion; never fill missing
+  answers by guessing.
   With a small measurement budget, discuss uniform selection versus selecting
   representatives of different measured inputs. Only put
   `--acquisition representative` into the numerical draft after the person
@@ -77,7 +86,9 @@ wants, not by imposing a model architecture:
   answers, cannot acquire lab measurements, and is not compatible with the
   explicit repeat-preserving workflow. Keep uniform otherwise. Do not choose
   a winning acquisition strategy from inspection of reserved review results.
-  To discuss two saved numerical predictors, compare the same separate
+  Before predicting a new table, the optional `check-numeric-input-range`
+  describes range changes against the full original source, not confidence
+  or a reason to refuse automatically. To discuss two saved numerical predictors, compare the same separate
   recorded answers with `compare-numeric-models` and both original full
   CSVs. Respect the same input/answer/group roles, verify units and trusted
   exports, and let the owner decide which kinds of error matter.
@@ -132,7 +143,8 @@ system-level configuration. Offer a public local example only if useful.
 Use the mode's own check and reviewed draft (where available), then its run,
 prediction and separate review commands from the linked guide. Do not use
 `draft-csv` or its `run_arguments` for other kinds of draft. Those experimental
-paths use existing answers, not the active-label acquisition simulator. If
+paths use existing answers or an explicitly planned numerical worksheet,
+not the active-label acquisition simulator. If
 the idea is beyond the implemented scope, keep it as a research question and
 discuss what a useful test would look like. Never claim a completed end-to-end
 autonomous system just because a local recipe ran.
@@ -178,9 +190,10 @@ and limits in terms of the person's task, including unmet goals. The
 budget counts training labels; validation labels are separate. One
 run is not evidence of general superiority.
 
-Offer to check a copy with `check-bundle --bundle ./run --csv new.csv`
-before running predictions. It checks the saved versions and table
-format without loading the model. It does not confirm measurement
+For the original table classifier, offer
+`check-bundle --bundle ./run --csv new.csv` before prediction. It checks
+saved versions and format without loading the model; use the other
+workflows' own documented checks for their different bundle formats. It does not confirm measurement
 units, trust, or quality. Load only a model the person created and
 trusts. Keep reports and exports local unless they choose to share
 them; they can contain private goals, field names, or training-derived

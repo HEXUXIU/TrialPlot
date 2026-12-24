@@ -32,7 +32,10 @@ def _verified_intent(raw, language):
     args = (draft.get("goal"), proposed.get("answer_kind"), proposed.get("input_kind"),
             proposed.get("forecast_horizon"), proposed.get("past_observations"))
     kwargs = dict(pause=draft.get("state")=="intent_paused",
-                  audio_scope=proposed.get("audio_scope","unknown"))
+                  audio_scope=proposed.get("audio_scope","unknown"),
+                  numeric_answers=proposed.get("numeric_answers","unknown"))
+    if (args[1:3]==("number","table") and "numeric_answers" not in proposed):
+        raise ValueError("older numerical idea draft needs review: clarify which answers are already measured before preparing a new handoff")
     try:
         # Accept either original display language; reconstruct the contract
         # exactly, never trust a pasted route, command, or authorization bit.

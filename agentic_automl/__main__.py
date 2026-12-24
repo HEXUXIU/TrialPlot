@@ -39,7 +39,7 @@ def main():
     p = argparse.ArgumentParser(prog="agentic-automl")
     sub = p.add_subparsers(dest="command", required=True)
     sub.add_parser("catalog", help="list registered benchmark datasets")
-    from .intent import ANSWER_KINDS,INPUT_KINDS,HORIZONS,PAST,AUDIO_SCOPES
+    from .intent import ANSWER_KINDS,INPUT_KINDS,HORIZONS,PAST,AUDIO_SCOPES,NUMERIC_ANSWERS
     intent=sub.add_parser("draft-intent",help="review proposed goal dimensions before using any data or training")
     intent.add_argument("--goal",required=True,help="person's original idea, may contain private text")
     intent.add_argument("--answer-kind",choices=ANSWER_KINDS,default="unknown")
@@ -47,6 +47,7 @@ def main():
     intent.add_argument("--forecast-horizon",choices=HORIZONS,default="unknown")
     intent.add_argument("--past-observations",choices=PAST,default="unknown")
     intent.add_argument("--audio-scope",choices=AUDIO_SCOPES,default="unknown")
+    intent.add_argument("--numeric-answers",choices=NUMERIC_ANSWERS,default="unknown")
     intent.add_argument("--language",choices=("en","zh"),default="en")
     intent.add_argument("--pause",action="store_true",help="record a paused idea without asking another question")
     handoff=sub.add_parser("prepare-handoff",help="review an idea snapshot and check its intended local environment only after confirmation")
@@ -436,7 +437,7 @@ def main():
             result = CATALOG_DESCRIPTIONS
         elif a.command == "draft-intent":
             from .intent import draft_intent
-            result=draft_intent(a.goal,a.answer_kind,a.input_kind,a.forecast_horizon,a.past_observations,a.language,pause=a.pause,audio_scope=a.audio_scope)
+            result=draft_intent(a.goal,a.answer_kind,a.input_kind,a.forecast_horizon,a.past_observations,a.language,pause=a.pause,audio_scope=a.audio_scope,numeric_answers=a.numeric_answers)
         elif a.command == "prepare-handoff":
             from .handoff import handoff_from_file
             result=handoff_from_file(a.intent_draft,a.confirmed_intent_sha256,language=a.language)

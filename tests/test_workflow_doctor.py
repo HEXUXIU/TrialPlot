@@ -7,14 +7,14 @@ from types import SimpleNamespace
 import unittest
 
 from agentic_automl.doctor import diagnose_workflow, WORKFLOWS
-from agentic_automl.intent import ROUTES
+from agentic_automl.intent import ROUTES, NUMERIC_ROUTES
 from agentic_automl.local_media import supports_safe_media_open
 
 
 class WorkflowDoctorTest(unittest.TestCase):
     def test_route_set_and_next_actions(self):
         self.assertEqual({(name,check) for name,(_,check) in WORKFLOWS.items()},
-                         set(ROUTES.values())|{("chronological-classification","check-table-time")})
+                         set(ROUTES.values())|set(NUMERIC_ROUTES.values())|{("chronological-classification","check-table-time")})
         for name,(_,check) in WORKFLOWS.items():
             with self.subTest(name=name):
                 report=diagnose_workflow((3,10,0),lambda _:None,name,

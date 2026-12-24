@@ -68,6 +68,25 @@ class IdeaRevisionTest(unittest.TestCase):
         self.assertNotEqual(resumed,first)
         self.assertEqual(self.calls,[])
 
+    def test_numeric_answer_status_revision_invalidates_old_approval(self):
+        from agentic_automl.doctor import diagnose_workflow
+        first=self.initial["revision"]
+        blank=draft("number","table",numeric_answers="blank")
+        b=record_revision(self.path,blank,expected_revision=first)["revision"]
+        planned=draft("number","table",numeric_answers="planned")
+        p=record_revision(self.path,planned,expected_revision=b)["revision"]
+        self.assertNotEqual(b,p)
+        self.assertEqual(self.handoff(blank,b)["state"],"idea_changed")
+        self.assertEqual(self.handoff(planned,b)["state"],"idea_changed")
+        self.assertEqual(self.calls,[])
+        def check(workflow,language):
+            self.calls.append(workflow)
+            return diagnose_workflow((3,12,0),lambda name:None,workflow,language=language)
+        r=self.handoff(planned,p,checker=check)
+        self.assertEqual(r["next_read_only_check"],"check-numeric-measurement-answers")
+        self.assertEqual(self.calls,["numeric-measurement-resume"])
+        self.assertFalse(r["training_permission"])
+
     def test_concurrent_replacement_exactly_one_winner(self):
         for index in range(30):
             value=self.original+b"\n"*index

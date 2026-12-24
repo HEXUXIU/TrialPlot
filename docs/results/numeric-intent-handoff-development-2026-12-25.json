@@ -1,0 +1,144 @@
+{
+  "source_parent": "0506266f2fac070f44ac30cb0c76dddb933e6cb0",
+  "wheel_sha256": "b947b49d76974d8eeb07a54eaf115198525d8315a671e21cb7c15bed96fb94ca",
+  "wheel_bytes": 143301,
+  "environment": "Linux Python 3.12, installed wheel in fresh venv with existing dependencies, isolated -I CLI from outside checkout; socket audit denied, no ML imports in unconfirmed cases",
+  "non_numeric_or_other_pair_drafts_byte_identical": 368,
+  "targeted_tests_passed": 32,
+  "two_replays_byte_identical": true,
+  "replay_sha256": "40069adf62e303e0680fae7f70174cb054c78f08bd028050a673e676aa261590",
+  "observations": {
+    "expect_image": true,
+    "records": [
+      {
+        "case": "idea open",
+        "environment_checked": false,
+        "next_read_only_check": null,
+        "route": null,
+        "state": "discussion_open",
+        "training_started": false
+      },
+      {
+        "case": "photo pending",
+        "environment_checked": false,
+        "next_read_only_check": null,
+        "route": "image-classification",
+        "state": "idea_review_needed",
+        "training_started": false
+      },
+      {
+        "case": "photo stale",
+        "environment_checked": false,
+        "next_read_only_check": null,
+        "route": "image-classification",
+        "state": "idea_changed",
+        "training_started": false
+      },
+      {
+        "case": "photo agreed",
+        "environment_checked": true,
+        "next_read_only_check": "check-image-data",
+        "route": "image-classification",
+        "state": "sample_review_needed",
+        "training_started": false
+      },
+      {
+        "case": "table agreed",
+        "environment_checked": true,
+        "next_read_only_check": "check-csv",
+        "route": "table-classification",
+        "state": "sample_review_needed",
+        "training_started": false
+      },
+      {
+        "case": "number undecided",
+        "environment_checked": false,
+        "next_read_only_check": null,
+        "route": null,
+        "state": "discussion_open",
+        "training_started": false
+      },
+      {
+        "case": "number agreed",
+        "environment_checked": true,
+        "next_read_only_check": "check-numeric-target",
+        "route": "numeric-prediction",
+        "state": "sample_review_needed",
+        "training_started": false
+      },
+      {
+        "case": "number blank",
+        "environment_checked": true,
+        "next_read_only_check": "plan-numeric-measurements",
+        "route": "numeric-measurements",
+        "state": "sample_review_needed",
+        "training_started": false
+      },
+      {
+        "case": "number planned",
+        "environment_checked": true,
+        "next_read_only_check": "check-numeric-measurement-answers",
+        "route": "numeric-measurement-resume",
+        "state": "sample_review_needed",
+        "training_started": false
+      },
+      {
+        "case": "number mixed",
+        "environment_checked": false,
+        "next_read_only_check": null,
+        "route": null,
+        "state": "research_open",
+        "training_started": false
+      },
+      {
+        "case": "forecast agreed",
+        "environment_checked": true,
+        "next_read_only_check": "check-forecast-data",
+        "route": "one-step-forecast",
+        "state": "sample_review_needed",
+        "training_started": false
+      },
+      {
+        "case": "forecast not supported",
+        "environment_checked": false,
+        "next_read_only_check": null,
+        "route": null,
+        "state": "research_open",
+        "training_started": false
+      },
+      {
+        "case": "words agreed",
+        "environment_checked": true,
+        "next_read_only_check": "check-text-data",
+        "route": "text-classification",
+        "state": "sample_review_needed",
+        "training_started": false
+      },
+      {
+        "case": "recording undecided",
+        "environment_checked": false,
+        "next_read_only_check": null,
+        "route": null,
+        "state": "discussion_open",
+        "training_started": false
+      },
+      {
+        "case": "recording agreed",
+        "environment_checked": true,
+        "next_read_only_check": "check-audio-data",
+        "route": "audio-classification",
+        "state": "sample_review_needed",
+        "training_started": false
+      },
+      {
+        "case": "paused",
+        "environment_checked": false,
+        "next_read_only_check": null,
+        "route": null,
+        "state": "paused",
+        "training_started": false
+      }
+    ],
+    "scope": "scripted installed package walkthrough; no real owner consent or live agent scored"
+  }
+}

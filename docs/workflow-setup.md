@@ -18,7 +18,9 @@ Replace the workflow with the agreed goal:
 |---|---|
 | Category from table | table-classification |
 | Category from later batches | chronological-classification |
-| Number from measurements | numeric-prediction |
+| Number from complete measurements | numeric-prediction |
+| Number; answers not yet recorded | numeric-measurements |
+| Number; earlier measurement plan to resume | numeric-measurement-resume |
 | Next time-series observation | one-step-forecast |
 | Category from words | text-classification |
 | Category from a picture | image-classification |

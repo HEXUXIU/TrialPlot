@@ -40,6 +40,8 @@ WORKFLOWS = {
     "table-classification": ("agentic_automl.core", "check-csv"),
     "chronological-classification": ("agentic_automl.table_time_run", "check-table-time"),
     "numeric-prediction": ("agentic_automl.numeric_run", "check-numeric-target"),
+    "numeric-measurements": ("agentic_automl.numeric_measurement_plan", "plan-numeric-measurements"),
+    "numeric-measurement-resume": ("agentic_automl.numeric_measurement_plan", "check-numeric-measurement-answers"),
     "one-step-forecast": ("agentic_automl.forecast_run", "check-forecast-data"),
     "text-classification": ("agentic_automl.text_run", "check-text-data"),
     "image-classification": ("agentic_automl.image_run", "check-image-data"),

@@ -74,6 +74,9 @@ not a message or reminder to the user.
   A file type alone does not settle the task.
 - If the answer is known but the information available when
   predicting is unknown, ask what the model would see.
+- For a numerical measurement idea, ask whether the table already has
+  all numerical answers, none, an earlier measurement plan, or a mixed
+  set without that plan. Do not assume a completed regression dataset.
 - For a recording-category idea, ask whether each short recording should
   receive one sound category (not personal identity), or the answer is
   something different such as words or when an event occurred. Do not guess
@@ -105,11 +108,42 @@ they wish to resume. The helper itself sends no messages.
 | Answer | Available information | Possible next local check |
 |---|---|---|
 | Category | Local small table | `check-csv` |
-| Numeric value | Local measured table | `check-numeric-target` |
+| Numeric value | Complete local numerical answers | `check-numeric-target` |
+| Numeric value | Wholly unanswered candidate table | `plan-numeric-measurements` |
+| Numeric value | Earlier local measurement plan | `check-numeric-measurement-answers` |
 | Category | Text record | `check-text-data` |
 | Whole-image category | Picture | `check-image-data` |
 | Next reading, actual past readings available | Regular time series | `check-forecast-data` |
 | One category per short recording (not personal identity), explicitly chosen | Audio recording | `check-audio-data` |
+
+A numerical measurement idea deliberately asks one more question
+about the availability of answers. For example, after the person says
+they have input measurements but no actual answers yet:
+
+```sh
+agentic-automl draft-intent --language zh --goal "想研究纸样晾干时间" \
+  --answer-kind number --input-kind table --numeric-answers blank
+```
+
+Other explicit choices are `recorded` (complete answers), `planned`
+(earlier TrialPlot measurement plan), or `mixed` (some answers without
+an earlier plan). The mixed route stays open for research: do not
+invent missing values, discard the known ones, or silently repartition.
+For an existing plan, keep its original candidate table and worksheet or
+answer copy; explicitly review and import a small worksheet if needed,
+then check the full answered copy. The handoff only names the next
+read-only check and checks imports once the new proposal is confirmed.
+It never exports a worksheet, collects answers, trains, or repeats a
+completed task on its own. See [the fictional measurement walkthrough](../examples/paper-drying/README.md)
+and [numerical measurement guide](numerical-prediction.md) for actual
+data and confirmation boundaries.
+
+Omit the availability choice when undecided. The proposed question,
+rather than an environment check, is returned even if someone supplied
+the draft fingerprint. Old saved numerical intent drafts lacked this
+choice; preserve them in history and make a new proposed draft after
+discussion. The previous confirmation does not apply. Existing
+non-numerical drafts keep the same structure.
 
 A recording-classification proposal deliberately needs an additional
 scope choice, because a category and a recording can also mean speaker
@@ -271,3 +305,20 @@ Tested development wheel: 129,553 bytes,
 SHA-256 `4ecc0598a6a9a66f7b237e65f7784f571e4012d70517d15a880e4990d2ea9483`.
 This is a local installed run, not a published binary, live language
 model evaluation or cross-platform guarantee.
+
+### Numerical answer progression: installed development replay
+
+The later installed-package replay exercised all 16 invented handoff
+cases twice from outside the checkout (Python isolated mode, socket
+audit denied; ML imports forbidden during discussion/unconfirmed
+cases). The five numerical cases produced, respectively, discussion,
+complete-table check, blank measurement plan, earlier-plan answer
+check, and open research. No case gave training permission. Old
+numerical drafts without this dimension were refused and a changed
+answer-status revision invalidated earlier confirmation. All 32
+targeted intent/doctor/handoff/revision tests passed; exhaustive
+comparison against the previous implementation found 368 non-numeric-
+table draft combinations byte-identical (including languages and
+pause). The two smoke replays matched byte-for-byte. These are
+deterministic bookkeeping tests, not evidence that a live agent
+interprets a human correctly. [Receipt](results/numeric-intent-handoff-development-2026-12-25.json).

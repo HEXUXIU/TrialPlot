@@ -55,6 +55,9 @@ class IntentTest(unittest.TestCase):
             if (a,b)==("category","audio"):
                 self.assertEqual(r["question"]["field"],"audio_scope")
                 self.assertIsNone(r["route"])
+            elif (a,b)==("number","table"):
+                self.assertEqual(r["question"]["field"],"numeric_answers")
+                self.assertIsNone(r["route"])
             elif (a,b) in ROUTES:
                 self.assertEqual((r["route"],r["next_read_only_check"]),ROUTES[a,b])
                 self.assertEqual(r["state"],"route_proposed")
@@ -105,6 +108,28 @@ class IntentTest(unittest.TestCase):
             self.assertEqual(result["goal"],goal)
         with self.assertRaisesRegex(ValueError,"recording scope"):
             draft_intent(goal,"category","image",audio_scope="whole-clip-category")
+
+    def test_numeric_availability_preserves_goal_and_distinguishes_no_answers(self):
+        goal="估计纸样晾干时间"
+        expected={"recorded":("numeric-prediction","check-numeric-target"),
+                  "blank":("numeric-measurements","plan-numeric-measurements"),
+                  "planned":("numeric-measurement-resume","check-numeric-measurement-answers")}
+        for mode,pair in expected.items():
+            r=draft_intent(goal,"number","table",language="zh",numeric_answers=mode)
+            self.assertEqual((r["route"],r["next_read_only_check"]),pair)
+            self.assertEqual(r["goal"],goal)
+            self.assertEqual(r["proposed"]["numeric_answers"],mode)
+            self.assertFalse(r["training_started"])
+            self.assertTrue(r["owner_review_required"])
+            p=draft_intent(goal,"number","table",pause=True,numeric_answers=mode)
+            self.assertEqual(p["state"],"intent_paused")
+            self.assertIsNone(p["route"])
+            self.assertIsNone(p["question"])
+        r=draft_intent(goal,"number","table",numeric_answers="mixed")
+        self.assertEqual(r["reason_code"],"mixed_numeric_answers_need_review")
+        self.assertIsNone(r["route"])
+        with self.assertRaisesRegex(ValueError,"numerical answer availability"):
+            draft_intent(goal,"category","table",numeric_answers="blank")
 
     def test_local_cli_does_not_load_ml_or_open_user_files(self):
         program="""
