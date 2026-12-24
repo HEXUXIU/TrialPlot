@@ -63,7 +63,7 @@ def groups(rows,index,partition):
             "cross_partition_groups":sum(len({partition(r[3]) for r in g})>1 for g in repeated) if partition else None}
 
 
-def check_audio_data(path,root,audio_column,target,*,source_column=None,validation_source=None,review_source=None):
+def prepare_audio_audit(path,root,audio_column,target,*,source_column=None,validation_source=None,review_source=None):
     roles=[audio_column,target]+([source_column] if source_column is not None else [])
     if any(not isinstance(c,str) or not c.strip() for c in roles) or len(set(roles))!=len(roles):
         raise ValueError("name distinct audio path, answer and optional recording source columns")
@@ -147,7 +147,7 @@ def check_audio_data(path,root,audio_column,target,*,source_column=None,validati
     if any(v["cross_partition_groups"] for v in repeat.values()): reasons.append("cross_partition_recordings")
     if any(missing.values()): reasons.append("missing_partition_categories")
     if counts(rows)["answer_categories"]<2: reasons.append("fewer_than_two_known_categories")
-    return {"state":"audio_data_checked_not_started","status":"needs_review" if reasons else "checked",
+    report={"state":"audio_data_checked_not_started","status":"needs_review" if reasons else "checked",
             "review_reasons":reasons,"csv_sha256":hashlib.sha256(table).hexdigest(),
             "ordered_audio_bytes_sha256":digest.hexdigest(),"audio_column":audio_column,"target_column":target,
             "source_column":source_column,"validation_source":validation_source,"review_source":review_source,
@@ -162,3 +162,9 @@ def check_audio_data(path,root,audio_column,target,*,source_column=None,validati
                    "Full-scale extremes alone are not proof of clipping. Source grouping uses user-specified recording conditions, not speaker identification. "
                    "No independent-source or representative-data proof; counts are not a training split. "
                    "No paths, audio bytes, labels, or unselected source names returned. Chosen column and source names may be private."}
+
+    return report,rows
+
+
+def check_audio_data(path,root,audio_column,target,**kwargs):
+    return prepare_audio_audit(path,root,audio_column,target,**kwargs)[0]

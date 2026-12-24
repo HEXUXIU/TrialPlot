@@ -121,6 +121,15 @@ def main():
     audio_check.add_argument("--source-column")
     audio_check.add_argument("--validation-source")
     audio_check.add_argument("--review-source")
+    audio_draft = sub.add_parser("draft-audio", help="prepare a recording classification proposal from a reviewed audit")
+    audio_draft.add_argument("--csv", type=Path, required=True)
+    audio_draft.add_argument("--root", type=Path, required=True)
+    audio_draft.add_argument("--audit", type=Path, required=True)
+    audio_draft.add_argument("--fit-per-category", type=int, required=True)
+    audio_draft.add_argument("--validation-per-category", type=int, required=True)
+    audio_draft.add_argument("--fit-balance", choices=("category","category-and-source"), required=True)
+    audio_draft.add_argument("--recipe-menu", choices=("compact","compare"), required=True)
+    audio_draft.add_argument("--seed", type=int, default=17)
     image_check = sub.add_parser("check-image-data", help="check local image paths, answers and repeated pixels without training")
     image_check.add_argument("--csv", type=Path, required=True)
     image_check.add_argument("--root", type=Path, required=True, help="chosen local image folder")
@@ -375,6 +384,11 @@ def main():
             from .audio_check import check_audio_data
             result = check_audio_data(a.csv,a.root,a.audio_column,a.target,source_column=a.source_column,
                                       validation_source=a.validation_source,review_source=a.review_source)
+        elif a.command == "draft-audio":
+            from .audio_trial import draft_audio
+            result = draft_audio(a.csv,a.root,a.audit,fit_per_category=a.fit_per_category,
+                                 validation_per_category=a.validation_per_category,fit_balance=a.fit_balance,
+                                 recipe_menu=a.recipe_menu,seed=a.seed)
         elif a.command == "check-image-data":
             from .image_check import check_image_data
             result = check_image_data(a.csv,a.root,a.image_column,a.target,source_column=a.source_column,
@@ -577,7 +591,7 @@ def main():
     except MemoryError:
         if a.command in ("check-review-separation", "check-table-time-model", "check-numeric-model", "check-forecast-model", "check-text-model", "check-image-model"):
             p.exit(2, "error: Not enough memory to check both tables. No training was started.\n")
-        if a.command in ("check-csv", "check-table-time", "draft-table-time", "check-numeric-target", "check-numeric-repeats", "check-forecast-data", "check-text-data", "draft-text", "check-image-data", "draft-image", "check-audio-data"):
+        if a.command in ("check-csv", "check-table-time", "draft-table-time", "check-numeric-target", "check-numeric-repeats", "check-forecast-data", "check-text-data", "draft-text", "check-image-data", "draft-image", "check-audio-data", "draft-audio"):
             p.exit(2, "error: Not enough memory to finish checking this file. No training was started. "
                       "Try again with more available memory, or check a smaller copy as a separate trial.\n")
         if a.command == "draft-csv":
