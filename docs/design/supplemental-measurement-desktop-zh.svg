@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="820" viewBox="0 0 1120 820" role="img" aria-labelledby="title desc" xml:lang="zh-Hans">
+  <title id="title">试田｜已有答案，不必从头来</title>
+  <desc id="desc">静态设计。历史公开声学数据回放：1179条原表中已有25条答案，1154条空白不是待办。讨论后暂拟只将旧答案用于学习，不再当作独立检查；新拟12条学习、8条选择、8条最后检查，共28条。两组检查仅来自不同且全空白的样本组，空白不证明未曾见过。未确认、未导出答卷、未开始采集或训练。保留原表和原答案，可确认方案或返回讨论，也可以离开。</desc>
+  <defs>
+    <pattern id="grain" width="11" height="11" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".4" fill="#9c8365" opacity=".13"/></pattern>
+    <style>
+      text{font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;fill:#30291f}
+      .serif{font-family:"Noto Serif CJK SC","Songti SC",serif;fill:#263e30}
+      .muted{fill:#645447}.pine{fill:#335846}.clay{fill:#85563f}
+    </style>
+  </defs>
+  <rect width="1120" height="820" fill="#f6f0e5"/>
+  <rect width="1120" height="820" fill="url(#grain)"/>
+  <g transform="translate(48 32)" stroke="#335846" fill="none" stroke-width="1.5" stroke-linecap="round">
+    <path d="M3 23V9L16 3l13 6v14l-13 6Z"/><path d="m3 9 13 7 13-7M16 16v13M16 3v7"/>
+  </g>
+  <text id="brand" x="89" y="54" class="serif" font-size="24" font-weight="600">试田</text>
+  <text id="wordmark" x="149" y="52" class="muted" font-size="12" letter-spacing="1">TRIALPLOT</text>
+  <text id="project" x="1072" y="52" text-anchor="end" class="muted" font-size="13">研究桌 / 声音测量</text>
+  <path d="M48 78H1072" stroke="#cabcaa"/>
+  <text id="kicker" x="48" y="118" class="pine" font-size="13" letter-spacing="1.4">历史公开数据 · 方案回放</text>
+  <text id="heading" x="46" y="168" class="serif" font-size="42" font-weight="600">已有答案，不必从头来。</text>
+  <text id="subtitle" x="48" y="201" class="muted" font-size="16">“我已经测了一些声音，剩下的都要测吗？”</text>
+  <text id="board" x="48" y="244" class="pine" font-size="13" letter-spacing="1.4">这张研究桌</text>
+  <text id="discussion" x="412" y="244" class="pine" font-size="13" letter-spacing="1.4">一起拟的方案</text>
+
+  <rect x="48" y="260" width="340" height="172" rx="15" fill="#fffaf0" stroke="#d0c1ac"/>
+  <circle cx="78" cy="291" r="10" fill="#e5ecdf" stroke="#b8c7b2"/>
+  <path d="m73 291 4 4 7-8" stroke="#335846" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text id="saved" x="98" y="296" class="pine" font-size="13">已核对 · 原表保留</text>
+  <text id="count25" x="71" y="356" class="serif" font-size="46" font-weight="600">25</text>
+  <text id="existing" x="142" y="351" class="muted" font-size="16">条已有答案</text>
+  <path d="M72 378H364" stroke="#ded1bf"/>
+  <text id="source" x="72" y="409" font-size="14">整张表有 1,179 条记录。</text>
+
+  <rect x="48" y="448" width="340" height="130" rx="15" fill="#e5ecdf" stroke="#b8c7b2"/>
+  <text id="draft" x="72" y="480" class="pine" font-size="13">讨论中 · 尚未开始</text>
+  <text id="draft-title" x="72" y="514" class="serif" font-size="21">补测 28 条的新方案</text>
+  <text id="draft-state" x="72" y="544" class="muted" font-size="14">目前只是草稿，没发出答卷。</text>
+
+  <rect x="48" y="594" width="340" height="162" rx="15" fill="none" stroke="#cabcaa" stroke-dasharray="4 5"/>
+  <text id="rest" x="72" y="626" class="muted" font-size="13">还没有安排 · 留在原表</text>
+  <text id="blank" x="72" y="670" class="serif" font-size="27">1,154 条还空着</text>
+  <text id="not-todo" x="72" y="705" class="muted" font-size="14">空白不是待办，不必一次填满。</text>
+  <text id="remain" x="72" y="733" class="muted" font-size="13">暂时离开，所有记录都保留。</text>
+
+  <rect x="412" y="260" width="660" height="326" rx="15" fill="#fffaf0" stroke="#d0c1ac"/>
+  <text id="proposal" x="436" y="295" class="serif" font-size="22">建议把旧的 25 条只供模型学习。</text>
+  <text id="old-scope" x="436" y="326" class="muted" font-size="14">不再把旧答案当作一次全新的检查。</text>
+  <path d="M436 346H1048" stroke="#ded1bf"/>
+  <text id="new-label" x="436" y="373" class="pine" font-size="14" font-weight="500">这次建议新测 28 条</text>
+
+  <!-- Exact 12:8:8 width ratio: a budget, not task progression. -->
+  <rect x="436" y="390" width="612" height="12" rx="6" fill="#ebe0cd"/>
+  <path d="M442 390H698.285714V402H442A6 6 0 0 1 436 396A6 6 0 0 1 442 390Z" fill="#557361"/>
+  <path d="M698.285714 390H873.142857V402H698.285714Z" fill="#b6a181"/>
+  <path d="M873.142857 390H1042A6 6 0 0 1 1048 396A6 6 0 0 1 1042 402H873.142857Z" fill="#c3a58f"/>
+  <text id="new-fit" x="436" y="444" class="serif" font-size="30">12</text>
+  <text id="new-fit-label" x="485" y="440" font-size="15">继续学习</text>
+  <text id="new-select" x="704" y="444" class="serif" font-size="30">8</text>
+  <text id="new-select-label" x="737" y="440" font-size="15">挑选模型</text>
+  <text id="new-review" x="879" y="444" class="serif" font-size="30">8</text>
+  <text id="new-review-label" x="912" y="440" font-size="15">最后检查</text>
+  <text id="fit-detail" x="436" y="473" class="muted" font-size="13">加上旧值，共 37 条学习用</text>
+  <text id="validation-detail" x="704" y="473" class="muted" font-size="13">比较候选模型</text>
+  <text id="review-detail" x="879" y="473" class="muted" font-size="13">选好后再看</text>
+  <path d="M436 492H1048" stroke="#ded1bf"/>
+  <text id="separation" x="436" y="522" class="muted" font-size="14">两种检查来自不同、整组还没有答案的样本。</text>
+  <text id="caution" x="436" y="551" class="clay" font-size="14">不过，空白不代表以前没看过。需要一起确认。</text>
+
+  <rect x="412" y="602" width="660" height="154" rx="15" fill="#e5ecdf" stroke="#b8c7b2"/>
+  <circle cx="449" cy="630" r="12" fill="#335846"/>
+  <text id="coordinator-mark" x="449" y="635" text-anchor="middle" font-size="13" style="fill:#fffaf0">田</text>
+  <text id="coordinator" x="469" y="635" class="pine" font-size="14" font-weight="500">负责伙伴</text>
+  <text id="question" x="436" y="668" font-size="16">这 25 条过去怎么用的？我们也可以先聊聊。</text>
+  <rect id="button-confirm" x="436" y="688" width="294" height="48" rx="10" fill="#fffaf0" stroke="#9fb29b"/>
+  <text id="button-confirm-label" x="583" y="718" text-anchor="middle" class="pine" font-size="15" font-weight="500">确认这份草稿</text>
+  <rect id="button-discuss" x="746" y="688" width="302" height="48" rx="10" fill="#fffaf0" stroke="#9fb29b"/>
+  <text id="button-discuss-label" x="897" y="718" text-anchor="middle" class="pine" font-size="15" font-weight="500">先聊聊旧答案</text>
+  <path d="M48 776H1072" stroke="#cabcaa"/>
+  <text id="footer" x="48" y="801" class="muted" font-size="12">草稿确认不启动训练 · 答卷稍后另行导出 · 随时可以回来</text>
+  <text id="status" x="1072" y="801" text-anchor="end" class="pine" font-size="12">暂未分派测量任务</text>
+</svg>

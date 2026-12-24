@@ -1350,3 +1350,37 @@ intersections, both choices 48px high, minimum palette text contrast
 the coordinator question; preserve the explicit counts and record
 numbers instead of hiding them behind a tab. No responsive implementation,
 human usability validation, or SOTA claim.
+
+## Keep the answers already collected · desktop
+
+![Warm desk with the retained original mixed table, proposed 28 new answers and a coordinator inviting a discussion about prior measurements.](supplemental-measurement-desktop-zh.svg)
+
+This design is based on the historical public acoustic
+[supplemental plan](../results/numeric-supplement-plan-development-2026-12-25.json)
+and its [worksheet replay](../results/numeric-supplement-worksheet-development-2026-12-25.json).
+The original table has 1,179 records, 25 already answered and 1,154
+blank. The blank count is **not** a backlog. The hypothetical person
+has discussed using previous answers only for fitting, and the proposed
+new budget is 12 fitting, eight model-selection and eight final-review
+answers. These are distinct purposes; the strip represents the exact
+12:8:8 budget, not completion. Total proposed fitting is 37 answers.
+The two new evaluation roles use distinct wholly blank groups; that
+does not prove prior non-exposure or independence.
+
+The board preserves the original data, puts the unconfirmed proposal
+in discussion, and leaves the remaining records outside the task list.
+The coordinator asks about prior use before commitment. Confirming the
+draft requires agreement to the counts, units, old-answer fitting-only
+role and suitability of the reserved new groups; it does **not** export
+a worksheet or begin a measurement or fitting. Discussion remains an
+equally weighted option. Leaving triggers no work, reminders or new
+tasks. The separate local CLI can execute the confirmed steps and
+verify the answers; this composition is an unimplemented static
+design, not actual workflow state or user-tested UI.
+
+Rendered 1,120×820 in Inkscape using Noto CJK and visually inspected:
+40 text bounds within canvas margins, none intersect; both choices are
+48 px high, minimum palette text contrast 5.12:1. Counts verified
+against the historical receipt. At mobile widths, stack the saved
+source, proposed budget, unassigned records and coordinator; preserve
+the distinct labels and numbers without a progress ring or tabs.
