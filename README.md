@@ -15,6 +15,10 @@
 The working preview runs locally in a terminal and does not require a hosted model.
 A conversation-led workspace is the product direction, not part of this preview.
 
+Before bringing files, [agree on what useful answer means](docs/intent-discussion.md).
+A read-only intent draft records proposed choices and identifies one missing
+question; it does not infer or authorize the task.
+
 ### What you can make in this development branch
 
 - **Choose among answers from a table:** the active-label workflow below.

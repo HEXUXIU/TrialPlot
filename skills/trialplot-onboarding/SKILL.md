@@ -49,6 +49,13 @@ install globally, modify system settings, or claim a container exists.
 
 ## Choose the workflow that fits the idea
 
+Use the [read-only intent contract](../../docs/intent-discussion.md) if
+helpful: it preserves the user's wording and proposed dimensions, asks
+one missing question at a time, and keeps unsupported goals open for
+research. It does not infer the intent or authorize fitting. Populate
+only what the person actually said or what is clearly marked for their
+review. Leave undecided fields open; do not nag them for a response.
+
 Check the actual installed version/branch supports the command before using it.
 On the development branch, choose the local workflow by the answer the person
 wants, not by imposing a model architecture:

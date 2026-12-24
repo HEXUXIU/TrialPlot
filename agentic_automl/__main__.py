@@ -39,6 +39,15 @@ def main():
     p = argparse.ArgumentParser(prog="agentic-automl")
     sub = p.add_subparsers(dest="command", required=True)
     sub.add_parser("catalog", help="list registered benchmark datasets")
+    from .intent import ANSWER_KINDS,INPUT_KINDS,HORIZONS,PAST
+    intent=sub.add_parser("draft-intent",help="review proposed goal dimensions before using any data or training")
+    intent.add_argument("--goal",required=True,help="person's original idea, may contain private text")
+    intent.add_argument("--answer-kind",choices=ANSWER_KINDS,default="unknown")
+    intent.add_argument("--input-kind",choices=INPUT_KINDS,default="unknown")
+    intent.add_argument("--forecast-horizon",choices=HORIZONS,default="unknown")
+    intent.add_argument("--past-observations",choices=PAST,default="unknown")
+    intent.add_argument("--language",choices=("en","zh"),default="en")
+    intent.add_argument("--pause",action="store_true",help="record a paused idea without asking another question")
     c = sub.add_parser("check-csv", help="validate a local training CSV without fitting",
                        description="Check data and split sizes before training. Pass an explicit --budget "
                                    "to run; the default of 400 may exceed this file's training pool.")
@@ -293,6 +302,9 @@ def main():
     try:
         if a.command == "catalog":
             result = CATALOG_DESCRIPTIONS
+        elif a.command == "draft-intent":
+            from .intent import draft_intent
+            result=draft_intent(a.goal,a.answer_kind,a.input_kind,a.forecast_horizon,a.past_observations,a.language,pause=a.pause)
         elif a.command == "check-numeric-target":
             from .numeric_trial import check_numeric_target
             result = check_numeric_target(a.csv, a.target, a.feature_column, a.group_column, a.seed,

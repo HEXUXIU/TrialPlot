@@ -251,3 +251,39 @@ and serialization of missing/timeout choices. No default
 change. Bigger local models alone should not be a substitute
 for verifying the intended answer and explicit permission
 with the person.
+
+## A safer product boundary: explicit intent contract, not a stronger claim
+
+The [new read-only discussion helper](../../docs/intent-discussion.md)
+does not classify the brief with a model or a keyword matcher.
+It preserves the exact goal, accepts proposed answer and input
+dimensions, and reports only one missing question at a time.
+Forecast additionally needs the horizon and actual past-reading
+availability. A clear unsupported combination remains an open
+research goal; an explicit pause retains the goal and dimensions
+without a question or route. A supported contract proposes only
+the next audit's name, never a data source or training permission.
+
+Replayed the same 25 development briefs using **scripted explicit
+dimension choices** in `modal_intent_contract.py`. Without such
+choices all 25 ask for the answer kind, no proposed routes.
+With the scripted choices matching the authored cases, 15
+produce the intended candidate audits, five ask for missing
+information and five remain research-only. There are zero
+model calls and zero starts. All 25 reference outcomes matched
+**by construction from the supplied choices**. This does not
+mean TrialPlot inferred any of them or that any real user
+confirmed them. No comparison to the 0.5B or 1.5B inference
+accuracy is warranted. The contract is the boundary where a
+person's reviewed intent can be kept separate from an imperfect
+discussion planner.
+
+```sh
+PYTHONPATH=. python benchmarks/agentic/modal_intent_contract.py
+```
+
+[Explicit-dimension replay](modal-intent-contract-results.json),
+byte-identical repeated JSON SHA-256
+`d88b0f8652777b64cab65b7e3926e2ec50574bab80b45644a16ab6d729cc57a4`.
+This is deterministic workflow verification, not SOTA or real
+participant testing.

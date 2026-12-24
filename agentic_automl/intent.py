@@ -1,0 +1,110 @@
+"""Read-only intent contract: explicit answers, no keyword inference or training."""
+import hashlib
+
+ANSWER_KINDS=("category","number","forecast","other","unknown")
+INPUT_KINDS=("table","text","image","time-series","audio","other","unknown")
+HORIZONS=("next","multiple","unknown")
+PAST=("available","unavailable","unknown")
+ROUTES={
+    ("category","table"):("table-classification","check-csv"),
+    ("number","table"):("numeric-prediction","check-numeric-target"),
+    ("category","text"):("text-classification","check-text-data"),
+    ("category","image"):("image-classification","check-image-data"),
+    ("forecast","time-series"):("one-step-forecast","check-forecast-data"),
+}
+QUESTIONS={
+    "answer_kind":{
+        "en":("What would a useful answer look like?",("A category","A number","A future observation","Something else","Not sure yet")),
+        "zh":("你希望模型最后给出什么样的答案？",("判断属于哪一类","给出一个数值","预测未来观测","别的想法","还没想定")),
+        "values":ANSWER_KINDS,
+    },
+    "input_kind":{
+        "en":("What information would be available when it gives that answer?",("Table measurements","Text","A picture","Earlier time-series readings","Audio","Something else","Not sure yet")),
+        "zh":("模型给出答案时，手里有什么信息？",("表格里的测量值","一段文字","一张图片","按时间记录的历史观测","一段音频","其他","还没想定")),
+        "values":INPUT_KINDS,
+    },
+    "forecast_horizon":{
+        "en":("Do you need just the next reading, or a sequence further into the future?",("Next reading","A longer sequence","Not sure yet")),
+        "zh":("只预测下一次观测，还是未来的一整段变化？",("下一次观测","未来一整段","还没想定")),
+        "values":HORIZONS,
+    },
+    "past_observations":{
+        "en":("Will the earlier actual readings be available at prediction time?",("Yes","No","Not sure yet")),
+        "zh":("每次预测时，之前的真实观测会拿得到吗？",("会","不会","还没想定")),
+        "values":PAST,
+    },
+}
+
+
+def _question(field,language):
+    q=QUESTIONS[field]
+    title,labels=q[language]
+    return {"field":field,"question":title,"choices":[{"value":v,"label":label}
+             for v,label in zip(q["values"],labels)]}
+
+
+def draft_intent(goal,answer_kind="unknown",input_kind="unknown",
+                 forecast_horizon="unknown",past_observations="unknown",language="en",pause=False):
+    """Map only specified goal dimensions to a candidate next read-only check.
+
+    Specifying dimensions is not proof of owner agreement. Nothing here
+    reads a data file, selects a dataset, fits a model or authorizes a run.
+    """
+    if type(pause) is not bool:
+        raise ValueError("pause must be explicit")
+    if not isinstance(goal,str) or not goal.strip() or len(goal.encode("utf-8"))>16384:
+        raise ValueError("write your idea in at most 16384 UTF-8 bytes")
+    for value,allowed in ((answer_kind,ANSWER_KINDS),(input_kind,INPUT_KINDS),
+                          (forecast_horizon,HORIZONS),(past_observations,PAST),(language,("en","zh"))):
+        if value not in allowed:
+            raise ValueError("choose an explicit supported intent answer or unknown")
+    if answer_kind!="forecast" and (forecast_horizon!="unknown" or past_observations!="unknown"):
+        raise ValueError("forecast details require the forecast answer kind; clarify the intended answer first")
+    # Do not parse or reinterpret the user's language. The proposed dimensions
+    # come from discussion and can be corrected before any action.
+    draft={"state":"intent_draft_not_started","goal":goal,
+           "goal_sha256":hashlib.sha256(goal.encode("utf-8")).hexdigest(),
+           "proposed":{"answer_kind":answer_kind,"input_kind":input_kind,
+                       "forecast_horizon":forecast_horizon,"past_observations":past_observations},
+           "route":None,"next_read_only_check":None,"question":None,
+           "owner_review_required":True,"training_started":False,
+           "note":("Proposed answers only. Review the original idea and choices with the person before further work. "
+                   "No file opened, no model fitted, no training permission. Goal text may be private." if language=="en" else
+                   "这里只记录待确认的想法。先与用户核对原话和选择；未读取文件、未训练，也不代表获准训练。原话可能包含隐私。")}
+    def ask(field):
+        draft["state"]="needs_clarification"
+        draft["question"]=_question(field,language)
+        return draft
+    def research(reason,en,zh):
+        draft["state"]="research_only"
+        draft["reason_code"]=reason
+        draft["reason"]=en if language=="en" else zh
+        return draft
+    if pause:
+        draft["state"]="intent_paused"
+        return draft
+    if answer_kind=="unknown":
+        return ask("answer_kind")
+    if answer_kind=="other":
+        return research("answer_outside_local_scope","Keep this idea open for research; no matching local answer workflow is established.",
+                        "保留这个想法继续探索；目前没有与这种答案对应的本地流程。")
+    if input_kind=="unknown":
+        return ask("input_kind")
+    key=(answer_kind,input_kind)
+    if key not in ROUTES:
+        return research("pair_outside_local_scope","That combination may need a different model. Do not replace the goal with a supported task.",
+                        "这种信息和答案的组合可能需要别的模型，不能擅自把它换成当前支持的任务。")
+    if answer_kind=="forecast":
+        if forecast_horizon=="unknown":
+            return ask("forecast_horizon")
+        if forecast_horizon=="multiple":
+            return research("longer_horizon","The current local forecast predicts one next reading, not a whole future sequence.",
+                            "现有本地预测只支持下一次观测，还不能保证未来一整段的变化。")
+        if past_observations=="unknown":
+            return ask("past_observations")
+        if past_observations=="unavailable":
+            return research("past_unavailable","The local next-reading workflow requires the actual earlier readings. Keep the original goal for exploration.",
+                            "现有下一次观测预测需要之前的真实观测；保留原目标，另行探索。")
+    draft["state"]="route_proposed"
+    draft["route"],draft["next_read_only_check"]=ROUTES[key]
+    return draft

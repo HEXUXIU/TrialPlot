@@ -1,0 +1,104 @@
+# Agree what a useful answer would look like
+
+The discussion should be about the idea, not a menu of algorithms.
+When the person is still thinking, do not require a file or invent
+a model for them. The development branch's read-only
+`draft-intent` helper keeps the original brief and records proposed
+dimensions. It does **not** understand natural language or verify
+that the person agreed. It is the conversation's bookkeeping,
+not the discussion agent, an autonomous router, or training
+permission.
+
+For example, in a first discussion:
+
+```sh
+agentic-automl draft-intent --language zh --goal "我想用叶片照片研究斑点"
+```
+
+Without supplied dimensions it asks one relevant question:
+what would a useful answer look like? No file is selected or
+opened, no route is guessed. The person can answer naturally,
+provide another idea, leave it undecided, or pause. Do not make
+them learn command options.
+
+Once a person has actually chosen to predict one category from
+each picture, the assistant can record the proposed understanding:
+
+```sh
+agentic-automl draft-intent --language zh --goal "我想用叶片照片研究斑点" \
+  --answer-kind category --input-kind image
+```
+
+This proposes the **whole-image category** workflow with
+`check-image-data` as the possible next read-only step. It does
+not run that command or start fitting. The original wording is
+kept even if the user corrects the proposed dimensions. Review
+the proposed answer and available information with the person
+before preparing an approved trial. A data audit is not
+permission to train. Do not assume agreement from a populated
+draft, automatic suggestion, or previous conversation.
+
+### Use the right next question, not another survey
+
+- If the desired answer is unknown, ask about the answer first.
+  A file type alone does not settle the task.
+- If the answer is known but the information available when
+  predicting is unknown, ask what the model would see.
+- For a forecast, ask whether the person needs the next reading
+  or a longer future sequence, then whether actual earlier
+  readings will be available. Do not turn a week-ahead forecast
+  into next-step prediction without their decision.
+
+For a clearly different task, keep it as a research question:
+
+```sh
+agentic-automl draft-intent --language zh --goal "从叶片照片定位每一个病斑" \
+  --answer-kind other --input-kind image
+```
+
+The result is `research_only`, with no proposed route and no
+suggested model command. This is not a refusal to discuss the
+idea, just an honest statement of the current implementation
+boundary. We can keep exploring what a useful test would look
+like. If the person says "not sure yet", leave the question open
+and avoid repeated nudges. With an explicit `--pause` the helper records
+`intent_paused` and returns no question or proposed route, preserving
+whatever dimensions the person has specified. Omit `--pause` when
+they wish to resume. The helper itself sends no messages.
+
+### Supported proposed contracts
+
+| Answer | Available information | Possible next local check |
+|---|---|---|
+| Category | Local small table | `check-csv` |
+| Numeric value | Local measured table | `check-numeric-target` |
+| Category | Text record | `check-text-data` |
+| Whole-image category | Picture | `check-image-data` |
+| Next reading, actual past readings available | Regular time series | `check-forecast-data` |
+
+All other combinations either need clarification or remain an
+open research goal. The next check is a name for the assistant,
+not a ready-to-run command. Check current workflow limitations,
+file and column choices, repeated samples and evaluation needs
+before proposing a real trial. Never treat the existence of a
+check as proof a model can learn the answer.
+
+The local JSON contains the goal exactly as supplied and its
+fingerprint. Goal text can be private; preserve it locally and
+review before sharing. The helper does no network operation,
+opens no data files, imports no ML stack, and never fits. It
+is separate from the optional planner and from the paper-style
+model-ranking benchmarks. None of the output establishes SOTA.
+
+Verification in the development branch: seven targeted contract
+tests cover all nonforecast answer/input combinations, each forecast
+horizon/history pair, pause, preserving the goal, no automatic route
+without proposed dimensions, and a CLI check that blocks ML imports
+and sockets. Six lightweight CLI tests also passed. A newly built
+wheel was separately installed from outside the checkout into a
+diagnostic empty venv with `--no-deps` only to check this helper
+(no NumPy or Pillow installed): numeric proposal and pause both
+worked with socket operations denied and no files written. Wheel
+SHA-256 `6226b5d9ddfb02df91aa2c01b791d55ac52d2f6cc7894e41685348265be2d85c`.
+Use the ordinary dependency installation for actual model training;
+the isolated no-dependency probe is not a full installation recipe.
