@@ -10,7 +10,7 @@
 
 - **Try the whole journey without your own data.** Follow the [fictional parcel walkthrough](examples/parcel-routing/README.md) ([中文](docs/first-parcel-zh.md)). Review a draft before training, keep the model, and try it on two new examples.
 - **Try a table with words as well as numbers.** The [art materials example (中文)](examples/art-materials/README.md) uses material and crease count. It shows how to spot an unfamiliar value without changing the fitted model.
-- **Imagine a small scientific measurement project.** [Paper drying (中文)](examples/paper-drying/README.md) uses fictional observations to go from a reviewed measurement plan to a local numerical model and a separate review. No real experiment is claimed.
+- **Imagine a small scientific measurement project.** [Paper drying (中文)](examples/paper-drying/README.md) uses fictional observations to go from a reviewed measurement plan to a local numerical model and a separate review. No real experiment is claimed. [Continue with existing answers (中文)](examples/paper-supplement/README.md) demonstrates planning only the additional measurements, preserving prior values and training after confirmation.
 - **Just look around.** [Five screens from the research table (中文)](docs/design/first-look-zh.md) is a tour of the design. These are static mockups, not screens you can use to train.
 
 The working preview runs locally in a terminal and does not require a hosted model.

@@ -1,0 +1,65 @@
+{
+  "scope": "fictional paper experiment; scripted choices, no live user or LLM; no scientific result",
+  "original_records": 60,
+  "old_answers": 8,
+  "requested_new_answers": 14,
+  "partial_new_answers": 8,
+  "partial_training_refused": true,
+  "stale_confirmation_refused": true,
+  "overlap_agreements": 2,
+  "fit_selection_review": [
+    14,
+    4,
+    4
+  ],
+  "selected_model": "ridge",
+  "reserved_review": {
+    "mae": 0.15593454665317275,
+    "rmse": 0.1567651253518299,
+    "signed_mean_error": 0.15593454665317275,
+    "max_absolute_error": 0.17755627267030505,
+    "overestimates": 4,
+    "underestimates": 0,
+    "exact_matches": 0
+  },
+  "separate_review": {
+    "mae": 0.5683809303894819,
+    "rmse": 0.6678578210112002,
+    "signed_mean_error": -0.34981590842409965,
+    "max_absolute_error": 0.9542330488421413,
+    "overestimates": 6,
+    "underestimates": 6,
+    "exact_matches": 0
+  },
+  "predictions": [
+    29.757839371214978,
+    29.503424887203554,
+    29.24901040319213,
+    28.994595919180707,
+    28.740181435169283,
+    28.48576695115786,
+    30.29460123199394,
+    30.040186747982517,
+    29.785772263971094,
+    29.53135777995967,
+    29.276943295948247,
+    29.022528811936823
+  ],
+  "input_hashes": {
+    "mixed.csv": "13edb9736e50585f64e2868032228d8885ea6d1b72087bba94144d83e347cde2",
+    "pretend-new-answers.csv": "4f28550262a4e4c168a0fb61e8e52536f48cdb1dad4e09f2e6d8b8fcfe8d95cf",
+    "new-samples.csv": "fd2f9b65e9d12f551c25e1a01988fb2355729e343474d334a87fed2b5be98901",
+    "later-review.csv": "cea825508a0df2e4b91dc5dc4158b97d7e2fda81f045620cf2557d7e48a96fa1"
+  },
+  "input_files_unchanged": true,
+  "model_file_hashes": {
+    "numeric-manifest.json": "21b5a77a545512d47da018c25782bf5decc4ae853b912eef82d6d20f85767dbf",
+    "numeric-model.joblib": "ced1ab7a131fb0225ff73da9798fa6198b93d504345db84d4936db0093c62e55",
+    "report.json": "7947c2569ad18a679ea9887acec022ac7bb67fbc48d11ca40b4f98ba6b5e951a",
+    "split.npz": "a2b009e444c71618c07dec7413d93019db8f0605a5d2ac0716df4d55bc19cc9f"
+  },
+  "python_socket_audit_denied": true,
+  "local_reload_and_error_recount_match": true,
+  "two_independent_replays_byte_identical": true,
+  "wheel_sha256": "00ab29ce4064eb0b681e1fd04b74d60930d95dd55226516557711be38ef4557b"
+}
