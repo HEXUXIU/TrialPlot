@@ -79,8 +79,12 @@ wants, not by imposing a model architecture:
   existing answers or resplit only the measured rows. A mixed table
   without a plan remains open for discussion; use the optional read-only
   `check-numeric-answer-coverage` to count known/blank records and linked
-  groups. Its blank count is not a task list. Never fill missing answers
-  by guessing or reuse a previously inspected review as new evidence.
+  groups. Its blank count is not a task list. If the person explicitly
+  wants existing answers for fitting only, `plan-numeric-supplement`
+  can propose new disjoint whole-group selection/review and fitting
+  measurements. This different design is still proposal-only, not a
+  runnable worksheet or training plan. Never fill missing answers by
+  guessing or reuse a previously inspected review as new evidence.
   With a small measurement budget, discuss uniform selection versus selecting
   representatives of different measured inputs. Only put
   `--acquisition representative` into the numerical draft after the person

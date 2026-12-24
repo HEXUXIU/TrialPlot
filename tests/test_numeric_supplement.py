@@ -1,0 +1,134 @@
+import csv
+import hashlib
+import itertools
+import json
+import random
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from agentic_automl.numeric_supplement import _reserve_two_groups, plan_numeric_supplement
+from agentic_automl.numeric_measurement_plan import export_measurement_sheet
+from test_workflow import cli
+
+
+class ReserveTest(unittest.TestCase):
+    def test_capped_dynamic_program_matches_exhaustive_minimum(self):
+        rng=random.Random(921)
+        for _ in range(250):
+            sizes=[rng.randint(1,9) for _ in range(rng.randint(1,8))]
+            va,rb=rng.randint(1,13),rng.randint(1,13)
+            brute=[]
+            for assign in itertools.product(range(3),repeat=len(sizes)):
+                a=sum(s for i,s in enumerate(sizes) if assign[i]==1)
+                b=sum(s for i,s in enumerate(sizes) if assign[i]==2)
+                if a>=va and b>=rb:brute.append(a+b)
+            actual=_reserve_two_groups(sizes,va,rb)
+            if not brute:
+                self.assertIsNone(actual)
+            else:
+                self.assertIsNotNone(actual)
+                a,b=actual
+                self.assertFalse(set(a)&set(b))
+                self.assertGreaterEqual(sum(sizes[i] for i in a),va)
+                self.assertGreaterEqual(sum(sizes[i] for i in b),rb)
+                self.assertEqual(sum(sizes[i] for i in (*a,*b)),min(brute))
+
+    def test_same_capacity_bucket_does_not_change_feasibility(self):
+        a,b=_reserve_two_groups([1]*20000,100,100)
+        self.assertEqual((len(a),len(b)),(100,100))
+        self.assertFalse(set(a)&set(b))
+        self.assertIsNone(_reserve_two_groups([20],4,4))
+        a,b=_reserve_two_groups([3,8,6,4],7,5)
+        self.assertEqual(sum([3,8,6,4][i] for i in (*a,*b)),13)
+
+
+class SupplementTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root=Path(self.tmp.name);self.path=self.root/"mixed.csv"
+        self.rows=[]
+        for i,size in enumerate((6,6,3,4,7,8,9)):
+            for j in range(size):
+                n=len(self.rows)
+                self.rows.append([n,str(n+100) if i<2 and j<4 else "",f"secret-{i}","ignored\nprivate"])
+        self.write(self.rows)
+
+    def write(self,rows):
+        with self.path.open("w",newline="") as f:
+            w=csv.writer(f);w.writerow(["x","answer","group","note"]);w.writerows(rows)
+
+    def plan(self,fit=4,val=5,review=6,**kw):
+        return plan_numeric_supplement(self.path,"answer",["x"],"group",17,fit,val,review,
+                                       use_existing_for_fit=kw.get("consent",True))
+
+    def test_proposal_uses_no_recorded_answers_for_review_and_keeps_groups_apart(self):
+        before=self.path.read_bytes()
+        with patch("agentic_automl.numeric_run.fit_menu",side_effect=AssertionError("fit")):
+            r=self.plan()
+            self.assertEqual(r,self.plan())
+        self.assertEqual(r["existing_answers_for_fit"],8)
+        self.assertEqual(r["total_proposed_fit_answers"],12)
+        self.assertEqual(r["total_requested_new_answers"],15)
+        self.assertEqual(r["minimum_reserved_selection_review_rows"],14)
+        self.assertEqual(r["mixed_csv_sha256"],hashlib.sha256(before).hexdigest())
+        groups={}
+        for role,part in r["partitions"].items():
+            records=[z["data_record"]-1 for z in part["record_locations"]]
+            self.assertTrue(all(not self.rows[i][1] for i in records))
+            groups[role]={self.rows[i][2] for i in records}
+            self.assertEqual(len(records),part["requested_new_answers"])
+            self.assertTrue(all(z["starting_file_line"]==2*z["data_record"] for z in part["record_locations"]))
+        self.assertFalse(groups["validation"]&groups["review"])
+        self.assertFalse(groups["fit"]&(groups["validation"]|groups["review"]))
+        self.assertFalse({"secret-0","secret-1"}&(groups["validation"]|groups["review"]))
+        self.assertNotIn("secret-",json.dumps(r))
+        self.assertNotIn("ignored",json.dumps(r))
+        self.assertFalse(r["training_started"])
+        self.assertEqual(before,self.path.read_bytes())
+
+    def test_answer_magnitudes_do_not_choose_groups(self):
+        a=self.plan()
+        for row in self.rows:
+            if row[1]:row[1]=str(-float(row[1]))
+        self.write(self.rows)
+        b=self.plan()
+        self.assertNotEqual(a["mixed_csv_sha256"],b["mixed_csv_sha256"])
+        a.pop("mixed_csv_sha256");b.pop("mixed_csv_sha256")
+        self.assertEqual(a,b)
+
+    def test_invalid_budgets_and_none_or_all_answered(self):
+        for args,kw,regex in [
+            ((0,5,6),{"consent":False},"explicitly agree"),
+            ((-1,4,4),{},"nonnegative"),((1,3,4),{},"at least four"),
+            ((201,4,4),{},"at most 200"),((4,15,22),{},"exceeds blank"),
+        ]:
+            with self.assertRaisesRegex(ValueError,regex):
+                self.plan(*args,**kw)
+        self.write([[r[0],"",*r[2:]] for r in self.rows])
+        with self.assertRaisesRegex(ValueError,"both recorded and blank"):self.plan()
+        self.write([[r[0],"0",*r[2:]] for r in self.rows])
+        with self.assertRaisesRegex(ValueError,"both recorded and blank"):self.plan()
+        self.write([*self.rows,[self.rows[0][0],"", "different", ""]])
+        with self.assertRaisesRegex(ValueError,"repeated measurements"):self.plan()
+
+    def test_too_few_wholly_blank_groups_never_reuses_known_groups(self):
+        self.write([[i,str(i) if i in (0,10) else "",f"g{i//10}",""] for i in range(30)])
+        with self.assertRaisesRegex(ValueError,"no disjoint wholly unanswered"):
+            self.plan(6,4,4)
+
+    def test_cli_reviewed_proposal_not_accepted_by_blank_plan_import(self):
+        args=("plan-numeric-supplement","--csv",self.path,"--target","answer","--feature-column","x",
+              "--group-column","group","--fit-new-answers","4","--validation-new-answers","5","--review-new-answers","6")
+        missing=cli(*args)
+        self.assertEqual(missing.returncode,2)
+        r=cli(*args,"--use-existing-for-fit")
+        self.assertEqual(r.returncode,0,r.stderr)
+        self.assertEqual(json.loads(r.stdout),self.plan())
+        p=self.root/"draft.json";p.write_text(r.stdout)
+        out=self.root/"worksheet"
+        with self.assertRaisesRegex(ValueError,"original local numeric measurement plan"):
+            export_measurement_sheet(self.path,p,out,confirmed_plan_sha256=hashlib.sha256(p.read_bytes()).hexdigest())
+        self.assertFalse(out.exists())

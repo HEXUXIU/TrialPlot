@@ -1,0 +1,189 @@
+{
+  "scope": "Previously inspected public acoustic development history; this is a supplemental plan proposal only, not new measurements or independent scientific evidence.",
+  "source_sha256": "242245dcaa5f1a754fba7e02cdf2fe085b52f27f9bf00e53e9c197767b024840",
+  "old_recorded_groups": 23,
+  "proposed_plan": {
+    "state": "numeric_supplement_proposed_not_started",
+    "plan_version": 1,
+    "mixed_csv_sha256": "242245dcaa5f1a754fba7e02cdf2fe085b52f27f9bf00e53e9c197767b024840",
+    "schema_sha256": "67fa0945d7e6b7c9f88c84ec942ec481e1185493320e3b1c8905e53872bcea6c",
+    "reserved_split_sha256": "1a1911b042db66f71f2142ea4a5367079a0cad08aecd4c999ab7981d165fb94a",
+    "existing_fit_records_sha256": "84804ae17d3c174f06fa73e7fa4c19a3bd2138210aadfc17c81e6eac74321a88",
+    "target_column": "sound_pressure",
+    "feature_columns": [
+      "frequency",
+      "angle",
+      "chord",
+      "flow",
+      "thickness"
+    ],
+    "group_column": "condition",
+    "seed": 17,
+    "candidate_records": 1179,
+    "existing_answers_for_fit": 25,
+    "total_requested_new_answers": 28,
+    "total_proposed_fit_answers": 37,
+    "wholly_blank_groups": 61,
+    "minimum_reserved_selection_review_rows": 17,
+    "unused_column_count": 0,
+    "partitions": {
+      "fit": {
+        "reserved_records": 1162,
+        "reserved_groups": 82,
+        "available_blank_records": 1137,
+        "requested_new_answers": 12,
+        "record_locations": [
+          {
+            "data_record": 56,
+            "starting_file_line": 57
+          },
+          {
+            "data_record": 229,
+            "starting_file_line": 230
+          },
+          {
+            "data_record": 364,
+            "starting_file_line": 365
+          },
+          {
+            "data_record": 520,
+            "starting_file_line": 521
+          },
+          {
+            "data_record": 581,
+            "starting_file_line": 582
+          },
+          {
+            "data_record": 606,
+            "starting_file_line": 607
+          },
+          {
+            "data_record": 635,
+            "starting_file_line": 636
+          },
+          {
+            "data_record": 764,
+            "starting_file_line": 765
+          },
+          {
+            "data_record": 802,
+            "starting_file_line": 803
+          },
+          {
+            "data_record": 865,
+            "starting_file_line": 866
+          },
+          {
+            "data_record": 1110,
+            "starting_file_line": 1111
+          },
+          {
+            "data_record": 1148,
+            "starting_file_line": 1149
+          }
+        ]
+      },
+      "validation": {
+        "reserved_records": 8,
+        "reserved_groups": 1,
+        "available_blank_records": 8,
+        "requested_new_answers": 8,
+        "record_locations": [
+          {
+            "data_record": 1045,
+            "starting_file_line": 1046
+          },
+          {
+            "data_record": 1046,
+            "starting_file_line": 1047
+          },
+          {
+            "data_record": 1047,
+            "starting_file_line": 1048
+          },
+          {
+            "data_record": 1048,
+            "starting_file_line": 1049
+          },
+          {
+            "data_record": 1049,
+            "starting_file_line": 1050
+          },
+          {
+            "data_record": 1050,
+            "starting_file_line": 1051
+          },
+          {
+            "data_record": 1051,
+            "starting_file_line": 1052
+          },
+          {
+            "data_record": 1052,
+            "starting_file_line": 1053
+          }
+        ]
+      },
+      "review": {
+        "reserved_records": 9,
+        "reserved_groups": 1,
+        "available_blank_records": 9,
+        "requested_new_answers": 8,
+        "record_locations": [
+          {
+            "data_record": 1061,
+            "starting_file_line": 1062
+          },
+          {
+            "data_record": 1062,
+            "starting_file_line": 1063
+          },
+          {
+            "data_record": 1063,
+            "starting_file_line": 1064
+          },
+          {
+            "data_record": 1065,
+            "starting_file_line": 1066
+          },
+          {
+            "data_record": 1066,
+            "starting_file_line": 1067
+          },
+          {
+            "data_record": 1067,
+            "starting_file_line": 1068
+          },
+          {
+            "data_record": 1068,
+            "starting_file_line": 1069
+          },
+          {
+            "data_record": 1069,
+            "starting_file_line": 1070
+          }
+        ]
+      }
+    },
+    "training_started": false,
+    "note": "All previously recorded answers are proposed for fitting only, never selection or review. Wholly blank groups are reserved disjointly for new selection and review answers, minimizing their combined reserved row count, not expected error. If no group is named, each row is its own group; confirm independence separately. Uniform choices and original record locations are tied to the exact mixed CSV. Lack of an answer does not prove it has never been inspected. This proposal has no compatible supplemental worksheet or training runner yet. No answers, model or files changed. Do not use the ordinary all-blank or complete-table runner for this design."
+  },
+  "checked_requested_rows_blank": true,
+  "known_groups_disjoint_from_selection_review": true,
+  "requested_roles_group_disjoint": true,
+  "independent_minimum_lower_bound_met": false,
+  "repeat_exact": true,
+  "original_unchanged": true,
+  "independent_minimum_reservation_proof": "Every eligible group holds at least eight records; only one has exactly eight. Two distinct groups must therefore reserve at least 8+9=17, attained by the proposal.",
+  "eligible_group_size_counts": {
+    "8": 1,
+    "9": 2,
+    "10": 1,
+    "11": 6,
+    "13": 9,
+    "14": 17,
+    "15": 8,
+    "16": 12,
+    "17": 4,
+    "19": 1
+  }
+}

@@ -1005,3 +1005,77 @@ denominators and checked the 25/28 recorded counts against the existing
 plan checker. All three snapshots and outputs repeated exactly. This
 is a data inventory, not a claim of accuracy, independence or SOTA.
 [Receipt](results/numeric-answer-coverage-development-2026-12-25.json).
+
+### Propose extra measurements without throwing away previous answers
+
+If the mixed table has no earlier plan, one explicitly conservative
+option is to treat **all previous recorded answers as potential fitting
+data**, not as independent validation or review. This is a proposed
+design only, appropriate if the person confirms that these records
+may be used for fitting. It must not be used to turn already inspected
+test results into a new "independent" evaluation.
+
+```sh
+agentic-automl plan-numeric-supplement --csv partial.csv \
+ --target measured_value --feature-column input_a \
+ --feature-column input_b --group-column batch_id \
+ --use-existing-for-fit --fit-new-answers 12 \
+ --validation-new-answers 8 --review-new-answers 8
+```
+
+The command requires a mixture of finite recorded and blank answers.
+Every group with any recorded answer stays on the fitting side.
+Only wholly blank groups are considered for the new validation
+and review reservations, and they must be different groups.
+If no group is supplied, one record is treated as one group;
+the tool cannot infer independence. Identical measurement vectors
+are refused for clarification, not removed or collapsed.
+
+Given the two requested new evaluation budgets (v,r), allocate
+each available wholly blank group to validation, review, or neither.
+The algorithm minimises the total number of rows reserved away
+from potential fitting while covering both budgets; it never splits a
+group. Its dynamic program tracks capped capacities
+$\min(v, a), \min(r, b)$ and minimum cost (sum of actual reserved
+group sizes). A state with the same capacities but a lower cost dominates
+a higher-cost state because future allocations are identical. Once
+$v+r$ total reserved rows are achieved, no lower cost is possible.
+For a size $s$, at most $\lceil v/s\rceil+\lceil r/s\rceil$ groups of
+that size need consideration: more would contain a redundant group in
+one role whose removal preserves capacity and lowers cost. This
+bounds the search even if thousands of same-size groups exist.
+A fixed seeded order resolves ties. **This minimises reserved
+rows, not expected error or number of new measurements to pay for.**
+
+The proposal samples the requested new fitting, validation and review
+locations uniformly within their eligible pools, with exact data-record
+numbers and physical starting lines. All other reserved evaluation
+rows are still excluded from fitting in this proposed design.
+If even the minimum reservation would leave too few blank fitting
+rows or cannot satisfy distinct evaluation groups, the command stops.
+It never relaxes the split or lowers a budget automatically.
+Choose at most 200 total additional answers, at least 4 new validation
+and 4 new review, and at least 8 existing plus new fitting answers.
+Historical answer magnitudes do not influence any partition or choice.
+
+A blank answer itself does not prove that a record has never been
+seen or that groups are independent. Discuss measurement units, old
+selection history and the actual prospective review separately. The
+plan fingerprints the input, reserved partitions and previously recorded
+positions. It neither collects data nor starts fitting. A separate
+supplemental worksheet and training/checking workflow will be needed;
+the existing all-blank planner's worksheet and runner intentionally
+refuse this different plan state.
+
+Historical public acoustic development replay: from the previously
+filled 25/1,179 records (23 groups with some known answers), the
+proposal keeps all 25 for potential fitting, requests 12 more fitting
+answers and 8 each for new validation/review, and chooses disjoint
+wholly blank groups of 8 and 9 rows. The 17-row reservation is
+minimal: only one eligible group has 8 rows and no eligible group
+is smaller, hence two groups need at least 8+9. All 28 requested
+positions are blank; old answer groups and all three requested
+roles are disjoint. No new measurements were actually collected and
+no model was fitted. This is a deterministic design replay, not a
+new independent scientific test or a SOTA result.
+[Receipt](results/numeric-supplement-plan-development-2026-12-25.json).
