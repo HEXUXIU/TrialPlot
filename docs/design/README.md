@@ -1088,3 +1088,35 @@ All 26 text bounds within the content margins and no intersections;
 four action targets at least 46px high. Conservative text contrast
 at least 5.99:1 against the three paper/panel backgrounds.
 No human-use result or interactive implementation.
+
+### Discuss a representation that cannot tell the answers apart
+
+[Chinese feature-collision mobile discussion](image-feature-collision-mobile-zh.svg)
+shows where the coordinator would return a paused draft to the
+conversation, not to an error inbox. The two differently colored
+swatches are original schematic illustrations, not the actual
+synthetic images or output. The measured example is the 10:45
+regression fixture in [image preparation](../image-preparation.md):
+80 different RGB pixel arrays become one exact all-zero
+brightness-gradient representation, despite two recorded answer
+categories. Recomputed the distinct pixel and feature counts.
+This is a deliberately constructed verification case, not an
+estimate of how often the problem occurs on real photos.
+
+The discussion agent asks whether color is part of the idea.
+If it is, propose preserving color and review a new draft. If
+not, understand why the answers differ before changing examples
+or representations. Neither response is selected and neither
+starts training, removes pictures, or changes the agreed plan
+by itself. The user can answer in their own words or leave.
+The current local command already stops on exact transformed
+input collisions; it does not know what the user's intended
+distinction means or guarantee that another view will work.
+The coordinator should keep both original pictures and the
+reason for pausing. No automatic optimization or repeated
+notification.
+
+Rendered 720×1880 and visually reviewed at 360px logical width.
+25 text bounds fit without intersection, four action targets
+at least 46px high, minimum text/background contrast 5.99:1.
+Static design only, no interactive UI or human testing.

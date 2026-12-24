@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="940" viewBox="0 0 360 940" xml:lang="zh-Hans" role="img" aria-labelledby="title desc">
+  <title id="title">试田｜这两张图，模型能分开吗？</title>
+  <desc id="desc">静态手机设计稿。两张不同颜色的示意色卡经过只看边界形状的观察方式后，都没有亮度变化。真实合成验证80张不同的纯色图片形成一个完全相同的模型输入组，且有两种答案。图中颜色是示意，不是实际测试图。训练前已停下来，不改原图，也不会自行更换观察方式。请用户决定颜色是否属于自己的想法。</desc>
+  <defs>
+    <pattern id="paper" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r=".34" fill="#92785c" opacity=".16"/></pattern>
+    <pattern id="empty" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 9L9 0" stroke="#b9c3b2" stroke-width=".55"/></pattern>
+    <style>
+      text{font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;fill:#30291f}
+      .serif{font-family:"Noto Serif CJK SC","Songti SC",serif;fill:#263e30}
+      .quiet{fill:#645447}.pine{fill:#335846}
+    </style>
+  </defs>
+  <rect width="360" height="940" fill="#f6f0e5"/>
+  <rect width="360" height="940" fill="url(#paper)"/>
+  <text id="brand" x="23" y="46" class="serif" font-size="25">试田</text>
+  <text id="draft" x="337" y="43" text-anchor="end" class="quiet" font-size="12">手机设计稿</text>
+  <path d="M22 66h316" stroke="#cabcaa"/>
+  <text id="crumb" x="23" y="95" class="quiet" font-size="12">图片识别 / 继续聊想法</text>
+  <circle cx="31" cy="119" r="7" fill="#e5ecdf" stroke="#b6c1ae"/><circle cx="31" cy="119" r="2.5" fill="#335846"/>
+  <text id="status" x="45" y="123" font-size="12" class="pine">待讨论 · 训练尚未开始</text>
+  <text id="head1" x="22" y="166" font-size="29" class="serif">两张不一样的图，</text>
+  <text id="head2" x="22" y="204" font-size="29" class="serif">模型却看成一样。</text>
+  <text id="intro1" x="23" y="235" font-size="14">只观察轮廓时，两块没有边界变化的</text>
+  <text id="intro2" x="23" y="256" font-size="14">纯色图可能会变成同一种输入。</text>
+  <rect x="22" y="277" width="316" height="252" rx="16" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text id="legend" x="40" y="305" class="quiet" font-size="11">观察方式示意 · 不是实际测试图或输出</text>
+  <rect x="44" y="324" width="122" height="65" rx="8" fill="#916145"/>
+  <rect x="194" y="324" width="122" height="65" rx="8" fill="#be9473"/>
+  <text id="left" x="105" y="409" text-anchor="middle" font-size="12" class="quiet">颜色较深</text>
+  <text id="right" x="255" y="409" text-anchor="middle" font-size="12" class="quiet">颜色较浅</text>
+  <path d="M105 422v11q0 8 8 8h59q8 0 8 8v7M255 422v11q0 8-8 8h-59q-8 0-8 8v7" fill="none" stroke="#758674" stroke-width="1.2"/>
+  <path d="M176 451l4 5 4-5" fill="none" stroke="#758674" stroke-width="1.2"/>
+  <rect x="73" y="461" width="214" height="50" rx="8" fill="#e5ecdf" stroke="#b6c1ae"/>
+  <rect x="83" y="472" width="27" height="27" rx="4" fill="url(#empty)" stroke="#99ab95"/>
+  <text id="same" x="123" y="481" font-size="13" class="pine">相同的观察结果</text>
+  <text id="same-help" x="123" y="498" font-size="11" class="quiet">都没有亮度变化</text>
+  <rect x="22" y="545" width="316" height="129" rx="13" fill="#e5ecdf"/>
+  <text id="real" x="38" y="570" font-size="11" class="pine">实际合成验证 · 不是你的数据</text>
+  <text id="num80" x="39" y="606" class="serif" font-size="27">80</text>
+  <text id="num1" x="192" y="606" class="serif" font-size="27">1</text>
+  <path d="M150 596h26m-5-4l5 4-5 4" stroke="#6d826e" fill="none" stroke-width="1.3"/>
+  <text id="p80" x="39" y="626" class="quiet" font-size="12">不同图片</text>
+  <text id="p1" x="192" y="626" class="quiet" font-size="12">相同输入组</text>
+  <text id="conflict" x="39" y="650" font-size="13">这一组里有两种不同答案。无法区分。</text>
+  <text id="question" x="23" y="710" class="serif" font-size="19">颜色是你的想法的一部分吗？</text>
+  <rect id="color-opt" x="22" y="726" width="316" height="54" rx="11" fill="#fffaf0" stroke="#cabcaa"/>
+  <circle cx="42" cy="753" r="7" fill="none" stroke="#78907a"/>
+  <text id="color" x="58" y="758" font-size="14">是，颜色不同可能就是不同答案</text>
+  <rect id="shape-opt" x="22" y="788" width="316" height="54" rx="11" fill="#fffaf0" stroke="#cabcaa"/>
+  <circle cx="42" cy="815" r="7" fill="none" stroke="#78907a"/>
+  <text id="shape" x="58" y="820" font-size="14">不是，也许需要重新想想例子</text>
+  <rect id="other-opt" x="22" y="852" width="153" height="46" rx="10" fill="none" stroke="#b9ab96"/>
+  <text id="other" x="98.5" y="881" text-anchor="middle" font-size="14" class="pine">还有别的想法</text>
+  <rect id="pause-opt" x="185" y="852" width="153" height="46" rx="10" fill="none" stroke="#b9ab96"/>
+  <text id="pause" x="261.5" y="881" text-anchor="middle" font-size="14" class="pine">先放一放</text>
+  <text id="safe" x="180" y="921" text-anchor="middle" font-size="11.5" class="quiet">负责 · 原图保留，只讨论，不自动训练</text>
+</svg>
