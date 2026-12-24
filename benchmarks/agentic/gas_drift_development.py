@@ -22,12 +22,14 @@ LEARNERS = ("logistic", "rbf")
 CLASSES = tuple(range(1, 7))
 
 
-def read_batches(path):
+def read_batches(path, last_batch=8):
+    if last_batch not in (8, 9):
+        raise ValueError("only examined development batches 8 or 9 are eligible")
     if hashlib.sha256(path.read_bytes()).hexdigest() != ARCHIVE_SHA:
         raise ValueError("unexpected archive")
     records = []
     with zipfile.ZipFile(path) as z:
-        for batch in range(1, 9):
+        for batch in range(1, last_batch+1):
             raw = z.read(f"Dataset/batch{batch}.dat")
             parsed = parse_batch(raw)
             for i, (line, (label, keys)) in enumerate(zip(
