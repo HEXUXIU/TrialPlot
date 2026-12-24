@@ -1211,3 +1211,37 @@ margins with no intersections; both action targets ≥44px. Minimum
 representative text contrast 5.99:1. The actual aggregate counts and
 weakest category supports were independently checked against the
 two result reports. Not an implemented UI or a human usability test.
+
+## Returning to an earlier idea · desktop
+
+![Material research table with the current unconfirmed idea on the left, an unobtrusive notebook on the right, and unrelated work unchanged.](idea-return-desktop-zh.svg)
+
+A new desktop composition for the case where a person changes their mind
+and then returns to their original idea. The current proposal is the
+only decision card, using the owner's own language. Past work is a
+quiet notebook, not an inbox or a stack of approval requests. The
+coordinator's note does not demand a response; no new trial or
+notification is triggered. On a narrow layout, preserve the decision card
+and unrelated work first and make the notebook an optional reading
+section below them, not a tab or modal obstacle.
+
+The material example and the unrelated unit-check task are fictional.
+The local [current-revision contract](../intent-discussion.md#keep-the-coordinator-pointed-at-the-current-idea)
+now supports refusing an old approval even when the draft content returns
+to identical bytes. A local replay using this drawing's original goal
+and explicit category → numeric → pause → category states returned
+`paused`, `idea_review_needed`, and `idea_changed` for the prior
+revision token. None checked the environment or started training.
+The actual state file keeps only the current revision and draft
+fingerprint. The notebook history, multi-project board, independent
+work execution and buttons in the drawing are **design only**, not
+implemented features. No scrolled history is needed to understand the
+current choice. No automatic transfer of approval from the old version.
+
+Rendered at 1120×820 with Noto CJK fonts; visually inspected.
+34 text bounds inside margins, no intersections; two action rectangles
+46px high (one has a 1px outline), minimum representative text
+contrast 5.74:1 on the warm notebook background. A static visual
+check is not responsive behavior, accessibility conformance or a user
+study. The [first-look guide](first-look-zh.md) includes unprimed
+questions for this view.
