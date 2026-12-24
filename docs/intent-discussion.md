@@ -129,7 +129,10 @@ Other explicit choices are `recorded` (complete answers), `planned`
 (earlier TrialPlot measurement plan), or `mixed` (some answers without
 an earlier plan). The mixed route stays open for research: do not
 invent missing values, discard the known ones, or silently repartition.
-For an existing plan, keep its original candidate table and worksheet or
+If the person chose a local mixed table, the optional read-only
+`check-numeric-answer-coverage` is available for counts and linked groups;
+it proposes no split and is not a training route. A blank count is not
+a required answer budget. For an existing plan, keep its original candidate table and worksheet or
 answer copy; explicitly review and import a small worksheet if needed,
 then check the full answered copy. The handoff only names the next
 read-only check and checks imports once the new proposal is confirmed.

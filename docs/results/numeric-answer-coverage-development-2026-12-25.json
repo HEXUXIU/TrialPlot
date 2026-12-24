@@ -1,0 +1,380 @@
+{
+  "scope": "Already inspected public acoustic history; inventory only, no new data or fitting.",
+  "cases": {
+    "blank": {
+      "coverage": {
+        "state": "numeric_answer_coverage_checked",
+        "csv_sha256": "141c52249e8c32ab24e998b6a5d1135cf9d805ef198dc7f55e0df34a52fd6e00",
+        "target_column": "sound_pressure",
+        "feature_columns": [
+          "frequency",
+          "angle",
+          "chord",
+          "flow",
+          "thickness"
+        ],
+        "group_column": "condition",
+        "records": 1179,
+        "recorded_answers": 0,
+        "blank_answers": 1179,
+        "distinct_measurement_vectors": 1179,
+        "vector_answer_coverage": {
+          "all_answers_recorded": 0,
+          "all_answers_blank": 1179,
+          "mixed_answers": 0
+        },
+        "repeated_measurement_vectors": 0,
+        "vectors_with_different_recorded_answers": 0,
+        "sample_group_coverage": {
+          "groups": 84,
+          "all_answers_recorded": 0,
+          "all_answers_blank": 84,
+          "mixed_answers": 0
+        },
+        "sample_group_components_after_linking_identical_measurements": 84,
+        "unused_column_count": 0,
+        "training_started": false,
+        "split_proposed": false,
+        "note": "Blank answers are not zero, and the blank count is not a task list or measurement budget. Identical finite parsed measurement vectors and different recorded numerical answers are counted, not resolved; variation may be real. A known answer is not copied to a blank repeated record. No split, new measurement, deduplication, imputation, fitting or file change. Counts describe these records only, not independence, usefulness, units or future accuracy. Review column names before sharing.",
+        "record_locations": {
+          "blank_answers": [
+            {
+              "data_record": 1,
+              "starting_file_line": 2
+            },
+            {
+              "data_record": 2,
+              "starting_file_line": 3
+            },
+            {
+              "data_record": 3,
+              "starting_file_line": 4
+            },
+            {
+              "data_record": 4,
+              "starting_file_line": 5
+            },
+            {
+              "data_record": 5,
+              "starting_file_line": 6
+            },
+            {
+              "data_record": 6,
+              "starting_file_line": 7
+            },
+            {
+              "data_record": 7,
+              "starting_file_line": 8
+            },
+            {
+              "data_record": 8,
+              "starting_file_line": 9
+            },
+            {
+              "data_record": 9,
+              "starting_file_line": 10
+            },
+            {
+              "data_record": 10,
+              "starting_file_line": 11
+            },
+            {
+              "data_record": 11,
+              "starting_file_line": 12
+            },
+            {
+              "data_record": 12,
+              "starting_file_line": 13
+            },
+            {
+              "data_record": 13,
+              "starting_file_line": 14
+            },
+            {
+              "data_record": 14,
+              "starting_file_line": 15
+            },
+            {
+              "data_record": 15,
+              "starting_file_line": 16
+            },
+            {
+              "data_record": 16,
+              "starting_file_line": 17
+            },
+            {
+              "data_record": 17,
+              "starting_file_line": 18
+            },
+            {
+              "data_record": 18,
+              "starting_file_line": 19
+            },
+            {
+              "data_record": 19,
+              "starting_file_line": 20
+            },
+            {
+              "data_record": 20,
+              "starting_file_line": 21
+            }
+          ],
+          "recorded_answers_on_vectors_with_different_values": []
+        }
+      },
+      "independent_counts_match": true,
+      "repeat_exact": true,
+      "input_unchanged": true
+    },
+    "partial": {
+      "coverage": {
+        "state": "numeric_answer_coverage_checked",
+        "csv_sha256": "242245dcaa5f1a754fba7e02cdf2fe085b52f27f9bf00e53e9c197767b024840",
+        "target_column": "sound_pressure",
+        "feature_columns": [
+          "frequency",
+          "angle",
+          "chord",
+          "flow",
+          "thickness"
+        ],
+        "group_column": "condition",
+        "records": 1179,
+        "recorded_answers": 25,
+        "blank_answers": 1154,
+        "distinct_measurement_vectors": 1179,
+        "vector_answer_coverage": {
+          "all_answers_recorded": 25,
+          "all_answers_blank": 1154,
+          "mixed_answers": 0
+        },
+        "repeated_measurement_vectors": 0,
+        "vectors_with_different_recorded_answers": 0,
+        "sample_group_coverage": {
+          "groups": 84,
+          "all_answers_recorded": 0,
+          "all_answers_blank": 61,
+          "mixed_answers": 23
+        },
+        "sample_group_components_after_linking_identical_measurements": 84,
+        "unused_column_count": 0,
+        "training_started": false,
+        "split_proposed": false,
+        "note": "Blank answers are not zero, and the blank count is not a task list or measurement budget. Identical finite parsed measurement vectors and different recorded numerical answers are counted, not resolved; variation may be real. A known answer is not copied to a blank repeated record. No split, new measurement, deduplication, imputation, fitting or file change. Counts describe these records only, not independence, usefulness, units or future accuracy. Review column names before sharing.",
+        "record_locations": {
+          "blank_answers": [
+            {
+              "data_record": 1,
+              "starting_file_line": 2
+            },
+            {
+              "data_record": 2,
+              "starting_file_line": 3
+            },
+            {
+              "data_record": 3,
+              "starting_file_line": 4
+            },
+            {
+              "data_record": 4,
+              "starting_file_line": 5
+            },
+            {
+              "data_record": 5,
+              "starting_file_line": 6
+            },
+            {
+              "data_record": 6,
+              "starting_file_line": 7
+            },
+            {
+              "data_record": 7,
+              "starting_file_line": 8
+            },
+            {
+              "data_record": 8,
+              "starting_file_line": 9
+            },
+            {
+              "data_record": 9,
+              "starting_file_line": 10
+            },
+            {
+              "data_record": 10,
+              "starting_file_line": 11
+            },
+            {
+              "data_record": 11,
+              "starting_file_line": 12
+            },
+            {
+              "data_record": 12,
+              "starting_file_line": 13
+            },
+            {
+              "data_record": 13,
+              "starting_file_line": 14
+            },
+            {
+              "data_record": 14,
+              "starting_file_line": 15
+            },
+            {
+              "data_record": 15,
+              "starting_file_line": 16
+            },
+            {
+              "data_record": 16,
+              "starting_file_line": 17
+            },
+            {
+              "data_record": 17,
+              "starting_file_line": 18
+            },
+            {
+              "data_record": 18,
+              "starting_file_line": 19
+            },
+            {
+              "data_record": 19,
+              "starting_file_line": 20
+            },
+            {
+              "data_record": 20,
+              "starting_file_line": 21
+            }
+          ],
+          "recorded_answers_on_vectors_with_different_values": []
+        }
+      },
+      "independent_counts_match": true,
+      "repeat_exact": true,
+      "input_unchanged": true
+    },
+    "complete_plan": {
+      "coverage": {
+        "state": "numeric_answer_coverage_checked",
+        "csv_sha256": "2df38562fe74592bc7ce94fe87de8c8d4fa6b663e3b7459db2d85fb35c047388",
+        "target_column": "sound_pressure",
+        "feature_columns": [
+          "frequency",
+          "angle",
+          "chord",
+          "flow",
+          "thickness"
+        ],
+        "group_column": "condition",
+        "records": 1179,
+        "recorded_answers": 28,
+        "blank_answers": 1151,
+        "distinct_measurement_vectors": 1179,
+        "vector_answer_coverage": {
+          "all_answers_recorded": 28,
+          "all_answers_blank": 1151,
+          "mixed_answers": 0
+        },
+        "repeated_measurement_vectors": 0,
+        "vectors_with_different_recorded_answers": 0,
+        "sample_group_coverage": {
+          "groups": 84,
+          "all_answers_recorded": 0,
+          "all_answers_blank": 58,
+          "mixed_answers": 26
+        },
+        "sample_group_components_after_linking_identical_measurements": 84,
+        "unused_column_count": 0,
+        "training_started": false,
+        "split_proposed": false,
+        "note": "Blank answers are not zero, and the blank count is not a task list or measurement budget. Identical finite parsed measurement vectors and different recorded numerical answers are counted, not resolved; variation may be real. A known answer is not copied to a blank repeated record. No split, new measurement, deduplication, imputation, fitting or file change. Counts describe these records only, not independence, usefulness, units or future accuracy. Review column names before sharing.",
+        "record_locations": {
+          "blank_answers": [
+            {
+              "data_record": 1,
+              "starting_file_line": 2
+            },
+            {
+              "data_record": 2,
+              "starting_file_line": 3
+            },
+            {
+              "data_record": 3,
+              "starting_file_line": 4
+            },
+            {
+              "data_record": 4,
+              "starting_file_line": 5
+            },
+            {
+              "data_record": 5,
+              "starting_file_line": 6
+            },
+            {
+              "data_record": 6,
+              "starting_file_line": 7
+            },
+            {
+              "data_record": 7,
+              "starting_file_line": 8
+            },
+            {
+              "data_record": 8,
+              "starting_file_line": 9
+            },
+            {
+              "data_record": 9,
+              "starting_file_line": 10
+            },
+            {
+              "data_record": 10,
+              "starting_file_line": 11
+            },
+            {
+              "data_record": 11,
+              "starting_file_line": 12
+            },
+            {
+              "data_record": 12,
+              "starting_file_line": 13
+            },
+            {
+              "data_record": 13,
+              "starting_file_line": 14
+            },
+            {
+              "data_record": 14,
+              "starting_file_line": 15
+            },
+            {
+              "data_record": 15,
+              "starting_file_line": 16
+            },
+            {
+              "data_record": 16,
+              "starting_file_line": 17
+            },
+            {
+              "data_record": 17,
+              "starting_file_line": 18
+            },
+            {
+              "data_record": 18,
+              "starting_file_line": 19
+            },
+            {
+              "data_record": 19,
+              "starting_file_line": 20
+            },
+            {
+              "data_record": 20,
+              "starting_file_line": 21
+            }
+          ],
+          "recorded_answers_on_vectors_with_different_values": []
+        }
+      },
+      "independent_counts_match": true,
+      "repeat_exact": true,
+      "input_unchanged": true
+    }
+  }
+}

@@ -77,8 +77,10 @@ wants, not by imposing a model architecture:
   cannot start fitting. The confirmed plan and full answer fingerprints
   are both required for `run-numeric-measurements`. Do not re-request
   existing answers or resplit only the measured rows. A mixed table
-  without a plan remains open for discussion; never fill missing
-  answers by guessing.
+  without a plan remains open for discussion; use the optional read-only
+  `check-numeric-answer-coverage` to count known/blank records and linked
+  groups. Its blank count is not a task list. Never fill missing answers
+  by guessing or reuse a previously inspected review as new evidence.
   With a small measurement budget, discuss uniform selection versus selecting
   representatives of different measured inputs. Only put
   `--acquisition representative` into the numerical draft after the person

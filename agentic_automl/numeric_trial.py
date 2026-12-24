@@ -53,7 +53,7 @@ def _numeric_roles(target, features, group):
 
 
 def _read_numeric_table(path, target, features, group, roles, *, allow_repeated=False,
-                        record_lines=None, require_blank_target=False, snapshot=None):
+                        record_lines=None, require_blank_target=False, snapshot=None, allow_missing_target=False):
     if snapshot is None:
         if not path.is_file():
             raise ValueError("CSV must be a local file")
@@ -84,6 +84,8 @@ def _read_numeric_table(path, target, features, group, roles, *, allow_repeated=
                 if row[ti].strip():
                     raise ValueError(f"CSV record starting at line {line}: answer already present; use a wholly unanswered candidate table")
                 answer = None
+            elif allow_missing_target and not row[ti].strip():
+                answer = None
             else:
                 answer = _number(row[ti], line, ti, "numerical answer")
             key = row[gi].strip() if gi is not None else len(x)
@@ -96,6 +98,60 @@ def _read_numeric_table(path, target, features, group, roles, *, allow_repeated=
                 record_lines.append(line)
 
     return hashlib.sha256(raw).hexdigest(), cols, x, y, groups
+
+
+def check_numeric_answer_coverage(path,target,features,group=None,*,locate=False):
+    """Inspect partial answers without filling, deduplicating or splitting rows."""
+    if type(locate) is not bool:
+        raise ValueError("choose record locations explicitly")
+    features,roles=_numeric_roles(target,features,group)
+    lines=[]
+    sha,cols,x,y,groups=_read_numeric_table(path,target,features,group,roles,
+                                            allow_repeated=True,allow_missing_target=True,
+                                            record_lines=lines)
+    if not x:
+        raise ValueError("CSV has no numerical measurement records")
+    vectors={}
+    for i,vector in enumerate(x):
+        vectors.setdefault(vector,[]).append(i)
+    def coverage(parts):
+        present=absent=mixed=0
+        for rows in parts:
+            known=sum(y[i] is not None for i in rows)
+            if known==len(rows):
+                present+=1
+            elif known==0:
+                absent+=1
+            else:
+                mixed+=1
+        return {"all_answers_recorded":present,"all_answers_blank":absent,"mixed_answers":mixed}
+    repeated=[ids for ids in vectors.values() if len(ids)>1]
+    conflicts=[ids for ids in repeated if len({y[i] for i in ids if y[i] is not None})>1]
+    recorded=sum(v is not None for v in y)
+    r={"state":"numeric_answer_coverage_checked",
+       "csv_sha256":sha,"target_column":target,"feature_columns":features,"group_column":group,
+       "records":len(x),"recorded_answers":recorded,"blank_answers":len(x)-recorded,
+       "distinct_measurement_vectors":len(vectors),"vector_answer_coverage":coverage(vectors.values()),
+       "repeated_measurement_vectors":len(repeated),
+       "vectors_with_different_recorded_answers":len(conflicts),
+       "sample_group_coverage":None,"sample_group_components_after_linking_identical_measurements":None,
+       "unused_column_count":len(cols)-len(roles),"training_started":False,"split_proposed":False,
+       "note":("Blank answers are not zero, and the blank count is not a task list or measurement budget. Identical finite parsed measurement vectors and different "
+               "recorded numerical answers are counted, not resolved; variation may be real. "
+               "A known answer is not copied to a blank repeated record. No split, new measurement, "
+               "deduplication, imputation, fitting or file change. Counts describe these records only, "
+               "not independence, usefulness, units or future accuracy. Review column names before sharing.")}
+    if group is not None:
+        r["sample_group_coverage"]={"groups":len(groups),**coverage(groups.values())}
+        r["sample_group_components_after_linking_identical_measurements"]=len(_linked_measurement_groups(x,groups))
+    if locate:
+        def first_positions(ids):
+            return [{"data_record":i+1,"starting_file_line":lines[i]} for i in ids[:20]]
+        missing=[i for i,value in enumerate(y) if value is None]
+        different=sorted(i for rows in conflicts for i in rows if y[i] is not None)
+        r["record_locations"]={"blank_answers":first_positions(missing),
+                               "recorded_answers_on_vectors_with_different_values":first_positions(different)}
+    return r
 
 
 def _linked_measurement_groups(x, groups):

@@ -159,6 +159,12 @@ def main():
     measured_run.add_argument("--confirmed-plan-sha256",required=True,help="fingerprint from the reviewed answer check")
     measured_run.add_argument("--confirmed-answered-sha256",required=True,help="fingerprint from the reviewed answer check")
     measured_run.add_argument("--output",type=Path,required=True,help="new local output folder")
+    coverage = sub.add_parser("check-numeric-answer-coverage", help="count known and blank numerical answers without splitting or fitting")
+    coverage.add_argument("--csv",type=Path,required=True)
+    coverage.add_argument("--target",required=True)
+    coverage.add_argument("--feature-column",action="append",required=True)
+    coverage.add_argument("--group-column")
+    coverage.add_argument("--locate",action="store_true",help="show at most twenty record locations per category")
     repeats = sub.add_parser("check-numeric-repeats", help="inspect repeated inputs and observed error lower bounds without training")
     repeats.add_argument("--csv", type=Path, required=True)
     repeats.add_argument("--target", required=True, help="one numerical answer column")
@@ -494,6 +500,9 @@ def main():
             result=run_measurement_model(a.candidate,a.answered,a.plan,a.output,
                                          confirmed_plan_sha256=a.confirmed_plan_sha256,
                                          confirmed_answered_sha256=a.confirmed_answered_sha256)
+        elif a.command == "check-numeric-answer-coverage":
+            from .numeric_trial import check_numeric_answer_coverage
+            result=check_numeric_answer_coverage(a.csv,a.target,a.feature_column,a.group_column,locate=a.locate)
         elif a.command == "check-numeric-repeats":
             from .numeric_trial import check_numeric_repeats
             result = check_numeric_repeats(a.csv, a.target, a.feature_column,
@@ -732,7 +741,7 @@ def main():
             p.exit(2, "error: Not enough memory to finish the worksheet operation. Check the output folder. No training started.\n")
         if a.command in ("check-review-separation", "check-table-time-model", "check-numeric-input-range", "check-numeric-model", "compare-numeric-models", "check-forecast-model", "check-text-model", "check-image-model", "check-audio-model"):
             p.exit(2, "error: Not enough memory to check both tables. No training was started.\n")
-        if a.command in ("check-csv", "check-table-time", "draft-table-time", "check-numeric-target", "plan-numeric-measurements", "check-numeric-measurement-answers", "check-numeric-repeats", "check-forecast-data", "check-text-data", "draft-text", "check-image-data", "draft-image", "check-audio-data", "draft-audio"):
+        if a.command in ("check-csv", "check-table-time", "draft-table-time", "check-numeric-target", "plan-numeric-measurements", "check-numeric-measurement-answers", "check-numeric-answer-coverage", "check-numeric-repeats", "check-forecast-data", "check-text-data", "draft-text", "check-image-data", "draft-image", "check-audio-data", "draft-audio"):
             p.exit(2, "error: Not enough memory to finish checking this file. No training was started. "
                       "Try again with more available memory, or check a smaller copy as a separate trial.\n")
         if a.command == "draft-csv":

@@ -954,3 +954,54 @@ files and single-sheet receipt were unchanged. These are historical
 answers and a mechanics check, not newly collected observations or a
 training/SOTA result.
 [Receipt](results/numeric-measurement-sheet-merge-development-2026-12-25.json).
+
+### A table already has some answers, but there was no saved plan
+
+Do not start over or pretend all the existing answers are missing.
+Before planning more measurements, inspect the record coverage:
+
+```sh
+agentic-automl check-numeric-answer-coverage --csv partial.csv \
+ --target measured_value --feature-column input_a \
+ --feature-column input_b --group-column batch_id --locate
+```
+
+Name only the actual numerical answer, measurement inputs available at
+prediction time, and optional sample group. The report counts recorded
+finite answers versus empty or whitespace-only answer cells (zero is
+a recorded value); nonblank nonnumeric or nonfinite tokens are rejected.
+It keeps all records and separately counts exact parsed numerical input
+vectors with all, none or some answers. Repeated inputs with different
+recorded values are counted without deciding whether the variation is
+legitimate. It never fills a missing answer from another record with
+the same input.
+
+With an explicit group column, it counts groups with all, none or some
+answers, and the number of connected components if groups containing
+identical input vectors are linked. This is not an actual split or an
+independence certificate; it highlights potentially linked data for
+discussion. Optional `--locate` gives up to twenty original record and
+physical starting-line locations each for blank answers and recorded
+answers on vectors with distinct observed values. It does not print
+values, group IDs or paths. Column names and locations can still be
+private. Counts refer to the pinned file bytes. No file is written and
+no model is fitted.
+
+**Blank count is not a required measurement budget or a task list.**
+For the old public acoustic example, the full candidate has 1,179 rows,
+84 condition groups. The partial answer copy (25 recorded / 1,154 blank)
+has 23 mixed groups; the *completed* 28-answer measurement plan still
+has 1,151 blank cells and 26 mixed groups. In that case only the original
+plan's answer check tells us what is pending: 28 of 28, nothing missing.
+For a table without an earlier plan, the coverage report helps discuss
+what has already been measured and what new independent review should
+look like, but does not create a training-ready split. Do not convert a
+mix of known and unknown outcomes into an all-blank table or erase
+measurements. The ordinary full-answer trainer and all-blank planner
+still reject mixed inputs.
+
+The historical replay independently recounted record and group
+denominators and checked the 25/28 recorded counts against the existing
+plan checker. All three snapshots and outputs repeated exactly. This
+is a data inventory, not a claim of accuracy, independence or SOTA.
+[Receipt](results/numeric-answer-coverage-development-2026-12-25.json).
