@@ -31,7 +31,7 @@ class AudioPredictionTest(unittest.TestCase):
 
     def test_model_fingerprint_and_dependencies_before_inputs_or_load(self):
         with patch("agentic_automl.audio_predict._versions",return_value={"known":"1"}),patch(
-                "agentic_automl.audio_predict.audio_inputs") as inputs,patch("joblib.load") as load:
+                "agentic_automl.audio_predict.prediction_features") as inputs,patch("joblib.load") as load:
             self.assertEqual(read_audio_bundle(self.root)[2],self.raw)
             (self.root/MODEL).write_bytes(b"tampered")
             with self.assertRaisesRegex(ValueError,"fingerprint"):
@@ -68,7 +68,7 @@ class AudioPredictionTest(unittest.TestCase):
 
     def test_input_failure_precedes_deserialization(self):
         with patch("agentic_automl.audio_predict._versions",return_value={"known":"1"}),patch(
-                "agentic_automl.audio_predict.audio_inputs",side_effect=ValueError("recording invalid")),patch("joblib.load") as load:
+                "agentic_automl.audio_predict.prediction_features",side_effect=ValueError("recording invalid")),patch("joblib.load") as load:
             with self.assertRaisesRegex(ValueError,"recording invalid"):
                 predict_audio(self.root,None,None)
             load.assert_not_called()

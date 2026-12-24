@@ -1,5 +1,6 @@
 """Read-only, local bounded spoken/sound-category data check; no sound emitted."""
 from collections import Counter, defaultdict
+from contextlib import contextmanager
 from functools import reduce
 import hashlib
 import io
@@ -63,9 +64,9 @@ def groups(rows,index,partition):
             "cross_partition_groups":sum(len({partition(r[3]) for r in g})>1 for g in repeated) if partition else None}
 
 
-def read_audio_table(path,root,audio_column,target=None,*,source_column=None,capture_pcm=False):
-    if type(capture_pcm) is not bool:
-        raise ValueError("capture choice must be explicit")
+@contextmanager
+def _audio_records(path,root,audio_column,target=None,*,source_column=None):
+    """Single bounded CSV/recording snapshot reader shared by both purposes."""
     roles=[audio_column]+([target] if target is not None else [])+([source_column] if source_column is not None else [])
     if any(not isinstance(c,str) or not c.strip() for c in roles) or len(set(roles))!=len(roles):
         raise ValueError("name distinct audio path, answer and optional recording source columns")
@@ -79,10 +80,6 @@ def read_audio_table(path,root,audio_column,target=None,*,source_column=None,cap
         root_fd=os.open(root,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
     except OSError:
         raise ValueError("choose an existing local recording folder, not a symbolic link") from None
-    rows=[]
-    total_frames=total_bytes=constant=zeros=extremes=0
-    frame_counts=[]
-    digest=hashlib.sha256()
     try:
         with io.TextIOWrapper(io.BytesIO(table),newline="",encoding="utf-8-sig") as stream:
             records=_csv_records(stream)
@@ -91,42 +88,84 @@ def read_audio_table(path,root,audio_column,target=None,*,source_column=None,cap
             if not set(roles)<=set(cols):
                 raise ValueError("CSV is missing a named recording, answer or source column")
             indices=[cols.index(c) for c in roles]
-            for line,row in records:
-                if len(rows)>=MAX_AUDIO_ROWS or len(row)!=len(cols):
-                    raise ValueError(f"CSV record starting at line {line}: too many records or wrong field count")
-                label=row[indices[1]].strip() if target is not None else ""
-                source=row[indices[-1]].strip() if source_column is not None else None
-                if source=="":
-                    raise ValueError(f"CSV record starting at line {line}: recording source is blank")
-                try:
-                    parts=local_parts(row[indices[0]],(".wav",),"use a relative WAV path inside the chosen recording folder")
-                    raw=read_regular_file(root_fd,parts,MAX_AUDIO_BYTES,"recording","recording exceeds the local file limit")
-                    pcm=pcm_bytes(raw)
-                    n=len(pcm)//2
-                    total_frames+=n
-                    if total_frames>MAX_TOTAL_FRAMES:
-                        raise ValueError("recordings exceed the combined sample limit")
-                    key,c,z,e=sample_stats(pcm)
-                except ValueError as exc:
-                    raise ValueError(f"CSV record starting at line {line}: {exc}") from None
-                sha=hashlib.sha256(raw).hexdigest()
-                digest.update(bytes.fromhex(sha))
-                total_bytes+=len(raw)
-                frame_counts.append(n)
-                constant+=c
-                zeros+=z
-                extremes+=e
-                record=(sha,hashlib.sha256(pcm).hexdigest(),label,source,key)
-                rows.append((*record,pcm) if capture_pcm else record)
+            def parsed():
+                total_frames=count=0
+                for line,row in records:
+                    if count>=MAX_AUDIO_ROWS or len(row)!=len(cols):
+                        raise ValueError(f"CSV record starting at line {line}: too many records or wrong field count")
+                    label=row[indices[1]].strip() if target is not None else ""
+                    source=row[indices[-1]].strip() if source_column is not None else None
+                    if source=="":
+                        raise ValueError(f"CSV record starting at line {line}: recording source is blank")
+                    try:
+                        parts=local_parts(row[indices[0]],(".wav",),"use a relative WAV path inside the chosen recording folder")
+                        raw=read_regular_file(root_fd,parts,MAX_AUDIO_BYTES,"recording","recording exceeds the local file limit")
+                        pcm=pcm_bytes(raw)
+                        total_frames+=len(pcm)//2
+                        if total_frames>MAX_TOTAL_FRAMES:
+                            raise ValueError("recordings exceed the combined sample limit")
+                    except ValueError as exc:
+                        raise ValueError(f"CSV record starting at line {line}: {exc}") from None
+                    count+=1
+                    yield line,raw,pcm,label,source
+                if not count:
+                    raise ValueError("CSV has no recording records")
+            yield table,len(cols)-len(roles),parsed()
     finally:
         os.close(root_fd)
-    if not rows:
-        raise ValueError("CSV has no recording records")
+
+
+def read_audio_table(path,root,audio_column,target=None,*,source_column=None,capture_pcm=False):
+    """Full audit metadata, mandatory for training and independent review."""
+    if type(capture_pcm) is not bool:
+        raise ValueError("capture choice must be explicit")
+    rows=[]
+    total_bytes=constant=zeros=extremes=0
+    frame_counts=[]
+    digest=hashlib.sha256()
+    with _audio_records(path,root,audio_column,target,source_column=source_column) as (table,unused,records):
+        for line,raw,pcm,label,source in records:
+            try:
+                key,c,z,e=sample_stats(pcm)
+            except ValueError as exc:
+                raise ValueError(f"CSV record starting at line {line}: {exc}") from None
+            sha=hashlib.sha256(raw).hexdigest()
+            digest.update(bytes.fromhex(sha))
+            total_bytes+=len(raw)
+            frame_counts.append(len(pcm)//2)
+            constant+=c
+            zeros+=z
+            extremes+=e
+            record=(sha,hashlib.sha256(pcm).hexdigest(),label,source,key)
+            rows.append((*record,pcm) if capture_pcm else record)
     stats={"csv_sha256":hashlib.sha256(table).hexdigest(),"ordered_audio_bytes_sha256":digest.hexdigest(),
-           "unused_column_count":len(cols)-len(roles),"total_file_bytes":total_bytes,"total_frames":total_frames,
+           "unused_column_count":unused,"total_file_bytes":total_bytes,"total_frames":sum(frame_counts),
            "frame_range":[min(frame_counts),max(frame_counts)],"sample_rate":8000,"constant_records":constant,
            "all_zero_records":zeros,"has_pcm_saturation_extreme_records":extremes}
     return stats,rows
+
+
+def _constant_samples(pcm):
+    return pcm==pcm[:2]*(len(pcm)//2)
+
+
+def prediction_recordings(path,root,audio_column,transform):
+    """Read every recording safely and retain only its requested prediction representation.
+
+    Not a source audit: no label, source, or duplicate keys are needed or returned.
+    Exact constant detection is equivalent to zero GCD of sample differences.
+    Full audit readers are separate so evaluation cannot opt out accidentally.
+    """
+    features=[]
+    with _audio_records(path,root,audio_column) as (_,_,records):
+        for line,_,pcm,_,_ in records:
+            try:
+                if _constant_samples(pcm):
+                    raise ValueError("a constant recording has no usable variation; review the recording, no prediction was made")
+                features.append(transform(pcm))
+            except ValueError as exc:
+                raise ValueError(f"CSV record starting at line {line}: {exc}") from None
+    return features
 
 
 def prepare_audio_audit(path,root,audio_column,target,*,source_column=None,validation_source=None,review_source=None,capture_pcm=False):

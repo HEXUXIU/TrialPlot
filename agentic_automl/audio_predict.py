@@ -4,7 +4,7 @@ import io
 import os
 import warnings
 
-from .audio_check import read_audio_table
+from .audio_check import read_audio_table,prediction_recordings
 from .audio_features import DIMENSIONS, VIEWS, AcousticFeatures
 from .audio_run import KIND, MODEL, MANIFEST
 from .forecast_run import _versions
@@ -63,6 +63,19 @@ def audio_inputs(path,root,config,target=None,source_column=None):
     return stats,rows,x
 
 
+
+def prediction_features(path,root,config):
+    import numpy as np
+    from threadpoolctl import threadpool_limits
+    view=config["view"]
+    with threadpool_limits(limits=1):
+        extract=AcousticFeatures((view,))
+        features=prediction_recordings(path,root,config["audio_column"],lambda pcm:extract(pcm)[view])
+        x=np.stack(features)
+    if x.shape!=(len(features),config["feature_count"]) or not np.isfinite(x).all():
+        raise ValueError("recording descriptors do not match the saved input representation")
+    return x
+
 def checked_audio_predictions(config,raw,x):
     import joblib
     import numpy as np
@@ -85,7 +98,7 @@ def checked_audio_predictions(config,raw,x):
 
 def predict_audio(bundle,path,root):
     _,config,raw=read_audio_bundle(bundle)
-    _,_,x=audio_inputs(path,root,config)
+    x=prediction_features(path,root,config)
     values=checked_audio_predictions(config,raw,x)
     return {"state":"audio_predictions","records":len(values),"predictions":values,
             "note":"Predictions follow CSV row order, using the saved representation. "
