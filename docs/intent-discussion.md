@@ -38,6 +38,36 @@ before preparing an approved trial. A data audit is not
 permission to train. Do not assume agreement from a populated
 draft, automatic suggestion, or previous conversation.
 
+### Give the coordinator an exact reviewed idea
+
+Save the draft locally. The coordinator can inspect its handoff without
+checking any environment or starting a trial:
+
+```sh
+agentic-automl prepare-handoff --intent-draft idea.json --language zh
+```
+
+This returns a fingerprint of the exact draft bytes and an appropriate
+state (discussion open, paused, research open, or idea review needed).
+Once the person has actually reviewed and agreed to the idea, the
+coordinator may pass that fingerprint as `--confirmed-intent-sha256`.
+Only a matching supported proposal triggers the selected workflow's
+[preliminary local environment check](workflow-setup.md). If the draft
+has changed, it waits for review instead of checking the old route.
+A paused or research-only idea never triggers the check, even with a
+matching fingerprint. If the environment is missing a component,
+the original route stays intact.
+
+This does not authenticate human approval: the assistant must only pass
+the fingerprint after actual approval, not manufacture agreement from a
+hash. There is no autonomous executor, no data path or training command
+in the handoff result, no installation, and no permission to fit.
+A successful environment check still requires review of the samples
+and desired answers; a subsequent trial requires its own confirmation.
+The original goal remains in the private local draft, not repeated in
+the handoff result. The output is local bookkeeping for a coordinator,
+not a message or reminder to the user.
+
 ### Use the right next question, not another survey
 
 - If the desired answer is unknown, ask about the answer first.
@@ -140,3 +170,18 @@ alphabet; its 25 stored hypotheses reproduce the old contract output.
 Do not silently re-score the old benchmark using today's expanded
 capability map. The new scripted replay tests bookkeeping, not natural
 language understanding or agent quality.
+
+The coordinator handoff extension was tested in a fresh installed Linux
+environment, without Pillow and again after adding the optional wheel.
+Twelve invented idea and confirmation cases per environment, each replayed
+twice, produced identical outputs. Only the confirmed picture idea's
+environment outcome differed: missing dependency versus preliminary pass.
+Paused, clarification, research, stale and pending approval states did
+not run the ML stack; socket operations were blocked throughout.
+No personal sample was opened and only the explicitly supplied draft
+was present. The six new handoff tests plus eight intent, nine doctor
+and two benchmark contract tests passed. The [exact local build receipt
+and 24 scenario results](results/handoff-development-2026-12-24.json)
+record the evidence. These are scripted coordinator transitions with
+invented confirmations, not a benchmark of a live language model, human
+usability, authentication, Windows, or an end-to-end automated agent.

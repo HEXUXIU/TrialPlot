@@ -88,6 +88,11 @@ Before touching personal files, check the **chosen workflow** in that
 Python, not just the base installation. Use one of the named routes in
 `python -m agentic_automl.doctor --workflow image-classification --language zh`
 (substitute the agreed route and language; see [workflow setup checks](../../docs/workflow-setup.md)).
+For a saved `draft-intent`, use the read-only `prepare-handoff` contract
+when assigning a task to the coordinator. The exact reviewed draft
+fingerprint is required before it checks the selected environment.
+Only pass it after the person actually agrees; do not treat it as
+authentication or training permission.
 Base `imports_ok` does not establish picture or recording readiness. A
 scoped pass is preliminary, not permission to train or a guarantee of
 results. If the current machine lacks safe media-folder access, keep the

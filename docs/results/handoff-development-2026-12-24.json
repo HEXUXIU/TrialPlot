@@ -1,0 +1,257 @@
+{
+  "base": {
+    "expect_image": false,
+    "records": [
+      {
+        "case": "idea open",
+        "environment_checked": false,
+        "next_read_only_check": null,
+        "route": null,
+        "state": "discussion_open",
+        "training_started": false
+      },
+      {
+        "case": "photo pending",
+        "environment_checked": false,
+        "next_read_only_check": null,
+        "route": "image-classification",
+        "state": "idea_review_needed",
+        "training_started": false
+      },
+      {
+        "case": "photo stale",
+        "environment_checked": false,
+        "next_read_only_check": null,
+        "route": "image-classification",
+        "state": "idea_changed",
+        "training_started": false
+      },
+      {
+        "case": "photo agreed",
+        "environment_checked": true,
+        "next_read_only_check": null,
+        "route": "image-classification",
+        "state": "environment_needs_attention",
+        "training_started": false
+      },
+      {
+        "case": "table agreed",
+        "environment_checked": true,
+        "next_read_only_check": "check-csv",
+        "route": "table-classification",
+        "state": "sample_review_needed",
+        "training_started": false
+      },
+      {
+        "case": "number agreed",
+        "environment_checked": true,
+        "next_read_only_check": "check-numeric-target",
+        "route": "numeric-prediction",
+        "state": "sample_review_needed",
+        "training_started": false
+      },
+      {
+        "case": "forecast agreed",
+        "environment_checked": true,
+        "next_read_only_check": "check-forecast-data",
+        "route": "one-step-forecast",
+        "state": "sample_review_needed",
+        "training_started": false
+      },
+      {
+        "case": "forecast not supported",
+        "environment_checked": false,
+        "next_read_only_check": null,
+        "route": null,
+        "state": "research_open",
+        "training_started": false
+      },
+      {
+        "case": "words agreed",
+        "environment_checked": true,
+        "next_read_only_check": "check-text-data",
+        "route": "text-classification",
+        "state": "sample_review_needed",
+        "training_started": false
+      },
+      {
+        "case": "recording undecided",
+        "environment_checked": false,
+        "next_read_only_check": null,
+        "route": null,
+        "state": "discussion_open",
+        "training_started": false
+      },
+      {
+        "case": "recording agreed",
+        "environment_checked": true,
+        "next_read_only_check": "check-audio-data",
+        "route": "audio-classification",
+        "state": "sample_review_needed",
+        "training_started": false
+      },
+      {
+        "case": "paused",
+        "environment_checked": false,
+        "next_read_only_check": null,
+        "route": null,
+        "state": "paused",
+        "training_started": false
+      }
+    ],
+    "scope": "scripted installed package walkthrough; no real owner consent or live agent scored"
+  },
+  "base_report_sha256": "b4cd8e8282d8cda4faa603ba74686cbec27c0bc372096a1e9ca9ccaa42fc40ea",
+  "fresh_replays_identical": true,
+  "image_report_sha256": "5fb5554d931622fd2d92f8465bfdcff834cd8c250c11d9594a43d73bd38b29b9",
+  "ml_imports_blocked_before_confirmation": true,
+  "network_socket_events_blocked": true,
+  "package_source_sha256": "3d27f9e404955bea2f22bbc660f81dfbc8205cc0a3dd7c96468aba89dd52fac1",
+  "scope": "scripted walkthrough, no human or live agent tests, Linux x86-64 CPython 3.12.16",
+  "source_parent": "2890f95397f7ed78ef2b7b40e8972b7c825bd3d4",
+  "targeted_tests": {
+    "benchmark_intent_contract": 2,
+    "doctor": 9,
+    "handoff": 6,
+    "intent": 8
+  },
+  "wheel_files": [
+    {
+      "bytes": 126946,
+      "filename": "agentic_automl-0.4.0-py3-none-any.whl",
+      "sha256": "74592176fda924cb36c43b5c805ab5a499ebbe809db61a66c4637eb4dc6714fe"
+    },
+    {
+      "bytes": 309071,
+      "filename": "joblib-1.5.3-py3-none-any.whl",
+      "sha256": "5fc3c5039fc5ca8c0276333a188bbd59d6b7ab37fe6632daa76bc7f9ec18e713"
+    },
+    {
+      "bytes": 16606086,
+      "filename": "numpy-2.3.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "0d8163f43acde9a73c2a33605353a4f1bc4798745a8b1d73183b28e5b435ae28"
+    },
+    {
+      "bytes": 7144542,
+      "filename": "pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "42d63be3af4f9b951b199b0a9d23365d37ab14687e6d77b74940432c8515c4ca"
+    },
+    {
+      "bytes": 8931904,
+      "filename": "scikit_learn-1.8.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "a0bcfe4d0d14aec44921545fd2af2338c7471de9cb701f1da4c9d85906ab847a"
+    },
+    {
+      "bytes": 35009148,
+      "filename": "scipy-1.17.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "9eeb9b5f5997f75507814ed9d298ab23f62cf79f5a3ef90031b1ee2506abdb5b"
+    },
+    {
+      "bytes": 18638,
+      "filename": "threadpoolctl-3.6.0-py3-none-any.whl",
+      "sha256": "43a0b8fd5a2928500110039e43a5eed8480b918967083ea48dc3ab9f13c4a7fb"
+    }
+  ],
+  "with_images": {
+    "expect_image": true,
+    "records": [
+      {
+        "case": "idea open",
+        "environment_checked": false,
+        "next_read_only_check": null,
+        "route": null,
+        "state": "discussion_open",
+        "training_started": false
+      },
+      {
+        "case": "photo pending",
+        "environment_checked": false,
+        "next_read_only_check": null,
+        "route": "image-classification",
+        "state": "idea_review_needed",
+        "training_started": false
+      },
+      {
+        "case": "photo stale",
+        "environment_checked": false,
+        "next_read_only_check": null,
+        "route": "image-classification",
+        "state": "idea_changed",
+        "training_started": false
+      },
+      {
+        "case": "photo agreed",
+        "environment_checked": true,
+        "next_read_only_check": "check-image-data",
+        "route": "image-classification",
+        "state": "sample_review_needed",
+        "training_started": false
+      },
+      {
+        "case": "table agreed",
+        "environment_checked": true,
+        "next_read_only_check": "check-csv",
+        "route": "table-classification",
+        "state": "sample_review_needed",
+        "training_started": false
+      },
+      {
+        "case": "number agreed",
+        "environment_checked": true,
+        "next_read_only_check": "check-numeric-target",
+        "route": "numeric-prediction",
+        "state": "sample_review_needed",
+        "training_started": false
+      },
+      {
+        "case": "forecast agreed",
+        "environment_checked": true,
+        "next_read_only_check": "check-forecast-data",
+        "route": "one-step-forecast",
+        "state": "sample_review_needed",
+        "training_started": false
+      },
+      {
+        "case": "forecast not supported",
+        "environment_checked": false,
+        "next_read_only_check": null,
+        "route": null,
+        "state": "research_open",
+        "training_started": false
+      },
+      {
+        "case": "words agreed",
+        "environment_checked": true,
+        "next_read_only_check": "check-text-data",
+        "route": "text-classification",
+        "state": "sample_review_needed",
+        "training_started": false
+      },
+      {
+        "case": "recording undecided",
+        "environment_checked": false,
+        "next_read_only_check": null,
+        "route": null,
+        "state": "discussion_open",
+        "training_started": false
+      },
+      {
+        "case": "recording agreed",
+        "environment_checked": true,
+        "next_read_only_check": "check-audio-data",
+        "route": "audio-classification",
+        "state": "sample_review_needed",
+        "training_started": false
+      },
+      {
+        "case": "paused",
+        "environment_checked": false,
+        "next_read_only_check": null,
+        "route": null,
+        "state": "paused",
+        "training_started": false
+      }
+    ],
+    "scope": "scripted installed package walkthrough; no real owner consent or live agent scored"
+  }
+}
