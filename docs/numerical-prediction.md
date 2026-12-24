@@ -771,3 +771,51 @@ plan and answer-check output remain unchanged without optional flags.
 These limits are retrospectively chosen purely to demonstrate the
 mechanics, not a prospective research success or a SOTA result.
 [Receipt](results/numeric-measurement-limits-development-2026-12-25.json).
+
+### A small worksheet instead of editing the full candidate table
+
+After the person reviews the exact measurement plan, save a small local
+worksheet containing only its requested records. Compute the SHA-256 of
+that saved plan (for example, `sha256sum measurement-plan.json`) and
+supply its reviewed lowercase fingerprint:
+
+```sh
+python -m agentic_automl export-numeric-measurement-sheet \
+ --candidate candidate-measurements.csv --plan measurement-plan.json \
+ --confirmed-plan-sha256 PLAN_SHA256 --output runs/measurement-sheet
+```
+
+This command replays the plan against the unchanged candidate bytes and
+refuses a changed plan or existing destination. In the new private
+local folder, `measurements.csv` contains the original one-based
+data-record number, the named numeric measurements (prefixed
+`measurement: ` in the headings), and one blank recorded-answer
+column. It contains no group identifiers, extra columns, unrequested
+records, or fitting/selection/review assignments. Keeping these roles
+in the plan, not the measurement sheet, avoids treating a record
+differently just because it will later check the model. The original
+record number allows finding other context on the original table if
+needed. Values and column names can still be sensitive. Do not upload
+or share the worksheet unless authorized. A separate manifest records
+the candidate, plan and blank worksheet hashes and requested count,
+not the measurement values. Use the exact original units.
+
+Fill only the recorded-answer column; keep the worksheet's headings,
+record numbers and measurements unchanged. Spreadsheet software may
+reformat long numbers, identifiers, or line breaks, so preserve the
+original CSV and check your edited copy. Blank means not yet measured.
+**The worksheet is not itself a training table.** A separate verified
+import into a complete-sized answer copy is still needed; this version
+does not automatically transfer answers. The original plan and candidate
+table are neither replaced nor edited. Exporting creates no labels,
+does not fit a model, and does not start any follow-up task.
+
+In the public acoustic development replay, we reconstructed the original
+1,179 candidate rows, plan and prior answered-copy fingerprints from
+the pinned public archive. The worksheet contains the exact 28 requested
+rows in original record order, all answer cells blank, 1,262 bytes
+versus the original 45,530-byte input-only candidate table. Two exports
+matched byte-for-byte; original files and earlier answer-check
+behavior were unchanged. This verifies mechanics only, no new
+measurement or accuracy claim. See
+[receipt](results/numeric-measurement-sheet-development-2026-12-25.json).

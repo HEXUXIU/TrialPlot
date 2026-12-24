@@ -1,4 +1,5 @@
 """Separate future numerical observations into explicit finite answer budgets."""
+import csv
 import hashlib
 import io
 import json
@@ -78,12 +79,8 @@ def _local_snapshot(path,limit,message):
         return read_bounded(f,limit,message)
 
 
-def checked_measurement_answers(candidate,answered,plan_path):
-    """Recompute plan and compare exact snapshots; don't expose any answer values.
-
-    The private in-memory return supports the explicit partial-answer runner.
-    Public callers receive the report only. No model is fitted.
-    """
+def _checked_measurement_plan(candidate,plan_path):
+    """Return the verified original candidate bytes, replayed plan and exact plan SHA."""
     plan_bytes=_local_snapshot(plan_path,65536,"measurement plan exceeds 64 KiB")
     plan=_decode_json(plan_bytes)
     if (plan.get("state")!="numeric_measurements_proposed_not_started"
@@ -112,6 +109,18 @@ def checked_measurement_answers(candidate,answered,plan_path):
                                      max_absolute_error=limits.get("max_absolute_error"))
     if not _same_json(replay,plan):
         raise ValueError("measurement plan does not match the original local suggestions; review it again")
+    return raw,replay,hashlib.sha256(plan_bytes).hexdigest()
+
+
+def checked_measurement_answers(candidate,answered,plan_path):
+    """Recompute plan and compare exact snapshots; don't expose any answer values.
+
+    The private in-memory return supports the explicit partial-answer runner.
+    Public callers receive the report only. No model is fitted.
+    """
+    raw,replay,plan_sha=_checked_measurement_plan(candidate,plan_path)
+    candidate_sha=replay["candidate_csv_sha256"]
+    budgets=[replay["partitions"][k]["requested_answers"] for k in ROLES]
     requested={r["data_record"]:name for name in ROLES
                for r in replay["partitions"][name]["record_locations"]}
     changed=_local_snapshot(answered,MAX_CSV_BYTES,"answered CSV exceeds the local file size limit")
@@ -145,7 +154,7 @@ def checked_measurement_answers(candidate,answered,plan_path):
     recorded=sum(v["recorded_answers"] for v in status.values())
     total=replay["total_requested_answers"]
     result={"state":"numeric_measurements_checked" if recorded==total else "numeric_measurements_incomplete",
-            "candidate_csv_sha256":candidate_sha,"plan_sha256":hashlib.sha256(plan_bytes).hexdigest(),
+            "candidate_csv_sha256":candidate_sha,"plan_sha256":plan_sha,
             "answered_csv_sha256":hashlib.sha256(changed).hexdigest(),
             "reserved_split_sha256":replay["reserved_split_sha256"],
             "total_requested_answers":total,"total_recorded_answers":recorded,
@@ -235,3 +244,59 @@ def run_measurement_model(candidate, answered, plan_path, output, *,
     _export_numeric(output,selected,plan,report,acquired=positions["fit"],
                     validation=positions["validation"],review=positions["review"])
     return report
+
+def _measurement_sheet_parts(raw,plan):
+    """Keep only named numeric measurements, in original record order.
+
+    Group IDs, ignored columns and all unrequested records stay in the
+    original table. Headers have a fixed prefix (never spreadsheet formula
+    prefixes); copied values have already passed finite-number validation.
+    Roles are deliberately omitted from the working sheet to avoid changing
+    how a measurement is taken based on its evaluation role.
+    """
+    expected={r["data_record"] for role in ROLES
+              for r in plan["partitions"][role]["record_locations"]}
+    columns=["data_record",*["measurement: "+c for c in plan["feature_columns"]],
+             "recorded answer: "+plan["target_column"]]
+    result=[]
+    with io.TextIOWrapper(io.BytesIO(raw),newline="",encoding="utf-8-sig") as stream:
+        records=_csv_records(stream)
+        _,header=next(records)
+        indices=[header.index(c) for c in plan["feature_columns"]]
+        for n,(_,row) in enumerate(records,1):
+            if n in expected:
+                result.append([str(n),*[row[j] for j in indices],""])
+    if len(result)!=len(expected):
+        raise ValueError("measurement sheet cannot locate every planned record")
+    return columns,result
+
+
+def export_measurement_sheet(candidate,plan_path,output,*,confirmed_plan_sha256):
+    """Export a private, minimal local worksheet; no training or collection."""
+    from .core import new_run,validate_new_run_path
+    validate_new_run_path(output)
+    raw,plan,sha=_checked_measurement_plan(candidate,plan_path)
+    if confirmed_plan_sha256!=sha:
+        raise ValueError("measurement plan changed; review the current plan before exporting the sheet")
+    columns,rows=_measurement_sheet_parts(raw,plan)
+    buffer=io.StringIO(newline="")
+    writer=csv.writer(buffer,lineterminator="\r\n")
+    writer.writerow(columns)
+    writer.writerows(rows)
+    sheet=buffer.getvalue().encode("utf-8")
+    if len(sheet)>MAX_CSV_BYTES:
+        raise ValueError("measurement sheet exceeds the local CSV size limit")
+    receipt={"state":"numeric_measurement_sheet_exported","sheet_version":1,
+             "candidate_csv_sha256":plan["candidate_csv_sha256"],"plan_sha256":sha,
+             "blank_sheet_sha256":hashlib.sha256(sheet).hexdigest(),
+             "sheet_file":"measurements.csv","candidate_records":plan["candidate_records"],
+             "requested_answers":len(rows),"training_started":False,
+             "note":("Fill only the recorded answer column; do not change record numbers, headings or "
+                     "measurement values. The private sheet omits group IDs, unused columns, review roles "
+                     "and unrequested records. Data record numbers refer to the unchanged original CSV. "
+                     "Keep original plan and candidate table. No measurement was collected and no model "
+                     "was fitted. A separate verified import is required; this is not a training CSV.")}
+    with new_run(output) as tmp:
+        (tmp/"measurements.csv").write_bytes(sheet)
+        (tmp/"sheet-manifest.json").write_text(json.dumps(receipt,ensure_ascii=False,indent=2)+"\n")
+    return receipt

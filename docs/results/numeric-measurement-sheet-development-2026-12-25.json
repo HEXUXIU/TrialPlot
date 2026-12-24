@@ -1,0 +1,26 @@
+{
+  "all_answers_blank": true,
+  "context": "Public acoustic development candidate reconstruction verified against previous source and plan hashes; only planned worksheet created, no new measurements or training",
+  "existing_answer_check_passes": true,
+  "expected_records_exact": true,
+  "historical_candidate_plan_answered_hashes_match": true,
+  "original_candidate_bytes": 45530,
+  "original_files_unchanged": true,
+  "original_headers": 7,
+  "repeat_exact": true,
+  "sheet_bytes": 1262,
+  "sheet_headers": 7,
+  "sheet_manifest": {
+    "blank_sheet_sha256": "016ae74416193c3b7a526c0d7a26d8dda1d59f416eecba63536e1143fcfcedc3",
+    "candidate_csv_sha256": "141c52249e8c32ab24e998b6a5d1135cf9d805ef198dc7f55e0df34a52fd6e00",
+    "candidate_records": 1179,
+    "note": "Fill only the recorded answer column; do not change record numbers, headings or measurement values. The private sheet omits group IDs, unused columns, review roles and unrequested records. Data record numbers refer to the unchanged original CSV. Keep original plan and candidate table. No measurement was collected and no model was fitted. A separate verified import is required; this is not a training CSV.",
+    "plan_sha256": "bf4285ca85cc9d398506748a79fe64766e4e16118f36b43d1b602a1d4e11f4d4",
+    "requested_answers": 28,
+    "sheet_file": "measurements.csv",
+    "sheet_version": 1,
+    "state": "numeric_measurement_sheet_exported",
+    "training_started": false
+  },
+  "source_archive_sha256": "5c7767ba53ad827d3f48ba1eb9434117f4892df8f10bc4c99e118a9e8a7ae07c"
+}

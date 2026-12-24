@@ -360,3 +360,61 @@ class MeasurementAnswerTest(unittest.TestCase):
                 file.write_text(json.dumps(changed))
                 with self.assertRaisesRegex(ValueError,"inconsistent plan or answer check"):
                     check_numeric_model(out,self.candidate,review)
+
+    def test_worksheet_exact_requested_rows_without_roles_or_private_columns(self):
+        from agentic_automl.numeric_measurement_plan import export_measurement_sheet
+        root=self.candidate.parent
+        out=root/"sheet"
+        original=self.candidate.read_bytes()
+        plan_sha=hashlib.sha256(self.plan.read_bytes()).hexdigest()
+        with patch("agentic_automl.numeric_run.fit_menu",side_effect=AssertionError("fit")):
+            r=export_measurement_sheet(self.candidate,self.plan,out,confirmed_plan_sha256=plan_sha)
+        self.assertEqual(r["requested_answers"],16)
+        self.assertFalse(r["training_started"])
+        self.assertEqual(r["blank_sheet_sha256"],hashlib.sha256((out/"measurements.csv").read_bytes()).hexdigest())
+        with (out/"measurements.csv").open(newline="") as f:
+            rows=list(csv.reader(f))
+        self.assertEqual(rows[0],["data_record","measurement: x","measurement: z","recorded answer: result"])
+        self.assertEqual(rows[1:],[[str(i+1),str(i),str(i%7),""] for i in sorted(self.wanted)])
+        self.assertNotIn("private-",(out/"measurements.csv").read_text())
+        self.assertNotIn("private-",json.dumps(r))
+        self.assertNotIn("validation",(out/"measurements.csv").read_text())
+        self.assertEqual(original,self.candidate.read_bytes())
+        self.assertEqual(json.loads((out/"sheet-manifest.json").read_text()),r)
+        second=root/"second"
+        result=cli("export-numeric-measurement-sheet","--candidate",self.candidate,"--plan",self.plan,
+                   "--confirmed-plan-sha256",plan_sha,"--output",second)
+        self.assertEqual(result.returncode,0,result.stderr)
+        self.assertEqual(json.loads(result.stdout),r)
+        for path in out.iterdir():
+            self.assertEqual(path.read_bytes(),(second/path.name).read_bytes())
+
+    def test_worksheet_refuses_stale_plan_and_does_not_replace_existing(self):
+        from agentic_automl.numeric_measurement_plan import export_measurement_sheet
+        out=self.candidate.parent/"sheet"
+        sha=hashlib.sha256(self.plan.read_bytes()).hexdigest()
+        self.plan.write_bytes(self.plan.read_bytes()+b"\n")
+        with self.assertRaisesRegex(ValueError,"plan changed"):
+            export_measurement_sheet(self.candidate,self.plan,out,confirmed_plan_sha256=sha)
+        self.assertFalse(out.exists())
+        out.mkdir()
+        with self.assertRaisesRegex(ValueError,"already exists"):
+            export_measurement_sheet(self.candidate,self.plan,out,confirmed_plan_sha256=sha)
+
+    def test_worksheet_prefixed_headings_and_exact_embedded_cr(self):
+        from agentic_automl.numeric_measurement_plan import export_measurement_sheet
+        self.header=["=x","@z","-result","group","note"]
+        self.rows=[["\r"+str(i),str(i%7),"",f"=private-{i//4}","private"] for i in range(40)]
+        self.write(self.candidate,self.rows)
+        plan=plan_numeric_measurements(self.candidate,"-result",["=x","@z"],"group",17,8,4,4,
+                                       acquisition="uniform")
+        self.plan.write_text(json.dumps(plan))
+        out=self.candidate.parent/"sheet"
+        export_measurement_sheet(self.candidate,self.plan,out,
+                                 confirmed_plan_sha256=hashlib.sha256(self.plan.read_bytes()).hexdigest())
+        with (out/"measurements.csv").open(newline="") as f:
+            records=list(csv.reader(f))
+        self.assertEqual(records[0],["data_record","measurement: =x","measurement: @z","recorded answer: -result"])
+        for row in records[1:]:
+            i=int(row[0])-1
+            self.assertEqual(row[1:],[self.rows[i][0],self.rows[i][1],""])
