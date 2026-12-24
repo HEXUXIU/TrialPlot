@@ -2,7 +2,7 @@
 from collections import Counter
 import os
 
-from .audio_features import VIEWS, descriptor
+from .audio_features import AcousticFeatures
 from .audio_predict import audio_inputs, checked_audio_predictions, read_audio_bundle
 from .audio_trial import SETTINGS, prepare_audio_trial
 from .local_media import read_regular_file
@@ -69,9 +69,10 @@ def check_audio_model(bundle,original,original_root,path,root):
     # Compare the saved feature view with every original record (including
     # unused data), not just the support vectors or fitting subset.
     from threadpoolctl import threadpool_limits
-    j=VIEWS.index(c["view"])
+    view=c["view"]
     with threadpool_limits(limits=1):
-        old_keys={tuple(descriptor(r[5])[j]) for r in old}
+        extract=AcousticFeatures((view,))
+        old_keys={tuple(extract(r[5])[view]) for r in old}
     keys={tuple(row) for row in x}
     if old_keys&keys or len(keys)!=len(new):
         raise ValueError("new recordings repeat the saved feature representation; no review score computed")

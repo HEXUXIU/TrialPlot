@@ -28,7 +28,8 @@ class AudioRunTest(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.out=Path(self.temp.name)/"model"
 
-    def features(self,rows,ids):
+    def features(self,rows,ids,views):
+        self.assertEqual(views,("mfcc",))
         phase=next(k for k,v in self.parts.items() if v==ids)
         self.calls.append("features-"+phase)
         return {view:np.array([[float(i%2)*10+i/100]+[0.]*(n-1) for i in ids])
@@ -57,8 +58,8 @@ class AudioRunTest(unittest.TestCase):
         self.assertEqual(json.loads((self.out/"audio-manifest.json").read_text())["config"]["feature_count"],79)
 
     def test_review_collision_stops_without_export(self):
-        def collide(rows,ids):
-            features=self.features(rows,ids)
+        def collide(rows,ids,views):
+            features=self.features(rows,ids,views)
             if ids==self.parts["review"]:
                 features["mfcc"][0,0]=0.
             return features

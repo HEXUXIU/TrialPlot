@@ -3,7 +3,7 @@ import hashlib
 import json
 import warnings
 
-from .audio_features import DIMENSIONS, VIEWS, descriptor
+from .audio_features import DIMENSIONS, VIEWS, AcousticFeatures
 from .audio_trial import checked_audio_draft
 from .forecast_run import _versions
 from .numeric_run import MAX_DRAFT_BYTES, MAX_MODEL_BYTES
@@ -26,10 +26,11 @@ def _recipe(name, seed):
     return view,make_pipeline(StandardScaler(),estimator)
 
 
-def _features(rows, indices):
+def _features(rows, indices, views=VIEWS):
     import numpy as np
-    samples=[descriptor(rows[i][5]) for i in indices]
-    return {v:np.stack([x[j] for x in samples]) for j,v in enumerate(VIEWS)}
+    extract=AcousticFeatures(views)
+    samples=[extract(rows[i][5]) for i in indices]
+    return {v:np.stack([x[v] for x in samples]) for v in views}
 
 
 def _check_features(x, labels, previous=None):
@@ -65,8 +66,9 @@ def run_audio(path,root,draft_path,output):
     best=None
     keys={}
     with threadpool_limits(limits=1):
-        xf=_features(rows,parts["fit"])
-        xv=_features(rows,parts["validation"])
+        views=tuple(dict.fromkeys(name.split("-")[0] for name in draft["proposed_recipes"]))
+        xf=_features(rows,parts["fit"],views)
+        xv=_features(rows,parts["validation"],views)
         for name in draft["proposed_recipes"]:
             view,model=_recipe(name,draft["settings"]["seed"])
             if view not in keys:
@@ -92,7 +94,7 @@ def run_audio(path,root,draft_path,output):
         _,selected,view,model=best
         # Only after selection derive review features and predict via winner.
         yr=[rows[i][2] for i in parts["review"]]
-        xr=_features(rows,parts["review"])[view]
+        xr=_features(rows,parts["review"],(view,))[view]
         _check_features(xr,yr,keys[view])
         with warnings.catch_warnings():
             warnings.simplefilter("error",RuntimeWarning)

@@ -33,7 +33,7 @@ class AudioReviewTest(unittest.TestCase):
         with patch("agentic_automl.audio_review.read_audio_bundle",return_value=({"model_sha256":"model"},self.config,b"unused")),patch(
                 "agentic_automl.audio_review._original_trial",return_value=(self.draft,self.old)),patch(
                 "agentic_automl.audio_review.audio_inputs",return_value=(self.stats,self.new,x)),patch(
-                "agentic_automl.audio_review.descriptor",return_value=(None,None,np.ones(79))),patch(
+                "agentic_automl.audio_review.AcousticFeatures",return_value=lambda pcm:{"mfcc":np.ones(79)}),patch(
                 "agentic_automl.audio_review.checked_audio_predictions") as predict:
             with self.assertRaisesRegex(ValueError,"feature representation"):
                 check_audio_model(None,None,None,None,None)
@@ -44,7 +44,7 @@ class AudioReviewTest(unittest.TestCase):
         with patch("agentic_automl.audio_review.read_audio_bundle",return_value=({"model_sha256":"model"},self.config,b"unused")),patch(
                 "agentic_automl.audio_review._original_trial",return_value=(self.draft,self.old)),patch(
                 "agentic_automl.audio_review.audio_inputs",return_value=(self.stats,self.new,x)),patch(
-                "agentic_automl.audio_review.descriptor",return_value=(None,None,np.full(79,-1.))),patch(
+                "agentic_automl.audio_review.AcousticFeatures",return_value=lambda pcm:{"mfcc":np.full(79,-1.)}),patch(
                 "agentic_automl.audio_review.checked_audio_predictions",return_value=["0"]*8) as predict:
             r=check_audio_model(None,None,None,None,None)
             predict.assert_called_once()

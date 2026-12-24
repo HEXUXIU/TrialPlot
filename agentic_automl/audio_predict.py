@@ -5,7 +5,7 @@ import os
 import warnings
 
 from .audio_check import read_audio_table
-from .audio_features import DIMENSIONS, VIEWS, descriptor
+from .audio_features import DIMENSIONS, VIEWS, AcousticFeatures
 from .audio_run import KIND, MODEL, MANIFEST
 from .forecast_run import _versions
 from .numeric_run import MAX_DRAFT_BYTES, MAX_MODEL_BYTES, _decode_json, _same_json
@@ -54,9 +54,10 @@ def audio_inputs(path,root,config,target=None,source_column=None):
     stats,rows=read_audio_table(path,root,config["audio_column"],target,source_column=source_column,capture_pcm=True)
     if stats["constant_records"]:
         raise ValueError("a constant recording has no usable variation; review the recording, no prediction was made")
-    j=VIEWS.index(config["view"])
+    view=config["view"]
     with threadpool_limits(limits=1):
-        x=np.stack([descriptor(r[5])[j] for r in rows])
+        extract=AcousticFeatures((view,))
+        x=np.stack([extract(r[5])[view] for r in rows])
     if x.shape!=(len(rows),config["feature_count"]) or not np.isfinite(x).all():
         raise ValueError("recording descriptors do not match the saved input representation")
     return stats,rows,x
