@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="1020" viewBox="0 0 360 1020" role="img" aria-labelledby="title desc" xml:lang="zh-Hans">
+  <title id="title">试田｜两份预测，各有取舍</title>
+  <desc id="desc">静态手机设计，来自公开开发数据的真实数值比较。两模型在相同324条、22组未参加各自训练或选方案的记录上比较。甲更接近138条，乙186条，无平局。甲乙平均绝对误差4.98和4.11分贝，最大绝对误差19.28和19.55分贝，平均有符号误差负1.49和正1.28分贝。两模型的取样方法和算法均不同，不能归因一个变化；不是最终独立评估。负责人邀请讨论较重要的误差，也可留下结果，不自动换模型或训练。</desc>
+  <defs>
+    <pattern id="paper" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r=".34" fill="#92785c" opacity=".13"/></pattern>
+    <clipPath id="bar-clip"><rect x="43" y="364" width="274" height="12" rx="6"/></clipPath>
+    <style>
+      text{font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;fill:#30291f}
+      .serif{font-family:"Noto Serif CJK SC","Songti SC",serif;fill:#263e30}
+      .muted{fill:#645447}.pine{fill:#335846}.clay{fill:#85563f}.white{fill:#fffaf0}
+    </style>
+  </defs>
+  <rect width="360" height="1020" fill="#f6f0e5"/>
+  <rect width="360" height="1020" fill="url(#paper)"/>
+  <text id="brand" x="24" y="48" font-size="26" class="serif">试田</text>
+  <text id="section" x="336" y="46" text-anchor="end" font-size="13" class="muted">研究桌 / 比较结果</text>
+  <path d="M24 70H336" stroke="#cabcaa"/>
+  <text id="tag" x="24" y="102" class="pine" font-size="13">数值预测 · 声音测量</text>
+  <text id="heading1" x="22" y="146" class="serif" font-size="32">两份预测，</text>
+  <text id="heading2" x="22" y="185" class="serif" font-size="32">各有取舍。</text>
+  <text id="intro1" x="24" y="220" font-size="15">两模型各用了 12 条训练答案。</text>
+  <text id="intro2" x="24" y="245" class="muted" font-size="13">共同检查了另外 22 组、324 条记录。</text>
+
+  <rect x="24" y="269" width="312" height="340" rx="15" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text id="card-title" x="43" y="299" class="serif" font-size="19">哪份更接近记录值？</text>
+  <text id="left-count" x="43" y="347" class="serif clay" font-size="30">138</text>
+  <text id="right-count" x="317" y="347" class="serif pine" text-anchor="end" font-size="30">186</text>
+  <g clip-path="url(#bar-clip)">
+    <rect id="first-bar" x="43" y="364" width="116.703703704" height="12" fill="#bd9275"/>
+    <rect id="second-bar" x="159.703703704" y="364" width="157.296296296" height="12" fill="#829883"/>
+  </g>
+  <text id="left-label" x="43" y="399" class="clay" font-size="13">甲更接近</text>
+  <text id="tie-label" x="180" y="399" text-anchor="middle" class="muted" font-size="12">一样接近 0 条</text>
+  <text id="right-label" x="317" y="399" text-anchor="end" class="pine" font-size="13">乙更接近</text>
+  <path d="M43 420H317" stroke="#dfd4c1"/>
+  <text id="units" x="43" y="446" class="muted" font-size="12">误差 · 分贝（dB）</text>
+  <text id="first" x="242" y="446" text-anchor="end" font-size="13" class="clay">甲</text>
+  <text id="second" x="317" y="446" text-anchor="end" font-size="13" class="pine">乙</text>
+  <text id="mean" x="43" y="482" font-size="14">平均偏离</text>
+  <text id="mean-a" x="242" y="482" text-anchor="end" font-size="19">4.98</text>
+  <text id="mean-b" x="317" y="482" text-anchor="end" font-size="19">4.11</text>
+  <path d="M43 496H317" stroke="#dfd4c1"/>
+  <text id="max" x="43" y="525" font-size="14">最大偏离</text>
+  <text id="max-a" x="242" y="525" text-anchor="end" font-size="19">19.28</text>
+  <text id="max-b" x="317" y="525" text-anchor="end" font-size="19">19.55</text>
+  <path d="M43 539H317" stroke="#dfd4c1"/>
+  <text id="bias" x="43" y="568" font-size="14">平均偏高或低</text>
+  <text id="bias-a" x="242" y="568" text-anchor="end" font-size="19">−1.49</text>
+  <text id="bias-b" x="317" y="568" text-anchor="end" font-size="19">+1.28</text>
+  <text id="bias-help" x="43" y="591" class="muted" font-size="12">负值偏低，正值偏高。</text>
+
+  <text id="insight1" x="24" y="648" class="serif" font-size="20">乙平均更近，</text>
+  <text id="insight2" x="24" y="675" class="serif" font-size="20">但最大偏离也更大。</text>
+  <text id="caveat1" x="24" y="704" class="muted" font-size="13">甲乙选取答案和训练方法都不同，</text>
+  <text id="caveat2" x="24" y="725" class="muted" font-size="13">暂时不能确定是什么带来的差异。</text>
+
+  <rect x="24" y="749" width="312" height="211" rx="15" fill="#e5ecdf" stroke="#c6cdb9"/>
+  <text id="note" x="43" y="778" class="pine" font-size="13">负责人留的话 · 等你有空</text>
+  <text id="question1" x="43" y="811" class="serif" font-size="20">对你的研究而言，</text>
+  <text id="question2" x="43" y="838" class="serif" font-size="20">哪种误差更值得在意？</text>
+  <rect id="discuss" x="43" y="857" width="274" height="44" rx="9" fill="none" stroke="#80947c"/>
+  <text id="discuss-label" x="180" y="885" text-anchor="middle" class="pine" font-size="14">聊聊这些误差</text>
+  <rect id="leave" x="43" y="909" width="274" height="44" rx="9" fill="none" stroke="#80947c"/>
+  <text id="leave-label" x="180" y="937" text-anchor="middle" class="pine" font-size="14">先留在研究桌上</text>
+  <text id="foot1" x="24" y="985" class="muted" font-size="12">公开开发数据 · 尚非最终独立评估</text>
+  <text id="foot2" x="24" y="1005" class="muted" font-size="12">静态设计稿 · 不换模型，不开始训练</text>
+</svg>

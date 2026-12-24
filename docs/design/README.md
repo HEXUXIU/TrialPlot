@@ -1245,3 +1245,29 @@ contrast 5.74:1 on the warm notebook background. A static visual
 check is not responsive behavior, accessibility conformance or a user
 study. The [first-look guide](first-look-zh.md) includes unprimed
 questions for this view.
+
+## A comparison is not a decision · mobile
+
+![Two numerical models on the same 324 reviewed records; paired counts, mean and worst error, direction of bias, and a calm invitation to discuss what matters.](numeric-pair-mobile-zh.svg)
+
+This drawing uses the [actual paired public development receipt](../results/numeric-pair-development-2026-12-24.json).
+Both models had 12 acquired training answers; 324 records in 22 separate
+condition groups were used for comparison. Model A is the uniform sample
+with ExtraTrees, model B the representative sample with Ridge. A is closer
+on 138 records and B on 186; the exact-absolute-error tie count is zero.
+The bar represents those proportions (not confidence). Mean absolute error
+is 4.98 versus 4.11 dB, while maximum error is 19.28 versus 19.55 dB.
+Signed mean error is −1.49 versus +1.28 dB, not an uncertainty interval.
+There are two changed factors, so do not infer that sampling alone caused
+the difference. This is previously inspected development data, not an
+independent final assessment or a claim about general model superiority.
+
+Both choices are stylistically equal and leave the existing models intact.
+Pausing does not start a reminder or create another training task. The
+existing local comparison command reports these numbers but does not
+recommend a model; the depicted conversation and screen are static only.
+The [first-look guide](first-look-zh.md) tests understanding rather than
+persuasion to continue. Rendered at 720×2040, logical width 360; actual
+receipt values and bar lengths cross-checked. Text bounding boxes and
+44px action heights checked, visually inspected; no responsive or human
+usability test.
