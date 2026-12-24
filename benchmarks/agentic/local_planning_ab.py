@@ -32,8 +32,9 @@ def decode_learner(text):
     return None
 
 
-def invoke(cli, model, cwd, content, *, decode=decode_learner, grammar=None):
-    prompt = ("<|im_start|>system\nYou are a tabular ML experiment planner.<|im_end|>\n"
+def invoke(cli, model, cwd, content, *, decode=decode_learner, grammar=None,
+           system="You are a tabular ML experiment planner."):
+    prompt = (f"<|im_start|>system\n{system}<|im_end|>\n"
               "<|im_start|>user\n" + content + "<|im_end|>\n<|im_start|>assistant\n")
     args = [str(cli), "--model", str(model), "--threads", "4", "--threads-batch", "4",
             "--ctx-size", "512", "--seed", "43", "--temp", "0", "--n-predict", str(CAP),
