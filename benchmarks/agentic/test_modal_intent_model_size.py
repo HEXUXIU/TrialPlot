@@ -5,7 +5,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from modal_intent_model_size import run,MODEL15,ENCODING_SHA,ARCHIVE,CLI,CASES
+from modal_intent_model_size import run,MODEL15,MODEL4,REVISION4,ENCODING_SHA,ARCHIVE,CLI,CASES
 from modal_intent_encoding import SEMANTIC_GRAMMAR
 
 
@@ -51,5 +51,28 @@ class ModelSizeProbeTest(unittest.TestCase):
     def test_altered_model_hash_stops(self):
         a=SimpleNamespace(cli=Path("cli"),model=Path("model"),archive=Path("archive"),prior=Path("prior"),direction="forward")
         with patch("modal_intent_model_size.sha",return_value="invalid"),patch("modal_intent_model_size.invoke",side_effect=AssertionError("called")):
+            with self.assertRaisesRegex(ValueError,"fingerprint"):
+                run(a)
+
+    def test_pinned_4b_uses_identical_prompts_and_distinct_result_key(self):
+        import hashlib
+        prior=Path(__file__).with_name("modal-intent-encoding-results.json")
+        a=SimpleNamespace(cli=Path("cli"),model=Path("model"),archive=Path("archive"),
+                          prior=prior,direction="forward",checkpoint="4b")
+        def fake(cli,model,cwd,prompt,*,decode,grammar,system):
+            full=f"<|im_start|>system\n{system}<|im_end|>\n<|im_start|>user\n{prompt}<|im_end|>\n<|im_start|>assistant\n"
+            return {"choice":decode("clarify_goal"),"status":"valid","prompt_tokens":1,"eval_runs":1,
+                    "prompt_sha256":hashlib.sha256(full.encode()).hexdigest()}
+        pins={"cli":CLI,"model":MODEL4,"archive":ARCHIVE,prior.name:ENCODING_SHA}
+        with patch("modal_intent_model_size.sha",side_effect=lambda p:pins[p.name]), \
+                patch("modal_intent_model_size.invoke",side_effect=fake),redirect_stderr(io.StringIO()):
+            r=run(a)
+        self.assertEqual(r["model_sha256"],MODEL4)
+        self.assertEqual(r["revision"],REVISION4)
+        self.assertEqual(len(r["new_4B"]["records"]),25)
+        self.assertNotIn("new_1_5B",r)
+        pins["model"]=MODEL15
+        with patch("modal_intent_model_size.sha",side_effect=lambda p:pins[p.name]), \
+                patch("modal_intent_model_size.invoke",side_effect=AssertionError("called")):
             with self.assertRaisesRegex(ValueError,"fingerprint"):
                 run(a)

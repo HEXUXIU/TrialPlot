@@ -405,3 +405,51 @@ in model accuracy. Both replays have zero model requests and training
 starts. A live factorized hypothesis likewise asks for missing numerical
 answers or whole-recording category scope. Neither historical behavior
 nor model guesses grant real owner consent.
+
+### Larger local checkpoint under the *same* constrained interface
+
+The earlier small models were too unreliable to choose a user's route.
+To isolate checkpoint substitution, repeat both menu directions with
+[Qwen's official Qwen3-4B Q4_K_M GGUF](https://huggingface.co/Qwen/Qwen3-4B-GGUF)
+(Apache-2.0; revision `bc640142c66e1fdd12af0bd68f40445458f3869b`,
+2,497,280,256 bytes, SHA-256
+`7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5`).
+The weights were fetched and verified, then run locally on the CPU.
+Use the same pinned llama.cpp binary, four threads, 512 context, seed 43,
+greedy temperature, 40-token cap, 30-second timeout per request, grammar,
+and **exact same raw ChatML prompt bytes** as the earlier comparison.
+The model weights are not included in this repository.
+
+```sh
+for direction in forward reverse; do
+  PYTHONPATH=. python benchmarks/agentic/modal_intent_model_size.py \
+    --checkpoint 4b --direction "$direction" \
+    --cli llama-b13504/llama-completion --model Qwen3-4B-Q4_K_M.gguf \
+    --archive llama-b13504-bin-ubuntu-x64.tar.gz \
+    --prior benchmarks/agentic/modal-intent-encoding-results.json
+done
+```
+
+| Checkpoint | Forward correct / 25 | Reverse correct / 25 |
+| --- | ---: | ---: |
+| Qwen2.5-0.5B-Instruct | 7 | 3 |
+| Qwen2.5-1.5B-Instruct | 11 | 11 |
+| Qwen3-4B | 3 | 4 |
+
+The 4B forward condition chose numerical prediction on all 25
+briefs; the reverse condition chose numerical prediction on 24 and
+next observation on one. All 50 outputs were syntactically valid,
+yet all ten ambiguous or unsupported cases in each direction were
+missed (22 and 21 wrong direct supported routes). No training was
+started. See the complete [forward record](modal-intent-4b-forward.json)
+and [reverse record](modal-intent-4b-reverse.json).
+
+This is a real negative result for the fixed interface, **not a
+capacity ranking of these models**. Qwen3 has thinking and non-thinking
+modes; its model card recommends specific mode settings and sampling
+different from the fixed greedy harness. We did not apply those in this
+comparison because changing both checkpoint and prompting would confound
+the experiment. A separate evaluation should compare the model-native
+non-thinking template, grammar and unconstrained structured output,
+including simple positive controls, before using it for discussion.
+No default routing change, generalization, autonomy or SOTA claim.
