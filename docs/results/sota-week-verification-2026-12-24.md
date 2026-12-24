@@ -619,3 +619,20 @@ implementation or human-use result.
 * Earlier 07:30 full three-source model/report/split bytes identical
   after new manifest extension. 20 text and 6 light CLI tests passed.
   No SOTA or live deployment claim.
+
+### 08:15 Taipei — larger text recipe menu did not win
+
+On the reused UCI sentiment matched development splits, added joint
+word/character TF-IDF logistic and binary word log-count ratio
+LinearSVC (simplified NBSVM inspired by Wang and Manning, ACL 2012).
+All 48 prior baseline selections, scores and counts reproduced exactly;
+same 120/480 training labels and 160 validation labels per arm.
+Expanded selection (5 vs 3 fits) changed BA at 120 labels:
+same source 69.00→68.67%, other sources 66.38→65.88%;
+480: same 77.50→77.46%, other 69.92→69.83%.
+At 480 same-source mean compressed selected model size decreased
+155,009→117,367 bytes but review 1 win/8 ties/3 losses, not a
+Pareto improvement; no default change. Two 240-fit replays 31.148 /
+33.989s, identical ledger SHA 9ab0fe33d477661776771187c6196f263b5e46f5524d609c27a59979a76a9ea0;
+83 active-learning tests passed. Unequal compute, repeated development
+review data, no broad or confirmatory SOTA claim.
