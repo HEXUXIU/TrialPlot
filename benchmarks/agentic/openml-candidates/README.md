@@ -429,3 +429,15 @@ The [Wine Quality audit](../UCI-WINE-QUALITY-AUDIT.md) keeps red and white
 in one family. Two identical measurements span both source tables and
 score 9 occurs only in white. No benchmark arm was run and neither table
 was admitted to confirmation.
+
+## Separate temporal candidate: gas sensor drift
+
+[UCI Gas Sensor Array Drift audit](../UCI-GAS-DRIFT-AUDIT.md):
+13,910 distinct measurements from ten chronological batches,
+128 full features and an explicitly defined 32-feature steady-state
+view. Three proposed forward-time windows have all six labels
+and zero exact vector overlaps. The source displays a research-only
+restriction alongside CC BY 4.0, so keep to research pending
+clarification. No scoring, no IID admission and no commercial-use
+claim; distinct windows from one source family are not three
+independent datasets.
