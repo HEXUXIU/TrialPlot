@@ -1060,3 +1060,31 @@ bounds fit without intersections, four action targets at least
 46px high, conservative text contrast at least 5.09:1. Checked
 the counts and both bar widths against the actual trial report.
 No participant testing or interactive implementation.
+
+### Decide what the model should observe, before choosing preprocessing
+
+[Chinese image-view mobile discussion](image-view-mobile-zh.svg)
+uses two original garment vector illustrations: an overall silhouette
+and a magnified detail. These are expressly schematic, not images
+from the training set, example real photos, or model output. The
+discussion asks whether the person cares about whole objects or
+local details, before proposing crops, resize, gray/color conversion
+or a more suitable model. Neither choice is selected and the
+person can share other ideas or pause. The coordinator preserves
+the original material and does not begin training.
+
+The evidence note shows the actual 09:00 bounded Fashion-MNIST
+experiment: 28×28 grayscale pixels, 329/400 review examples correct,
+weakest category 18/40. Verified directly against the experiment's
+report. It does not conclude that fine detail caused these errors;
+nor is the score evidence for full-resolution color photography.
+Current local classifier supports a single small, fixed input grid,
+not arbitrary photo sizes or region identification. The two
+illustrations represent possible user goals, not already implemented
+cropping or segmentation. This interaction remains static design.
+
+Rendered 720×1950 and visually inspected at 360px logical width.
+All 26 text bounds within the content margins and no intersections;
+four action targets at least 46px high. Conservative text contrast
+at least 5.99:1 against the three paper/panel backgrounds.
+No human-use result or interactive implementation.

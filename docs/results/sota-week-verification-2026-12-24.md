@@ -722,3 +722,14 @@ replay same JSON SHA b29c3de6aeb96087ce0c586322089e65d93db122095864ec6a134f40023
 unused image detected as same pixels, changed original bytes refused.
 Not new independence evidence; no prior-review history or perceptual
 duplicate proof, no SOTA.
+
+### 09:45 Taipei — photo observation discussion design
+
+Original vector whole-shirt/detail comparison, explicitly schematic
+not training input or prediction. Real small image trial evidence
+329/400, weakest18/40, 28×28 grayscale; no claim detail caused
+errors or result transfers to larger color photos. User chooses
+whole/object versus detail or own idea/pause; coordinator preserves
+originals, no automatic crop/resize/training. Rendered720×1950,
+visual inspection 360px logical; 26 text bounds no intersections,
+four targets≥46px, conservative contrast≥5.99:1. Static only.
