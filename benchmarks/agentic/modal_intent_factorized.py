@@ -59,7 +59,7 @@ def candidate(answer,input_kind):
     a="forecast" if answer=="next_reading" else answer
     b="time-series" if input_kind=="series" else "other" if input_kind=="other_input" else input_kind
     entry=ROUTES.get((a,b))
-    return ROUTE_IDS[entry[0]] if entry else "X"
+    return ROUTE_IDS.get(entry[0],"X") if entry else "X"
 
 
 def proposed_contract(goal,answer,input_kind):
@@ -69,6 +69,12 @@ def proposed_contract(goal,answer,input_kind):
        "longer_forecast":"forecast","other_answer":"other"}.get(answer,"unknown")
     b={"table":"table","text":"text","image":"image","series":"time-series","audio":"audio","other_input":"other"}.get(input_kind,"unknown")
     h={"next_reading":"next","longer_forecast":"multiple"}.get(answer,"unknown")
+    # Frozen pre-audio benchmark: audio/category was research-only when
+    # the prompts and answer alphabet were locked. Keep that historical
+    # contract in this replay; the current product asks an extra question.
+    if (a,b)==("category","audio"):
+        return {"state":"research_only","route":None,"question":None,
+                "owner_review_required":True,"training_started":False}
     r=draft_intent(goal,a,b,h)
     return {"state":r["state"],"route":r["route"],"question":r["question"],
             "owner_review_required":r["owner_review_required"],"training_started":r["training_started"]}

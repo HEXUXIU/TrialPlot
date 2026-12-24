@@ -366,3 +366,11 @@ dimension prompts, deterministic composition, and the rule
 that forecast readiness cannot be inferred from a guessed
 next-reading category. No independent replay of the 50 calls,
 no model weights or private data committed, no default change.
+
+The later recording-category workflow adds an explicit whole-clip scope
+question to the live intent contract. The historical five-family
+factorized diagnostic above deliberately retains its locked answer
+alphabet and pre-audio contract for stored hypotheses. Its recorded
+results must not be reinterpreted as testing the new audio route.
+[Separate audio-scope ledger](audio-intent-contract.json) is an
+11-case scripted bookkeeping check, not new model performance evidence.

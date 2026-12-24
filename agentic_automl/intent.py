@@ -5,11 +5,13 @@ ANSWER_KINDS=("category","number","forecast","other","unknown")
 INPUT_KINDS=("table","text","image","time-series","audio","other","unknown")
 HORIZONS=("next","multiple","unknown")
 PAST=("available","unavailable","unknown")
+AUDIO_SCOPES=("whole-clip-category","other","unknown")
 ROUTES={
     ("category","table"):("table-classification","check-csv"),
     ("number","table"):("numeric-prediction","check-numeric-target"),
     ("category","text"):("text-classification","check-text-data"),
     ("category","image"):("image-classification","check-image-data"),
+    ("category","audio"):("audio-classification","check-audio-data"),
     ("forecast","time-series"):("one-step-forecast","check-forecast-data"),
 }
 QUESTIONS={
@@ -28,6 +30,13 @@ QUESTIONS={
         "zh":("只预测下一次观测，还是未来的一整段变化？",("下一次观测","未来一整段","还没想定")),
         "values":HORIZONS,
     },
+    "audio_scope":{
+        "en":("For each short recording, do you need one sound category, or a different kind of answer?",
+              ("One sound category per recording, not a person's identity","Something else, such as words or where a sound occurs","Not sure yet")),
+        "zh":("对每段短录音，你是想判断它属于哪一类声音，还是想得到其他答案？",
+              ("每段录音判断一个声音类别，不识别个人身份","其他，例如转成文字或找出声音出现的位置","还没想定")),
+        "values":AUDIO_SCOPES,
+    },
     "past_observations":{
         "en":("Will the earlier actual readings be available at prediction time?",("Yes","No","Not sure yet")),
         "zh":("每次预测时，之前的真实观测会拿得到吗？",("会","不会","还没想定")),
@@ -44,7 +53,7 @@ def _question(field,language):
 
 
 def draft_intent(goal,answer_kind="unknown",input_kind="unknown",
-                 forecast_horizon="unknown",past_observations="unknown",language="en",pause=False):
+                 forecast_horizon="unknown",past_observations="unknown",language="en",pause=False,*,audio_scope="unknown"):
     """Map only specified goal dimensions to a candidate next read-only check.
 
     Specifying dimensions is not proof of owner agreement. Nothing here
@@ -55,11 +64,13 @@ def draft_intent(goal,answer_kind="unknown",input_kind="unknown",
     if not isinstance(goal,str) or not goal.strip() or len(goal.encode("utf-8"))>16384:
         raise ValueError("write your idea in at most 16384 UTF-8 bytes")
     for value,allowed in ((answer_kind,ANSWER_KINDS),(input_kind,INPUT_KINDS),
-                          (forecast_horizon,HORIZONS),(past_observations,PAST),(language,("en","zh"))):
+                          (forecast_horizon,HORIZONS),(past_observations,PAST),(language,("en","zh")),(audio_scope,AUDIO_SCOPES)):
         if value not in allowed:
             raise ValueError("choose an explicit supported intent answer or unknown")
     if answer_kind!="forecast" and (forecast_horizon!="unknown" or past_observations!="unknown"):
         raise ValueError("forecast details require the forecast answer kind; clarify the intended answer first")
+    if (answer_kind,input_kind)!=("category","audio") and audio_scope!="unknown":
+        raise ValueError("recording scope details require the audio category answer; clarify the intended answer first")
     # Do not parse or reinterpret the user's language. The proposed dimensions
     # come from discussion and can be corrected before any action.
     draft={"state":"intent_draft_not_started","goal":goal,
@@ -71,6 +82,10 @@ def draft_intent(goal,answer_kind="unknown",input_kind="unknown",
            "note":("Proposed answers only. Review the original idea and choices with the person before further work. "
                    "No file opened, no model fitted, no training permission. Goal text may be private." if language=="en" else
                    "这里只记录待确认的想法。先与用户核对原话和选择；未读取文件、未训练，也不代表获准训练。原话可能包含隐私。")}
+    # Keep unrelated existing draft structures byte-identical. A recording
+    # scope is only meaningful after the audio/category proposal.
+    if (answer_kind,input_kind)==("category","audio"):
+        draft["proposed"]["audio_scope"]=audio_scope
     def ask(field):
         draft["state"]="needs_clarification"
         draft["question"]=_question(field,language)
@@ -105,6 +120,17 @@ def draft_intent(goal,answer_kind="unknown",input_kind="unknown",
         if past_observations=="unavailable":
             return research("past_unavailable","The local next-reading workflow requires the actual earlier readings. Keep the original goal for exploration.",
                             "现有下一次观测预测需要之前的真实观测；保留原目标，另行探索。")
+    if key==("category","audio"):
+        if audio_scope=="unknown":
+            return ask("audio_scope")
+        if audio_scope=="other":
+            return research("audio_scope_outside_local_scope",
+                            "Keep exploring the original recording idea. The local workflow only assigns one sound category to a short recording.",
+                            "保留原本的录音想法继续探索。目前本地流程只支持判断每段短录音属于哪一类声音。")
+        draft["scope_note"]=("This proposes a bounded short-recording classifier, not speech transcription, locating sounds or identifying a person. "
+                             "Agree on actual recording conditions and desired categories before checking any files."
+                             if language=="en" else
+                             "这里只提出短录音的声音分类方案，不是语音转文字、定位声音或识别个人身份。先一起确认录音条件和希望判断的类别，再检查文件。")
     draft["state"]="route_proposed"
     draft["route"],draft["next_read_only_check"]=ROUTES[key]
     return draft

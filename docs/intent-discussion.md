@@ -44,6 +44,10 @@ draft, automatic suggestion, or previous conversation.
   A file type alone does not settle the task.
 - If the answer is known but the information available when
   predicting is unknown, ask what the model would see.
+- For a recording-category idea, ask whether each short recording should
+  receive one sound category (not personal identity), or the answer is
+  something different such as words or when an event occurred. Do not guess
+  from the file type.
 - For a forecast, ask whether the person needs the next reading
   or a longer future sequence, then whether actual earlier
   readings will be available. Do not turn a week-ahead forecast
@@ -75,6 +79,26 @@ they wish to resume. The helper itself sends no messages.
 | Category | Text record | `check-text-data` |
 | Whole-image category | Picture | `check-image-data` |
 | Next reading, actual past readings available | Regular time series | `check-forecast-data` |
+| One category per short recording (not personal identity), explicitly chosen | Audio recording | `check-audio-data` |
+
+A recording-classification proposal deliberately needs an additional
+scope choice, because a category and a recording can also mean speaker
+identity or locating events. For example, after the person says they
+want to classify the kind of sound in each short recording:
+
+```sh
+agentic-automl draft-intent --language zh --goal "我想判断每段录音是哪种声音" \
+  --answer-kind category --input-kind audio --audio-scope whole-clip-category
+```
+
+Omit the scope if undecided; the next question is about the intended
+answer, not audio encoding or model architecture. `--audio-scope other`
+keeps the idea in research-only state, and `--pause` still produces no
+question or proposed action. The [local recording workflow](audio-preparation.md)
+has specific limits: short mono PCM recordings, explicit source-separated
+trial, and bounded category counts. Its cross-corpus experiment is
+small and imperfect. A proposal is not proof that it will fit the
+person's idea or a license to open recordings.
 
 All other combinations either need clarification or remain an
 open research goal. The next check is a name for the assistant,
@@ -102,3 +126,17 @@ worked with socket operations denied and no files written. Wheel
 SHA-256 `6226b5d9ddfb02df91aa2c01b791d55ac52d2f6cc7894e41685348265be2d85c`.
 Use the ordinary dependency installation for actual model training;
 the isolated no-dependency probe is not a full installation recipe.
+
+
+Recording scope extension: eight intent tests and a separate
+[11-case scripted scope replay](../benchmarks/agentic/audio-intent-contract.json)
+(three proposed recording checks, two clarification states, five
+research-only states and one pause). Every case starts with no guessed
+route; all owner-review guards remain in place.
+SHA-256 `0fec470cd7576685626a621200ebb93da3b12dbb3c64ec80946c1adabc509839`.
+The preceding 25-case contract replay stays byte-identical. The earlier
+factorized-model diagnostic keeps its historical five-family capability
+alphabet; its 25 stored hypotheses reproduce the old contract output.
+Do not silently re-score the old benchmark using today's expanded
+capability map. The new scripted replay tests bookkeeping, not natural
+language understanding or agent quality.

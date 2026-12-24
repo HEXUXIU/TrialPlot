@@ -52,7 +52,10 @@ class IntentTest(unittest.TestCase):
             r=draft_intent("Original intent",a,b)
             self.assertFalse(r["training_started"])
             self.assertTrue(r["owner_review_required"])
-            if (a,b) in ROUTES:
+            if (a,b)==("category","audio"):
+                self.assertEqual(r["question"]["field"],"audio_scope")
+                self.assertIsNone(r["route"])
+            elif (a,b) in ROUTES:
                 self.assertEqual((r["route"],r["next_read_only_check"]),ROUTES[a,b])
                 self.assertEqual(r["state"],"route_proposed")
             else:
@@ -71,7 +74,7 @@ class IntentTest(unittest.TestCase):
             self.assertFalse(r["training_started"])
 
     def test_unsupported_or_corrected_answer_not_rerouted(self):
-        examples=[("other","image"),("category","audio"),("number","image"),("category","time-series")]
+        examples=[("other","image"),("other","audio"),("number","image"),("category","time-series")]
         for answer,source in examples:
             r=draft_intent("Keep exploring",answer,source)
             self.assertEqual(r["state"],"research_only")
@@ -80,6 +83,28 @@ class IntentTest(unittest.TestCase):
             draft_intent("Changed idea","category","image","next","available")
         with self.assertRaisesRegex(ValueError,"explicit"):
             draft_intent("Changed idea","generation","text")
+
+    def test_audio_scope_explicit_and_pause(self):
+        goal="想从录音研究声音，不知道哪种答案"
+        r=draft_intent(goal,"category","audio",language="zh")
+        self.assertEqual(r["state"],"needs_clarification")
+        self.assertEqual(r["question"]["field"],"audio_scope")
+        a=draft_intent(goal,"category","audio",language="zh",audio_scope="whole-clip-category")
+        self.assertEqual((a["route"],a["next_read_only_check"]),("audio-classification","check-audio-data"))
+        self.assertIn("不",a["scope_note"])
+        self.assertTrue(a["owner_review_required"])
+        self.assertFalse(a["training_started"])
+        x=draft_intent(goal,"category","audio",audio_scope="other")
+        self.assertEqual(x["state"],"research_only")
+        self.assertIsNone(x["route"])
+        p=draft_intent(goal,"category","audio",audio_scope="whole-clip-category",pause=True)
+        self.assertEqual(p["state"],"intent_paused")
+        self.assertIsNone(p["route"])
+        self.assertIsNone(p["question"])
+        for result in (r,a,x,p):
+            self.assertEqual(result["goal"],goal)
+        with self.assertRaisesRegex(ValueError,"recording scope"):
+            draft_intent(goal,"category","image",audio_scope="whole-clip-category")
 
     def test_local_cli_does_not_load_ml_or_open_user_files(self):
         program="""

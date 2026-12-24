@@ -80,7 +80,9 @@ wants, not by imposing a model architecture:
   a bounded recording classifier; prediction requires a trusted saved bundle.
   No conversion or playback. Review requires the original full recording set and
   distinct source names plus independently recorded new examples of each category.
-  Conversational routing remains incomplete; keep the intent in research-only state.
+  Use the intent contract only after asking whether one sound category per short
+  recording is the answer (not personal identity, transcription or sound-event locations).
+  Keep other audio ideas as research-only; never turn them into classification.
 
 Use the mode's own check and reviewed draft (where available), then its run,
 prediction and separate review commands from the linked guide. Do not use

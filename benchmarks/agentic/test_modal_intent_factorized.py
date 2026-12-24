@@ -1,6 +1,7 @@
 from collections import Counter
 from contextlib import redirect_stderr
 import io
+import json
 from pathlib import Path
 from types import SimpleNamespace
 import unittest
@@ -29,6 +30,13 @@ class FactorizedIntentTest(unittest.TestCase):
         self.assertEqual(r["question"]["field"],"past_observations")
         self.assertTrue(r["owner_review_required"])
         self.assertFalse(r["training_started"])
+
+    def test_frozen_contract_reproduces_recorded_hypotheses(self):
+        record=json.loads(Path(__file__).with_name("modal-intent-factorized-results.json").read_text())
+        brief={c[0]:c[1] for c in CASES}
+        for r in record["factorized"]["rows"]:
+            self.assertEqual(proposed_contract(brief[r["case"]],r["answer_request"]["choice"],
+                                               r["input_request"]["choice"]),r["contract"])
 
     def test_two_independent_prompts_no_gold_or_second_answer(self):
         prior=Path(__file__).with_name("modal-intent-model-size-forward.json")

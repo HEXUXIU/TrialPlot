@@ -93,8 +93,10 @@ uses a separate random stream, so it does not change with fitting counts.
 The draft returns aggregate counts, unused records, fixed recipe names,
 and a partition fingerprint. No individual paths, raw feature vectors,
 audio output or model. Review the proposal before starting; training requires a separate explicit confirmation. Saved-bundle prediction
-is now available, as is a source-separated review. Conversational routing
-is still incomplete, so audio remains research-only in that intent contract.
+is now available, as is a source-separated review. The intent contract
+asks explicitly whether the desired answer is one sound category per short
+recording before proposing this workflow. Other audio ideas remain open
+for research.
 
 ## Run an agreed local trial
 
@@ -208,8 +210,9 @@ from two different source roles returned exit 2 and flagged the conflict.
 No synthesized sounds, playback, conversion, publication of recordings
 or weights. [Matched-budget development analysis](../benchmarks/agentic/FSDD-VIEWS.md)
 found a useful spectral representation, but general recognition is not
-established. The intent draft still treats audio as research-only; do not
-claim an end-to-end classifier or run unapproved training.
+established. At the time of the initial audit, audio was research-only; the current
+controlled workflow is described above. Do not claim unbounded audio
+capability or run unapproved training.
 
 中文：先讨论希望从录音判断什么、模型会在哪些不同条件下使用，再一起核对标注。
 目前仅检查本地文件，不会播放、转换、训练或上传。即使检查通过，也不代表模型可靠。
