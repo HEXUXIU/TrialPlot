@@ -28,7 +28,7 @@ def _checked_draft(path,root,draft_path):
     # Keep checked pixel buffers from that exact read, rather than reopening
     # user files after verifying the fingerprint.
     replay,rows,parts,excluded=prepare_image_trial(path,root,draft["audit"],
-                            capture_pixels=True,feature_view=draft.get("feature_view"),**{k:draft[k] for k in CHOICES})
+                            capture_pixels=True,feature_view=draft.get("feature_view"),fit_square=draft.get("fit_square"),**{k:draft[k] for k in CHOICES})
     if not _same_json(draft,replay):
         raise ValueError("image trial choices or partition counts changed; review a fresh draft")
     return replay,rows,parts,excluded
@@ -123,6 +123,11 @@ def run_image(path,root,draft_path,output,training_per_category):
         report["note"]=("Existing labelled examples sampled per category, not label acquisition. "
                         +draft["feature_note"]+" One fixed recipe, validation and review separate; "
                         "no refit, review-driven retry or future accuracy guarantee. Category indices follow manifest order.")
+    if "fit_square" in draft:
+        config["fit_square"]=draft["fit_square"]
+        report["note"]=report["note"].replace("Fixed original pixel grid scaled by 255, no crop, augmentation or trained external encoder.",
+                                "Prepared square pixel grid scaled by 255; no crop, augmentation or trained external encoder.")
+        report["note"]+=" "+draft["resize_note"]
     with new_run(output) as tmp:
         p=tmp/"image-model.joblib"
         joblib.dump({"kind":KIND,"model":model,"config":config},p,compress=3)
@@ -149,11 +154,11 @@ def run_image(path,root,draft_path,output,training_per_category):
 
 
 def read_image_bundle(bundle):
-    from .image_check import MAX_GRID_PIXELS
+    from .image_check import MAX_GRID_PIXELS,FIT_SQUARE_SIDES
     m=_read_json(bundle/"image-manifest.json")
     c=m.get("config")
     if (m.get("kind")!=KIND or m.get("model_file")!="image-model.joblib"
-            or not isinstance(c,dict) or set(c)-{"feature_view"}!={"image_column","image_view","width","height","channels","categories"}
+            or not isinstance(c,dict) or set(c)-{"feature_view","fit_square"}!={"image_column","image_view","width","height","channels","categories"}
             or not isinstance(c["image_column"],str) or not c["image_column"].strip()
             or c["image_view"] not in ("original-gray","original-rgb")
             or any(type(c[k]) is not int or c[k]<1 for k in ("width","height","channels"))
@@ -163,6 +168,9 @@ def read_image_bundle(bundle):
             or any(not isinstance(x,str) or not x.strip() or len(x)>256 for x in c["categories"])
             or sorted(set(c["categories"]))!=c["categories"]):
         raise ValueError("invalid fixed-grid image model manifest")
+    if "fit_square" in c and (type(c["fit_square"]) is not int or c["fit_square"] not in FIT_SQUARE_SIDES
+                               or c["width"]!=c["fit_square"] or c["height"]!=c["fit_square"]):
+        raise ValueError("invalid saved square image representation")
     if "feature_view" in c and (c["feature_view"] not in ("shape","pixels-and-shape")
             or (c["width"],c["height"],c["image_view"]) not in ((28,28,"original-gray"),(32,32,"original-rgb"))):
         raise ValueError("invalid saved image feature view")
@@ -176,8 +184,8 @@ def read_image_bundle(bundle):
 
 def image_inputs(path,root,c,target=None):
     from .image_check import read_image_table
-    stats,rows=read_image_table(path,root,c["image_column"],target,capture_view=c["image_view"])
-    if stats["width_range"]!=[c["width"]]*2 or stats["height_range"]!=[c["height"]]*2:
+    stats,rows=read_image_table(path,root,c["image_column"],target,capture_view=c["image_view"],fit_square=c.get("fit_square"))
+    if "fit_square" not in c and (stats["width_range"]!=[c["width"]]*2 or stats["height_range"]!=[c["height"]]*2):
         raise ValueError("images must use the saved input grid; no automatic resize or crop")
     if stats["images_with_color_profile"]:
         raise ValueError("images have color profiles; agree on a compatible color representation")
@@ -228,7 +236,8 @@ def check_image_model(bundle,original,original_root,path,root):
     # Full original snapshot, including rows never fitted, used only for
     # overlap checks. No source-specific assumption or model inputs.
     old_stats,old=read_image_table(original,original_root,c["image_column"],target,
-                                 capture_view=c["image_view"] if "feature_view" in c else None)
+                                 capture_view=c["image_view"] if "feature_view" in c or "fit_square" in c else None,
+                                 fit_square=c.get("fit_square"))
     if any(old_stats[k]!=origin[k] for k in ("csv_sha256","ordered_image_bytes_sha256")):
         raise ValueError("original image table or image contents do not match the saved fingerprints")
     stats,new,x=image_inputs(path,root,c,target)
@@ -240,6 +249,14 @@ def check_image_model(bundle,original,original_root,path,root):
     repeated=sum(n for n in counts.values() if n>1)
     if repeated:
         raise ValueError(f"{repeated} of {len(new)} new records have repeated decoded pixels; clarify repeats before review")
+    if "fit_square" in c:
+        old_resized={r[4] for r in old}
+        new_resized=Counter(r[4] for r in new)
+        shared=sum(n for key,n in new_resized.items() if key in old_resized)
+        repeats=sum(n for n in new_resized.values() if n>1)
+        if shared or repeats:
+            raise ValueError(f"square fit maps {shared} new records to inputs in the original set "
+                             f"and {repeats} new records to repeated inputs; review paused")
     if "feature_view" in c:
         from .image_features import feature_keys,picture_feature_keys
         old_features=set(picture_feature_keys([r[4] for r in old],c["width"],c["height"],c["channels"],c["feature_view"]))
@@ -267,6 +284,9 @@ def check_image_model(bundle,original,original_root,path,root):
                    "Exact decoded RGB pixels including dimensions are distinct within review and disjoint from all original rows. "
                    "This does not detect crops, near-duplicates, common specimens/camera bursts or prior separate review reuse. "
                    "Do not reuse scored examples as a fresh final test after tuning. Category indices follow the saved manifest."}
+    if "fit_square" in c:
+        result["resized_pixel_distinctness"]={"review_distinct_from_original":True,"review_distinct_within_batch":True,
+                                              "method":"exact input bytes"}
     if "feature_view" in c:
         result["selected_feature_distinctness"]={"review_distinct_from_original":True,"review_distinct_within_batch":True,
                                                   "method":"exact feature bytes"}

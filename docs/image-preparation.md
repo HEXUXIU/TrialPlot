@@ -393,3 +393,73 @@ manifests and split archives reproduce byte-for-byte; later scores
 remain 92/200 and 98/200. No result-selection retry, no new
 independent score. The two added regression tests plus the
 existing 18 image workflow tests pass.
+
+## Explicit whole-picture square fit
+
+Mixed original dimensions or images larger than the default
+4,096-pixel grid can be handled only with a reviewed opt-in:
+
+```sh
+python -m agentic_automl draft-image --csv pictures.csv --root ./pictures --audit audit.json --image-view original-rgb --fit-square 32 --validation-per-category 5 --review-per-category 5
+```
+
+Choose 28, 32 or 64 pixels across (still a small classifier,
+not full-resolution visual understanding). The chosen color
+view remains explicit. Each large picture is downscaled by
+the ratio of the square side to its longer dimension, round
+half up to whole dimensions (at least one pixel), using Pillow
+Lanczos. Smaller pictures are not enlarged. The entire result
+is centered on a neutral gray (level 128) square, with an extra
+pixel of padding on the right/bottom when necessary. No crop,
+stretch-to-square, orientation guessing, color-profile conversion
+or changes to files. Pixel rounding and low resolution lose
+detail, and padding can affect model answers.
+
+The original audit limits still apply (4 million decoded pixels
+per picture, 100 million total, 500 MB compressed, regular
+opaque single-frame PNG/JPEG). The audit report describes the
+original pictures; the draft describes the separate prepared
+grid. Identical prepared pixel inputs among retained pictures
+stop the draft with anonymous counts, including any different
+answers. No automatic exclusion or choice of representation.
+A supported optional shape view also checks its transformed
+feature signatures. The exact prep choice is saved in the
+export and applied when predicting new pictures. New labelled
+review rejects prepared inputs matching any original picture
+or recurring within the new batch, before trusted model load.
+It does not prove independent specimens or detect nearly
+identical inputs. Existing original-grid drafts and models
+remain unchanged and still reject unexpected dimensions.
+
+Tests independently verify an 84×42 RGB picture fits to 28×14
+with gray padding, a 3×5 image remains exactly 3×5 centered, and
+an extreme 1000×1 image retains one row. Mixed 110×70 and 70×110
+files train and predict from a 28×28 explicitly chosen grid.
+An enlarged uniform image that produces exactly the same
+square input is refused in both draft and separate labelled
+review. Model manifest grid mismatch also stops before load.
+22 image workflow tests passed; the earlier Fashion-MNIST
+default run's four exports reproduced byte for byte.
+
+Actual development replay of the 2,000 CIFAR-10 RGB pictures:
+choose 28×28 square fit, 800 fit, 300 validation, 400 review,
+the same seed and partition (split hash unchanged). All 2,000
+prepared inputs distinct. RBF selected with 104/300 validation
+correct. Review 151/400 (37.75%), vs original-grid 152/400
+(38.0%); model 3,541,347 bytes vs 4,523,151 (21.70% smaller).
+Entire run 12.829s vs 17.004s on the earlier local run; these
+are single-run times, not a stable speedup claim. The same
+separate 200-picture batch has 86/200 correct, all prepared
+inputs distinct; no independent source or future guarantee.
+This is a real 32-to-28 shrink on known small data, not evidence
+from large photographs. Do not count the lower review score
+as a lossless optimization or switch the default.
+
+Second replay with Python socket operations denied produced all
+four exports byte-identically. Independent Pillow resize/reload
+recounted the same 151 and 86 correct answers. Separate review
+JSON matched precisely; bundle unchanged. Model SHA-256
+`128c55919f248dab870cb460cf052139473c50e3a78020871748a5cf6c5232c3`,
+report SHA-256
+`37a262d54cf03521fc96f82a84683ce1f9f3733ce49d7e4eb8a6156fc1a94eac`.
+No model or image files committed.

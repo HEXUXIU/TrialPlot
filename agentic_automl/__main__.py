@@ -87,6 +87,7 @@ def main():
     image_draft.add_argument("--root", type=Path, required=True)
     image_draft.add_argument("--audit", type=Path, required=True)
     image_draft.add_argument("--image-view", choices=("original-gray","original-rgb"), required=True)
+    image_draft.add_argument("--fit-square", type=int, choices=(28,32,64), help="explicitly fit the whole image within a square; shrink only, neutral gray padding, no crop")
     image_draft.add_argument("--feature-view", choices=("shape","pixels-and-shape"), help="optional: shape discards color and detail; pixels-and-shape adds normalized gradients; default keeps existing pixel recipes")
     image_draft.add_argument("--validation-per-category", type=int, required=True)
     image_draft.add_argument("--review-per-category", type=int)
@@ -312,7 +313,7 @@ def main():
             result = draft_image(a.csv,a.root,a.audit,image_view=a.image_view,
                     validation_per_category=a.validation_per_category,review_per_category=a.review_per_category,
                     seed=a.seed,one_per_pixel_group=a.one_per_pixel_group,
-                    exclude_cross_source_repeats=a.exclude_cross_source_repeats,feature_view=a.feature_view)
+                    exclude_cross_source_repeats=a.exclude_cross_source_repeats,feature_view=a.feature_view,fit_square=a.fit_square)
         elif a.command == "run-image":
             from .image_run import run_image
             result = run_image(a.csv,a.root,a.draft,a.output,a.training_per_category)

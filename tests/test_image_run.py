@@ -36,11 +36,75 @@ class ImageRunTest(unittest.TestCase):
         with self.csv.open("w",newline="") as f:
             csv.writer(f).writerows([("file","answer","source"),*self.rows])
 
-    def prepare(self,view="original-gray",feature_view=None):
+    def prepare(self,view="original-gray",feature_view=None,fit_square=None):
         audit=check_image_data(self.csv,self.root,"file","answer",source_column="source",review_source="review")
-        draft,*_=prepare_image_trial(self.csv,self.root,audit,image_view=view,validation_per_category=3,feature_view=feature_view)
+        draft,*_=prepare_image_trial(self.csv,self.root,audit,image_view=view,validation_per_category=3,feature_view=feature_view,fit_square=fit_square)
         self.draft.write_text(json.dumps(draft))
         return draft
+
+    def test_square_fit_geometry_and_no_upscale(self):
+        import numpy as np
+        from agentic_automl.image_check import fit_square_pixels
+        # Large landscape: 84x42 -> 28x14 centered at rows 7..20.
+        img=Image.new("RGB",(84,42),(10,20,30))
+        result=np.frombuffer(fit_square_pixels(img,28,"RGB"),np.uint8).reshape(28,28,3)
+        self.assertTrue(np.all(result[:7]==128) and np.all(result[21:]==128))
+        np.testing.assert_array_equal(result[7:21],np.tile([10,20,30],(14,28,1)))
+        # Small portrait: no invented detail; original 3x5 exact at center.
+        src=np.arange(15,dtype=np.uint8).reshape(5,3)
+        a=np.frombuffer(fit_square_pixels(Image.fromarray(src),28,"L"),np.uint8).reshape(28,28)
+        np.testing.assert_array_equal(a[11:16,12:15],src)
+        self.assertEqual(int((a!=128).sum()),15)
+        # Extreme aspect ratio still retains at least one row.
+        a=np.frombuffer(fit_square_pixels(Image.new("L",(1000,1),50),28,"L"),np.uint8).reshape(28,28)
+        self.assertEqual(int((a==50).sum()),28)
+        for side in (True,27,128):
+            with self.assertRaises(ValueError):
+                fit_square_pixels(img,side,"RGB")
+
+    def test_square_fit_mixed_input_replay_and_collision_guard(self):
+        import numpy as np
+        from agentic_automl.image_run import predict_image,check_image_model
+        for i,(name,label,source) in enumerate(self.rows):
+            # Distinct colors, mixed >4096-pixel grids, both aspects.
+            size=(110,70) if i%2 else (70,110)
+            Image.new("RGB",size,(i,10 if label=="a" else 240,20)).save(self.root/name)
+        before={p.name:p.read_bytes() for p in self.root.iterdir()}
+        with self.assertRaisesRegex(ValueError,"shared image grid"):
+            self.prepare("original-rgb")
+        d=self.prepare("original-rgb",fit_square=28)
+        self.assertEqual((d["width"],d["height"],d["fit_square"]),(28,28,28))
+        self.assertEqual(d["resized_pixel_distinctness"]["distinct_retained"],80)
+        run_image(self.csv,self.root,self.draft,self.out,8)
+        self.assertEqual(before,{p.name:p.read_bytes() for p in self.root.iterdir()})
+        fresh=self.base/"square-new";fresh.mkdir()
+        path=self.base/"square.csv"
+        rows=[]
+        for i,label in enumerate(("a","a","b","b")):
+            name=f"{i}.png"
+            Image.new("RGB",(70,110),(i+100,10 if label=="a" else 240,20)).save(fresh/name)
+            rows.append((name,label))
+        self._save_fresh_table(path,rows)
+        pred=predict_image(self.out,path,fresh)
+        self.assertEqual(len(pred["predictions"]),4)
+        checked=check_image_model(self.out,self.csv,self.root,path,fresh)
+        self.assertEqual(checked["review_records"],4)
+        self.assertTrue(checked["resized_pixel_distinctness"]["review_distinct_from_original"])
+        # An enlarged copy of a uniform original maps to exactly the same
+        # square bytes although original pixel/dimension keys differ.
+        Image.new("RGB",(140,220),(0,10,20)).save(fresh/"0.png")
+        with patch("joblib.load",side_effect=AssertionError("loaded")):
+            with self.assertRaisesRegex(ValueError,"square fit maps 1"):
+                check_image_model(self.out,self.csv,self.root,path,fresh)
+        # Original draft likewise refuses an exact transformed match.
+        Image.new("RGB",(140,220),(0,10,20)).save(self.root/self.rows[20][0])
+        with self.assertRaisesRegex(ValueError,"fitting into a square makes 2"):
+            self.prepare("original-rgb",fit_square=28)
+        mf=self.out/"image-manifest.json"
+        c=json.loads(mf.read_text());c["config"]["fit_square"]=32;mf.write_text(json.dumps(c))
+        with patch("joblib.load",side_effect=AssertionError("loaded")):
+            with self.assertRaisesRegex(ValueError,"invalid saved square"):
+                predict_image(self.out,path,fresh)
 
     def test_explicit_feature_views_roundtrip(self):
         import numpy as np

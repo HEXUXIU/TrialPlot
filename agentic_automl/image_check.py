@@ -16,6 +16,7 @@ MAX_TOTAL_BYTES = 500_000_000
 MAX_IMAGE_PIXELS = 4_000_000
 MAX_TOTAL_PIXELS = 100_000_000
 MAX_GRID_PIXELS = 4096
+FIT_SQUARE_SIDES = (28,32,64)
 
 
 def _safe_parts(value):
@@ -51,7 +52,26 @@ def _read_file(root_fd, parts):
         os.close(fd)
 
 
-def _image_key(raw, suffix, remaining_pixels, capture_view=None):
+def fit_square_pixels(image,side,mode):
+    """Fit entire picture, only downscale; center on neutral gray padding."""
+    from PIL import Image
+    if type(side) is not int or side not in FIT_SQUARE_SIDES or mode not in ("L","RGB"):
+        raise ValueError("invalid square image representation")
+    w,h=image.size
+    src=image if image.mode==mode else image.convert(mode)
+    largest=max(w,h)
+    if largest>side:
+        # Nearest integer dimension; exact integer round-half-up, at least 1.
+        w,h=max(1,(2*w*side+largest)//(2*largest)),max(1,(2*h*side+largest)//(2*largest))
+        src=src.resize((w,h),Image.Resampling.LANCZOS)
+    if (w,h)==(side,side):
+        return src.tobytes()
+    canvas=Image.new(mode,(side,side),128 if mode=="L" else (128,128,128))
+    canvas.paste(src,((side-w)//2,(side-h)//2))
+    return canvas.tobytes()
+
+
+def _image_key(raw, suffix, remaining_pixels, capture_view=None,fit_square=None):
     from PIL import Image, ImageFile
     expected="PNG" if suffix==".png" else "JPEG"
     try:
@@ -63,7 +83,7 @@ def _image_key(raw, suffix, remaining_pixels, capture_view=None):
                     raise ValueError("image contents do not match the named PNG/JPEG format")
                 if w*h>MAX_IMAGE_PIXELS or w*h>remaining_pixels or min(w,h)<1:
                     raise ValueError("image dimensions exceed the local pixel limit")
-                if capture_view is not None and w*h>MAX_GRID_PIXELS:
+                if capture_view is not None and fit_square is None and w*h>MAX_GRID_PIXELS:
                     raise ValueError("fixed-grid image input exceeds 4096 pixels")
                 if getattr(image,"n_frames",1)!=1:
                     raise ValueError("use single-frame still images")
@@ -81,9 +101,9 @@ def _image_key(raw, suffix, remaining_pixels, capture_view=None):
                 key=hashlib.sha256(struct.pack(">II",w,h)+pixels).hexdigest()
                 feature = None
                 if capture_view=="original-rgb":
-                    feature=pixels
+                    feature=pixels if fit_square is None else fit_square_pixels(image,fit_square,"RGB")
                 elif capture_view=="original-gray" and mode=="L":
-                    feature=image.tobytes()
+                    feature=image.tobytes() if fit_square is None else fit_square_pixels(image,fit_square,"L")
                 return key,w,h,mode,bool(image.info.get("icc_profile")),feature
     except (OSError,SyntaxError,Image.DecompressionBombError,Image.DecompressionBombWarning):
         raise ValueError("cannot decode a complete supported image within local limits") from None
@@ -111,7 +131,7 @@ def _counts(records):
             "smallest_category_records":min(answers.values(),default=0)}
 
 
-def read_image_table(path,root,image_column,target=None,*,source_column=None,capture_view=None):
+def read_image_table(path,root,image_column,target=None,*,source_column=None,capture_view=None,fit_square=None):
     """One bounded local file snapshot, with optional answers and pixel buffers."""
     try:
         from PIL import Image
@@ -119,6 +139,8 @@ def read_image_table(path,root,image_column,target=None,*,source_column=None,cap
         raise ValueError("install the optional local image support: pip install 'agentic-automl[images]'") from None
     if capture_view not in (None,"original-gray","original-rgb"):
         raise ValueError("invalid fixed-grid image view")
+    if fit_square is not None and (type(fit_square) is not int or fit_square not in FIT_SQUARE_SIDES or capture_view is None):
+        raise ValueError("explicitly choose square side 28, 32 or 64 and a color view")
     roles=[image_column]+([target] if target is not None else [])+([source_column] if source_column is not None else [])
     if any(not isinstance(c,str) or not c.strip() for c in roles) or len(set(roles))!=len(roles):
         raise ValueError("name distinct image path, answer and optional source columns")
@@ -159,7 +181,7 @@ def read_image_table(path,root,image_column,target=None,*,source_column=None,cap
                     if total_bytes>MAX_TOTAL_BYTES:
                         raise ValueError("image files exceed the combined 500 MB limit")
                     raw_sha=hashlib.sha256(raw).hexdigest()
-                    pixel,w,h,mode,profile,feature=_image_key(raw,PurePosixPath(parts[-1]).suffix.lower(),MAX_TOTAL_PIXELS-total_pixels,capture_view)
+                    pixel,w,h,mode,profile,feature=_image_key(raw,PurePosixPath(parts[-1]).suffix.lower(),MAX_TOTAL_PIXELS-total_pixels,capture_view,fit_square)
                 except ValueError as exc:
                     raise ValueError(f"CSV record starting at line {line}: {exc}") from None
                 total_pixels+=w*h
@@ -182,12 +204,12 @@ def read_image_table(path,root,image_column,target=None,*,source_column=None,cap
     return stats,records
 
 
-def prepare_image_audit(path,root,image_column,target,*,source_column=None,review_source=None,capture_view=None):
+def prepare_image_audit(path,root,image_column,target,*,source_column=None,review_source=None,capture_view=None,fit_square=None):
     if not isinstance(target,str) or not target.strip():
         raise ValueError("name an answer column")
     if review_source is not None and (source_column is None or not isinstance(review_source,str) or not review_source.strip()):
         raise ValueError("reserve a named review source only with a named source column")
-    stats,records=read_image_table(path,root,image_column,target,source_column=source_column,capture_view=capture_view)
+    stats,records=read_image_table(path,root,image_column,target,source_column=source_column,capture_view=capture_view,fit_square=fit_square)
     sources={r[3] for r in records}
     review_source=review_source.strip() if review_source is not None else None
     if review_source is not None and (review_source not in sources or len(sources)<2):

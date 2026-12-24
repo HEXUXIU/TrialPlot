@@ -1,7 +1,7 @@
 """Draft a fixed-grid image classification trial from a reviewed image audit."""
 from collections import Counter, defaultdict
 
-from .image_check import MAX_IMAGE_ROWS, MAX_GRID_PIXELS, prepare_image_audit
+from .image_check import MAX_IMAGE_ROWS, MAX_GRID_PIXELS, FIT_SQUARE_SIDES, prepare_image_audit
 from .labelled_split import partition_labelled
 from .numeric_run import _read_json, _same_json
 from .numeric_trial import _digest
@@ -9,12 +9,12 @@ from .numeric_trial import _digest
 AUDIT_FIELDS=("image_column","target_column","source_column","review_source")
 
 
-def checked_image_audit(path,root,audit,capture_view=None):
+def checked_image_audit(path,root,audit,capture_view=None,fit_square=None):
     if (not isinstance(audit,dict) or audit.get("state")!="image_data_checked_not_started"
             or any(k not in audit for k in AUDIT_FIELDS)):
         raise ValueError("use a saved check-image-data audit")
     report,rows=prepare_image_audit(path,root,audit["image_column"],audit["target_column"],
-                    source_column=audit["source_column"],review_source=audit["review_source"],capture_view=capture_view)
+                    source_column=audit["source_column"],review_source=audit["review_source"],capture_view=capture_view,fit_square=fit_square)
     if not _same_json(audit,report):
         raise ValueError("image table, image contents or audited choices changed; review a fresh audit")
     return report,rows
@@ -22,15 +22,21 @@ def checked_image_audit(path,root,audit,capture_view=None):
 
 def prepare_image_trial(path,root,audit,*,image_view,validation_per_category,
                         review_per_category=None,seed=17,one_per_pixel_group=False,
-                        exclude_cross_source_repeats=False,capture_pixels=False,feature_view=None):
+                        exclude_cross_source_repeats=False,capture_pixels=False,feature_view=None,fit_square=None):
     if image_view not in ("original-gray","original-rgb"):
         raise ValueError("explicitly choose original grayscale or original RGB image inputs")
-    report,rows=checked_image_audit(path,root,audit,image_view if capture_pixels or feature_view is not None else None)
-    if report["distinct_dimensions"]!=1:
-        raise ValueError("this draft needs one shared image grid; discuss an explicit resize or crop plan first")
-    width,height=report["width_range"][0],report["height_range"][0]
-    if width*height>MAX_GRID_PIXELS:
-        raise ValueError("this fixed-grid draft supports at most 4096 pixels per image; discuss a smaller input view first")
+    if fit_square is not None and (type(fit_square) is not int or fit_square not in FIT_SQUARE_SIDES):
+        raise ValueError("choose a square side of 28, 32 or 64 pixels")
+    capture=image_view if capture_pixels or feature_view is not None or fit_square is not None else None
+    report,rows=checked_image_audit(path,root,audit,capture,fit_square)
+    if fit_square is None:
+        if report["distinct_dimensions"]!=1:
+            raise ValueError("this draft needs one shared image grid; discuss an explicit resize or crop plan first")
+        width,height=report["width_range"][0],report["height_range"][0]
+        if width*height>MAX_GRID_PIXELS:
+            raise ValueError("this fixed-grid draft supports at most 4096 pixels per image; discuss a smaller input view first")
+    else:
+        width=height=fit_square
     if image_view=="original-gray" and set(report["image_modes"])!={"L"}:
         raise ValueError("original grayscale requires grayscale files; discuss whether color matters before converting")
     if feature_view is not None:
@@ -74,6 +80,17 @@ def prepare_image_trial(path,root,audit,*,image_view,validation_per_category,
         kept[indices[0]]=rows[indices[0]]
     if {r[2] for r in kept.values()}!={r[2] for r in rows}:
         raise ValueError("repeat decisions would remove an entire answer category")
+    if fit_square is not None:
+        transformed=defaultdict(list)
+        for row in kept.values():
+            transformed[row[4]].append(row[2])
+        repeats=[answers for answers in transformed.values() if len(answers)>1]
+        if repeats:
+            n=sum(map(len,repeats))
+            conflicts=sum(len(set(answers))>1 for answers in repeats)
+            raise ValueError(f"fitting into a square makes {n} retained pictures identical to the model "
+                             f"({len(repeats)} groups, {conflicts} with different recorded answers); "
+                             "choose a different input view or clarify examples. No training or deletion.")
     if feature_view is not None:
         from .image_features import picture_feature_keys
         keys=picture_feature_keys([r[4] for r in kept.values()],width,height,
@@ -109,6 +126,14 @@ def prepare_image_trial(path,root,audit,*,image_view,validation_per_category,
                   "and earliest original record of a consistent within-source group is retained. "
                   "Exact decoded RGB keys do not cross partitions. No source independence or accuracy proof. "
                   "Recorded answers stratify partitions, not a label-acquisition method."}
+    if fit_square is not None:
+        draft["fit_square"]=fit_square
+        draft["resize_note"]=("Explicit square fit: preserve the whole picture, downscale with Lanczos when larger, "
+                              "round dimensions to nearest pixel, center on neutral gray (128). "
+                              "No upscaling, stretching or cropping. Detail can be lost; padding can influence answers.")
+        draft["resized_pixel_distinctness"]={"distinct_retained":len(transformed),"method":"exact input bytes"}
+        draft["note"]=draft["note"].replace("No resize, crop, color-profile conversion or near-duplicate checks.",
+                  "Explicit square fit affects model inputs only; no crop, color-profile conversion or near-duplicate checks.")
     if feature_view is not None:
         draft["feature_view"]=feature_view
         draft["selected_feature_distinctness"]={"distinct_retained":len(by_feature),"method":"exact feature bytes"}
