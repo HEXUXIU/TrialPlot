@@ -1155,3 +1155,28 @@ or live UI. Rendered 1488×1776, two 360px logical phone panels;
 41 text bounds fit with no intersections, all five action
 targets at least 44px, conservative text contrast at least
 5.99:1. Visually inspected; no human participant test.
+
+## Later experiments can behave differently · desktop
+
+![Two checked model results on the same future-batch development records, with a quiet invitation to examine what changed.](chronological-result-desktop-zh.svg)
+
+Actual aggregate results from the [research-only chronological
+classification example](../table-time-review.md#real-research-only-development-replay)
+are used, not an invented improvement: two fixed-budget proposals
+(both 120 fitting, 180 validation, 294 batch-8 review) yielded 65
+and 109 correct; 33.71% and 52.63% are the unweighted means of
+the six per-category recalls, not correct/294. The six time markers
+represent the scope of the allowed fitting history, not sample counts
+or progress. The evidence remains visible, including the weak absolute
+performance. The coordinator offers a discussion about different
+measurements instead of automatically choosing the new model or
+tuning against an already scored batch. No conclusion that time is
+the cause; keep the next final evaluation separate. No pressure,
+automatic action, notification or model switch. The source explicitly
+restricts research use; no safety or commercialization claim.
+
+Rendered at 1120×780, inspected visually: all text bounds in the
+canvas margins, no intersecting text boxes, two action rectangles
+46 px high; minimum representative text contrast 5.99:1 (muted
+on sage), based on the specified colors. The still is not an implemented
+comparison UI, deployed agent, or user study.

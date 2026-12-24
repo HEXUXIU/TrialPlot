@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="780" viewBox="0 0 1120 780" role="img" aria-labelledby="title desc" xml:lang="zh-Hans">
+  <title id="title">试田｜下一批，还是原来的规律吗？</title>
+  <desc id="desc">静态研究桌设计稿，使用公开传感器研究数据的单种子开发结果。两次试验均使用120个学习样本、180个选择模型的样本、294个第八批复核样本。全部历史正确65个、六类平均33.71%；最近历史正确109个、六类平均52.63%。二者还不足以可靠使用。负责人建议继续讨论批次差异，保留结果，下一次复核另留尚未评分的数据，不自动训练。</desc>
+  <defs>
+    <pattern id="paper" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".36" fill="#8b765f" opacity=".12"/></pattern>
+    <style>
+      text{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;fill:#30291f}
+      .serif{font-family:"Noto Serif CJK SC","Songti SC",serif;fill:#263e30}
+      .muted{fill:#645447}.pine{fill:#335846}.white{fill:#fffaf0}
+    </style>
+  </defs>
+  <path d="M0 0h1120v780H0z" fill="#f6f0e5"/>
+  <path d="M0 0h1120v780H0z" fill="url(#paper)"/>
+  <text id="brand" x="48" y="51" class="serif" font-size="27">试田</text>
+  <text id="draft" x="1072" y="48" text-anchor="end" class="muted" font-size="13">设计稿 · 公开资料的科研示例</text>
+  <path d="M48 72h1024" stroke="#cabcaa"/>
+  <text id="crumb" x="48" y="109" class="muted" font-size="13">研究桌  /  传感器读数</text>
+  <text id="headline" x="48" y="166" class="serif" font-size="43">下一批，还是原来的规律吗？</text>
+  <text id="subhead" x="50" y="207" class="muted" font-size="16">目标：用先前的测量，认出以后实验中的类别。</text>
+
+  <rect x="48" y="248" width="652" height="442" rx="18" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text id="evidence" x="72" y="284" class="pine" font-size="13">已完成 · 同一批记录上的对照检查</text>
+  <text id="counts" x="72" y="314" font-size="15">每次学 120 条，用 180 条选模型，最后检查第 8 批的 294 条。</text>
+  <path d="M72 335H676" stroke="#dfd2bd"/>
+
+  <text id="all" x="72" y="371" class="serif" font-size="21">从较长的历史中抽样学习</text>
+  <text id="all-n" x="676" y="372" text-anchor="end" font-size="18" class="pine">65 / 294 答对</text>
+  <g fill="#c0cbb6">
+    <rect x="72" y="389" width="29" height="13" rx="3"/><rect x="107" y="389" width="29" height="13" rx="3"/>
+    <rect x="142" y="389" width="29" height="13" rx="3"/><rect x="177" y="389" width="29" height="13" rx="3"/>
+    <rect x="212" y="389" width="29" height="13" rx="3"/><rect x="247" y="389" width="29" height="13" rx="3"/>
+  </g>
+  <text id="all-span" x="72" y="425" class="muted" font-size="13">第 1–6 批</text>
+  <rect x="324" y="389" width="242" height="13" rx="6.5" fill="#e5ecdf"/>
+  <rect x="324" y="389" width="81.58" height="13" rx="6.5" fill="#758c78"/>
+  <text id="all-score" x="676" y="402" text-anchor="end" font-size="19" class="pine">33.71%</text>
+
+  <path d="M72 447H676" stroke="#dfd2bd"/>
+  <text id="recent" x="72" y="485" class="serif" font-size="21">只从最近一批学习</text>
+  <text id="recent-n" x="676" y="486" text-anchor="end" font-size="18" class="pine">109 / 294 答对</text>
+  <g fill="#fffaf0" stroke="#cabcaa">
+    <rect x="72" y="503" width="29" height="13" rx="3"/><rect x="107" y="503" width="29" height="13" rx="3"/>
+    <rect x="142" y="503" width="29" height="13" rx="3"/><rect x="177" y="503" width="29" height="13" rx="3"/>
+    <rect x="212" y="503" width="29" height="13" rx="3"/><rect x="247" y="503" width="29" height="13" rx="3" fill="#335846" stroke="none"/>
+  </g>
+  <text id="recent-span" x="72" y="539" class="muted" font-size="13">仅第 6 批</text>
+  <rect x="324" y="503" width="242" height="13" rx="6.5" fill="#e5ecdf"/>
+  <rect x="324" y="503" width="127.36" height="13" rx="6.5" fill="#758c78"/>
+  <text id="recent-score" x="676" y="516" text-anchor="end" font-size="19" class="pine">52.63%</text>
+  <text id="metric" x="324" y="539" class="muted" font-size="12">百分比：六类各自答对的比例取平均</text>
+  <path d="M72 566H676" stroke="#dfd2bd"/>
+  <text id="limit1" x="72" y="600" font-size="15">最近的一批这次表现较好，但两种模型都还不可靠。</text>
+  <text id="limit2" x="72" y="629" class="muted" font-size="14">这只是一次已看过的实验，不代表以后也会更好。</text>
+  <text id="limit3" x="72" y="657" class="muted" font-size="12">来源：UCI Gas Sensor Array Drift · 仅科研 · 未作安全验证</text>
+
+  <rect x="724" y="248" width="348" height="442" rx="18" fill="#e5ecdf" stroke="#c6cdb9"/>
+  <text id="coordinator" x="748" y="284" class="pine" font-size="13">负责人留的话 · 等你有空</text>
+  <text id="question1" x="748" y="335" class="serif" font-size="24">想一起看看</text>
+  <text id="question2" x="748" y="371" class="serif" font-size="24">是什么在变化吗？</text>
+  <text id="explain1" x="748" y="408" font-size="14">也许是仪器、测量方式，</text>
+  <text id="explain2" x="748" y="431" font-size="14">也许是样本不同。现在还不知道。</text>
+  <text id="explain3" x="748" y="468" class="muted" font-size="13">下次另留没评过的一批记录。</text>
+  <text id="explain4" x="748" y="490" class="muted" font-size="13">不把这次的答案当作新的最终检查。</text>
+  <rect id="continue" x="748" y="518" width="300" height="46" rx="9" fill="#335846"/>
+  <text id="continue-label" x="898" y="547" text-anchor="middle" class="white" font-size="15">继续讨论差别</text>
+  <rect id="leave" x="748" y="573" width="300" height="46" rx="9" fill="none" stroke="#9caa95"/>
+  <text id="leave-label" x="898" y="602" text-anchor="middle" class="pine" font-size="15">先留在研究桌上</text>
+  <text id="not-training" x="748" y="652" class="muted" font-size="13">这两个选择都不会开始训练。</text>
+
+  <path d="M48 724h1024" stroke="#cabcaa"/>
+  <text id="footer" x="48" y="751" class="muted" font-size="13">两个结果和模型都保持原样；不用现在决定。</text>
+  <text id="quiet" x="1072" y="751" text-anchor="end" class="muted" font-size="13">无提醒 · 无自动切换</text>
+</svg>
