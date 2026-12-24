@@ -50,8 +50,9 @@ class ImageRunTest(unittest.TestCase):
         for i,(name,label,source) in enumerate(self.rows):
             a=np.zeros((32,32,3),np.uint8)
             a[:]=i
-            if label=="a": a[:,8:16]=250
-            else: a[8:16,:]=250
+            if label=="a": a[:,8:16]=230
+            else: a[8:16,:]=230
+            a+=np.random.default_rng(i).integers(0,16,size=a.shape,dtype=np.uint8)
             Image.fromarray(a).save(self.root/name)
         for view,recipe,dim in (("shape","hog",324),("pixels-and-shape","raw_hog",3396)):
             self.prepare("original-rgb",view)
@@ -76,6 +77,50 @@ class ImageRunTest(unittest.TestCase):
             with patch("joblib.load",side_effect=AssertionError("loaded")):
                 with self.assertRaisesRegex(ValueError,"invalid saved image feature view"):
                     predict_image(out,path,self.root)
+
+    def test_shape_draft_distinguishes_pixel_and_feature_matches(self):
+        # Different solid colors have identical zero gradient features,
+        # although every original pixel key is distinct.
+        for i,(name,label,source) in enumerate(self.rows):
+            Image.new("RGB",(32,32),(i,0,0)).save(self.root/name)
+        audit=check_image_data(self.csv,self.root,"file","answer",source_column="source",review_source="review")
+        self.assertEqual(audit["exact_decoded_rgb"]["distinct"],80)
+        with patch("agentic_automl.image_run._recipes",side_effect=AssertionError("training")):
+            with self.assertRaisesRegex(ValueError,r"80 retained pictures identical to the model .*1 groups, 1 with different"):
+                self.prepare("original-rgb","shape")
+        # Refusal does not remove files or labels.
+        with self.assertRaisesRegex(ValueError,"retained pictures identical to the model"):
+            self.prepare("original-rgb","pixels-and-shape")
+        self.assertFalse(self.out.exists())
+        self.assertEqual(len(list(self.root.iterdir())),80)
+        self.assertEqual(self.prepare("original-rgb")["retained_records"],80)
+
+    def test_shape_fresh_review_refuses_feature_match_before_load(self):
+        import numpy as np
+        from agentic_automl.image_run import check_image_model
+        for i,(name,label,source) in enumerate(self.rows):
+            a=np.zeros((32,32,3),np.uint8)
+            a[:]=i
+            if i:
+                if label=="a": a[:,8:16]=230
+                else: a[8:16,:]=230
+                a+=np.random.default_rng(i).integers(0,16,size=a.shape,dtype=np.uint8)
+            Image.fromarray(a).save(self.root/name)
+        self.prepare("original-rgb","shape")
+        run_image(self.csv,self.root,self.draft,self.out,8)
+        fresh=self.base/"other";fresh.mkdir()
+        path=self.base/"other.csv"
+        rows=[]
+        for i,label in enumerate(("a","a","b","b")):
+            fn=f"{i}.png"
+            Image.new("RGB",(32,32),(150+i,0,0)).save(fresh/fn)
+            rows.append((fn,label))
+        self._save_fresh_table(path,rows)
+        before={p.name:p.read_bytes() for p in self.out.iterdir()}
+        with patch("joblib.load",side_effect=AssertionError("loaded")):
+            with self.assertRaisesRegex(ValueError,"maps 4 new records to representations in the original set and 4"):
+                check_image_model(self.out,self.csv,self.root,path,fresh)
+        self.assertEqual(before,{p.name:p.read_bytes() for p in self.out.iterdir()})
 
     def test_shape_plan_refuses_unvalidated_grid(self):
         with self.assertRaisesRegex(ValueError,"shape features currently require"):

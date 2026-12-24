@@ -1,4 +1,5 @@
 """Fixed, explicitly selected small-image feature representations."""
+import hashlib
 import numpy as np
 
 def hog_descriptor(images):
@@ -55,3 +56,27 @@ def features(images,name):
     def unit(z):
         return z/np.maximum(np.linalg.norm(z,axis=1,keepdims=True),1e-6)
     return np.concatenate((unit(raw),unit(hog)),axis=1)
+
+
+def feature_keys(matrix):
+    """Exact float32 representation signatures (not approximate similarity)."""
+    return [hashlib.sha256(row.tobytes()).digest() for row in matrix]
+
+
+def picture_features(buffers,width,height,channels,view):
+    if view not in ("shape","pixels-and-shape"):
+        raise ValueError("unknown image feature view")
+    count=width*height*channels
+    if any(not isinstance(b,bytes) or len(b)!=count for b in buffers):
+        raise ValueError("image pixels do not match the agreed input view")
+    shape=(-1,height,width) if channels==1 else (-1,height,width,channels)
+    recipe="hog" if view=="shape" else "raw_hog"
+    for i in range(0,len(buffers),128):
+        a=np.frombuffer(b"".join(buffers[i:i+128]),dtype=np.uint8).reshape(shape)
+        yield features(a,recipe)
+
+
+def picture_feature_keys(buffers,width,height,channels,view):
+    # Retain only a digest per picture during audit, not the complete matrix.
+    return [key for block in picture_features(buffers,width,height,channels,view)
+            for key in feature_keys(block)]

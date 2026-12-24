@@ -298,8 +298,9 @@ as the development benchmark, in blocks of at most 128 images to
 bound temporary arrays. The selected view is carried in the saved
 model manifest, used for prediction and later labelled review.
 The original files are not converted or modified. Different images
-can produce identical features; exact original-pixel checks are
-not a check for such collisions. No automatic feature switch or
+can produce identical features; original-pixel checks alone would
+miss such collisions. The new explicit feature audit below also checks
+identical retained representations. No automatic feature switch or
 post-review refitting. The default pixel pipeline is unchanged.
 
 ### Actual RGB local workflow
@@ -350,3 +351,45 @@ The old 09:00 Fashion-MNIST default run also reproduces all
 four original export files byte for byte. 18 image workflow
 tests and 89 active-learning tests pass, including chunked
 feature exactness and manifest mismatch rejection.
+
+### Before agreeing to a representation, check what it can tell apart
+
+The selected small-image feature view now runs an additional
+read-only check during drafting. It computes exact float32 feature
+signatures in at most 128-image blocks, retaining only their
+hashes and the answer groups for the collision check. If any
+distinct retained pictures produce identical feature bytes,
+the whole draft pauses, with record/group counts and how many
+groups contain different answers. This is a deliberately
+conservative rule: it is not proof that the pictures are copies.
+Choosing a different representation or clarifying examples is
+a user decision. No silent dropping, switching or fitting. A
+successful draft records the distinctness count; previously
+saved opt-in drafts must be reviewed again because the check
+has changed. Existing exported models remain readable.
+
+The later labelled-review command also checks exact feature
+signatures against all original pictures, including unused
+ones, and against each other. An overlap pauses review before
+model loading. This is not a near-duplicate detector or an
+independent-source guarantee. Genuine independent images can
+collide, especially in the color-discarding view; the user can
+choose a representation that retains the needed distinction
+and reserve a new review batch. Unlabelled prediction can still
+produce the same answer for two pictures: that alone is not an
+error.
+
+Regression test: 80 distinct 32×32 RGB solid-color images have
+80 distinct exact pixel keys but only one gradient representation.
+It spans two recorded answer categories. Shape-only drafting
+refuses all 80 without changing any input. Separately normalized
+pixels can also collide. A new batch with four distinct uniform
+RGB images matches a zero-gradient original representation and
+each other; the labelled review stops before loading the model.
+On the earlier real CIFAR-10 subset, both optional views have
+2,000 distinct retained representations and the separate
+200-picture batch is distinct in each view. Both models,
+manifests and split archives reproduce byte-for-byte; later scores
+remain 92/200 and 98/200. No result-selection retry, no new
+independent score. The two added regression tests plus the
+existing 18 image workflow tests pass.

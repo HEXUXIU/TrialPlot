@@ -25,7 +25,7 @@ def prepare_image_trial(path,root,audit,*,image_view,validation_per_category,
                         exclude_cross_source_repeats=False,capture_pixels=False,feature_view=None):
     if image_view not in ("original-gray","original-rgb"):
         raise ValueError("explicitly choose original grayscale or original RGB image inputs")
-    report,rows=checked_image_audit(path,root,audit,image_view if capture_pixels else None)
+    report,rows=checked_image_audit(path,root,audit,image_view if capture_pixels or feature_view is not None else None)
     if report["distinct_dimensions"]!=1:
         raise ValueError("this draft needs one shared image grid; discuss an explicit resize or crop plan first")
     width,height=report["width_range"][0],report["height_range"][0]
@@ -74,6 +74,20 @@ def prepare_image_trial(path,root,audit,*,image_view,validation_per_category,
         kept[indices[0]]=rows[indices[0]]
     if {r[2] for r in kept.values()}!={r[2] for r in rows}:
         raise ValueError("repeat decisions would remove an entire answer category")
+    if feature_view is not None:
+        from .image_features import picture_feature_keys
+        keys=picture_feature_keys([r[4] for r in kept.values()],width,height,
+                                  1 if image_view=="original-gray" else 3,feature_view)
+        by_feature=defaultdict(list)
+        for key,row in zip(keys,kept.values()):
+            by_feature[key].append(row[2])
+        repeated_features=[answers for answers in by_feature.values() if len(answers)>1]
+        if repeated_features:
+            conflicts=sum(len(set(answers))>1 for answers in repeated_features)
+            n=sum(map(len,repeated_features))
+            raise ValueError(f"selected feature view makes {n} retained pictures identical to the model "
+                             f"({len(repeated_features)} groups, {conflicts} with different recorded answers); "
+                             "choose a different view, or clarify your examples before drafting. No training or deletion.")
     parts=partition_labelled(kept,source,validation_per_category,review_per_category,seed,unit="image")
     exclusions={"cross_source":sorted(cross),"repeated":sorted(repeated)}
     def counts(indices):
@@ -97,9 +111,10 @@ def prepare_image_trial(path,root,audit,*,image_view,validation_per_category,
                   "Recorded answers stratify partitions, not a label-acquisition method."}
     if feature_view is not None:
         draft["feature_view"]=feature_view
+        draft["selected_feature_distinctness"]={"distinct_retained":len(by_feature),"method":"exact feature bytes"}
         draft["feature_note"]=("Shape uses brightness gradients and discards color and some detail. "
              if feature_view=="shape" else "Pixels and shape uses separately normalized pixels and brightness gradients. ")
-        draft["feature_note"]+="One fixed RBF classifier, not a guarantee of improvement. Different pictures can share feature values. Original files unchanged."
+        draft["feature_note"]+="One fixed RBF classifier, not a guarantee of improvement. Different pictures can share feature values; exact repeated retained representations stop this draft. Original files unchanged."
     return draft,rows,parts,exclusions
 
 

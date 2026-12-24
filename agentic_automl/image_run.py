@@ -50,17 +50,10 @@ def feature_matrix(buffers,width,height,channels,feature_view=None):
     count=width*height*channels
     if any(not isinstance(b,bytes) or len(b)!=count for b in buffers):
         raise ValueError("image pixels do not match the agreed input view")
-    a=np.frombuffer(b"".join(buffers),dtype=np.uint8)
     if feature_view is None:
-        return a.reshape(len(buffers),count).astype(np.float32)/np.float32(255)
-    from .image_features import features
-    if feature_view not in ("shape","pixels-and-shape"):
-        raise ValueError("unknown image feature view")
-    shape=(len(buffers),height,width) if channels==1 else (len(buffers),height,width,channels)
-    a=a.reshape(shape)
-    recipe="hog" if feature_view=="shape" else "raw_hog"
-    # Bound temporary gradient arrays independently of table length.
-    return np.concatenate([features(a[i:i+128],recipe) for i in range(0,len(a),128)],axis=0)
+        return np.frombuffer(b"".join(buffers),dtype=np.uint8).reshape(len(buffers),count).astype(np.float32)/np.float32(255)
+    from .image_features import picture_features
+    return np.concatenate(list(picture_features(buffers,width,height,channels,feature_view)),axis=0)
 
 
 def run_image(path,root,draft_path,output,training_per_category):
@@ -234,7 +227,8 @@ def check_image_model(bundle,original,original_root,path,root):
     target=origin["target_column"]
     # Full original snapshot, including rows never fitted, used only for
     # overlap checks. No source-specific assumption or model inputs.
-    old_stats,old=read_image_table(original,original_root,c["image_column"],target)
+    old_stats,old=read_image_table(original,original_root,c["image_column"],target,
+                                 capture_view=c["image_view"] if "feature_view" in c else None)
     if any(old_stats[k]!=origin[k] for k in ("csv_sha256","ordered_image_bytes_sha256")):
         raise ValueError("original image table or image contents do not match the saved fingerprints")
     stats,new,x=image_inputs(path,root,c,target)
@@ -246,13 +240,23 @@ def check_image_model(bundle,original,original_root,path,root):
     repeated=sum(n for n in counts.values() if n>1)
     if repeated:
         raise ValueError(f"{repeated} of {len(new)} new records have repeated decoded pixels; clarify repeats before review")
+    if "feature_view" in c:
+        from .image_features import feature_keys,picture_feature_keys
+        old_features=set(picture_feature_keys([r[4] for r in old],c["width"],c["height"],c["channels"],c["feature_view"]))
+        new_features=Counter(feature_keys(x))
+        shared=sum(n for key,n in new_features.items() if key in old_features)
+        repeats=sum(n for n in new_features.values() if n>1)
+        if shared or repeats:
+            raise ValueError(f"selected feature view maps {shared} new records to representations in the original set "
+                             f"and {repeats} new records to repeated representations in the new set; "
+                             "review paused, choose a different view or fresh independent examples")
     labels=c["categories"]
     answers=[row[2] for row in new]
     categories=Counter(answers)
     if set(categories)!=set(labels) or min(categories.values())<2:
         raise ValueError("new review requires at least two recorded answers in each saved category and no blank or unfamiliar categories")
     prediction=checked_image_predictions(c,raw,x)
-    return {"state":"image_model_checked_on_new_records","review_records":len(new),
+    result={"state":"image_model_checked_on_new_records","review_records":len(new),
             "original_csv_sha256":old_stats["csv_sha256"],
             "original_image_bytes_sha256":old_stats["ordered_image_bytes_sha256"],
             "review_csv_sha256":stats["csv_sha256"],
@@ -263,3 +267,7 @@ def check_image_model(bundle,original,original_root,path,root):
                    "Exact decoded RGB pixels including dimensions are distinct within review and disjoint from all original rows. "
                    "This does not detect crops, near-duplicates, common specimens/camera bursts or prior separate review reuse. "
                    "Do not reuse scored examples as a fresh final test after tuning. Category indices follow the saved manifest."}
+    if "feature_view" in c:
+        result["selected_feature_distinctness"]={"review_distinct_from_original":True,"review_distinct_within_batch":True,
+                                                  "method":"exact feature bytes"}
+    return result
