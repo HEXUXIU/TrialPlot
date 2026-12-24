@@ -65,6 +65,13 @@ def main():
     c.add_argument("--target", help="label column for full checks (default: target)")
     c.add_argument("--seed", type=int, help="split seed for full checks (default: 17)")
     c.add_argument("--group-column", help="keep matching CSV group IDs together; exclude this column from features")
+    time_check = sub.add_parser("check-table-time", help="check an explicitly ordered chronological classification table without fitting")
+    time_check.add_argument("--csv", type=Path, required=True)
+    time_check.add_argument("--target", required=True)
+    time_check.add_argument("--feature-column", action="append", required=True)
+    time_check.add_argument("--batch-column", required=True)
+    time_check.add_argument("--batch", action="append", required=True, help="batch value; repeat in confirmed earliest-to-latest order")
+    time_check.add_argument("--group-column", help="optional same-specimen column, excluded from measurements")
     numeric = sub.add_parser("check-numeric-target", help="draft a separate numerical prediction split without training")
     numeric.add_argument("--csv", type=Path, required=True)
     numeric.add_argument("--target", required=True, help="one finite numeric answer column to predict")
@@ -305,6 +312,9 @@ def main():
         elif a.command == "draft-intent":
             from .intent import draft_intent
             result=draft_intent(a.goal,a.answer_kind,a.input_kind,a.forecast_horizon,a.past_observations,a.language,pause=a.pause)
+        elif a.command == "check-table-time":
+            from .table_time import check_table_time
+            result = check_table_time(a.csv, a.target, a.feature_column, a.batch_column, a.batch, a.group_column)
         elif a.command == "check-numeric-target":
             from .numeric_trial import check_numeric_target
             result = check_numeric_target(a.csv, a.target, a.feature_column, a.group_column, a.seed,
@@ -518,7 +528,7 @@ def main():
     except MemoryError:
         if a.command in ("check-review-separation", "check-numeric-model", "check-forecast-model", "check-text-model", "check-image-model"):
             p.exit(2, "error: Not enough memory to check both tables. No training was started.\n")
-        if a.command in ("check-csv", "check-numeric-target", "check-numeric-repeats", "check-forecast-data", "check-text-data", "draft-text", "check-image-data", "draft-image"):
+        if a.command in ("check-csv", "check-table-time", "check-numeric-target", "check-numeric-repeats", "check-forecast-data", "check-text-data", "draft-text", "check-image-data", "draft-image"):
             p.exit(2, "error: Not enough memory to finish checking this file. No training was started. "
                       "Try again with more available memory, or check a smaller copy as a separate trial.\n")
         if a.command == "draft-csv":
@@ -532,6 +542,8 @@ def main():
         p.exit(2, f"error: {exc}\n")
     print(json.dumps(result, indent=2, ensure_ascii=False))
     if a.command == "check-review-separation" and result["status"] != "no_exact_matches_found":
+        raise SystemExit(2)
+    if a.command == "check-table-time" and result["status"] == "needs_review":
         raise SystemExit(2)
     if a.command == "check-bundle" and (
             result["integrity"] != "matches_manifest" or result["installed_version_differences"]):

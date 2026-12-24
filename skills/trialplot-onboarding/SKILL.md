@@ -85,7 +85,11 @@ autonomous system just because a local recipe ran.
 
 1. Read just the column names if you need them: `check-csv --csv train.csv
    --header-only`. Don't guess targets, categories, groups, or columns
-   that should be ignored. Use the same chosen roles for `check-csv` and
+   that should be ignored. If the goal is later batches, ask about the
+   chronological order and use [the read-only batch check](../../docs/table-time-review.md).
+   This does not enable chronological classification training; do not fall
+   back to a random split without the person changing their goal.
+   Use the same chosen roles for `check-csv` and
    `draft-csv`. Current CSV support is finite numeric inputs plus up to
    four explicitly declared categorical fields.
 2. Run a draft, not a fit. For the public tutorial, from the checkout:

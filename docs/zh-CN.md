@@ -53,3 +53,7 @@ Windows 用户见 [PowerShell 配置](../skills/trialplot-onboarding/SKILL.md#se
 [全部 30 次运行](../benchmarks/active-learning/CLI-BENCHMARK.md) · [自带 CSV 和预测指令](../README.md#bring-your-own-data) · [设计与下一步](product-positioning.md)
 
 本地 CSV 也可以显式指定类别列：在检查和训练命令后都加 `--categorical-column 列名`（最多四列，可重复指定）。编码只从用于拟合的训练记录学习；遇到没见过的类别仍可预测，但不代表对它可靠。导出模型可能保留训练中见过的类别值。
+
+### 实验发生在不同时间？
+
+如果希望模型能用于下一批实验，先[核对按时间保留的样本](table-time-review.md)，不要随意打乱。这个本地工具只检查你确认的批次顺序、答类覆盖和重复记录，不训练模型；目前不能自动按时间训练表格分类器。
