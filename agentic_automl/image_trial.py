@@ -1,0 +1,99 @@
+"""Draft a fixed-grid image classification trial from a reviewed image audit."""
+from collections import Counter, defaultdict
+
+from .image_check import MAX_IMAGE_ROWS, prepare_image_audit
+from .labelled_split import partition_labelled
+from .numeric_run import _read_json, _same_json
+from .numeric_trial import _digest
+
+AUDIT_FIELDS=("image_column","target_column","source_column","review_source")
+# Start with small, uniform grids. Never silently resize or discard colors.
+MAX_GRID_PIXELS=4096
+
+
+def checked_image_audit(path,root,audit):
+    if (not isinstance(audit,dict) or audit.get("state")!="image_data_checked_not_started"
+            or any(k not in audit for k in AUDIT_FIELDS)):
+        raise ValueError("use a saved check-image-data audit")
+    report,rows=prepare_image_audit(path,root,audit["image_column"],audit["target_column"],
+                    source_column=audit["source_column"],review_source=audit["review_source"])
+    if not _same_json(audit,report):
+        raise ValueError("image table, image contents or audited choices changed; review a fresh audit")
+    return report,rows
+
+
+def prepare_image_trial(path,root,audit,*,image_view,validation_per_category,
+                        review_per_category=None,seed=17,one_per_pixel_group=False,
+                        exclude_cross_source_repeats=False):
+    report,rows=checked_image_audit(path,root,audit)
+    if image_view not in ("original-gray","original-rgb"):
+        raise ValueError("explicitly choose original grayscale or original RGB image inputs")
+    if report["distinct_dimensions"]!=1:
+        raise ValueError("this draft needs one shared image grid; discuss an explicit resize or crop plan first")
+    width,height=report["width_range"][0],report["height_range"][0]
+    if width*height>MAX_GRID_PIXELS:
+        raise ValueError("this fixed-grid draft supports at most 4096 pixels per image; discuss a smaller input view first")
+    if image_view=="original-gray" and set(report["image_modes"])!={"L"}:
+        raise ValueError("original grayscale requires grayscale files; discuss whether color matters before converting")
+    if report["images_with_color_profile"]:
+        raise ValueError("images have color profiles; agree on a shared color representation before drafting")
+    if type(seed) is not int or not 0<=seed<2**32:
+        raise ValueError("choose an integer seed from 0 to 4294967295")
+    if type(validation_per_category) is not int or not 2<=validation_per_category<=MAX_IMAGE_ROWS:
+        raise ValueError("choose at least two validation images per category")
+    source=report["review_source"]
+    if source is None:
+        if type(review_per_category) is not int or not 2<=review_per_category<=MAX_IMAGE_ROWS:
+            raise ValueError("explicitly choose at least two review images per category or audit a reserved source")
+    elif review_per_category is not None:
+        raise ValueError("reserved-source review uses all eligible images; do not set a random review count")
+    if type(one_per_pixel_group) is not bool or type(exclude_cross_source_repeats) is not bool:
+        raise ValueError("repeat decisions must be explicit boolean choices")
+    if report["blank_answers"]:
+        raise ValueError("complete the blank answers before drafting a labelled image trial")
+    groups=defaultdict(list)
+    for i,row in enumerate(rows):
+        groups[row[1]].append(i)
+    kept={}
+    cross,repeated=[],[]
+    for indices in groups.values():
+        if len({rows[i][2] for i in indices})>1:
+            raise ValueError("identical decoded pixels have conflicting answers; clarify before drafting")
+        if len({rows[i][3] for i in indices})>1:
+            if not exclude_cross_source_repeats:
+                raise ValueError("identical pixels occur in multiple sources; explicitly exclude whole crossing groups or revise the table")
+            cross.extend(indices)
+            continue
+        if len(indices)>1:
+            if not one_per_pixel_group:
+                raise ValueError("repeated pixels need clarification; explicitly keep one representative per consistent group or revise the table")
+            repeated.extend(indices[1:])
+        kept[indices[0]]=rows[indices[0]]
+    if {r[2] for r in kept.values()}!={r[2] for r in rows}:
+        raise ValueError("repeat decisions would remove an entire answer category")
+    parts=partition_labelled(kept,source,validation_per_category,review_per_category,seed,unit="image")
+    exclusions={"cross_source":sorted(cross),"repeated":sorted(repeated)}
+    def counts(indices):
+        return {"records":len(indices),"answer_categories":len({rows[i][2] for i in indices}),
+                "smallest_category_records":min(Counter(rows[i][2] for i in indices).values())}
+    draft={"state":"image_draft_not_started","audit":report,"image_view":image_view,
+           "width":width,"height":height,"channels":1 if image_view=="original-gray" else 3,
+           "validation_per_category":validation_per_category,"review_per_category":review_per_category,
+           "seed":seed,"one_per_pixel_group":one_per_pixel_group,
+           "exclude_cross_source_repeats":exclude_cross_source_repeats,
+           "excluded_cross_source_records":len(cross),"excluded_repeat_records":len(repeated),
+           "retained_records":len(kept),"partitions":{k:counts(v) for k,v in parts.items()},
+           "partition_sha256":_digest(parts),"excluded_indices_sha256":_digest(exclusions),
+           "training_started":False,
+           "note":"No model fitted or image changed. One fixed pixel grid; original grayscale or RGB, "
+                  "with grayscale replicated into three channels only for explicitly selected RGB. "
+                  "No resize, crop, color-profile conversion or near-duplicate checks. "
+                  "With explicit repeat decisions, whole pixel groups crossing sources are excluded, "
+                  "and earliest original record of a consistent within-source group is retained. "
+                  "Exact decoded RGB keys do not cross partitions. No source independence or accuracy proof. "
+                  "Recorded answers stratify partitions, not a label-acquisition method."}
+    return draft,rows,parts,exclusions
+
+
+def draft_image(path,root,audit_path,**kwargs):
+    return prepare_image_trial(path,root,_read_json(audit_path),**kwargs)[0]

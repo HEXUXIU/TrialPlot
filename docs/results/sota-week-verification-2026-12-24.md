@@ -656,3 +656,18 @@ Installed wheel SHA 244fad4f4ae33176dff3b238caa5016ae0dca3899d09212ebc03316e6d4e
 outside source with socket/training-import audit denial same result.
 5 image and 6 light-CLI tests passed. Official test files not decoded.
 Image model fitting and prediction not implemented yet; non-SOTA.
+
+### 08:45 Taipei — reviewed fixed-grid image draft
+
+`draft-image` replays original CSV/image-byte fingerprint and audit.
+Explicit small original gray/RGB view, no silent crop/resize/color
+conversion. Rejects differing dimensions, >4096 pixels, embedded
+profiles, conflicting pixel group answers and unconfirmed repeats.
+Opt-in whole crossing-group exclusion, first consistent repeat kept,
+no original file changes. Actual 2,000 Fashion-MNIST development
+images: 1,300 training pool / 300 validation / 400 review, 10 balanced
+categories, independent original IDX recount and no raster overlap.
+Partition SHA 38be55ff637bac6384542319c350a643cf4e9029b920fc1947c91f6a168350db.
+Shared deterministic labelled partition routine (text replay
+byte-identical), 9 image + 20 text + 6 light CLI tests. No fitting
+or official test data used.

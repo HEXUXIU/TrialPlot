@@ -1,10 +1,10 @@
 """Create an explicit bounded local text trial draft, without fitting."""
 from collections import defaultdict,Counter
-import random
 
 from .numeric_run import _read_json,_same_json
 from .numeric_trial import _digest,MAX_ROWS
 from .text_check import prepare_text_audit
+from .labelled_split import partition_labelled
 
 AUDIT_FIELDS=("text_column","target_column","source_column","review_source","text_policy")
 
@@ -19,39 +19,6 @@ def _checked_text_audit(path,audit):
     if not _same_json(audit,report):
         raise ValueError("text CSV or audited choices changed; review a fresh audit")
     return report,records
-
-
-def _partition(records,review_source,validation_per_category,review_per_category,seed):
-    # records map retained source indices to unchanged original row tuples.
-    by_category=defaultdict(list)
-    review=[]
-    for i,row in records.items():
-        if review_source is not None and row[3]==review_source:
-            review.append(i)
-        else:
-            by_category[row[2]].append(i)
-    labels={r[2] for r in records.values()}
-    if not 2<=len(labels)<=32:
-        raise ValueError("text draft requires 2–32 answer categories")
-    if set(by_category)!=labels:
-        raise ValueError("every answer category needs preparation records")
-    if review_source is not None:
-        counts=Counter(records[i][2] for i in review)
-        if set(counts)!=labels or min(counts.values())<2:
-            raise ValueError("reserved source needs at least two distinct texts in every answer category")
-    rng=random.Random(seed)
-    training,validation=[],[]
-    for label in sorted(by_category):
-        indices=by_category[label].copy()
-        nreview=review_per_category or 0
-        if len(indices)<8+validation_per_category+nreview:
-            raise ValueError("need at least eight distinct training texts per category after the requested review and validation")
-        rng.shuffle(indices)
-        validation.extend(indices[:validation_per_category])
-        if review_source is None:
-            review.extend(indices[validation_per_category:validation_per_category+nreview])
-        training.extend(indices[validation_per_category+nreview:])
-    return {"training_pool":sorted(training),"validation":sorted(validation),"review":sorted(review)}
 
 
 def prepare_text_trial(path,audit,*,validation_per_category,review_per_category=None,
@@ -91,7 +58,7 @@ def prepare_text_trial(path,audit,*,validation_per_category,review_per_category=
         kept[indices[0]]=rows[indices[0]]
     if {r[2] for r in kept.values()}!={r[2] for r in rows}:
         raise ValueError("repeat decisions would remove an entire answer category")
-    parts=_partition(kept,source,validation_per_category,review_per_category,seed)
+    parts=partition_labelled(kept,source,validation_per_category,review_per_category,seed,unit="text")
     exclusions={"cross_source":sorted(excluded_cross),"repeated":sorted(excluded_repeat)}
     def counts(indices):
         return {"records":len(indices),"answer_categories":len({rows[i][2] for i in indices}),

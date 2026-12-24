@@ -96,3 +96,47 @@ SHA-256 `82b8adea0822a00b750c996ae508dc42b302a28dd247050e0ae9e32a80e9e9d6`.
 Installed wheel outside checkout with Python socket operations and
 scientific model imports blocked produced the same audit JSON.
 No other machine or Pillow version was tested.
+
+## Review a fixed-grid draft before training
+
+Save the preceding audit JSON, then confirm the intended image view
+and how many already labelled examples per category to reserve:
+
+```sh
+python -m agentic_automl draft-image --csv pictures.csv --root ./pictures --audit image-audit.json --image-view original-gray --validation-per-category 30 --review-per-category 40
+```
+
+The bounded first workflow supports a single shared image grid,
+at most 4,096 pixels per image. Use `original-gray` only for all
+grayscale images; choose `original-rgb` to retain color (grayscale
+is replicated across three channels). Images with different shapes,
+larger grids, or embedded color profiles need another explicit
+preparation plan first. No resizing, implicit color removal,
+feature extraction or fitting occurs during this draft.
+
+The exact source/table fingerprints and reviewed audit must match.
+Two to 32 categories, at least eight training-pool records per
+category after validation/review and at least two in each validation
+and review category. If a source was reserved in the audit, omit
+`--review-per-category`: all eligible reserved-source records are
+used for review. Otherwise the same-table split may share sources.
+Existing recorded answers stratify roles; not active label acquisition.
+
+Use `--exclude-cross-source-repeats` to explicitly exclude every
+record in crossing exact-pixel groups, and independently
+`--one-per-pixel-group` to keep the first original record of each
+remaining consistent repeat group. Exact-pixel conflicting answers
+always stop. The original files stay unchanged; exact decoded RGB
+groups never cross the split. This does not solve near-duplicate or
+specimen independence. No model is trained, no accuracy is assumed,
+and a draft is not a training instruction.
+
+For the 2,000 Fashion-MNIST training-subset images audited above,
+original gray view, 30 validation and 40 review per category yields
+1,300 training-pool / 300 validation / 400 review, ten equally
+represented categories in each role and no exclusions. Independent
+IDX array recount confirmed all 2,000 original rows belong to
+exactly one role and no identical raster crosses roles. The partition
+SHA-256 is
+`38be55ff637bac6384542319c350a643cf4e9029b920fc1947c91f6a168350db`.
+This uses labelled training examples only, not the official test.

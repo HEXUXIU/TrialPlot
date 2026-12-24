@@ -82,6 +82,16 @@ def main():
     image_check.add_argument("--target", required=True)
     image_check.add_argument("--source-column")
     image_check.add_argument("--review-source")
+    image_draft = sub.add_parser("draft-image", help="prepare a fixed-grid image trial from a reviewed audit")
+    image_draft.add_argument("--csv", type=Path, required=True)
+    image_draft.add_argument("--root", type=Path, required=True)
+    image_draft.add_argument("--audit", type=Path, required=True)
+    image_draft.add_argument("--image-view", choices=("original-gray","original-rgb"), required=True)
+    image_draft.add_argument("--validation-per-category", type=int, required=True)
+    image_draft.add_argument("--review-per-category", type=int)
+    image_draft.add_argument("--seed", type=int, default=17)
+    image_draft.add_argument("--one-per-pixel-group", action="store_true")
+    image_draft.add_argument("--exclude-cross-source-repeats", action="store_true")
     text_check = sub.add_parser("check-text-data", help="audit text, answers and possible source overlap without training")
     text_check.add_argument("--csv", type=Path, required=True)
     text_check.add_argument("--text-column", required=True)
@@ -278,6 +288,12 @@ def main():
             from .image_check import check_image_data
             result = check_image_data(a.csv,a.root,a.image_column,a.target,source_column=a.source_column,
                                       review_source=a.review_source)
+        elif a.command == "draft-image":
+            from .image_trial import draft_image
+            result = draft_image(a.csv,a.root,a.audit,image_view=a.image_view,
+                    validation_per_category=a.validation_per_category,review_per_category=a.review_per_category,
+                    seed=a.seed,one_per_pixel_group=a.one_per_pixel_group,
+                    exclude_cross_source_repeats=a.exclude_cross_source_repeats)
         elif a.command == "check-text-data":
             from .text_check import check_text_data
             result = check_text_data(a.csv,a.text_column,a.target,source_column=a.source_column,
@@ -461,7 +477,7 @@ def main():
     except MemoryError:
         if a.command in ("check-review-separation", "check-numeric-model", "check-forecast-model", "check-text-model"):
             p.exit(2, "error: Not enough memory to check both tables. No training was started.\n")
-        if a.command in ("check-csv", "check-numeric-target", "check-numeric-repeats", "check-forecast-data", "check-text-data", "draft-text", "check-image-data"):
+        if a.command in ("check-csv", "check-numeric-target", "check-numeric-repeats", "check-forecast-data", "check-text-data", "draft-text", "check-image-data", "draft-image"):
             p.exit(2, "error: Not enough memory to finish checking this file. No training was started. "
                       "Try again with more available memory, or check a smaller copy as a separate trial.\n")
         if a.command == "draft-csv":
