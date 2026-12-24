@@ -73,3 +73,6 @@ the same JSON SHA-256:
 Tests include integer-affine key behavior, invalid WAV, exact inventory,
 and read-spy proof official-test members were not read. No audio or
 model artifacts committed.
+
+Follow-up: [matched-budget speaker-disjoint feature experiment](FSDD-VIEWS.md)
+uses this audited development subset. It remains exploratory.
