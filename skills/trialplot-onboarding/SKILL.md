@@ -78,8 +78,9 @@ wants, not by imposing a model architecture:
   agree on explicit source choices and the proposed label counts/recipe menu
   before creating a read-only draft. A separately confirmed run can fit/export
   a bounded recording classifier; prediction requires a trusted saved bundle.
-  No conversion or playback. New-source review and routing remain incomplete;
-  keep the intent in research-only state.
+  No conversion or playback. Review requires the original full recording set and
+  distinct source names plus independently recorded new examples of each category.
+  Conversational routing remains incomplete; keep the intent in research-only state.
 
 Use the mode's own check and reviewed draft (where available), then its run,
 prediction and separate review commands from the linked guide. Do not use

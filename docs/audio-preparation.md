@@ -93,8 +93,8 @@ uses a separate random stream, so it does not change with fitting counts.
 The draft returns aggregate counts, unused records, fixed recipe names,
 and a partition fingerprint. No individual paths, raw feature vectors,
 audio output or model. Review the proposal before starting; training requires a separate explicit confirmation. Saved-bundle prediction
-is now available. Separate new-source review and the conversational routing
-contract are still incomplete, so audio remains research-only there.
+is now available, as is a source-separated review. Conversational routing
+is still incomplete, so audio remains research-only in that intent contract.
 
 ## Run an agreed local trial
 
@@ -148,8 +148,45 @@ saved feature representation, returns categories in CSV order, and
 does not play audio, retrain, upload, or alter any files. These checks
 are not a proof of model safety or correctness. Do not load someone else's
 untrusted model. A prediction on already-seen clips is not a new-source
-review. A dedicated review command with full original-set exclusion
-is still pending.
+review. Use the separate review command below for new-source evaluation.
+
+## Review against different recording conditions
+
+Keep the original training output folder, including report, along with
+the original CSV and recordings. Prepare new labelled recordings with
+the same explicitly named file, answer and source columns. Agree on
+truly different recording sources. A conservative first check requires
+at least two known examples of every recorded category **per new source**.
+
+```sh
+agentic-automl check-audio-model --trust-local-model --bundle my-recording-model \
+  --original examples.csv --original-root recordings \
+  --csv new-labelled-recordings.csv --root new-recordings
+```
+
+The checker verifies the saved draft fingerprint and reproduces the full
+original audit and partitions, including records not selected to fit.
+It compares source names and exact file, PCM, affine and saved-view
+descriptor keys across the full original set and the new recordings.
+If a new recording repeats an original, source names overlap, new
+recordings repeat, or a category is missing or unknown, it refuses to
+score before loading the model. No automatic dropping or relabelling.
+Source names must come from the person and do not establish true
+independence; this cannot detect approximate or semantically equivalent
+recordings. Sources and categories are reported by anonymous indices.
+No retraining or suggestion that an accuracy figure measures all
+conditions.
+
+The [cross-corpus development review](../benchmarks/agentic/AUDIO-CROSS-CORPUS.md)
+used a fixed 90-record AudioMNIST sample from three different source
+indices. Existing FSDD models scored 77/90 and 86/90 without new
+training; the smaller model still missed eight of nine examples in one
+category. This required explicit lossy resampling of the public source
+recordings from 48 kHz to 8 kHz, separate from the default local
+workflow which refuses silent conversion. Both reports reproduced
+byte-for-byte offline; a real same-source and renamed-source duplicate
+were refused before deserialization. 24 audio and six lightweight CLI
+tests passed. Not a broad recognition or SOTA claim.
 
 ## Real development replay
 

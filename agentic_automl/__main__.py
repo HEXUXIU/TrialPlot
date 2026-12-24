@@ -141,6 +141,13 @@ def main():
     audio_predict.add_argument("--root", type=Path, required=True)
     audio_predict.add_argument("--bundle", type=Path, required=True)
     audio_predict.add_argument("--trust-local-model", action="store_true", required=True)
+    audio_review = sub.add_parser("check-audio-model", help="review a trusted recording model on distinct named recording sources")
+    audio_review.add_argument("--bundle", type=Path, required=True)
+    audio_review.add_argument("--original", type=Path, required=True)
+    audio_review.add_argument("--original-root", type=Path, required=True)
+    audio_review.add_argument("--csv", type=Path, required=True)
+    audio_review.add_argument("--root", type=Path, required=True)
+    audio_review.add_argument("--trust-local-model", action="store_true", required=True)
     image_check = sub.add_parser("check-image-data", help="check local image paths, answers and repeated pixels without training")
     image_check.add_argument("--csv", type=Path, required=True)
     image_check.add_argument("--root", type=Path, required=True, help="chosen local image folder")
@@ -406,6 +413,9 @@ def main():
         elif a.command == "predict-audio":
             from .audio_predict import predict_audio
             result = predict_audio(a.bundle,a.csv,a.root)
+        elif a.command == "check-audio-model":
+            from .audio_review import check_audio_model
+            result = check_audio_model(a.bundle,a.original,a.original_root,a.csv,a.root)
         elif a.command == "check-image-data":
             from .image_check import check_image_data
             result = check_image_data(a.csv,a.root,a.image_column,a.target,source_column=a.source_column,
@@ -606,7 +616,7 @@ def main():
         p.exit(130, "Trial interrupted. Check the output folder before starting another run. "
                     "No retry was started.\n")
     except MemoryError:
-        if a.command in ("check-review-separation", "check-table-time-model", "check-numeric-model", "check-forecast-model", "check-text-model", "check-image-model"):
+        if a.command in ("check-review-separation", "check-table-time-model", "check-numeric-model", "check-forecast-model", "check-text-model", "check-image-model", "check-audio-model"):
             p.exit(2, "error: Not enough memory to check both tables. No training was started.\n")
         if a.command in ("check-csv", "check-table-time", "draft-table-time", "check-numeric-target", "check-numeric-repeats", "check-forecast-data", "check-text-data", "draft-text", "check-image-data", "draft-image", "check-audio-data", "draft-audio"):
             p.exit(2, "error: Not enough memory to finish checking this file. No training was started. "

@@ -1,0 +1,323 @@
+{
+  "state": "audio_model_reviewed",
+  "review": {
+    "balanced_accuracy": 0.9555555555555555,
+    "correct": 86,
+    "records": 90,
+    "per_category": [
+      {
+        "class_index": 0,
+        "support": 9,
+        "correct": 9,
+        "missed": 0,
+        "recall": 1.0
+      },
+      {
+        "class_index": 1,
+        "support": 9,
+        "correct": 9,
+        "missed": 0,
+        "recall": 1.0
+      },
+      {
+        "class_index": 2,
+        "support": 9,
+        "correct": 9,
+        "missed": 0,
+        "recall": 1.0
+      },
+      {
+        "class_index": 3,
+        "support": 9,
+        "correct": 9,
+        "missed": 0,
+        "recall": 1.0
+      },
+      {
+        "class_index": 4,
+        "support": 9,
+        "correct": 9,
+        "missed": 0,
+        "recall": 1.0
+      },
+      {
+        "class_index": 5,
+        "support": 9,
+        "correct": 9,
+        "missed": 0,
+        "recall": 1.0
+      },
+      {
+        "class_index": 6,
+        "support": 9,
+        "correct": 6,
+        "missed": 3,
+        "recall": 0.6666666666666666
+      },
+      {
+        "class_index": 7,
+        "support": 9,
+        "correct": 9,
+        "missed": 0,
+        "recall": 1.0
+      },
+      {
+        "class_index": 8,
+        "support": 9,
+        "correct": 9,
+        "missed": 0,
+        "recall": 1.0
+      },
+      {
+        "class_index": 9,
+        "support": 9,
+        "correct": 8,
+        "missed": 1,
+        "recall": 0.8888888888888888
+      }
+    ]
+  },
+  "per_source": [
+    {
+      "source_index": 0,
+      "balanced_accuracy": 0.9666666666666666,
+      "correct": 29,
+      "records": 30,
+      "per_category": [
+        {
+          "class_index": 0,
+          "support": 3,
+          "correct": 3,
+          "missed": 0,
+          "recall": 1.0
+        },
+        {
+          "class_index": 1,
+          "support": 3,
+          "correct": 3,
+          "missed": 0,
+          "recall": 1.0
+        },
+        {
+          "class_index": 2,
+          "support": 3,
+          "correct": 3,
+          "missed": 0,
+          "recall": 1.0
+        },
+        {
+          "class_index": 3,
+          "support": 3,
+          "correct": 3,
+          "missed": 0,
+          "recall": 1.0
+        },
+        {
+          "class_index": 4,
+          "support": 3,
+          "correct": 3,
+          "missed": 0,
+          "recall": 1.0
+        },
+        {
+          "class_index": 5,
+          "support": 3,
+          "correct": 3,
+          "missed": 0,
+          "recall": 1.0
+        },
+        {
+          "class_index": 6,
+          "support": 3,
+          "correct": 2,
+          "missed": 1,
+          "recall": 0.6666666666666666
+        },
+        {
+          "class_index": 7,
+          "support": 3,
+          "correct": 3,
+          "missed": 0,
+          "recall": 1.0
+        },
+        {
+          "class_index": 8,
+          "support": 3,
+          "correct": 3,
+          "missed": 0,
+          "recall": 1.0
+        },
+        {
+          "class_index": 9,
+          "support": 3,
+          "correct": 3,
+          "missed": 0,
+          "recall": 1.0
+        }
+      ]
+    },
+    {
+      "source_index": 1,
+      "balanced_accuracy": 1.0,
+      "correct": 30,
+      "records": 30,
+      "per_category": [
+        {
+          "class_index": 0,
+          "support": 3,
+          "correct": 3,
+          "missed": 0,
+          "recall": 1.0
+        },
+        {
+          "class_index": 1,
+          "support": 3,
+          "correct": 3,
+          "missed": 0,
+          "recall": 1.0
+        },
+        {
+          "class_index": 2,
+          "support": 3,
+          "correct": 3,
+          "missed": 0,
+          "recall": 1.0
+        },
+        {
+          "class_index": 3,
+          "support": 3,
+          "correct": 3,
+          "missed": 0,
+          "recall": 1.0
+        },
+        {
+          "class_index": 4,
+          "support": 3,
+          "correct": 3,
+          "missed": 0,
+          "recall": 1.0
+        },
+        {
+          "class_index": 5,
+          "support": 3,
+          "correct": 3,
+          "missed": 0,
+          "recall": 1.0
+        },
+        {
+          "class_index": 6,
+          "support": 3,
+          "correct": 3,
+          "missed": 0,
+          "recall": 1.0
+        },
+        {
+          "class_index": 7,
+          "support": 3,
+          "correct": 3,
+          "missed": 0,
+          "recall": 1.0
+        },
+        {
+          "class_index": 8,
+          "support": 3,
+          "correct": 3,
+          "missed": 0,
+          "recall": 1.0
+        },
+        {
+          "class_index": 9,
+          "support": 3,
+          "correct": 3,
+          "missed": 0,
+          "recall": 1.0
+        }
+      ]
+    },
+    {
+      "source_index": 2,
+      "balanced_accuracy": 0.9,
+      "correct": 27,
+      "records": 30,
+      "per_category": [
+        {
+          "class_index": 0,
+          "support": 3,
+          "correct": 3,
+          "missed": 0,
+          "recall": 1.0
+        },
+        {
+          "class_index": 1,
+          "support": 3,
+          "correct": 3,
+          "missed": 0,
+          "recall": 1.0
+        },
+        {
+          "class_index": 2,
+          "support": 3,
+          "correct": 3,
+          "missed": 0,
+          "recall": 1.0
+        },
+        {
+          "class_index": 3,
+          "support": 3,
+          "correct": 3,
+          "missed": 0,
+          "recall": 1.0
+        },
+        {
+          "class_index": 4,
+          "support": 3,
+          "correct": 3,
+          "missed": 0,
+          "recall": 1.0
+        },
+        {
+          "class_index": 5,
+          "support": 3,
+          "correct": 3,
+          "missed": 0,
+          "recall": 1.0
+        },
+        {
+          "class_index": 6,
+          "support": 3,
+          "correct": 1,
+          "missed": 2,
+          "recall": 0.3333333333333333
+        },
+        {
+          "class_index": 7,
+          "support": 3,
+          "correct": 3,
+          "missed": 0,
+          "recall": 1.0
+        },
+        {
+          "class_index": 8,
+          "support": 3,
+          "correct": 3,
+          "missed": 0,
+          "recall": 1.0
+        },
+        {
+          "class_index": 9,
+          "support": 3,
+          "correct": 2,
+          "missed": 1,
+          "recall": 0.6666666666666666
+        }
+      ]
+    }
+  ],
+  "original_records_compared": 2700,
+  "new_source_count": 3,
+  "new_csv_sha256": "262c1e262c3519f350f17ea24729af9245350c6c2112b78c20b5aa0a1c1139a6",
+  "new_ordered_audio_bytes_sha256": "73ddf322518719dd017adf6cb3aa2f8965808c67185a317170e4f6fcd5a0f8c7",
+  "model_sha256": "e83226426210395715bf395e94952bb03ebdce64bc4ea3e43d943da1c27b4390",
+  "training_started": false,
+  "note": "New source names must be distinct from the entire original table, including unused recordings. No exact file/sample/affine or saved-view descriptor overlap found; not proof of near-duplicate exclusion or independent people. Source indices are sorted anonymous names, not demographic or speaker identity predictions. Only supplied categories were reviewed, no refit, playback or conversion. New evaluation sources may have been used in other research."
+}

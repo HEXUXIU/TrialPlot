@@ -27,7 +27,7 @@ question; it does not infer or authorize the task.
 - **Assign a category to a text record:** [local text classification](docs/text-preparation.md), with a bounded vocabulary and a user-reviewed source split.
 - **Assign a category to a picture:** [local image classification](docs/image-preparation.md), optional Pillow support, explicit small image preparation and feature choices. The [500×500 leaf-photo example](docs/results/beans-square-development-2026-12-24.md) is real but not a reliable disease recognizer.
 
-A separate [bounded recording classification preview](docs/audio-preparation.md) supports a local check, reviewed draft, confirmed fit/export and saved-bundle prediction; new-source model review is not yet integrated.
+A separate [bounded recording classification preview](docs/audio-preparation.md) supports a local check, reviewed draft, confirmed fit/export, saved-bundle prediction and an explicitly source-separated review.
 
 These experimental workflows run from local labelled data, allow a reviewed
 draft, fit a bounded model and support later local prediction/review. They
