@@ -141,6 +141,12 @@ def main():
     sheet.add_argument("--plan",type=Path,required=True)
     sheet.add_argument("--confirmed-plan-sha256",required=True)
     sheet.add_argument("--output",type=Path,required=True,help="new local worksheet folder")
+    filled_sheet = sub.add_parser("import-numeric-measurement-sheet",help="check a filled worksheet and restore answers into a new local copy")
+    filled_sheet.add_argument("--candidate",type=Path,required=True)
+    filled_sheet.add_argument("--plan",type=Path,required=True)
+    filled_sheet.add_argument("--sheet",type=Path,required=True)
+    filled_sheet.add_argument("--confirmed-plan-sha256",required=True)
+    filled_sheet.add_argument("--output",type=Path,required=True,help="new local answer-copy folder")
     measured = sub.add_parser("check-numeric-measurement-answers", help="check a completed or partial copy against the original numerical measurement plan")
     measured.add_argument("--candidate",type=Path,required=True,help="original wholly unanswered candidate CSV")
     measured.add_argument("--answered",type=Path,required=True,help="separate copy containing only requested numerical answers")
@@ -471,6 +477,9 @@ def main():
         elif a.command == "export-numeric-measurement-sheet":
             from .numeric_measurement_plan import export_measurement_sheet
             result=export_measurement_sheet(a.candidate,a.plan,a.output,confirmed_plan_sha256=a.confirmed_plan_sha256)
+        elif a.command == "import-numeric-measurement-sheet":
+            from .numeric_measurement_plan import import_measurement_sheet
+            result=import_measurement_sheet(a.candidate,a.plan,a.sheet,a.output,confirmed_plan_sha256=a.confirmed_plan_sha256)
         elif a.command == "check-numeric-measurement-answers":
             from .numeric_measurement_plan import check_measurement_answers
             result=check_measurement_answers(a.candidate,a.answered,a.plan)
@@ -703,15 +712,15 @@ def main():
                          validation_max_flagged=a.validation_max_flagged,
                          ignored_columns=a.ignore_column)
     except KeyboardInterrupt:
-        if a.command == "export-numeric-measurement-sheet":
-            p.exit(130, "Worksheet export interrupted. Check the output folder before retrying. No training started.\n")
+        if a.command in ("export-numeric-measurement-sheet", "import-numeric-measurement-sheet"):
+            p.exit(130, "Worksheet operation interrupted. Check the output folder before retrying. No training started.\n")
         if a.command not in ("run", "run-numeric", "run-numeric-measurements", "run-forecast", "run-text", "run-image", "run-table-time", "run-audio"):
             raise
         p.exit(130, "Trial interrupted. Check the output folder before starting another run. "
                     "No retry was started.\n")
     except MemoryError:
-        if a.command == "export-numeric-measurement-sheet":
-            p.exit(2, "error: Not enough memory to export the worksheet. Check the output folder. No training started.\n")
+        if a.command in ("export-numeric-measurement-sheet", "import-numeric-measurement-sheet"):
+            p.exit(2, "error: Not enough memory to finish the worksheet operation. Check the output folder. No training started.\n")
         if a.command in ("check-review-separation", "check-table-time-model", "check-numeric-model", "compare-numeric-models", "check-forecast-model", "check-text-model", "check-image-model", "check-audio-model"):
             p.exit(2, "error: Not enough memory to check both tables. No training was started.\n")
         if a.command in ("check-csv", "check-table-time", "draft-table-time", "check-numeric-target", "plan-numeric-measurements", "check-numeric-measurement-answers", "check-numeric-repeats", "check-forecast-data", "check-text-data", "draft-text", "check-image-data", "draft-image", "check-audio-data", "draft-audio"):

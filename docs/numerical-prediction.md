@@ -804,11 +804,34 @@ Fill only the recorded-answer column; keep the worksheet's headings,
 record numbers and measurements unchanged. Spreadsheet software may
 reformat long numbers, identifiers, or line breaks, so preserve the
 original CSV and check your edited copy. Blank means not yet measured.
-**The worksheet is not itself a training table.** A separate verified
-import into a complete-sized answer copy is still needed; this version
-does not automatically transfer answers. The original plan and candidate
-table are neither replaced nor edited. Exporting creates no labels,
-does not fit a model, and does not start any follow-up task.
+**The worksheet is not itself a training table.** When some or all
+answers are ready, explicitly import them into a new private folder:
+
+```sh
+python -m agentic_automl import-numeric-measurement-sheet \
+ --candidate candidate-measurements.csv --plan measurement-plan.json \
+ --sheet filled-measurements.csv --confirmed-plan-sha256 PLAN_SHA256 \
+ --output runs/measurement-answers
+```
+
+The import replays the same plan and requires exactly the original worksheet
+headings, record numbers, order and measurement strings. It rejects missing
+or extra records, changed measurements and nonfinite or formula answers
+before creating an output folder. Partial completion is fine. Blank answers
+remain blank; no values are inferred. In the new folder, `answered.csv`
+restores the complete original table with only the supplied answers added,
+and `import-manifest.json` records the original and filled worksheet hashes
+and the ordinary answer-check receipt, including missing record numbers.
+CSV quoting, BOM and line endings may be normalized; decoded non-answer
+fields are preserved. The full answer copy is **private** and includes the
+original columns excluded from the worksheet. Use a fresh destination each
+time; no original file is overwritten.
+
+Review the nested `checked_answers` receipt before the separate explicit
+`run-numeric-measurements` step. Its plan and answered CSV fingerprints
+are the required confirmations; partial copies cannot start fitting.
+Neither export nor import creates measurements, fits a model, or starts
+another task.
 
 In the public acoustic development replay, we reconstructed the original
 1,179 candidate rows, plan and prior answered-copy fingerprints from
@@ -819,3 +842,12 @@ matched byte-for-byte; original files and earlier answer-check
 behavior were unchanged. This verifies mechanics only, no new
 measurement or accuracy claim. See
 [receipt](results/numeric-measurement-sheet-development-2026-12-25.json).
+
+The subsequent worksheet-import replay reused that same historical
+public acoustic example. A fully filled worksheet reconstructed the
+previous 1,179-row answered CSV byte-for-byte (28/28 answers). A partial
+worksheet retained 25/28 answers, one missing in each of the three
+roles. Each import was repeated with identical files, independently
+checked by the existing answer checker, and left all inputs unchanged.
+No new measurements or model fitting occurred.
+[Import receipt](results/numeric-measurement-sheet-import-development-2026-12-25.json).

@@ -119,11 +119,15 @@ def checked_measurement_answers(candidate,answered,plan_path):
     Public callers receive the report only. No model is fitted.
     """
     raw,replay,plan_sha=_checked_measurement_plan(candidate,plan_path)
+    changed=_local_snapshot(answered,MAX_CSV_BYTES,"answered CSV exceeds the local file size limit")
+    return _check_answered_snapshot(raw,replay,plan_sha,changed)
+
+
+def _check_answered_snapshot(raw,replay,plan_sha,changed):
     candidate_sha=replay["candidate_csv_sha256"]
     budgets=[replay["partitions"][k]["requested_answers"] for k in ROLES]
     requested={r["data_record"]:name for name in ROLES
                for r in replay["partitions"][name]["record_locations"]}
-    changed=_local_snapshot(answered,MAX_CSV_BYTES,"answered CSV exceeds the local file size limit")
     status={k:{"requested_answers":budgets[i],"recorded_answers":0,"missing_record_numbers":[]}
             for i,k in enumerate(ROLES)}
     with (io.TextIOWrapper(io.BytesIO(raw),newline="",encoding="utf-8-sig") as left,
@@ -279,11 +283,7 @@ def export_measurement_sheet(candidate,plan_path,output,*,confirmed_plan_sha256)
     if confirmed_plan_sha256!=sha:
         raise ValueError("measurement plan changed; review the current plan before exporting the sheet")
     columns,rows=_measurement_sheet_parts(raw,plan)
-    buffer=io.StringIO(newline="")
-    writer=csv.writer(buffer,lineterminator="\r\n")
-    writer.writerow(columns)
-    writer.writerows(rows)
-    sheet=buffer.getvalue().encode("utf-8")
+    sheet=_worksheet_bytes(columns,rows)
     if len(sheet)>MAX_CSV_BYTES:
         raise ValueError("measurement sheet exceeds the local CSV size limit")
     receipt={"state":"numeric_measurement_sheet_exported","sheet_version":1,
@@ -299,4 +299,68 @@ def export_measurement_sheet(candidate,plan_path,output,*,confirmed_plan_sha256)
     with new_run(output) as tmp:
         (tmp/"measurements.csv").write_bytes(sheet)
         (tmp/"sheet-manifest.json").write_text(json.dumps(receipt,ensure_ascii=False,indent=2)+"\n")
+    return receipt
+
+
+
+def _worksheet_bytes(columns,rows):
+    buffer=io.StringIO(newline="")
+    writer=csv.writer(buffer,lineterminator="\r\n")
+    writer.writerow(columns)
+    writer.writerows(rows)
+    return buffer.getvalue().encode("utf-8")
+
+
+def import_measurement_sheet(candidate,plan_path,sheet_path,output,*,confirmed_plan_sha256):
+    """Restore only verified finite answers to a new private full-size copy."""
+    from .core import new_run,validate_new_run_path
+    validate_new_run_path(output)
+    raw,plan,sha=_checked_measurement_plan(candidate,plan_path)
+    if confirmed_plan_sha256!=sha:
+        raise ValueError("measurement plan changed; review the current plan before importing the sheet")
+    columns,rows=_measurement_sheet_parts(raw,plan)
+    sheet=_local_snapshot(sheet_path,MAX_CSV_BYTES,"measurement sheet exceeds the local CSV size limit")
+    answers={}
+    with io.TextIOWrapper(io.BytesIO(sheet),newline="",encoding="utf-8-sig") as stream:
+        records=_csv_records(stream)
+        _,header=next(records,(1,None))
+        if header!=columns:
+            raise ValueError("worksheet headings changed; use the original worksheet headings")
+        for expected,record in zip_longest(rows,records):
+            if expected is None or record is None:
+                raise ValueError("worksheet must contain exactly the requested records")
+            line,actual=record
+            if len(actual)!=len(expected) or actual[:-1]!=expected[:-1]:
+                raise ValueError(f"worksheet record starting at line {line}: record number or measurement changed; keep original order and values")
+            if actual[-1].strip():
+                _number(actual[-1],line,len(columns)-1,"numerical answer")
+                answers[int(expected[0])]=actual[-1]
+    # Only a nonblank, checked answer changes the original decoded fields.
+    # Leave every other cell (including blank target whitespace) intact.
+    buffer=io.StringIO(newline="")
+    writer=csv.writer(buffer,lineterminator="\r\n")
+    with io.TextIOWrapper(io.BytesIO(raw),newline="",encoding="utf-8-sig") as stream:
+        records=_csv_records(stream)
+        _,header=next(records)
+        target=header.index(plan["target_column"])
+        writer.writerow(header)
+        for n,(_,row) in enumerate(records,1):
+            if n in answers:
+                row[target]=answers[n]
+            writer.writerow(row)
+    changed=buffer.getvalue().encode("utf-8")
+    if len(changed)>MAX_CSV_BYTES:
+        raise ValueError("answered CSV exceeds the local file size limit")
+    checked,_,_=_check_answered_snapshot(raw,plan,sha,changed)
+    receipt={"state":"numeric_measurement_sheet_imported","sheet_version":1,
+             "filled_sheet_sha256":hashlib.sha256(sheet).hexdigest(),
+             "blank_sheet_sha256":hashlib.sha256(_worksheet_bytes(columns,rows)).hexdigest(),
+             "answered_file":"answered.csv","checked_answers":checked,"training_started":False,
+             "note":("Only answers from the verified worksheet were transferred. The new private copy "
+                     "includes the original candidate fields; CSV quoting or encoding may be normalized. "
+                     "The original files stay unchanged. Review the answer counts and fingerprints before "
+                     "any separate training step. No model was fitted.")}
+    with new_run(output) as tmp:
+        (tmp/"answered.csv").write_bytes(changed)
+        (tmp/"import-manifest.json").write_text(json.dumps(receipt,ensure_ascii=False,indent=2)+"\n")
     return receipt

@@ -418,3 +418,116 @@ class MeasurementAnswerTest(unittest.TestCase):
         for row in records[1:]:
             i=int(row[0])-1
             self.assertEqual(row[1:],[self.rows[i][0],self.rows[i][1],""])
+
+    def make_filled_sheet(self):
+        from agentic_automl.numeric_measurement_plan import export_measurement_sheet
+        sha=hashlib.sha256(self.plan.read_bytes()).hexdigest()
+        folder=self.candidate.parent/"sheet"
+        receipt=export_measurement_sheet(self.candidate,self.plan,folder,confirmed_plan_sha256=sha)
+        path=folder/"measurements.csv"
+        with path.open(newline="") as f:
+            header,*rows=csv.reader(f)
+        for row in rows:
+            row[-1]=str(1000+int(row[0])-1)
+        return sha,receipt,path,header,rows
+
+    def test_import_full_worksheet_exact_copy_and_checker(self):
+        from agentic_automl.numeric_measurement_plan import import_measurement_sheet
+        sha,export,path,header,rows=self.make_filled_sheet()
+        self.write(path,rows,header)
+        inputs=[self.candidate,self.plan,path,self.answered]
+        originals={p:p.read_bytes() for p in inputs}
+        out=self.candidate.parent/"imported"
+        with patch("agentic_automl.numeric_run.fit_menu",side_effect=AssertionError("fit")), \
+             patch("joblib.load",side_effect=AssertionError("load")):
+            receipt=import_measurement_sheet(self.candidate,self.plan,path,out,confirmed_plan_sha256=sha)
+        self.assertEqual(receipt["checked_answers"],self.check())
+        self.assertEqual(receipt["blank_sheet_sha256"],export["blank_sheet_sha256"])
+        self.assertEqual(receipt["filled_sheet_sha256"],hashlib.sha256(originals[path]).hexdigest())
+        self.assertEqual((out/"answered.csv").read_bytes(),originals[self.answered])
+        self.assertEqual(json.loads((out/"import-manifest.json").read_text()),receipt)
+        self.assertNotIn("private-",json.dumps(receipt))
+        self.assertEqual(originals,{p:p.read_bytes() for p in inputs})
+        second=out.with_name("second")
+        result=cli("import-numeric-measurement-sheet","--candidate",self.candidate,"--plan",self.plan,
+                   "--sheet",path,"--confirmed-plan-sha256",sha,"--output",second)
+        self.assertEqual(result.returncode,0,result.stderr)
+        self.assertEqual(json.loads(result.stdout),receipt)
+        for p in out.iterdir():
+            self.assertEqual(p.read_bytes(),(second/p.name).read_bytes())
+
+    def test_import_partial_and_preserve_unrequested_blank_whitespace(self):
+        from agentic_automl.numeric_measurement_plan import import_measurement_sheet
+        for i,r in enumerate(self.rows):
+            r[2]=" \t";r[4]='private, "note"\r\nwith breaks'
+        self.write(self.candidate,self.rows)
+        p=plan_numeric_measurements(self.candidate,"result",["x","z"],"group",17,8,4,4,acquisition="uniform")
+        self.plan.write_text(json.dumps(p))
+        sha,_,path,header,rows=self.make_filled_sheet()
+        missing={self.parts[k][0]+1 for k in self.parts}
+        for row in rows:
+            if int(row[0]) in missing:
+                row[-1]=""
+        self.write(path,rows,header)
+        out=self.candidate.parent/"imported"
+        r=import_measurement_sheet(self.candidate,self.plan,path,out,confirmed_plan_sha256=sha)
+        self.assertEqual(r["checked_answers"]["total_missing_answers"],3)
+        self.assertEqual(r["checked_answers"],check_measurement_answers(self.candidate,out/"answered.csv",self.plan))
+        with (out/"answered.csv").open(newline="") as f:
+            h,*actual=csv.reader(f)
+        self.assertEqual(h,self.header)
+        for i,row in enumerate(actual):
+            expected=self.rows[i].copy()
+            if i in self.wanted and i+1 not in missing:expected[2]=str(1000+i)
+            self.assertEqual(row,expected)
+
+    def test_import_refuses_changed_fields_order_shape_and_nonfinite(self):
+        from agentic_automl.numeric_measurement_plan import import_measurement_sheet
+        sha,_,path,header,rows=self.make_filled_sheet()
+        out=self.candidate.parent/"imported"
+        changed=rows[0].copy();changed[1]+="0"
+        bad_answer=rows[0].copy();bad_answer[-1]="=1+2"
+        bad_infinite=rows[0].copy();bad_infinite[-1]="1e999"
+        for h,rs,regex in [
+            (header[::-1],rows,"headings"),
+            (header,rows[::-1],"record number or measurement"),
+            (header,[rows[0]]+rows,"record number or measurement"),
+            (header,rows[:-1],"exactly the requested"),
+            (header,rows+[rows[-1]],"exactly the requested"),
+            (header,[changed]+rows[1:],"record number or measurement"),
+            (header,[rows[0][:-1]]+rows[1:],"record number or measurement"),
+            (header,[bad_answer]+rows[1:],"finite number"),
+            (header,[bad_infinite]+rows[1:],"finite number"),
+        ]:
+            self.write(path,rs,h)
+            with self.assertRaisesRegex(ValueError,regex):
+                import_measurement_sheet(self.candidate,self.plan,path,out,confirmed_plan_sha256=sha)
+            self.assertFalse(out.exists())
+
+    def test_import_stale_plan_and_existing_destination_refused(self):
+        from agentic_automl.numeric_measurement_plan import import_measurement_sheet
+        sha,_,path,header,rows=self.make_filled_sheet()
+        self.write(path,rows,header)
+        out=self.candidate.parent/"imported"
+        self.plan.write_bytes(self.plan.read_bytes()+b"\n")
+        with self.assertRaisesRegex(ValueError,"plan changed"):
+            import_measurement_sheet(self.candidate,self.plan,path,out,confirmed_plan_sha256=sha)
+        self.assertFalse(out.exists())
+        out.mkdir()
+        with self.assertRaisesRegex(ValueError,"already exists"):
+            import_measurement_sheet(self.candidate,self.plan,path,out,confirmed_plan_sha256=sha)
+
+    def test_import_only_uses_checked_snapshots(self):
+        from agentic_automl import numeric_measurement_plan as m
+        sha,_,path,header,rows=self.make_filled_sheet()
+        self.write(path,rows,header)
+        original=m._check_answered_snapshot
+        # Changing files after verification cannot change the imported values.
+        def mutate(raw,plan,plan_sha,changed):
+            for p in (self.candidate,self.plan,path):p.write_bytes(b"changed after read")
+            return original(raw,plan,plan_sha,changed)
+        out=self.candidate.parent/"imported"
+        with patch.object(m,"_check_answered_snapshot",side_effect=mutate):
+            r=m.import_measurement_sheet(self.candidate,self.plan,path,out,confirmed_plan_sha256=sha)
+        self.assertEqual(r["checked_answers"]["total_recorded_answers"],16)
+        self.assertEqual((out/"answered.csv").read_bytes(),self.answered.read_bytes())

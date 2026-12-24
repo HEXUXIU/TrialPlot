@@ -1,0 +1,102 @@
+{
+  "source": "UCI Airfoil Self-Noise, previously inspected historical measurements (not newly collected).",
+  "reference_inputs": {
+    "candidate_sha256": "141c52249e8c32ab24e998b6a5d1135cf9d805ef198dc7f55e0df34a52fd6e00",
+    "plan_sha256": "bf4285ca85cc9d398506748a79fe64766e4e16118f36b43d1b602a1d4e11f4d4",
+    "prior_answered_sha256": "2df38562fe74592bc7ce94fe87de8c8d4fa6b663e3b7459db2d85fb35c047388",
+    "blank_sheet_sha256": "016ae74416193c3b7a526c0d7a26d8dda1d59f416eecba63536e1143fcfcedc3"
+  },
+  "cases": {
+    "complete": {
+      "import_receipt": {
+        "state": "numeric_measurement_sheet_imported",
+        "sheet_version": 1,
+        "filled_sheet_sha256": "d5f8301a20002239de6849523825088c58ed0b8ddedb7142c7ce615a6de82ba3",
+        "blank_sheet_sha256": "016ae74416193c3b7a526c0d7a26d8dda1d59f416eecba63536e1143fcfcedc3",
+        "answered_file": "answered.csv",
+        "checked_answers": {
+          "state": "numeric_measurements_checked",
+          "candidate_csv_sha256": "141c52249e8c32ab24e998b6a5d1135cf9d805ef198dc7f55e0df34a52fd6e00",
+          "plan_sha256": "bf4285ca85cc9d398506748a79fe64766e4e16118f36b43d1b602a1d4e11f4d4",
+          "answered_csv_sha256": "2df38562fe74592bc7ce94fe87de8c8d4fa6b663e3b7459db2d85fb35c047388",
+          "reserved_split_sha256": "14fed61d6873cb30fcef2205bae8171c22c6616a7849f68f3055978ed6f6d850",
+          "total_requested_answers": 28,
+          "total_recorded_answers": 28,
+          "total_missing_answers": 0,
+          "partitions": {
+            "fit": {
+              "requested_answers": 12,
+              "recorded_answers": 12,
+              "missing_record_numbers": []
+            },
+            "validation": {
+              "requested_answers": 8,
+              "recorded_answers": 8,
+              "missing_record_numbers": []
+            },
+            "review": {
+              "requested_answers": 8,
+              "recorded_answers": 8,
+              "missing_record_numbers": []
+            }
+          },
+          "training_started": false,
+          "note": "No answer values, group identifiers or input values are listed. Only the exact reviewed locations may be filled; keep the remaining cells blank. Completeness is not correctness, independence, or permission to train. No model was fitted or file changed. Use a separate explicit training step only after reviewing the fingerprints."
+        },
+        "training_started": false,
+        "note": "Only answers from the verified worksheet were transferred. The new private copy includes the original candidate fields; CSV quoting or encoding may be normalized. The original files stay unchanged. Review the answer counts and fingerprints before any separate training step. No model was fitted."
+      },
+      "repeated_import_byte_identical": true,
+      "prior_answered_copy_byte_identical": true
+    },
+    "partial": {
+      "import_receipt": {
+        "state": "numeric_measurement_sheet_imported",
+        "sheet_version": 1,
+        "filled_sheet_sha256": "ae2bc9b39cf434dda9d3660d4d555f9992e9f104cf5795c60ac8ef406c3a661b",
+        "blank_sheet_sha256": "016ae74416193c3b7a526c0d7a26d8dda1d59f416eecba63536e1143fcfcedc3",
+        "answered_file": "answered.csv",
+        "checked_answers": {
+          "state": "numeric_measurements_incomplete",
+          "candidate_csv_sha256": "141c52249e8c32ab24e998b6a5d1135cf9d805ef198dc7f55e0df34a52fd6e00",
+          "plan_sha256": "bf4285ca85cc9d398506748a79fe64766e4e16118f36b43d1b602a1d4e11f4d4",
+          "answered_csv_sha256": "242245dcaa5f1a754fba7e02cdf2fe085b52f27f9bf00e53e9c197767b024840",
+          "reserved_split_sha256": "14fed61d6873cb30fcef2205bae8171c22c6616a7849f68f3055978ed6f6d850",
+          "total_requested_answers": 28,
+          "total_recorded_answers": 25,
+          "total_missing_answers": 3,
+          "partitions": {
+            "fit": {
+              "requested_answers": 12,
+              "recorded_answers": 11,
+              "missing_record_numbers": [
+                88
+              ]
+            },
+            "validation": {
+              "requested_answers": 8,
+              "recorded_answers": 7,
+              "missing_record_numbers": [
+                418
+              ]
+            },
+            "review": {
+              "requested_answers": 8,
+              "recorded_answers": 7,
+              "missing_record_numbers": [
+                107
+              ]
+            }
+          },
+          "training_started": false,
+          "note": "No answer values, group identifiers or input values are listed. Only the exact reviewed locations may be filled; keep the remaining cells blank. Completeness is not correctness, independence, or permission to train. No model was fitted or file changed. Use a separate explicit training step only after reviewing the fingerprints."
+        },
+        "training_started": false,
+        "note": "Only answers from the verified worksheet were transferred. The new private copy includes the original candidate fields; CSV quoting or encoding may be normalized. The original files stay unchanged. Review the answer counts and fingerprints before any separate training step. No model was fitted."
+      },
+      "repeated_import_byte_identical": true,
+      "prior_answered_copy_byte_identical": false
+    }
+  },
+  "original_files_unchanged": true
+}
