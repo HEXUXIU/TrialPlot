@@ -124,20 +124,15 @@ def checked_measurement_answers(candidate,answered,plan_path):
     return _check_answered_snapshot(raw,replay,plan_sha,changed)
 
 
-def _check_answered_snapshot(raw,replay,plan_sha,changed):
-    candidate_sha=replay["candidate_csv_sha256"]
-    budgets=[replay["partitions"][k]["requested_answers"] for k in ROLES]
-    requested={r["data_record"]:name for name in ROLES
-               for r in replay["partitions"][name]["record_locations"]}
-    status={k:{"requested_answers":budgets[i],"recorded_answers":0,"missing_record_numbers":[]}
-            for i,k in enumerate(ROLES)}
+def _answer_copy_rows(raw,changed,target_column):
+    """Align decoded CSV records, allowing only answer cells to differ."""
     with (io.TextIOWrapper(io.BytesIO(raw),newline="",encoding="utf-8-sig") as left,
           io.TextIOWrapper(io.BytesIO(changed),newline="",encoding="utf-8-sig") as right):
         before,after=_csv_records(left),_csv_records(right)
         _,h1=next(before,(1,None));_,h2=next(after,(1,None))
         if h1!=h2:
             raise ValueError("answered copy has different column names or order")
-        target=h1.index(replay["target_column"])
+        target=h1.index(target_column)
         for n,pair in enumerate(zip_longest(before,after),1):
             a,b=pair
             if a is None or b is None:
@@ -147,15 +142,26 @@ def _check_answered_snapshot(raw,replay,plan_sha,changed):
                 raise ValueError(f"answered record {n}: wrong field count")
             if row[:target]!=copy[:target] or row[target+1:]!=copy[target+1:]:
                 raise ValueError(f"answered record {n}: a non-answer field changed; return to the original copy")
-            role=requested.get(n);value=copy[target].strip()
-            if role is None:
-                if value:
-                    raise ValueError(f"answered record {n}: answer outside the reviewed measurement plan")
-            elif not value:
-                status[role]["missing_record_numbers"].append(n)
-            else:
-                _number(value,line,target,"numerical answer")
-                status[role]["recorded_answers"]+=1
+            yield n,line,row,copy,target
+
+
+def _check_answered_snapshot(raw,replay,plan_sha,changed):
+    candidate_sha=replay["candidate_csv_sha256"]
+    budgets=[replay["partitions"][k]["requested_answers"] for k in ROLES]
+    requested={r["data_record"]:name for name in ROLES
+               for r in replay["partitions"][name]["record_locations"]}
+    status={k:{"requested_answers":budgets[i],"recorded_answers":0,"missing_record_numbers":[]}
+            for i,k in enumerate(ROLES)}
+    for n,line,row,copy,target in _answer_copy_rows(raw,changed,replay["target_column"]):
+        role=requested.get(n);value=copy[target].strip()
+        if role is None:
+            if value:
+                raise ValueError(f"answered record {n}: answer outside the reviewed measurement plan")
+        elif not value:
+            status[role]["missing_record_numbers"].append(n)
+        else:
+            _number(value,line,target,"numerical answer")
+            status[role]["recorded_answers"]+=1
     recorded=sum(v["recorded_answers"] for v in status.values())
     total=replay["total_requested_answers"]
     result={"state":"numeric_measurements_checked" if recorded==total else "numeric_measurements_incomplete",

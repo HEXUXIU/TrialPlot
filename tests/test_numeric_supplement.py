@@ -132,3 +132,81 @@ class SupplementTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"original local numeric measurement plan"):
             export_measurement_sheet(self.path,p,out,confirmed_plan_sha256=hashlib.sha256(p.read_bytes()).hexdigest())
         self.assertFalse(out.exists())
+
+    def _answer_fixture(self):
+        plan=self.plan()
+        p=self.root/"supplement.json";p.write_text(json.dumps(plan))
+        out=self.root/"answers.csv"
+        requested={k:[z["data_record"]-1 for z in v["record_locations"]]
+                   for k,v in plan["partitions"].items()}
+        def save(rows):
+            with out.open("w",newline="") as f:
+                w=csv.writer(f);w.writerow(["x","answer","group","note"]);w.writerows(rows)
+        rows=[r.copy() for r in self.rows]
+        for ids in requested.values():
+            for i in ids:rows[i][1]="453.125"
+        save(rows)
+        return plan,p,out,requested,rows,save
+
+    def test_partial_and_complete_answer_checks_and_no_writes(self):
+        from agentic_automl.numeric_supplement import check_supplement_answers
+        plan,p,out,requested,rows,save=self._answer_fixture()
+        original=self.path.read_bytes();copy=out.read_bytes()
+        with patch("agentic_automl.numeric_run.fit_menu",side_effect=AssertionError("fit")):
+            report=check_supplement_answers(self.path,out,p)
+            self.assertEqual(report,check_supplement_answers(self.path,out,p))
+        self.assertEqual(report["state"],"numeric_supplement_checked")
+        self.assertEqual(report["preserved_existing_fit_answers"],8)
+        self.assertEqual(report["total_recorded_new_answers"],15)
+        self.assertEqual(report["partitions"]["fit"]["prior_answers"],8)
+        self.assertEqual(report["partitions"]["validation"]["prior_answers"],0)
+        for private in ("453.125","secret-","ignored"):
+            self.assertNotIn(private,json.dumps(report))
+        self.assertEqual(copy,out.read_bytes());self.assertEqual(original,self.path.read_bytes())
+        for ids in requested.values():rows[ids[0]][1]=""
+        save(rows)
+        r=cli("check-numeric-supplement-answers","--original",self.path,"--answered",out,"--plan",p)
+        self.assertEqual(r.returncode,0,r.stderr)
+        report=json.loads(r.stdout)
+        self.assertEqual(report["state"],"numeric_supplement_incomplete")
+        self.assertEqual(report["total_missing_new_answers"],3)
+        self.assertFalse(report["training_started"])
+        for role,ids in requested.items():
+            self.assertEqual(report["partitions"][role]["missing_record_numbers"],[ids[0]+1])
+
+    def test_rejects_changes_outside_plan_even_numerically_equal(self):
+        from agentic_automl.numeric_supplement import check_supplement_answers
+        _,p,out,requested,rows,save=self._answer_fixture()
+        used=set().union(*map(set,requested.values()))
+        untouched=next(i for i,r in enumerate(rows) if not r[1] and i not in used)
+        for i,col,value,regex in [
+            (0,1,"100.0","previously recorded answer"),
+            (0,1,"","previously recorded answer"),
+            (untouched,1,"0","outside the reviewed supplemental plan"),
+            (untouched,1," ","outside the reviewed supplemental plan"),
+            (requested["fit"][0],1,"NaN","finite"),
+            (requested["review"][0],3,"changed","non-answer field"),
+        ]:
+            trial=[r.copy() for r in rows];trial[i][col]=value;save(trial)
+            with self.assertRaisesRegex(ValueError,regex):
+                check_supplement_answers(self.path,out,p)
+        save(rows[:-1])
+        with self.assertRaisesRegex(ValueError,"different number"):
+            check_supplement_answers(self.path,out,p)
+        save(rows[::-1])
+        with self.assertRaisesRegex(ValueError,"non-answer field"):
+            check_supplement_answers(self.path,out,p)
+
+    def test_plan_replay_rejects_tampering_wrong_state_and_stale_original(self):
+        from agentic_automl.numeric_supplement import check_supplement_answers
+        plan,p,out,requested,rows,save=self._answer_fixture()
+        for field,value in [("state","numeric_measurements_proposed_not_started"),
+                            ("plan_version",True),("partitions",[]),("seed",18),
+                            ("existing_answers_for_fit",9)]:
+            p.write_text(json.dumps(dict(plan,**{field:value})))
+            with self.assertRaisesRegex(ValueError,"supplemental"):
+                check_supplement_answers(self.path,out,p)
+        p.write_text(json.dumps(plan))
+        self.rows[0][1]="999";self.write(self.rows)
+        with self.assertRaisesRegex(ValueError,"original mixed CSV changed"):
+            check_supplement_answers(self.path,out,p)

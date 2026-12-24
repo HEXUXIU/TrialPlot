@@ -82,8 +82,11 @@ wants, not by imposing a model architecture:
   groups. Its blank count is not a task list. If the person explicitly
   wants existing answers for fitting only, `plan-numeric-supplement`
   can propose new disjoint whole-group selection/review and fitting
-  measurements. This different design is still proposal-only, not a
-  runnable worksheet or training plan. Never fill missing answers by
+  measurements. Use the separate read-only
+  `check-numeric-supplement-answers` with the original mixed file,
+  supplemental plan and separate answered copy; verify that prior
+  answers remain unchanged. This design is not yet a runnable worksheet
+  or training plan. Never fill missing answers by
   guessing or reuse a previously inspected review as new evidence.
   With a small measurement budget, discuss uniform selection versus selecting
   representatives of different measured inputs. Only put

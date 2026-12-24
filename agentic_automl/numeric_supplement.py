@@ -1,10 +1,13 @@
-"""Read-only supplemental numerical measurement design for explicitly mixed tables."""
+"""Read-only supplemental numerical measurement planning and answer-copy verification."""
+import hashlib
 import json
 import random
 from collections import Counter
 
-from .numeric_trial import _numeric_roles, _read_numeric_table, _digest, _numeric_schema
-from .numeric_measurement_plan import MAX_TOTAL_ANSWERS, ROLES
+from .numeric_trial import _numeric_roles, _read_numeric_table, _digest, _numeric_schema, _number
+from .numeric_measurement_plan import MAX_TOTAL_ANSWERS, ROLES, _local_snapshot, _answer_copy_rows
+from .csv_header import MAX_CSV_BYTES
+from .numeric_run import _decode_json, _same_json
 
 
 def _reserve_two_groups(sizes, validation, review):
@@ -44,7 +47,7 @@ def _reserve_two_groups(sizes, validation, review):
     return va,rb
 
 
-def plan_numeric_supplement(path,target,features,group,seed,fit_new,validation_new,review_new,*,use_existing_for_fit):
+def plan_numeric_supplement(path,target,features,group,seed,fit_new,validation_new,review_new,*,use_existing_for_fit,snapshot=None):
     """Plan new answers without calling any recorded answer independent review."""
     if use_existing_for_fit is not True:
         raise ValueError("explicitly agree that existing answers are for fitting only")
@@ -58,7 +61,7 @@ def plan_numeric_supplement(path,target,features,group,seed,fit_new,validation_n
     features,roles=_numeric_roles(target,features,group)
     lines=[]
     sha,cols,x,y,groups=_read_numeric_table(path,target,features,group,roles,
-                                            allow_missing_target=True,record_lines=lines)
+                                            allow_missing_target=True,record_lines=lines,snapshot=snapshot)
     recorded=[i for i,v in enumerate(y) if v is not None]
     if not 0<len(recorded)<len(x):
         raise ValueError("this supplemental design needs both recorded and blank answers; use the complete or blank-table workflow otherwise")
@@ -115,3 +118,76 @@ def plan_numeric_supplement(path,target,features,group,seed,fit_new,validation_n
     if len(json.dumps(report,indent=2,ensure_ascii=False).encode("utf-8"))+1>65536:
         raise ValueError("supplemental plan exceeds 64 KiB; choose shorter column names")
     return report
+
+def _checked_supplement_plan(original,plan_path):
+    """Replay the reviewed supplemental design against the original mixed snapshot."""
+    plan_bytes=_local_snapshot(plan_path,65536,"supplemental plan exceeds 64 KiB")
+    plan=_decode_json(plan_bytes)
+    if (plan.get("state")!="numeric_supplement_proposed_not_started"
+            or type(plan.get("plan_version")) is not int or plan["plan_version"]!=1
+            or not isinstance(plan.get("target_column"),str)
+            or not isinstance(plan.get("feature_columns"),list)
+            or not all(isinstance(c,str) for c in plan["feature_columns"])
+            or "group_column" not in plan
+            or (plan["group_column"] is not None and not isinstance(plan["group_column"],str))
+            or not isinstance(plan.get("partitions"),dict)
+            or set(plan["partitions"])!=set(ROLES)
+            or not all(isinstance(plan["partitions"][k],dict) for k in ROLES)):
+        raise ValueError("use the original local supplemental measurement plan")
+    raw=_local_snapshot(original,MAX_CSV_BYTES,"original mixed CSV exceeds the local file size limit")
+    if plan.get("mixed_csv_sha256")!=hashlib.sha256(raw).hexdigest():
+        raise ValueError("original mixed CSV changed since the supplemental plan; review a fresh plan")
+    budgets=[plan["partitions"][k].get("requested_new_answers") for k in ROLES]
+    replay=plan_numeric_supplement(original,plan["target_column"],plan["feature_columns"],
+                                   plan["group_column"],plan.get("seed"),*budgets,
+                                   use_existing_for_fit=True,snapshot=raw)
+    if not _same_json(replay,plan):
+        raise ValueError("supplemental plan does not match the original local suggestions; review it again")
+    return raw,replay,hashlib.sha256(plan_bytes).hexdigest()
+
+
+def _check_supplement_snapshot(raw,replay,plan_sha,changed):
+    """Check new answers while preserving every previously recorded answer."""
+    requested={r["data_record"]:name for name in ROLES
+               for r in replay["partitions"][name]["record_locations"]}
+    status={k:{"requested_new_answers":replay["partitions"][k]["requested_new_answers"],
+               "recorded_new_answers":0,"missing_record_numbers":[],
+               "prior_answers":replay["existing_answers_for_fit"] if k=="fit" else 0}
+            for k in ROLES}
+    preserved=0
+    for n,line,row,copy,target in _answer_copy_rows(raw,changed,replay["target_column"]):
+        old=row[target];new=copy[target];role=requested.get(n)
+        if old.strip():
+            if new!=old or role is not None:
+                raise ValueError(f"answered record {n}: previously recorded answer must remain unchanged")
+            preserved+=1
+        elif role is None:
+            if new!=old:
+                raise ValueError(f"answered record {n}: cell outside the reviewed supplemental plan changed")
+        elif not new.strip():
+            status[role]["missing_record_numbers"].append(n)
+        else:
+            _number(new.strip(),line,target,"new numerical answer")
+            status[role]["recorded_new_answers"]+=1
+    if preserved!=replay["existing_answers_for_fit"]:
+        raise ValueError("original recorded answer count differs from the supplemental plan")
+    recorded=sum(v["recorded_new_answers"] for v in status.values())
+    total=replay["total_requested_new_answers"]
+    return {"state":"numeric_supplement_checked" if recorded==total else "numeric_supplement_incomplete",
+            "mixed_csv_sha256":replay["mixed_csv_sha256"],"plan_sha256":plan_sha,
+            "answered_csv_sha256":hashlib.sha256(changed).hexdigest(),
+            "reserved_split_sha256":replay["reserved_split_sha256"],
+            "preserved_existing_fit_answers":preserved,
+            "total_requested_new_answers":total,"total_recorded_new_answers":recorded,
+            "total_missing_new_answers":total-recorded,"partitions":status,
+            "training_started":False,
+            "note":("Previously recorded answers and unrequested cells must remain unchanged. "
+                    "Only requested new answers may be added; no values are listed. "
+                    "Completeness is not correctness or proof of independent evidence. "
+                    "No model was fitted or file changed; a separate supplemental training runner is not yet available.")}
+
+
+def check_supplement_answers(original,answered,plan_path):
+    raw,replay,plan_sha=_checked_supplement_plan(original,plan_path)
+    changed=_local_snapshot(answered,MAX_CSV_BYTES,"answered CSV exceeds the local file size limit")
+    return _check_supplement_snapshot(raw,replay,plan_sha,changed)

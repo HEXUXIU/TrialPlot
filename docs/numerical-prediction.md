@@ -1063,7 +1063,7 @@ seen or that groups are independent. Discuss measurement units, old
 selection history and the actual prospective review separately. The
 plan fingerprints the input, reserved partitions and previously recorded
 positions. It neither collects data nor starts fitting. A separate
-supplemental worksheet and training/checking workflow will be needed;
+supplemental worksheet and training workflow will be needed;
 the existing all-blank planner's worksheet and runner intentionally
 refuse this different plan state.
 
@@ -1079,3 +1079,33 @@ roles are disjoint. No new measurements were actually collected and
 no model was fitted. This is a deterministic design replay, not a
 new independent scientific test or a SOTA result.
 [Receipt](results/numeric-supplement-plan-development-2026-12-25.json).
+
+
+### Check supplemental answers without replacing old measurements
+
+Keep the mixed CSV and the exact supplemental JSON together. After
+the plan is reviewed, enter the requested new numbers into a separate
+copy, preserving **every original recorded answer** and all unrequested
+cells (even a different spelling of the same recorded number is a change).
+The normal blank-table worksheet remains incompatible with this plan.
+
+```sh
+agentic-automl check-numeric-supplement-answers \
+ --original partial.csv --plan supplement.json --answered partial-new.csv
+```
+
+The checker replays the original design before reading the answered copy.
+It rejects changed fields, headings or order, overwritten old answers,
+new answers outside the plan, and non-finite numbers. It reports old
+fitting answers separately from newly recorded fitting, selection and
+review answers. Missing planned answers are listed by record number;
+other blank cells are not outstanding tasks. No answers themselves are
+shown, no files are written and no training begins. A checked plan and
+answer copy are not yet a runnable training bundle.
+
+A historical acoustic replay preserved all 25 prior records in both
+copies. With one omitted new measurement per role the checker reported
+25/28 new answers (11 fitting, 7 selection, 7 review). The complete copy
+reported 28/28 (12, 8, 8); both checks repeated identically. This verifies
+copy integrity only, not a new scientific measurement or model result.
+[Receipt](results/numeric-supplement-answer-check-development-2026-12-25.json).

@@ -1,0 +1,76 @@
+{
+  "scope": "historical development answer-copy replay, not newly collected measurements or independent review; no training or model selection",
+  "source_archive_sha256": "5c7767ba53ad827d3f48ba1eb9434117f4892df8f10bc4c99e118a9e8a7ae07c",
+  "complete": {
+    "state": "numeric_supplement_checked",
+    "mixed_csv_sha256": "242245dcaa5f1a754fba7e02cdf2fe085b52f27f9bf00e53e9c197767b024840",
+    "plan_sha256": "a1f94196c15fafa5aaf5bf5ca455ec3eadf289e982c085e9abf70660fd13c672",
+    "answered_csv_sha256": "9cbecabaa90fc66685b91b47114c5a0a9084804a7fd38118efb6edd8523a2afa",
+    "reserved_split_sha256": "1a1911b042db66f71f2142ea4a5367079a0cad08aecd4c999ab7981d165fb94a",
+    "preserved_existing_fit_answers": 25,
+    "total_requested_new_answers": 28,
+    "total_recorded_new_answers": 28,
+    "total_missing_new_answers": 0,
+    "partitions": {
+      "fit": {
+        "requested_new_answers": 12,
+        "recorded_new_answers": 12,
+        "missing_record_numbers": [],
+        "prior_answers": 25
+      },
+      "validation": {
+        "requested_new_answers": 8,
+        "recorded_new_answers": 8,
+        "missing_record_numbers": [],
+        "prior_answers": 0
+      },
+      "review": {
+        "requested_new_answers": 8,
+        "recorded_new_answers": 8,
+        "missing_record_numbers": [],
+        "prior_answers": 0
+      }
+    },
+    "training_started": false,
+    "note": "Previously recorded answers and unrequested cells must remain unchanged. Only requested new answers may be added; no values are listed. Completeness is not correctness or proof of independent evidence. No model was fitted or file changed; a separate supplemental training runner is not yet available."
+  },
+  "partial": {
+    "state": "numeric_supplement_incomplete",
+    "mixed_csv_sha256": "242245dcaa5f1a754fba7e02cdf2fe085b52f27f9bf00e53e9c197767b024840",
+    "plan_sha256": "a1f94196c15fafa5aaf5bf5ca455ec3eadf289e982c085e9abf70660fd13c672",
+    "answered_csv_sha256": "9dca382eb4bfa53f79261429ab627b8ee932638e689160c757e1fa09421e8bd4",
+    "reserved_split_sha256": "1a1911b042db66f71f2142ea4a5367079a0cad08aecd4c999ab7981d165fb94a",
+    "preserved_existing_fit_answers": 25,
+    "total_requested_new_answers": 28,
+    "total_recorded_new_answers": 25,
+    "total_missing_new_answers": 3,
+    "partitions": {
+      "fit": {
+        "requested_new_answers": 12,
+        "recorded_new_answers": 11,
+        "missing_record_numbers": [
+          56
+        ],
+        "prior_answers": 25
+      },
+      "validation": {
+        "requested_new_answers": 8,
+        "recorded_new_answers": 7,
+        "missing_record_numbers": [
+          1045
+        ],
+        "prior_answers": 0
+      },
+      "review": {
+        "requested_new_answers": 8,
+        "recorded_new_answers": 7,
+        "missing_record_numbers": [
+          1061
+        ],
+        "prior_answers": 0
+      }
+    },
+    "training_started": false,
+    "note": "Previously recorded answers and unrequested cells must remain unchanged. Only requested new answers may be added; no values are listed. Completeness is not correctness or proof of independent evidence. No model was fitted or file changed; a separate supplemental training runner is not yet available."
+  }
+}

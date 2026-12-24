@@ -147,6 +147,10 @@ def main():
     supplement.add_argument("--validation-new-answers",type=int,required=True)
     supplement.add_argument("--review-new-answers",type=int,required=True)
     supplement.add_argument("--use-existing-for-fit",action="store_true",required=True)
+    supplement_check = sub.add_parser("check-numeric-supplement-answers",help="check new answers without changing existing answers or training")
+    supplement_check.add_argument("--original",type=Path,required=True,help="original mixed answer CSV")
+    supplement_check.add_argument("--answered",type=Path,required=True,help="separate copy with requested new answers")
+    supplement_check.add_argument("--plan",type=Path,required=True)
     sheet = sub.add_parser("export-numeric-measurement-sheet",help="export only the planned measurements to a new local worksheet")
     sheet.add_argument("--candidate",type=Path,required=True)
     sheet.add_argument("--plan",type=Path,required=True)
@@ -501,6 +505,9 @@ def main():
             result=plan_numeric_supplement(a.csv,a.target,a.feature_column,a.group_column,a.seed,
                                            a.fit_new_answers,a.validation_new_answers,a.review_new_answers,
                                            use_existing_for_fit=a.use_existing_for_fit)
+        elif a.command == "check-numeric-supplement-answers":
+            from .numeric_supplement import check_supplement_answers
+            result=check_supplement_answers(a.original,a.answered,a.plan)
         elif a.command == "export-numeric-measurement-sheet":
             from .numeric_measurement_plan import export_measurement_sheet
             result=export_measurement_sheet(a.candidate,a.plan,a.output,confirmed_plan_sha256=a.confirmed_plan_sha256)
@@ -756,7 +763,7 @@ def main():
             p.exit(2, "error: Not enough memory to finish the worksheet operation. Check the output folder. No training started.\n")
         if a.command in ("check-review-separation", "check-table-time-model", "check-numeric-input-range", "check-numeric-model", "compare-numeric-models", "check-forecast-model", "check-text-model", "check-image-model", "check-audio-model"):
             p.exit(2, "error: Not enough memory to check both tables. No training was started.\n")
-        if a.command in ("check-csv", "check-table-time", "draft-table-time", "check-numeric-target", "plan-numeric-measurements", "plan-numeric-supplement", "check-numeric-measurement-answers", "check-numeric-answer-coverage", "check-numeric-repeats", "check-forecast-data", "check-text-data", "draft-text", "check-image-data", "draft-image", "check-audio-data", "draft-audio"):
+        if a.command in ("check-csv", "check-table-time", "draft-table-time", "check-numeric-target", "plan-numeric-measurements", "plan-numeric-supplement", "check-numeric-supplement-answers", "check-numeric-measurement-answers", "check-numeric-answer-coverage", "check-numeric-repeats", "check-forecast-data", "check-text-data", "draft-text", "check-image-data", "draft-image", "check-audio-data", "draft-audio"):
             p.exit(2, "error: Not enough memory to finish checking this file. No training was started. "
                       "Try again with more available memory, or check a smaller copy as a separate trial.\n")
         if a.command == "draft-csv":
