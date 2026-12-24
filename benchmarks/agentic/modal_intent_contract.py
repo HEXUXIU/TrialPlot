@@ -28,11 +28,18 @@ ANSWERS={
 }
 
 
-def run():
+def run(*, current=False):
     rows=[]
     for name,brief,gold in CASES:
         empty=draft_intent(brief)
-        report=draft_intent(brief,*ANSWERS[name])
+        # The archived fixture predates the numerical-answer question.
+        # For historical replay only, explicitly model its old complete-table
+        # assumption, then remove the later field from the archived format.
+        numeric=ANSWERS[name][:2]==("number","table")
+        report=draft_intent(brief,*ANSWERS[name], **(
+            {"numeric_answers":"recorded"} if numeric and not current else {}))
+        if numeric and not current:
+            report["proposed"].pop("numeric_answers")
         actual=ROUTE_CODES.get(report["route"],
                     "Q" if report["state"]=="needs_clarification" else
                     "X" if report["state"]=="research_only" else None)
@@ -52,4 +59,7 @@ def run():
 
 
 if __name__=="__main__":
-    print(json.dumps(run(),ensure_ascii=False,sort_keys=True,separators=(",",":")))
+    import argparse
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--current", action="store_true", help="replay the live contract without assuming numerical answers")
+    print(json.dumps(run(current=p.parse_args().current),ensure_ascii=False,sort_keys=True,separators=(",",":")))

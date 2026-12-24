@@ -62,7 +62,7 @@ def candidate(answer,input_kind):
     return ROUTE_IDS.get(entry[0],"X") if entry else "X"
 
 
-def proposed_contract(goal,answer,input_kind):
+def proposed_contract(goal,answer,input_kind,*,historical=False):
     # Feed only the extracted hypotheses to the read-only contract.
     # Do not fill availability of actual past readings or owner consent.
     a={"category":"category","number":"number","next_reading":"forecast",
@@ -72,10 +72,14 @@ def proposed_contract(goal,answer,input_kind):
     # Frozen pre-audio benchmark: audio/category was research-only when
     # the prompts and answer alphabet were locked. Keep that historical
     # contract in this replay; the current product asks an extra question.
-    if (a,b)==("category","audio"):
+    if historical and (a,b)==("category","audio"):
         return {"state":"research_only","route":None,"question":None,
                 "owner_review_required":True,"training_started":False}
-    r=draft_intent(goal,a,b,h)
+    # The archived experiment predates the numerical-answer question.
+    # This compatibility branch is only for replaying the frozen diagnostic;
+    # live hypotheses must not assume that all numerical answers exist.
+    r=draft_intent(goal,a,b,h,**(
+        {"numeric_answers":"recorded"} if historical and (a,b)==("number","table") else {}))
     return {"state":r["state"],"route":r["route"],"question":r["question"],
             "owner_review_required":r["owner_review_required"],"training_started":r["training_started"]}
 
@@ -97,7 +101,7 @@ def run(args):
                     decode=lambda text:text if text in options else None,grammar=grammar(options),system=SYSTEM)
         answer,source=(requests[k]["choice"] for k in ("answer","input"))
         chosen=candidate(answer,source)
-        contract=proposed_contract(brief,answer,source)
+        contract=proposed_contract(brief,answer,source,historical=True)
         rows.append({"case":name,"gold":gold,"answer_request":requests["answer"],"input_request":requests["input"],
                      "route_hypothesis":chosen,"contract":contract,"score":score(chosen,gold)})
         if (i+1)%5==0:print("completed",i+1,"cases",file=sys.stderr,flush=True)

@@ -374,3 +374,34 @@ alphabet and pre-audio contract for stored hypotheses. Its recorded
 results must not be reinterpreted as testing the new audio route.
 [Separate audio-scope ledger](audio-intent-contract.json) is an
 11-case scripted bookkeeping check, not new model performance evidence.
+
+### Historical versus current contract (December 25 regression)
+
+The numerical-measurement workflow added a question that the original
+five-family diagnostic did not ask: which numerical answers are already
+available? It is not legitimate to infer that the table is fully labeled
+from a goal to predict a number. The first full agentic regression on
+the December 25 branch found two failing archival replay tests because
+they called the updated contract against old expected outputs.
+
+The historical replay now explicitly records the old complete-table
+assumption only in the benchmark, with the original output format.
+The historical scripted replay still has exactly the same SHA-256
+as the checked-in record, and the 25 saved factorized hypotheses replay
+without changing the archived scores or prompt choices. No model calls
+were repeated.
+
+Run the *current* scripted contract without that assumption:
+
+```sh
+PYTHONPATH=. python benchmarks/agentic/modal_intent_contract.py --current
+```
+
+[Current scripted replay](modal-intent-current-replay.json):
+22 of 25 old route references match; three numerical ideas now ask which
+answers are ready rather than proposing training preparation. The other
+22 records are unchanged. This difference is intentional, not a drop
+in model accuracy. Both replays have zero model requests and training
+starts. A live factorized hypothesis likewise asks for missing numerical
+answers or whole-recording category scope. Neither historical behavior
+nor model guesses grant real owner consent.

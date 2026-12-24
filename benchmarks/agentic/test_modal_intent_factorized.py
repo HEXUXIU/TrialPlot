@@ -36,7 +36,16 @@ class FactorizedIntentTest(unittest.TestCase):
         brief={c[0]:c[1] for c in CASES}
         for r in record["factorized"]["rows"]:
             self.assertEqual(proposed_contract(brief[r["case"]],r["answer_request"]["choice"],
-                                               r["input_request"]["choice"]),r["contract"])
+                                               r["input_request"]["choice"],historical=True),r["contract"])
+
+    def test_live_numeric_and_audio_hypotheses_do_not_skip_questions(self):
+        for a,b,field in (("number","table","numeric_answers"),("category","audio","audio_scope")):
+            live=proposed_contract("Invented goal",a,b)
+            self.assertEqual(live["state"],"needs_clarification")
+            self.assertEqual(live["question"]["field"],field)
+            self.assertIsNone(live["route"])
+            self.assertTrue(live["owner_review_required"])
+            self.assertFalse(live["training_started"])
 
     def test_two_independent_prompts_no_gold_or_second_answer(self):
         prior=Path(__file__).with_name("modal-intent-model-size-forward.json")
