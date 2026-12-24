@@ -219,3 +219,51 @@ SHA-256
 `e5095dd533c14a4c441533d939b1faf412df8bc423e946951f5ba51ce52bf225`.
 No review texts or fitted vocabulary were committed. This is one
 retrospective split of a known dataset, not cross-domain SOTA.
+
+## Check the same model on genuinely unused examples
+
+For an export made with the original-CSV fingerprint, keep the
+complete original table and its two trusted handoff files. After
+collecting another batch of labelled texts, use:
+
+```sh
+python -m agentic_automl check-text-model --bundle my-text-model --original comments.csv --csv later-comments.csv --trust-local-model
+```
+
+Both tables must have the saved text and answer columns. Other
+columns, including optional source names, are ignored in this check.
+The full original CSV must match the saved byte fingerprint. New
+texts must be distinct under the audit's conservative normalization
+(NFKC, casefold and whitespace collapse), both from one another and
+from **every** original row (including unused training-pool,
+validation, review and excluded examples). Any repeat, missing or
+unfamiliar answer, or fewer than two examples in any saved category
+stops the whole review before model deserialization. No rows are
+silently discarded. The two-million-character local review limit
+also applies. The manifest is trusted, not signed. This is an
+exact normalized-text check, not proof that paraphrases, authors,
+data origins or examples previously scored in another review do not
+overlap. Keep separate untouched test examples if tuning afterwards.
+
+The command returns measured correct counts, balanced accuracy,
+per-category counts and the constant answer reference. No new
+training, model selection, files or changes to the existing bundle.
+Older text bundles without an original CSV fingerprint can still
+predict but cannot use this review check.
+
+A retrospective check on the previously used UCI sentiment corpus:
+build the original CSV from all 1,000 Amazon records in original order,
+choose one per consistent normalized repeat group, 80 validation and
+80 same-table review items per category, then sample 240 training per
+category. Word logistic selected. Original review 114/160, 71.25% BA.
+For a separate Yelp review table, explicitly exclude whole normalized
+repeat groups (8 of 1,000 records) before invoking the command; no
+normalized overlap with Amazon. On the remaining 992 texts, the fixed
+model predicted 700 correctly (70.63% BA), including 435/494 and
+265/498 in the two categories; the asymmetric errors are important
+for practical use. Constant reference 494/992 (50% BA).
+A separate reloaded-prediction recount matched. All four bundle file
+bytes unchanged; repeat of earlier 480-example three-source trial
+also preserved model/report/split bytes, only extending the manifest.
+This is a retrospective transfer illustration, not unseen-to-the-project
+data or evidence of a generalizable SOTA model.

@@ -595,3 +595,27 @@ starting new training. Rendered/inspected at 360px logical width;
 29 text bounds no intersections, four targets at least 46px high,
 minimum checked contrast 5.09:1. Visual draft only, no interactive
 implementation or human-use result.
+
+### 08:00 Taipei — frozen text-model check on separate labelled texts
+
+* `check-text-model` compares original complete snapshot fingerprint and
+  normalized keys of all original rows against all new texts. Rejects
+  overlap, repeats, blank/unknown answer, missing category and size
+  violation before loading; existing bundles without fingerprint still
+  predict. No refit, output files or bundle changes. Does not establish
+  independence beyond exact normalized text or detect prior separate
+  review reuse.
+* Real retrospective Amazon-only trial from UCI corpus: 1,000 source
+  rows, explicit same-table 80 validation + 80 review per category,
+  240 fit per category. Within-source 114/160, 71.25% BA. Yelp:
+  eight rows of repeat groups explicitly excluded in preparing the
+  test table, no overlap with Amazon, 992 scored. 700 correct,
+  70.6348% BA; 435/494 and 265/498, pronounced asymmetry. Constant
+  reference 50% BA. Separate prediction/recount and CLI JSON matched
+  review; four files unchanged. Original hash
+  ae1b1534f72529cde76801196bcd8d190b2b5b8c1c5c0683d8cd5065182513a5,
+  Yelp hash 3d6c8ba54835cd563c8e13d747b39df09758347952b7f830039a03b345730789,
+  report hash 37fa96fdcd0eda4f93302752cdceaab59fe7480cb27e29c0ec1109c84df8035d.
+* Earlier 07:30 full three-source model/report/split bytes identical
+  after new manifest extension. 20 text and 6 light CLI tests passed.
+  No SOTA or live deployment claim.

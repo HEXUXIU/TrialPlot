@@ -99,6 +99,11 @@ def main():
     text_predict.add_argument("--csv", type=Path, required=True)
     text_predict.add_argument("--bundle", type=Path, required=True)
     text_predict.add_argument("--trust-local-model", action="store_true", required=True)
+    text_review = sub.add_parser("check-text-model", help="check a trusted text model on new recorded answers")
+    text_review.add_argument("--bundle", type=Path, required=True)
+    text_review.add_argument("--original", type=Path, required=True, help="original complete audited CSV")
+    text_review.add_argument("--csv", type=Path, required=True, help="new labelled text records")
+    text_review.add_argument("--trust-local-model", action="store_true", required=True)
     forecast = sub.add_parser("check-forecast-data", help="audit a timestamp grid and exact past answers without training")
     forecast.add_argument("--csv", type=Path, required=True)
     forecast.add_argument("--time-column", required=True)
@@ -278,6 +283,9 @@ def main():
         elif a.command == "predict-text":
             from .text_run import predict_text
             result = predict_text(a.bundle,a.csv)
+        elif a.command == "check-text-model":
+            from .text_run import check_text_model
+            result = check_text_model(a.bundle,a.original,a.csv)
         elif a.command == "check-forecast-data":
             from .forecast_check import check_forecast_data
             result = check_forecast_data(a.csv, a.time_column, a.target, time_basis=a.time_basis,
@@ -440,7 +448,7 @@ def main():
         p.exit(130, "Trial interrupted. Check the output folder before starting another run. "
                     "No retry was started.\n")
     except MemoryError:
-        if a.command in ("check-review-separation", "check-numeric-model", "check-forecast-model"):
+        if a.command in ("check-review-separation", "check-numeric-model", "check-forecast-model", "check-text-model"):
             p.exit(2, "error: Not enough memory to check both tables. No training was started.\n")
         if a.command in ("check-csv", "check-numeric-target", "check-numeric-repeats", "check-forecast-data", "check-text-data", "draft-text"):
             p.exit(2, "error: Not enough memory to finish checking this file. No training was started. "

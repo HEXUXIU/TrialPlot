@@ -1,5 +1,5 @@
 """Bounded local text classification, with validation-only recipe selection."""
-from collections import defaultdict
+from collections import Counter, defaultdict
 import hashlib
 import io
 import json
@@ -10,7 +10,7 @@ from .csv_header import MAX_CSV_BYTES, _csv_records, _validated_columns
 from .forecast_run import _versions
 from .numeric_run import MAX_MODEL_BYTES, _read_json, _same_json
 from .numeric_trial import MAX_ROWS
-from .text_check import MAX_TEXT_CHARS, canonical_text
+from .text_check import MAX_TEXT_CHARS, canonical_text, _read_text_data
 from .text_trial import prepare_text_trial
 
 KIND = "trialplot_text_v1"
@@ -136,6 +136,8 @@ def run_text(path, draft_path, output, training_per_category):
         manifest = {"kind": KIND, "model_file": model_path.name,
                     "model_sha256": hashlib.sha256(raw).hexdigest(), "config": config,
                     "dependencies": _versions(),
+                    "review_origin": {"csv_sha256": draft["audit"]["csv_sha256"],
+                                      "target_column": draft["audit"]["target_column"]},
                     "note": "Model vocabulary and answer names may disclose training terms. "
                             "Keep the bundle private unless reviewed. Only load a model you generated and trust; "
                             "Joblib can execute code. A fingerprint is not a safety guarantee."}
@@ -198,9 +200,7 @@ def _prediction_inputs(path, c):
     return inputs
 
 
-def predict_text(bundle, path):
-    manifest, c, raw = _read_bundle(bundle)
-    inputs = _prediction_inputs(path, c)
+def _checked_predictions(manifest, c, raw, inputs):
     if _versions()!=manifest.get("dependencies"):
         raise ValueError("text model dependency versions differ; restore the recorded environment")
     import joblib
@@ -214,5 +214,58 @@ def predict_text(bundle, path):
         values = loaded["model"].predict(inputs).tolist()
     if len(values)!=len(inputs) or any(x not in c["categories"] for x in values):
         raise ValueError("text model returned invalid answer categories")
+    return values
+
+
+def predict_text(bundle, path):
+    manifest, c, raw = _read_bundle(bundle)
+    inputs = _prediction_inputs(path, c)
+    values = _checked_predictions(manifest, c, raw, inputs)
     return {"state":"text_predictions", "records":len(inputs), "predictions":values,
             "note":"Predictions follow CSV record order. No new training; answers can be wrong."}
+
+
+def check_text_model(bundle, original, path):
+    """Check a trusted fixed model on new normalized-distinct labelled texts."""
+    manifest, c, raw = _read_bundle(bundle)
+    origin = manifest.get("review_origin")
+    if (not isinstance(origin, dict) or set(origin) != {"csv_sha256","target_column"}
+            or not isinstance(origin["target_column"], str)
+            or not isinstance(origin["csv_sha256"], str)
+            or len(origin["csv_sha256"]) != 64):
+        raise ValueError("new text review requires an export with an original CSV fingerprint; older bundles can still predict")
+    target = origin["target_column"]
+    policy = c["text_policy"]
+    # Validate the entire original snapshot, not just acquired training
+    # examples: validation, past review, and excluded records all count.
+    digest, _, old = _read_text_data(original,c["text_column"],target,None,None,policy)
+    if digest != origin["csv_sha256"]:
+        raise ValueError("original CSV does not match the saved text trial fingerprint")
+    new_digest, _, new = _read_text_data(path,c["text_column"],target,None,None,policy)
+    old_keys = {row[1] for row in old}
+    counts = Counter(row[1] for row in new)
+    overlap = sum(count for key,count in counts.items() if key in old_keys)
+    if overlap:
+        raise ValueError(f"{overlap} of {len(new)} new records match normalized text from the original CSV; no review score was computed")
+    repeated = sum(count for count in counts.values() if count > 1)
+    if repeated:
+        raise ValueError(f"{repeated} of {len(new)} new records have repeated normalized text; clarify repeats before review")
+    labels = c["categories"]
+    answers = [row[2] for row in new]
+    categories = Counter(answers)
+    if set(categories) != set(labels) or min(categories.values()) < 2:
+        raise ValueError("new review requires at least two recorded answers in each saved category and no blank or unfamiliar categories")
+    ix = 0 if policy == "verbatim" else 1
+    inputs = [row[ix] for row in new]
+    if sum(map(len,inputs)) > MAX_RUN_CHARS:
+        raise ValueError("new review exceeds the local text processing limit of two million characters")
+    prediction = _checked_predictions(manifest,c,raw,inputs)
+    return {"state":"text_model_checked_on_new_records",
+            "original_csv_sha256":digest,"review_csv_sha256":new_digest,
+            "model_sha256":manifest["model_sha256"],"review_records":len(new),
+            "review":_metrics(answers,prediction,labels),
+            "constant_answer_reference_review":_metrics(answers,[labels[0]]*len(new),labels),
+            "note":"Every supplied new record scored without fitting or changing the model. "
+                   "Normalized exact-text keys are disjoint from the full original snapshot and distinct within this review. "
+                   "This does not detect paraphrases, common authors, other prior review files or shared provenance. "
+                   "Do not reuse scored examples as a fresh final test after tuning. Category indices follow the saved manifest."}
