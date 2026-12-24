@@ -3,6 +3,8 @@ import csv
 import io
 from pathlib import Path
 
+from .bounded_io import read_bounded
+
 MAX_CSV_BYTES = 25_000_000
 
 
@@ -68,9 +70,7 @@ def count_csv_blanks(path: Path, column: str, *, marker=None):
     if not path.is_file():
         raise ValueError("CSV must be a local file")
     with path.open("rb") as f:
-        raw = f.read(MAX_CSV_BYTES + 1)
-    if len(raw) > MAX_CSV_BYTES:
-        raise ValueError(f"CSV must be a local file of at most {MAX_CSV_BYTES} bytes")
+        raw = read_bounded(f, MAX_CSV_BYTES, f"CSV must be a local file of at most {MAX_CSV_BYTES} bytes")
     with io.TextIOWrapper(io.BytesIO(raw), newline="", encoding="utf-8-sig") as stream:
         reader = _csv_records(stream)
         _, header = next(reader, (1, None))

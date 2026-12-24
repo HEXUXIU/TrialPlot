@@ -3,6 +3,7 @@ import hashlib
 import json
 import warnings
 
+from .bounded_io import read_bounded
 from .audio_features import DIMENSIONS, VIEWS, AcousticFeatures
 from .audio_trial import checked_audio_draft
 from .forecast_run import _versions
@@ -115,9 +116,7 @@ def run_audio(path,root,draft_path,output):
         p=tmp/MODEL
         joblib.dump({"kind":KIND,"config":config,"model":model},p,compress=3)
         with p.open("rb") as f:
-            raw=f.read(MAX_MODEL_BYTES+1)
-        if len(raw)>MAX_MODEL_BYTES:
-            raise ValueError("exported model exceeds local model size limit")
+            raw = read_bounded(f, MAX_MODEL_BYTES, "exported model exceeds local model size limit")
         manifest={"kind":KIND,"model_file":MODEL,"model_sha256":hashlib.sha256(raw).hexdigest(),
                   "config":config,"dependencies":_versions(),
                   "review_origin":{"csv_sha256":draft["audit"]["csv_sha256"],

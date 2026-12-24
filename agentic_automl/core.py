@@ -19,6 +19,7 @@ from sklearn.metrics import accuracy_score, balanced_accuracy_score, confusion_m
 from sklearn.model_selection import StratifiedGroupKFold, train_test_split
 from threadpoolctl import threadpool_limits
 
+from .bounded_io import read_bounded
 from .bundle_check import installed_environment, model_sha256
 from .categorical import (InvalidInputCell, MAX_MIXED_ROWS, categorical_positions,
                           category_first, csv_transformer, typed_row)
@@ -57,9 +58,7 @@ def _csv_snapshot(path: Path):
     if not path.is_file():
         raise ValueError("CSV must be a local file")
     with path.open("rb") as f:
-        raw = f.read(MAX_CSV_BYTES + 1)
-    if len(raw) > MAX_CSV_BYTES:
-        raise ValueError(f"CSV must be a local file of at most {MAX_CSV_BYTES} bytes")
+        raw = read_bounded(f, MAX_CSV_BYTES, f"CSV must be a local file of at most {MAX_CSV_BYTES} bytes")
     return raw, hashlib.sha256(raw).hexdigest()
 
 

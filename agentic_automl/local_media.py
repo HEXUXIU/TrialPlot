@@ -3,6 +3,8 @@ import os
 import stat
 from pathlib import PurePosixPath
 
+from .bounded_io import read_bounded
+
 
 def local_parts(value, suffixes, error):
     parts=value.split("/")
@@ -24,9 +26,7 @@ def read_regular_file(root_fd, parts, limit, kind, limit_error):
         with os.fdopen(media_fd,"rb") as f:
             if not stat.S_ISREG(os.fstat(f.fileno()).st_mode):
                 raise ValueError(f"{kind} path is not a regular file")
-            raw=f.read(limit+1)
-        if len(raw)>limit:
-            raise ValueError(limit_error)
+            raw = read_bounded(f, limit, limit_error)
         return raw
     except OSError:
         raise ValueError(f"{kind} is missing, unreadable or a symbolic link inside the chosen folder") from None

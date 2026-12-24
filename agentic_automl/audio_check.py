@@ -8,6 +8,7 @@ import math
 import os
 import struct
 
+from .bounded_io import read_bounded
 from .csv_header import MAX_CSV_BYTES, _csv_records, _validated_columns
 from .local_media import local_parts, read_regular_file
 
@@ -73,9 +74,7 @@ def _audio_records(path,root,audio_column,target=None,*,source_column=None):
     if not hasattr(os,"O_NOFOLLOW") or not hasattr(os,"O_DIRECTORY") or os.open not in os.supports_dir_fd:
         raise ValueError("safe local recording-folder checking currently requires POSIX descriptor-relative file access")
     with path.open("rb") as f:
-        table=f.read(MAX_CSV_BYTES+1)
-    if len(table)>MAX_CSV_BYTES:
-        raise ValueError("audio table exceeds the local CSV size limit")
+        table = read_bounded(f, MAX_CSV_BYTES, "audio table exceeds the local CSV size limit")
     try:
         root_fd=os.open(root,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
     except OSError:

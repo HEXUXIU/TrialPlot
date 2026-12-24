@@ -5,6 +5,7 @@ import json
 import math
 import random
 
+from .bounded_io import read_bounded
 from .csv_header import MAX_CSV_BYTES, _csv_records, _validated_columns
 from .numeric_trial import MAX_ROWS, _numeric_schema, _number, _review_limits, prepare_numeric
 
@@ -35,7 +36,7 @@ def _decode_json(raw, *, max_bytes=MAX_DRAFT_BYTES):
 
 def _read_json(path, *, max_bytes=MAX_DRAFT_BYTES):
     with path.open("rb") as f:
-        raw = f.read(max_bytes+1)
+        raw = read_bounded(f, max_bytes, f"local JSON exceeds {max_bytes // 1024} KiB")
     return _decode_json(raw, max_bytes=max_bytes)
 
 def _same_json(a, b):
@@ -170,9 +171,7 @@ def run_numeric(path, draft_path, budget, output):
         joblib.dump({"kind": MODEL_KIND, "model": selected,
                      "feature_columns": draft["feature_columns"]}, model_path, compress=3)
         with model_path.open("rb") as f:
-            raw = f.read(MAX_MODEL_BYTES+1)
-        if len(raw) > MAX_MODEL_BYTES:
-            raise ValueError("exported numerical model exceeds 128 MiB")
+            raw = read_bounded(f, MAX_MODEL_BYTES, "exported numerical model exceeds 128 MiB")
         manifest = {"kind": MODEL_KIND, "model_file": model_path.name,
                     "model_sha256": hashlib.sha256(raw).hexdigest(),
                     "feature_columns": draft["feature_columns"], "target_column": draft["target_column"],
@@ -189,9 +188,7 @@ def run_numeric(path, draft_path, budget, output):
 
 def _prediction_rows(path, columns):
     with path.open("rb") as f:
-        raw = f.read(MAX_CSV_BYTES+1)
-    if len(raw) > MAX_CSV_BYTES:
-        raise ValueError("prediction CSV exceeds the file size limit")
+        raw = read_bounded(f, MAX_CSV_BYTES, "prediction CSV exceeds the file size limit")
     result = []
     with io.TextIOWrapper(io.BytesIO(raw), newline="", encoding="utf-8-sig") as stream:
         rows = _csv_records(stream)
@@ -216,8 +213,8 @@ def _checked_model_snapshot(bundle):
             or len(columns) != len(set(columns))):
         raise ValueError("not a valid numerical model manifest")
     with (bundle / "numeric-model.joblib").open("rb") as f:
-        raw = f.read(MAX_MODEL_BYTES+1)
-    if len(raw) > MAX_MODEL_BYTES or hashlib.sha256(raw).hexdigest() != manifest.get("model_sha256"):
+        raw = read_bounded(f, MAX_MODEL_BYTES, "numeric model file does not match its saved fingerprint")
+    if hashlib.sha256(raw).hexdigest() != manifest.get("model_sha256"):
         raise ValueError("numeric model file does not match its saved fingerprint")
     return manifest, raw
 
@@ -254,9 +251,7 @@ def _review_rows(path, columns, target, group, expected_sha):
     # Parse the exact checked bytes once, including answers; never reopen the
     # review file between overlap checks and scoring.
     with path.open("rb") as f:
-        raw = f.read(MAX_CSV_BYTES+1)
-    if len(raw) > MAX_CSV_BYTES:
-        raise ValueError("review CSV exceeds the file size limit")
+        raw = read_bounded(f, MAX_CSV_BYTES, "review CSV exceeds the file size limit")
     digest = hashlib.sha256(raw).hexdigest()
     if expected_sha is not None and digest != expected_sha:
         raise ValueError("review CSV changed since you checked it")

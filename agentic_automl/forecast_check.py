@@ -4,6 +4,7 @@ import hashlib
 import io
 import re
 
+from .bounded_io import read_bounded
 from .csv_header import MAX_CSV_BYTES, _csv_records, _validated_columns
 from .numeric_trial import MAX_ROWS, _digest, _number
 
@@ -29,9 +30,7 @@ def _read_series(path, time_column, target, time_basis):
     if not path.is_file():
         raise ValueError("CSV must be a local file")
     with path.open("rb") as f:
-        raw = f.read(MAX_CSV_BYTES+1)
-    if len(raw)>MAX_CSV_BYTES:
-        raise ValueError("forecast CSV exceeds the local file size limit")
+        raw = read_bounded(f, MAX_CSV_BYTES, "forecast CSV exceeds the local file size limit")
     positions, answers = {}, {}
     descending = 0
     previous = None

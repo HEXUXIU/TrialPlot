@@ -6,6 +6,8 @@ from pathlib import Path
 from platform import python_version
 import re
 
+from .bounded_io import read_bounded
+
 MODEL = "model.joblib"
 MANIFEST = "model-manifest.json"
 PACKAGES = ("scikit-learn", "numpy", "scipy", "joblib", "threadpoolctl")
@@ -74,9 +76,7 @@ def check_bundle(root: Path, *, csv_path: Path | None = None):
     if source.is_symlink() or not source.is_file():
         raise ValueError("model-manifest.json is missing or is not a regular bundle file")
     with source.open("rb") as handle:
-        blob = handle.read(MAX_MANIFEST_BYTES + 1)
-    if len(blob) > MAX_MANIFEST_BYTES:
-        raise ValueError("model-manifest.json exceeds 512 KiB")
+        blob = read_bounded(handle, MAX_MANIFEST_BYTES, "model-manifest.json exceeds 512 KiB")
     try:
         manifest = json.loads(blob.decode("utf-8"), object_pairs_hook=_unique_manifest_object,
                               parse_constant=_invalid_manifest_number)

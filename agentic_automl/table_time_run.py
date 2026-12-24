@@ -4,6 +4,7 @@ import io
 import json
 import warnings
 
+from .bounded_io import read_bounded
 from .forecast_run import _versions
 from .numeric_run import MAX_MODEL_BYTES, MAX_DRAFT_BYTES, _read_json, _same_json, _prediction_rows
 from .table_time_trial import checked_table_time_draft
@@ -103,9 +104,7 @@ def run_table_time(path, draft_path, output):
         file = tmp/MODEL
         joblib.dump({"kind": KIND, "config": config, "model": model}, file, compress=3)
         with file.open("rb") as f:
-            raw = f.read(MAX_MODEL_BYTES+1)
-        if len(raw)>MAX_MODEL_BYTES:
-            raise ValueError("exported model exceeds the local model size limit")
+            raw = read_bounded(f, MAX_MODEL_BYTES, "exported model exceeds the local model size limit")
         manifest = {"kind": KIND, "model_file": MODEL,
                     "model_sha256": hashlib.sha256(raw).hexdigest(),
                     "config": config, "dependencies": _versions(),
@@ -138,8 +137,8 @@ def _read_bundle(bundle):
             or sorted(set(c["categories"]))!=c["categories"]):
         raise ValueError("invalid chronological table model manifest")
     with (bundle/MODEL).open("rb") as f:
-        raw = f.read(MAX_MODEL_BYTES+1)
-    if len(raw)>MAX_MODEL_BYTES or hashlib.sha256(raw).hexdigest()!=manifest.get("model_sha256"):
+        raw = read_bounded(f, MAX_MODEL_BYTES, "model file does not match its saved fingerprint")
+    if hashlib.sha256(raw).hexdigest()!=manifest.get("model_sha256"):
         raise ValueError("model file does not match its saved fingerprint")
     if _versions()!=manifest.get("dependencies"):
         raise ValueError("model dependency versions differ; restore the recorded environment")

@@ -5,6 +5,7 @@ import json
 import math
 import random
 
+from .bounded_io import read_bounded
 from .csv_header import MAX_CSV_BYTES, _csv_records, _validated_columns
 
 MAX_ROWS = 20_000
@@ -56,9 +57,7 @@ def _read_numeric_table(path, target, features, group, roles, *, allow_repeated=
     if not path.is_file():
         raise ValueError("CSV must be a local file")
     with path.open("rb") as f:
-        raw = f.read(MAX_CSV_BYTES + 1)
-    if len(raw) > MAX_CSV_BYTES:
-        raise ValueError("CSV exceeds the local file size limit")
+        raw = read_bounded(f, MAX_CSV_BYTES, "CSV exceeds the local file size limit")
     x, y, groups, seen = [], [], {}, set()
     with io.TextIOWrapper(io.BytesIO(raw), newline="", encoding="utf-8-sig") as stream:
         rows = _csv_records(stream)

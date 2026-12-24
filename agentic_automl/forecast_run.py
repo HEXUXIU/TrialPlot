@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 
+from .bounded_io import read_bounded
 from .forecast_check import _minute_label, _read_series, prepare_forecast
 from .numeric_run import _read_json, _same_json, fit_menu, metrics, MAX_MODEL_BYTES
 
@@ -96,9 +97,7 @@ def run_forecast(path,audit_path,output):
         model_path=tmp/"forecast-model.joblib"
         joblib.dump({"kind":KIND,"model":selected,"config":config},model_path,compress=3)
         with model_path.open("rb") as f:
-            raw=f.read(MAX_MODEL_BYTES+1)
-        if len(raw)>MAX_MODEL_BYTES:
-            raise ValueError("exported forecast model exceeds 128 MiB")
+            raw = read_bounded(f, MAX_MODEL_BYTES, "exported forecast model exceeds 128 MiB")
         manifest={"kind":KIND,"model_file":model_path.name,
                   "model_sha256":hashlib.sha256(raw).hexdigest(),
                   "config":config,"dependencies":_versions(),"audit_sha256":_audit_sha(audit),
@@ -135,8 +134,8 @@ def _read_bundle(bundle):
         raise ValueError("not a valid rolling forecast manifest")
     config=_validate_config(manifest.get("config"))
     with (bundle/"forecast-model.joblib").open("rb") as f:
-        raw=f.read(MAX_MODEL_BYTES+1)
-    if len(raw)>MAX_MODEL_BYTES or hashlib.sha256(raw).hexdigest()!=manifest.get("model_sha256"):
+        raw = read_bounded(f, MAX_MODEL_BYTES, "forecast model file does not match its saved fingerprint")
+    if hashlib.sha256(raw).hexdigest()!=manifest.get("model_sha256"):
         raise ValueError("forecast model file does not match its saved fingerprint")
     return manifest,config,raw
 

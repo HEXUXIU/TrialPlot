@@ -95,3 +95,8 @@ python benchmarks/agentic/audio_prediction_stream_speed.py --trust-local-model \
   --baseline clean-old-checkout --current . --bundle trusted-model \
   --csv review.csv --root recordings --expected previous-predictions.json
 ```
+
+Follow-up: [bounded byte-read allocation check](BOUNDED-IO.md) removes
+the cap-sized temporary allocation while preserving output bytes and
+the input/model-size ceilings. Python-traced allocation falls sharply;
+fresh-process physical RSS remains essentially unchanged.

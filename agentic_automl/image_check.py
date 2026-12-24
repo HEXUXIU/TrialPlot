@@ -7,6 +7,7 @@ import struct
 import warnings
 from pathlib import PurePosixPath
 
+from .bounded_io import read_bounded
 from .csv_header import MAX_CSV_BYTES, _csv_records, _validated_columns
 from .local_media import local_parts, read_regular_file
 
@@ -124,9 +125,7 @@ def read_image_table(path,root,image_column,target=None,*,source_column=None,cap
     if not hasattr(os,"O_NOFOLLOW") or not hasattr(os,"O_DIRECTORY") or os.open not in os.supports_dir_fd:
         raise ValueError("safe local image-folder checking currently requires a POSIX system with descriptor-relative file access")
     with path.open("rb") as f:
-        table=f.read(MAX_CSV_BYTES+1)
-    if len(table)>MAX_CSV_BYTES:
-        raise ValueError("image table exceeds the local CSV size limit")
+        table = read_bounded(f, MAX_CSV_BYTES, "image table exceeds the local CSV size limit")
     try:
         root_fd=os.open(root,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
     except OSError:

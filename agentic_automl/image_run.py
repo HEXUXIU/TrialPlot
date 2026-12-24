@@ -5,6 +5,7 @@ import json
 import random
 import warnings
 
+from .bounded_io import read_bounded
 from .forecast_run import _versions
 from .image_trial import prepare_image_trial,valid_feature_view
 from .numeric_run import MAX_MODEL_BYTES, _read_json, _same_json
@@ -131,9 +132,7 @@ def run_image(path,root,draft_path,output,training_per_category):
     with new_run(output) as tmp:
         p=tmp/"image-model.joblib"
         joblib.dump({"kind":KIND,"model":model,"config":config},p,compress=3)
-        with p.open("rb") as f: raw=f.read(MAX_MODEL_BYTES+1)
-        if len(raw)>MAX_MODEL_BYTES:
-            raise ValueError("exported image model exceeds the local model size limit")
+        with p.open("rb") as f: raw = read_bounded(f, MAX_MODEL_BYTES, "exported image model exceeds the local model size limit")
         manifest={"kind":KIND,"model_file":p.name,"model_sha256":hashlib.sha256(raw).hexdigest(),
                   "config":config,"dependencies":image_versions(),
                   "review_origin":{"csv_sha256":draft["audit"]["csv_sha256"],
@@ -173,8 +172,8 @@ def read_image_bundle(bundle):
         raise ValueError("invalid saved square image representation")
     if "feature_view" in c and not valid_feature_view(c["feature_view"],c["width"],c["height"],c["image_view"]):
         raise ValueError("invalid saved image feature view")
-    with (bundle/"image-model.joblib").open("rb") as f: raw=f.read(MAX_MODEL_BYTES+1)
-    if len(raw)>MAX_MODEL_BYTES or hashlib.sha256(raw).hexdigest()!=m.get("model_sha256"):
+    with (bundle/"image-model.joblib").open("rb") as f: raw = read_bounded(f, MAX_MODEL_BYTES, "image model file does not match its saved fingerprint")
+    if hashlib.sha256(raw).hexdigest()!=m.get("model_sha256"):
         raise ValueError("image model file does not match its saved fingerprint")
     if image_versions()!=m.get("dependencies"):
         raise ValueError("image model dependency versions differ; restore the recorded environment")

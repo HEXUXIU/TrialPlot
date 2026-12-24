@@ -6,6 +6,7 @@ import json
 import random
 import warnings
 
+from .bounded_io import read_bounded
 from .csv_header import MAX_CSV_BYTES, _csv_records, _validated_columns
 from .forecast_run import _versions
 from .numeric_run import MAX_MODEL_BYTES, _read_json, _same_json
@@ -130,9 +131,7 @@ def run_text(path, draft_path, output, training_per_category):
         model_path = tmp/"text-model.joblib"
         joblib.dump({"kind": KIND, "model": model, "config": config}, model_path, compress=3)
         with model_path.open("rb") as f:
-            raw = f.read(MAX_MODEL_BYTES+1)
-        if len(raw) > MAX_MODEL_BYTES:
-            raise ValueError("exported text model exceeds the local model size limit")
+            raw = read_bounded(f, MAX_MODEL_BYTES, "exported text model exceeds the local model size limit")
         manifest = {"kind": KIND, "model_file": model_path.name,
                     "model_sha256": hashlib.sha256(raw).hexdigest(), "config": config,
                     "dependencies": _versions(),
@@ -164,17 +163,15 @@ def _read_bundle(bundle):
             or sorted(set(c["categories"])) != c["categories"]):
         raise ValueError("invalid text model manifest")
     with (bundle/"text-model.joblib").open("rb") as f:
-        raw = f.read(MAX_MODEL_BYTES+1)
-    if len(raw)>MAX_MODEL_BYTES or hashlib.sha256(raw).hexdigest()!=manifest.get("model_sha256"):
+        raw = read_bounded(f, MAX_MODEL_BYTES, "text model file does not match its saved fingerprint")
+    if hashlib.sha256(raw).hexdigest()!=manifest.get("model_sha256"):
         raise ValueError("text model file does not match its saved fingerprint")
     return manifest, c, raw
 
 
 def _prediction_inputs(path, c):
     with path.open("rb") as f:
-        raw = f.read(MAX_CSV_BYTES+1)
-    if len(raw)>MAX_CSV_BYTES:
-        raise ValueError("text CSV exceeds the local file size limit")
+        raw = read_bounded(f, MAX_CSV_BYTES, "text CSV exceeds the local file size limit")
     inputs, total = [], 0
     with io.TextIOWrapper(io.BytesIO(raw), newline="", encoding="utf-8-sig") as stream:
         rows = _csv_records(stream)

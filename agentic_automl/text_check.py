@@ -4,6 +4,7 @@ import hashlib
 import io
 import unicodedata
 
+from .bounded_io import read_bounded
 from .csv_header import MAX_CSV_BYTES,_csv_records,_validated_columns
 from .numeric_trial import MAX_ROWS
 
@@ -31,9 +32,7 @@ def _read_text_data(path,text_column,target,source_column,review_source,text_pol
     if not path.is_file():
         raise ValueError("CSV must be a local file")
     with path.open("rb") as f:
-        raw=f.read(MAX_CSV_BYTES+1)
-    if len(raw)>MAX_CSV_BYTES:
-        raise ValueError("text CSV exceeds the local file size limit")
+        raw = read_bounded(f, MAX_CSV_BYTES, "text CSV exceeds the local file size limit")
     records=[]
     with io.TextIOWrapper(io.BytesIO(raw),newline="",encoding="utf-8-sig") as stream:
         rows=_csv_records(stream)

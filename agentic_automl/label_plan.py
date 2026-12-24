@@ -13,6 +13,7 @@ from sklearn.cluster import KMeans
 from sklearn.preprocessing import StandardScaler
 from threadpoolctl import threadpool_limits
 
+from .bounded_io import read_bounded
 from .csv_header import MAX_CSV_BYTES, _csv_records, _validated_columns
 from .coverage import MAX_COVERAGE_BUDGET, MAX_COVERAGE_ROWS, select_coverage
 
@@ -25,9 +26,7 @@ def _snapshot(path):
     if not path.is_file():
         raise ValueError("CSV must be a local file")
     with path.open("rb") as f:
-        raw = f.read(MAX_CSV_BYTES + 1)
-    if len(raw) > MAX_CSV_BYTES:
-        raise ValueError("CSV exceeds the local file size limit")
+        raw = read_bounded(f, MAX_CSV_BYTES, "CSV exceeds the local file size limit")
     return raw
 
 

@@ -5,6 +5,7 @@ import io
 import json
 import math
 
+from .bounded_io import read_bounded
 from .csv_header import MAX_CSV_BYTES, _csv_records, _validated_columns
 from .review_separation import MAX_ROWS, MAX_FEATURES
 
@@ -26,9 +27,7 @@ def read_table_time_rows(path, target, features, batch_column, batches, group_co
     if not path.is_file():
         raise ValueError("CSV must be a local file")
     with path.open("rb") as f:
-        raw = f.read(MAX_CSV_BYTES + 1)
-    if len(raw) > MAX_CSV_BYTES:
-        raise ValueError("CSV exceeds the local file size limit")
+        raw = read_bounded(f, MAX_CSV_BYTES, "CSV exceeds the local file size limit")
     order = dict(zip(batches, range(len(batches))))
     answers = set()
     records = []

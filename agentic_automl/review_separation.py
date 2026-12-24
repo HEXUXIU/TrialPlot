@@ -3,6 +3,7 @@ import hashlib
 import io
 import math
 
+from .bounded_io import read_bounded
 from .csv_header import MAX_CSV_BYTES, _csv_records, _validated_columns
 
 MAX_ROWS = 20_000
@@ -13,9 +14,7 @@ def _read_records(path, features, group, role):
     if not path.is_file():
         raise ValueError(f"{role} must be a local CSV file")
     with path.open("rb") as f:
-        raw = f.read(MAX_CSV_BYTES + 1)
-    if len(raw) > MAX_CSV_BYTES:
-        raise ValueError(f"{role} exceeds the local CSV size limit")
+        raw = read_bounded(f, MAX_CSV_BYTES, f"{role} exceeds the local CSV size limit")
     rows = []
     groups = []
     lines = []
