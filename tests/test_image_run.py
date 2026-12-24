@@ -36,11 +36,50 @@ class ImageRunTest(unittest.TestCase):
         with self.csv.open("w",newline="") as f:
             csv.writer(f).writerows([("file","answer","source"),*self.rows])
 
-    def prepare(self,view="original-gray"):
+    def prepare(self,view="original-gray",feature_view=None):
         audit=check_image_data(self.csv,self.root,"file","answer",source_column="source",review_source="review")
-        draft,*_=prepare_image_trial(self.csv,self.root,audit,image_view=view,validation_per_category=3)
+        draft,*_=prepare_image_trial(self.csv,self.root,audit,image_view=view,validation_per_category=3,feature_view=feature_view)
         self.draft.write_text(json.dumps(draft))
         return draft
+
+    def test_explicit_feature_views_roundtrip(self):
+        import numpy as np
+        import joblib
+        from agentic_automl.image_features import features
+        from agentic_automl.image_run import predict_image,read_image_bundle
+        for i,(name,label,source) in enumerate(self.rows):
+            a=np.zeros((32,32,3),np.uint8)
+            a[:]=i
+            if label=="a": a[:,8:16]=250
+            else: a[8:16,:]=250
+            Image.fromarray(a).save(self.root/name)
+        for view,recipe,dim in (("shape","hog",324),("pixels-and-shape","raw_hog",3396)):
+            self.prepare("original-rgb",view)
+            out=self.base/view
+            r=run_image(self.csv,self.root,self.draft,out,8)
+            self.assertEqual(r["review"]["correct"],40)
+            self.assertEqual(len(r["validation"]),1)
+            _,c,_=read_image_bundle(out)
+            self.assertEqual(c["feature_view"],view)
+            path=self.base/"prediction.csv"
+            path.write_text("file\n"+self.rows[0][0]+"\n"+self.rows[20][0]+"\n")
+            self.assertEqual(predict_image(out,path,self.root)["predictions"],["a","b"])
+            array=np.stack([np.asarray(Image.open(self.root/name)) for name,_,_ in self.rows])
+            array=np.concatenate((array,array,array))
+            actual=feature_matrix([a.tobytes() for a in array],32,32,3,view)
+            np.testing.assert_array_equal(actual,features(array,recipe))
+            self.assertEqual(actual.shape,(240,dim))
+            manifest=out/"image-manifest.json"
+            data=json.loads(manifest.read_text())
+            data["config"]["feature_view"]="unknown"
+            manifest.write_text(json.dumps(data))
+            with patch("joblib.load",side_effect=AssertionError("loaded")):
+                with self.assertRaisesRegex(ValueError,"invalid saved image feature view"):
+                    predict_image(out,path,self.root)
+
+    def test_shape_plan_refuses_unvalidated_grid(self):
+        with self.assertRaisesRegex(ValueError,"shape features currently require"):
+            self.prepare("original-gray","shape")
 
     def test_fit_export_and_reloaded_exact_pixel_recount(self):
         import joblib

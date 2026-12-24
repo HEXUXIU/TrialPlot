@@ -28,7 +28,7 @@ def _checked_draft(path,root,draft_path):
     # Keep checked pixel buffers from that exact read, rather than reopening
     # user files after verifying the fingerprint.
     replay,rows,parts,excluded=prepare_image_trial(path,root,draft["audit"],
-                            capture_pixels=True,**{k:draft[k] for k in CHOICES})
+                            capture_pixels=True,feature_view=draft.get("feature_view"),**{k:draft[k] for k in CHOICES})
     if not _same_json(draft,replay):
         raise ValueError("image trial choices or partition counts changed; review a fresh draft")
     return replay,rows,parts,excluded
@@ -45,12 +45,22 @@ def _recipes(seed):
     ]
 
 
-def feature_matrix(buffers,width,height,channels):
+def feature_matrix(buffers,width,height,channels,feature_view=None):
     import numpy as np
     count=width*height*channels
     if any(not isinstance(b,bytes) or len(b)!=count for b in buffers):
         raise ValueError("image pixels do not match the agreed input view")
-    return np.frombuffer(b"".join(buffers),dtype=np.uint8).reshape(len(buffers),count).astype(np.float32)/np.float32(255)
+    a=np.frombuffer(b"".join(buffers),dtype=np.uint8)
+    if feature_view is None:
+        return a.reshape(len(buffers),count).astype(np.float32)/np.float32(255)
+    from .image_features import features
+    if feature_view not in ("shape","pixels-and-shape"):
+        raise ValueError("unknown image feature view")
+    shape=(len(buffers),height,width) if channels==1 else (len(buffers),height,width,channels)
+    a=a.reshape(shape)
+    recipe="hog" if feature_view=="shape" else "raw_hog"
+    # Bound temporary gradient arrays independently of table length.
+    return np.concatenate([features(a[i:i+128],recipe) for i in range(0,len(a),128)],axis=0)
 
 
 def run_image(path,root,draft_path,output,training_per_category):
@@ -71,8 +81,9 @@ def run_image(path,root,draft_path,output,training_per_category):
     w,h,c=(draft["width"],draft["height"],draft["channels"])
     # Raw feature buffers are bound to the audited file bytes. Only assigned
     # training rows are passed to fit, only validation rows choose recipe.
+    view=draft.get("feature_view")
     def samples(indices):
-        return feature_matrix([rows[i][4] for i in indices],w,h,c),[rows[i][2] for i in indices]
+        return feature_matrix([rows[i][4] for i in indices],w,h,c,view),[rows[i][2] for i in indices]
 
     import joblib
     import numpy as np
@@ -83,7 +94,10 @@ def run_image(path,root,draft_path,output,training_per_category):
     scores=[]
     best=None
     with threadpool_limits(limits=1):
-        for name,model in _recipes(draft["seed"]):
+        recipes=_recipes(draft["seed"])
+        if view is not None:
+            recipes=[(view+"_rbf",recipes[-1][1])]
+        for name,model in recipes:
             try:
                 with warnings.catch_warnings():
                     warnings.simplefilter("error",ConvergenceWarning)
@@ -111,6 +125,11 @@ def run_image(path,root,draft_path,output,training_per_category):
                    "Fixed original pixel grid scaled by 255, no crop, augmentation or trained external encoder. "
                    "Validation selects from fixed recipes; ties favor first. Review only after selection. "
                    "No refit, review-driven retry or future accuracy guarantee. Category indices follow manifest order."}
+    if view is not None:
+        config["feature_view"]=view
+        report["note"]=("Existing labelled examples sampled per category, not label acquisition. "
+                        +draft["feature_note"]+" One fixed recipe, validation and review separate; "
+                        "no refit, review-driven retry or future accuracy guarantee. Category indices follow manifest order.")
     with new_run(output) as tmp:
         p=tmp/"image-model.joblib"
         joblib.dump({"kind":KIND,"model":model,"config":config},p,compress=3)
@@ -141,7 +160,7 @@ def read_image_bundle(bundle):
     m=_read_json(bundle/"image-manifest.json")
     c=m.get("config")
     if (m.get("kind")!=KIND or m.get("model_file")!="image-model.joblib"
-            or not isinstance(c,dict) or set(c)!={"image_column","image_view","width","height","channels","categories"}
+            or not isinstance(c,dict) or set(c)-{"feature_view"}!={"image_column","image_view","width","height","channels","categories"}
             or not isinstance(c["image_column"],str) or not c["image_column"].strip()
             or c["image_view"] not in ("original-gray","original-rgb")
             or any(type(c[k]) is not int or c[k]<1 for k in ("width","height","channels"))
@@ -151,6 +170,9 @@ def read_image_bundle(bundle):
             or any(not isinstance(x,str) or not x.strip() or len(x)>256 for x in c["categories"])
             or sorted(set(c["categories"]))!=c["categories"]):
         raise ValueError("invalid fixed-grid image model manifest")
+    if "feature_view" in c and (c["feature_view"] not in ("shape","pixels-and-shape")
+            or (c["width"],c["height"],c["image_view"]) not in ((28,28,"original-gray"),(32,32,"original-rgb"))):
+        raise ValueError("invalid saved image feature view")
     with (bundle/"image-model.joblib").open("rb") as f: raw=f.read(MAX_MODEL_BYTES+1)
     if len(raw)>MAX_MODEL_BYTES or hashlib.sha256(raw).hexdigest()!=m.get("model_sha256"):
         raise ValueError("image model file does not match its saved fingerprint")
@@ -168,7 +190,7 @@ def image_inputs(path,root,c,target=None):
         raise ValueError("images have color profiles; agree on a compatible color representation")
     if c["image_view"]=="original-gray" and set(stats["image_modes"])!={"L"}:
         raise ValueError("saved grayscale view requires grayscale images; no automatic color removal")
-    x=feature_matrix([r[4] for r in rows],c["width"],c["height"],c["channels"])
+    x=feature_matrix([r[4] for r in rows],c["width"],c["height"],c["channels"],c.get("feature_view"))
     return stats,rows,x
 
 

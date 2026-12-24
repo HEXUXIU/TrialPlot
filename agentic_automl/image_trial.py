@@ -22,7 +22,7 @@ def checked_image_audit(path,root,audit,capture_view=None):
 
 def prepare_image_trial(path,root,audit,*,image_view,validation_per_category,
                         review_per_category=None,seed=17,one_per_pixel_group=False,
-                        exclude_cross_source_repeats=False,capture_pixels=False):
+                        exclude_cross_source_repeats=False,capture_pixels=False,feature_view=None):
     if image_view not in ("original-gray","original-rgb"):
         raise ValueError("explicitly choose original grayscale or original RGB image inputs")
     report,rows=checked_image_audit(path,root,audit,image_view if capture_pixels else None)
@@ -33,6 +33,11 @@ def prepare_image_trial(path,root,audit,*,image_view,validation_per_category,
         raise ValueError("this fixed-grid draft supports at most 4096 pixels per image; discuss a smaller input view first")
     if image_view=="original-gray" and set(report["image_modes"])!={"L"}:
         raise ValueError("original grayscale requires grayscale files; discuss whether color matters before converting")
+    if feature_view is not None:
+        if feature_view not in ("shape","pixels-and-shape"):
+            raise ValueError("unknown image feature view")
+        if (width,height,image_view) not in ((28,28,"original-gray"),(32,32,"original-rgb")):
+            raise ValueError("shape features currently require 28x28 grayscale or 32x32 RGB")
     if report["images_with_color_profile"]:
         raise ValueError("images have color profiles; agree on a shared color representation before drafting")
     if type(seed) is not int or not 0<=seed<2**32:
@@ -90,6 +95,11 @@ def prepare_image_trial(path,root,audit,*,image_view,validation_per_category,
                   "and earliest original record of a consistent within-source group is retained. "
                   "Exact decoded RGB keys do not cross partitions. No source independence or accuracy proof. "
                   "Recorded answers stratify partitions, not a label-acquisition method."}
+    if feature_view is not None:
+        draft["feature_view"]=feature_view
+        draft["feature_note"]=("Shape uses brightness gradients and discards color and some detail. "
+             if feature_view=="shape" else "Pixels and shape uses separately normalized pixels and brightness gradients. ")
+        draft["feature_note"]+="One fixed RBF classifier, not a guarantee of improvement. Different pictures can share feature values. Original files unchanged."
     return draft,rows,parts,exclusions
 
 

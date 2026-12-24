@@ -277,3 +277,76 @@ ordered image bytes
 `94138b579d4bb2206a79c51d148f211d319929bdeb3885de057ee127bf667919`;
 review JSON SHA
 `b29c3de6aeb96087ce0c586322089e65d93db122095864ec6a134f4002335974`.
+
+## Optional small-image shape representation (development)
+
+For a 28×28 grayscale or 32×32 RGB grid only, the discussion can
+present two additional choices before starting a trial:
+
+- **Shape** (`--feature-view shape`): fixed brightness-gradient
+  histograms. This discards color and some detail; do not choose it
+  when color or absolute brightness is central to the idea.
+- **Pixels and shape** (`--feature-view pixels-and-shape`):
+  concatenate separately normalized pixels and brightness-gradient
+  histograms. Larger features, potentially larger model.
+
+Append one of these options to `draft-image`, review the resulting
+feature note, and pass that draft to the unchanged `run-image`
+command. Each opt-in uses a single fixed RBF classifier rather than
+the default three-recipe pixel menu. Both use the same implementation
+as the development benchmark, in blocks of at most 128 images to
+bound temporary arrays. The selected view is carried in the saved
+model manifest, used for prediction and later labelled review.
+The original files are not converted or modified. Different images
+can produce identical features; exact original-pixel checks are
+not a check for such collisions. No automatic feature switch or
+post-review refitting. The default pixel pipeline is unchanged.
+
+### Actual RGB local workflow
+
+From the [CIFAR-10 official binary archive](https://cave.cs.toronto.edu/kriz/cifar.html),
+take the first 200 distinct pictures per category from the first
+training batch, preserving its order and converting planar RGB
+bytes to 32×32 PNG. Independently check decoded bytes for every
+image. Archive and subset fingerprint are the same as
+`benchmarks/active-learning/cifar_hog_dev.py`. Do not decode the
+official test member. CSV SHA-256
+`985a831c5b63f0bc55a36066372bfe839238dcbfddccf3c655610811ce1cc4d6`;
+ordered image-byte SHA-256
+`44989e174b844ba02084a00c5f137caca6c64906a853464fb0f7b86ce7843c7e`.
+2,000 records; no exact pixel repeats, no missing answers,
+all 32×32 RGB. Fix seed 1601 (product's partition algorithm, not
+the benchmark's), 800 fit, 300 validation and 400 review, 80/30/40
+per category. All three drafts yielded the same split archive
+SHA-256 `8b613f449a738a28f06a4b03838472053be806be8fcb2ad25b4fbff3c47b9bab`.
+All choices fixed before replay. On one Linux CPU environment:
+
+| View | Validation correct / 300 | Review correct / 400 | Model bytes | Entire run seconds |
+| --- | ---: | ---: | ---: | ---: |
+| Pixels, RBF selected of 3 | 104 | 152 (38.0%) | 4,523,151 | 17.004 |
+| Shape, fixed RBF | 127 | 178 (44.5%) | 1,090,397 | 3.952 |
+| Pixels and shape, fixed RBF | 139 | 202 (50.5%) | 6,091,030 | 6.577 |
+
+Timed runs include audit, feature construction, fit, evaluation
+and export; the default tried three recipes, so the time ratios
+are not isolated feature-extraction comparisons. Shape is smaller
+and scores higher here; the combination is larger and still gets
+nearly half the review pictures wrong. These are already-known
+development data, not generalization to new cameras or a blind
+test. No claim of SOTA or automatic default change. No raw images,
+labels or trained models committed.
+
+Replay all three runs with Python socket operations denied:
+each of the four exported files for each model was identical.
+Choose 20 further distinct pictures/category from the same
+first training batch, excluding every original pixel key. On
+that separate 200-record batch (same-source development), the
+unchanged models score 86, 92 and 98 correct respectively.
+All predicted labels match independent prediction from the
+original RGB arrays; the original/new CSV and pixel overlap
+checks run before trusted model load. Export hashes unchanged.
+
+The old 09:00 Fashion-MNIST default run also reproduces all
+four original export files byte for byte. 18 image workflow
+tests and 89 active-learning tests pass, including chunked
+feature exactness and manifest mismatch rejection.
