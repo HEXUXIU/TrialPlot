@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="1040" viewBox="0 0 360 1040" role="img" aria-labelledby="title desc" xml:lang="zh-Hans">
+  <title id="title">试田｜同一个模型，换个环境再看看</title>
+  <desc id="desc">静态手机研究桌设计，真实公开录音开发结果。一个用400段已标注录音训练的数字类别模型，原语料不同说话者复核答对315/450，最弱类别9/45；另一语料三个来源复核答对86/90，最弱类别6/9。后一个样本很小且经过明确采样格式转换，不是同一批数据的优化或所有条件可靠的证明。负责人邀请先讨论下一次录音条件或留在研究桌上，两个选择都不启动训练。</desc>
+  <defs>
+    <pattern id="paper" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".36" fill="#8b765f" opacity=".11"/></pattern>
+    <style>
+      text{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;fill:#30291f}
+      .serif{font-family:"Noto Serif CJK SC","Songti SC",serif;fill:#263e30}
+      .muted{fill:#645447}.pine{fill:#335846}.white{fill:#fffaf0}
+    </style>
+  </defs>
+  <rect width="360" height="1040" fill="#f6f0e5"/>
+  <rect width="360" height="1040" fill="url(#paper)"/>
+  <text id="brand" x="24" y="48" font-size="26" class="serif">试田</text>
+  <text id="section" x="336" y="46" font-size="13" class="muted" text-anchor="end">研究桌 / 录音</text>
+  <path d="M24 70H336" stroke="#cabcaa"/>
+  <text id="tag" x="24" y="102" class="pine" font-size="13">一份结果 · 同一个模型</text>
+  <text id="heading1" x="23" y="148" class="serif" font-size="31">同一个模型，</text>
+  <text id="heading2" x="23" y="189" class="serif" font-size="31">换个环境再看看</text>
+  <text id="intro1" x="24" y="222" font-size="15">用 400 段已标注录音辨认数字。</text>
+  <text id="intro2" x="24" y="245" class="muted" font-size="14">两次检查之间没有重新训练。</text>
+
+  <rect x="24" y="267" width="312" height="169" rx="15" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text id="a-label" x="43" y="295" class="pine" font-size="13">检查一 · 原来的录音集</text>
+  <text id="a-source" x="43" y="319" class="muted" font-size="13">一位没有参与训练的说话者</text>
+  <text id="a-count" x="42" y="365" class="serif" font-size="31">315 / 450</text>
+  <text id="a-unit" x="317" y="364" text-anchor="end" font-size="14" class="muted">答对 70%</text>
+  <rect x="43" y="379" width="274" height="8" rx="4" fill="#e5ecdf"/>
+  <rect x="43" y="379" width="191.8" height="8" rx="4" fill="#758c78"/>
+  <text id="a-weak" x="43" y="414" font-size="14">最弱的一类：只答对 9 / 45。</text>
+
+  <rect x="24" y="451" width="312" height="190" rx="15" fill="#fffaf0" stroke="#d9cbb7"/>
+  <text id="b-label" x="43" y="479" class="pine" font-size="13">检查二 · 另一公开录音集</text>
+  <text id="b-source" x="43" y="503" class="muted" font-size="13">三个录音来源，仅 90 段（每类 9 段）</text>
+  <text id="b-count" x="42" y="549" class="serif" font-size="31">86 / 90</text>
+  <text id="b-unit" x="317" y="548" text-anchor="end" font-size="14" class="muted">答对 95.56%</text>
+  <rect x="43" y="563" width="274" height="8" rx="4" fill="#e5ecdf"/>
+  <rect x="43" y="563" width="261.82" height="8" rx="4" fill="#758c78"/>
+  <text id="b-weak" x="43" y="596" font-size="14">最弱的一类：只答对 6 / 9。</text>
+  <text id="b-format" x="43" y="619" class="muted" font-size="12">这批录音做过有损的格式转换。</text>
+
+  <path d="M24 661H336" stroke="#cabcaa"/>
+  <text id="result1" x="24" y="688" class="serif" font-size="20">分数变了，模型没变。</text>
+  <text id="result2" x="24" y="716" font-size="14">不同录音，不能直接当作提分。</text>
+  <text id="result3" x="24" y="739" class="muted" font-size="14">还不能保证在其他录音条件下也可靠。</text>
+
+  <rect x="24" y="765" width="312" height="222" rx="15" fill="#e5ecdf" stroke="#c6cdb9"/>
+  <text id="owner" x="43" y="794" class="pine" font-size="13">负责人留的话 · 等你有空</text>
+  <text id="q1" x="43" y="827" class="serif" font-size="20">你希望它在哪些</text>
+  <text id="q2" x="43" y="854" class="serif" font-size="20">录音条件下也能认对？</text>
+  <rect id="continue" x="43" y="874" width="274" height="44" rx="9" fill="#335846"/>
+  <text id="continue-label" x="180" y="902" text-anchor="middle" class="white" font-size="14">一起明确下一批录音</text>
+  <rect id="leave" x="43" y="926" width="274" height="44" rx="9" fill="none" stroke="#9caa95"/>
+  <text id="leave-label" x="180" y="954" text-anchor="middle" class="pine" font-size="14">先留在研究桌上</text>
+  <text id="foot" x="24" y="1009" class="muted" font-size="12">静态设计稿 · 公开开发数据 · 两个选择都不训练</text>
+  <text id="source" x="24" y="1027" class="muted" font-size="11">FSDD / AudioMNIST · 无自动提醒或切换</text>
+</svg>

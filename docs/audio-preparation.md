@@ -309,3 +309,8 @@ model files, missing trust flags, dependency mismatches and invalid
 predictions. The original 2,700-record audit and all four small-trial
 export files remained byte-identical. 20 audio, 40 numeric and six
 lightweight CLI regression tests passed (shared JSON parser retained).
+
+The [recording review mobile design](design/audio-source-review-mobile-zh.svg)
+illustrates how one coordinator could explain the two real source-dependent
+results without presenting the higher score as a model improvement.
+This is a static proposal, not a live interface or a training action.

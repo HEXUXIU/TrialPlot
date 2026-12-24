@@ -1180,3 +1180,34 @@ canvas margins, no intersecting text boxes, two action rectangles
 46 px high; minimum representative text contrast 5.99:1 (muted
 on sage), based on the specified colors. The still is not an implemented
 comparison UI, deployed agent, or user study.
+
+## Same model, different recording conditions · mobile
+
+![Quiet audio research card with actual 315/450 and 86/90 review results and two unhurried choices.](audio-source-review-mobile-zh.svg)
+
+Both cards represent the **same** 400-label FSDD model, frozen before the
+[90-record AudioMNIST development review](../benchmarks/agentic/AUDIO-CROSS-CORPUS.md).
+315/450 (70%) is the original-corpus held-out speaker review; 86/90
+(95.56%) is three other declared recording sources in a small different
+public corpus after an explicit lossy format conversion. The lowest
+individual-category correct counts are 9/45 and 6/9 respectively
+(not necessarily the same category). They are not two versions of the
+model or a controlled before/after improvement. Use identical card and
+bar styling, no winner badge or praise for the higher score; leave the
+denominators and weakest class visible. The bars depict the proportion
+correct, not a training progress indicator.
+
+The coordinator invites a discussion of the intended recording
+conditions. The other choice leaves the record on the research desk.
+Neither starts training, changes the model, automatically promotes it,
+sets a reminder, or silently edits the person's research goal. The
+data and counts are public development evidence, not the user's
+experiment or a broad accuracy claim. Preserve these results; use
+unexamined, genuinely different recordings for a future evaluation.
+
+Static design only. Rendered at 720×2080 from the 360×1040 logical
+layout and visually reviewed. All 28 text bounds fit within horizontal
+margins with no intersections; both action targets ≥44px. Minimum
+representative text contrast 5.99:1. The actual aggregate counts and
+weakest category supports were independently checked against the
+two result reports. Not an implemented UI or a human usability test.
