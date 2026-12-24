@@ -9,13 +9,13 @@ from itertools import zip_longest
 from pathlib import Path
 
 import numpy as np
-from sklearn.cluster import KMeans
 from sklearn.preprocessing import StandardScaler
 from threadpoolctl import threadpool_limits
 
 from .bounded_io import read_bounded
 from .csv_header import MAX_CSV_BYTES, _csv_records, _validated_columns
 from .coverage import MAX_COVERAGE_BUDGET, MAX_COVERAGE_ROWS, select_coverage
+from .representative import cluster_representatives
 
 MAX_ROWS = 20_000
 MAX_FEATURES = 64
@@ -105,15 +105,7 @@ def plan_labels(path: Path, answer_column: str, feature_columns, budget: int, me
             if method == "marginal-coverage":
                 selected = select_coverage(scaled, available, budget)
             else:
-                km = KMeans(n_clusters=budget, n_init=1, max_iter=100, random_state=seed)
-                assigned = km.fit_predict(scaled)
-                selected = []
-                for group in range(budget):
-                    members = np.flatnonzero(assigned == group)
-                    if not len(members):
-                        raise ValueError("could not find a separate representative for every requested answer")
-                    delta = scaled[members] - km.cluster_centers_[group]
-                    selected.append(members[np.einsum("ij,ij->i", delta, delta).argmin()])
+                selected = cluster_representatives(scaled,budget,seed)
     if continue_existing and method != "marginal-coverage":
         selected = available[selected]
     result = {"plan_version": 2 if continue_existing else 1, "answer_column": answer_column,

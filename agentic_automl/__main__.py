@@ -116,6 +116,8 @@ def main():
     numeric.add_argument("--feature-column", action="append", required=True, help="explicit measurement column; repeat")
     numeric.add_argument("--group-column", help="keep same sample or configuration together")
     numeric.add_argument("--seed", type=int, default=17)
+    numeric.add_argument("--acquisition",choices=("uniform","representative"),default="uniform",
+                         help="explicit choice of training records; representative clusters measurements, not answers")
     numeric.add_argument("--keep-repeated-measurements", action="store_true",
                          help="explicitly preserve every measurement and keep linked records together")
     numeric.add_argument("--max-mean-absolute-error", type=float,
@@ -418,7 +420,8 @@ def main():
             result = check_numeric_target(a.csv, a.target, a.feature_column, a.group_column, a.seed,
                                           max_mean_absolute_error=a.max_mean_absolute_error,
                                           max_absolute_error=a.max_absolute_error,
-                                          keep_repeated_measurements=a.keep_repeated_measurements)
+                                          keep_repeated_measurements=a.keep_repeated_measurements,
+                                          acquisition=a.acquisition)
         elif a.command == "check-numeric-repeats":
             from .numeric_trial import check_numeric_repeats
             result = check_numeric_repeats(a.csv, a.target, a.feature_column,

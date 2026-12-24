@@ -60,7 +60,8 @@ def checked_draft(path, draft_path):
                                          draft["group_column"], draft["seed"],
                                          max_mean_absolute_error=limits.get("mae"),
                                          max_absolute_error=limits.get("max_absolute_error"),
-                                         keep_repeated_measurements=draft.get("keep_repeated_measurements", False))
+                                         keep_repeated_measurements=draft.get("keep_repeated_measurements", False),
+                                         acquisition=draft.get("acquisition","uniform"))
     if not _same_json(report, draft):
         raise ValueError("CSV, column roles or split changed since the numeric draft; review a fresh draft")
     return report, x, y, split
@@ -135,11 +136,17 @@ def run_numeric(path, draft_path, budget, output):
     import scipy
     from threadpoolctl import threadpool_limits
 
-    acquired = sorted(random.Random(draft["seed"]).sample(pool, budget))
     x, y = np.asarray(x, dtype=float), np.asarray(y, dtype=float)
+    selection="uniform seeded training rows; minimum validation MAE"
     # Both recipe selection and preprocessing see only acquired labels and validation.
     try:
         with threadpool_limits(limits=1):
+            if draft.get("acquisition")=="representative":
+                from .representative import representative_training_rows
+                acquired=representative_training_rows(x,pool,budget,draft["seed"])
+                selection="one representative per training-pool cluster; minimum validation MAE"
+            else:
+                acquired=sorted(random.Random(draft["seed"]).sample(pool,budget))
             selected, baseline, scores, name = fit_menu(x, y, acquired, validation, draft["seed"])
             # Only the selected model and fixed median reference see review predictors.
             review_score = metrics(y[review], selected.predict(x[review]), profile=True)
@@ -149,7 +156,7 @@ def run_numeric(path, draft_path, budget, output):
     report = {
         "state": "numeric_model_exported", "draft": draft,
         "training_labels": budget, "validation_labels": len(validation),
-        "review_labels": len(review), "remaining_training_pool_records": len(pool)-budget, "selection": "uniform seeded training rows; minimum validation MAE",
+        "review_labels": len(review), "remaining_training_pool_records": len(pool)-budget, "selection": selection,
         "validation": scores, "selected_model": name, "review": review_score,
         "median_reference_review": baseline_score,
         "review_beats_median_mae": review_score["mae"] < baseline_score["mae"],

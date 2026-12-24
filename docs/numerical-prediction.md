@@ -170,6 +170,98 @@ training, additional validation and review answers. This is not a
 measurement-acquisition service: all answers must already be recorded
 and parsed to check the table. The program does not purchase labels.
 
+### An optional way to pick a small representative batch
+
+If the number of training answers is limited and you want examples
+spread across the measurements, discuss how to choose them **before**
+confirming the numerical draft. Add `--acquisition representative`
+to the `check-numeric-target` command. It records the choice and
+its limitations without clustering, fitting or opening other data.
+Save this new draft and review it; the training command has no
+separate override. Omitting the option (or explicitly using
+`--acquisition uniform`) keeps the existing uniform rule.
+
+When a representative draft is explicitly run, it uses only named
+predictors from the training pool. Standardize those measurements,
+cluster into the requested number of parts and choose the existing
+record nearest each cluster's center. No candidate answer, validation
+or review measurement influences that selection. The same chosen rows
+feed all three recipes; validation still decides which recipe to use.
+The review stays reserved and does not choose between acquisition
+rules. This selects existing records, not new synthetic observations.
+It is limited to 8–200 selected rows and is not available with
+`--keep-repeated-measurements`. If distinct comparable measurements
+or separate cluster representatives are insufficient, stop without
+training, deleting a record, reducing the budget, or silently changing
+to uniform. Review another draft if desired.
+
+Clustering may miss rare but important cases. The [numerical
+acquisition studies](../benchmarks/active-learning/REGRESSION-DESIGN-DEV.md)
+and [new-condition acoustic study](../benchmarks/active-learning/AIRFOIL-DESIGN-DEV.md)
+show that geometry alone does not guarantee useful answers, and that
+even mathematically motivated alternatives can lose to a simple
+baseline. This optional rule is not a universal improvement. The
+full, already recorded answers in this local table are still required:
+this is not an automated service that performs physical measurements
+or asks someone to label an unknown numerical target.
+
+Development CLI replay on the pinned public UCI acoustic table
+(1,503 records, explicitly constructed 106 exact recorded condition
+tuples, seed17, no raw audio): 900 training-pool/310 validation/293
+review records (64/21/21 groups). At 12 training answers, both
+uniform and representative proposals selected Ridge by validation.
+Their held-out MAE was 3.746 and 3.397 dB, respectively, while maximum
+absolute error went **up** from 10.518 to 12.068 dB. Both outcomes
+matter. Neither policy is promoted automatically, the review was
+already development data, and this single split is not a final
+comparison or an operational predictor. The two repeats of each
+model export matched file-for-file, and the default draft/export
+also matched the preceding checkout exactly. A separately copied
+representative model/manifest pair predicted all 293 review inputs
+identically, with the error independently recounted. This confirms
+local execution and export, not reliability on a new experiment.
+The [exact replay receipt](results/numeric-representative-development-2026-12-24.json)
+records the run fingerprints (SHA-256
+`b18e2908babf18b8c93b59e822880a04f5e7b8432a9342d881594c7665cc9e8a`).
+To reproduce the public example, use the pinned archive and reader in
+the [acoustic study](../benchmarks/active-learning/AIRFOIL-DESIGN-DEV.md)
+and create a local table:
+
+```sh
+PYTHONPATH=benchmarks/active-learning:. python - <<'PYCODE'
+import csv
+from pathlib import Path
+from airfoil_design_dev import read_source
+x,y,g=read_source(Path("/tmp/airfoil.zip"))
+with open("/tmp/acoustic.csv","w",newline="") as f:
+    w=csv.writer(f)
+    w.writerow(["frequency","angle","chord","flow","thickness","sound_pressure","condition"])
+    w.writerows([*x[i],y[i],int(g[i])] for i in range(len(y)))
+PYCODE
+for method in uniform representative; do
+    python -m agentic_automl check-numeric-target --csv /tmp/acoustic.csv \
+      --target sound_pressure --group-column condition --feature-column frequency \
+      --feature-column angle --feature-column chord --feature-column flow \
+      --feature-column thickness --acquisition "$method" > "$method-draft.json"
+    python -m agentic_automl run-numeric --csv /tmp/acoustic.csv \
+      --draft "$method-draft.json" --budget 12 --output "acoustic-$method"
+done
+```
+
+Use two separate, absent output folders. The example explicitly uses
+development data, not a new independently recorded evaluation.
+Final regression checks: 46 numeric-workflow tests, 30 answer-planning
+tests and 120 active-learning tests passed. The same cluster routine
+is shared with the existing local first-answer planner; its 24-record
+plan on the unanswered copy of this public table was byte-identical to
+the preceding checkout. A prefix of standardized measurements may
+certify enough distinct rows for clustering; insufficient-prefix cases
+still scan the full pool before refusing (100 randomized equivalence
+checks). The draft was separately executed with ML imports and sockets
+blocked. No default or automatic choice changed.
+
+### Read the result
+
 The reported mean absolute error and root mean squared error are in
 the supplied answer scale. The reserved review also shows mean signed
 error (prediction minus recorded answer), largest absolute error and the

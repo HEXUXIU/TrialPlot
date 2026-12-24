@@ -62,6 +62,13 @@ wants, not by imposing a model architecture:
 
 - Category from a small table: use the CSV workflow below.
 - Number from measured inputs: [numerical prediction](../../docs/numerical-prediction.md).
+  With a small measurement budget, discuss uniform selection versus selecting
+  representatives of different measured inputs. Only put
+  `--acquisition representative` into the numerical draft after the person
+  chooses that approach; rare cases can be missed. It uses already recorded
+  answers, cannot acquire lab measurements, and is not compatible with the
+  explicit repeat-preserving workflow. Keep uniform otherwise. Do not choose
+  a winning acquisition strategy from inspection of reserved review results.
 - Next measurement at a defined interval: [forecast preparation](../../docs/forecast-preparation.md).
   Confirm how far ahead and whether earlier measurements will really be available;
   the current workflow is one-step, not arbitrary future forecasts.

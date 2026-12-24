@@ -131,7 +131,7 @@ def _numeric_schema(target, features, group, keep_repeated):
 
 def prepare_numeric(path, target, features, group=None, seed=17, *,
                     max_mean_absolute_error=None, max_absolute_error=None,
-                    keep_repeated_measurements=False):
+                    keep_repeated_measurements=False, acquisition="uniform"):
     """Return the exact local data snapshot and split; no fitting or writes.
 
     Target values validate file shape/type only; no target influences splitting.
@@ -144,6 +144,10 @@ def prepare_numeric(path, target, features, group=None, seed=17, *,
         raise ValueError("seed must be between 0 and 4294967295")
     if type(keep_repeated_measurements) is not bool:
         raise ValueError("repeated measurement choice must be explicit")
+    if acquisition not in ("uniform","representative"):
+        raise ValueError("choose uniform or representative acquisition explicitly")
+    if acquisition=="representative" and keep_repeated_measurements:
+        raise ValueError("representative acquisition is not available for the keep-repeated-measurements workflow; keep the uniform plan or discuss a separate trial")
     digest, cols, x, y, groups = _read_numeric_table(
         path, target, features, group, roles, allow_repeated=keep_repeated_measurements)
     original_group_count = len(groups)
@@ -196,6 +200,14 @@ def prepare_numeric(path, target, features, group=None, seed=17, *,
                          "physical sample identity. No aggregation or deletion; this does not "
                          "make a single prediction able to reproduce different answers."),
         )
+    if acquisition=="representative":
+        from .representative import MAX_REPRESENTATIVES
+        report["acquisition"]="representative"
+        report["acquisition_note"]=(
+            "Select one observed record near each cluster center in the training pool only, after comparing "
+            "standardized named measurements. This does not use recorded answers to pick rows. "
+            f"Choose at most {MAX_REPRESENTATIVES} training answers. Rare cases may be missed; "
+            "no promised accuracy improvement and no automatic fallback. No clustering or training has started.")
     if limits:
         report["review_limits"] = limits
     return report, x, y, split
@@ -203,11 +215,12 @@ def prepare_numeric(path, target, features, group=None, seed=17, *,
 
 def check_numeric_target(path, target, features, group=None, seed=17, *,
                          max_mean_absolute_error=None, max_absolute_error=None,
-                         keep_repeated_measurements=False):
+                         keep_repeated_measurements=False, acquisition="uniform"):
     return prepare_numeric(path, target, features, group, seed,
                            max_mean_absolute_error=max_mean_absolute_error,
                            max_absolute_error=max_absolute_error,
-                           keep_repeated_measurements=keep_repeated_measurements)[0]
+                           keep_repeated_measurements=keep_repeated_measurements,
+                           acquisition=acquisition)[0]
 
 
 
