@@ -12,6 +12,7 @@ from .bounded_io import read_bounded
 from .numeric_run import _decode_json, _same_json
 
 MAX_TOTAL_ANSWERS = 200
+MAX_IMPORT_SHEETS = 8
 ROLES = ("fit", "validation", "review")
 MINIMUMS = (8, 4, 4)
 
@@ -311,15 +312,7 @@ def _worksheet_bytes(columns,rows):
     return buffer.getvalue().encode("utf-8")
 
 
-def import_measurement_sheet(candidate,plan_path,sheet_path,output,*,confirmed_plan_sha256):
-    """Restore only verified finite answers to a new private full-size copy."""
-    from .core import new_run,validate_new_run_path
-    validate_new_run_path(output)
-    raw,plan,sha=_checked_measurement_plan(candidate,plan_path)
-    if confirmed_plan_sha256!=sha:
-        raise ValueError("measurement plan changed; review the current plan before importing the sheet")
-    columns,rows=_measurement_sheet_parts(raw,plan)
-    sheet=_local_snapshot(sheet_path,MAX_CSV_BYTES,"measurement sheet exceeds the local CSV size limit")
+def _read_sheet_answers(sheet,columns,rows):
     answers={}
     with io.TextIOWrapper(io.BytesIO(sheet),newline="",encoding="utf-8-sig") as stream:
         records=_csv_records(stream)
@@ -335,6 +328,37 @@ def import_measurement_sheet(candidate,plan_path,sheet_path,output,*,confirmed_p
             if actual[-1].strip():
                 _number(actual[-1],line,len(columns)-1,"numerical answer")
                 answers[int(expected[0])]=actual[-1]
+    return answers
+
+
+def import_measurement_sheet(candidate,plan_path,sheet_path,output,*,confirmed_plan_sha256,additional_sheets=()):
+    """Restore only verified finite answers to a new private full-size copy."""
+    from .core import new_run,validate_new_run_path
+    validate_new_run_path(output)
+    if not isinstance(additional_sheets,(list,tuple)) or len(additional_sheets)>=MAX_IMPORT_SHEETS:
+        raise ValueError("choose at most eight worksheets for the same original plan")
+    raw,plan,sha=_checked_measurement_plan(candidate,plan_path)
+    if confirmed_plan_sha256!=sha:
+        raise ValueError("measurement plan changed; review the current plan before importing the sheet")
+    columns,rows=_measurement_sheet_parts(raw,plan)
+    answers={}
+    identical_overlap=set()
+    sources={}
+    for sheet_file in (sheet_path,*additional_sheets):
+        sheet=_local_snapshot(sheet_file,MAX_CSV_BYTES,"measurement sheet exceeds the local CSV size limit")
+        digest=hashlib.sha256(sheet).hexdigest()
+        if digest in sources:
+            continue  # Identical byte snapshots add no new evidence.
+        recorded=_read_sheet_answers(sheet,columns,rows)
+        sources[digest]=len(recorded)
+        for n,value in recorded.items():
+            if n in answers:
+                if value!=answers[n]:
+                    raise ValueError(f"worksheet answers disagree at original data record {n}; "
+                                     "review the conflicting cells; no answer chosen or output created")
+                identical_overlap.add(n)
+            else:
+                answers[n]=value
     # Only a nonblank, checked answer changes the original decoded fields.
     # Leave every other cell (including blank target whitespace) intact.
     buffer=io.StringIO(newline="")
@@ -353,14 +377,35 @@ def import_measurement_sheet(candidate,plan_path,sheet_path,output,*,confirmed_p
         raise ValueError("answered CSV exceeds the local file size limit")
     checked,_,_=_check_answered_snapshot(raw,plan,sha,changed)
     receipt={"state":"numeric_measurement_sheet_imported","sheet_version":1,
-             "filled_sheet_sha256":hashlib.sha256(sheet).hexdigest(),
+             "filled_sheet_sha256":next(iter(sources)),
              "blank_sheet_sha256":hashlib.sha256(_worksheet_bytes(columns,rows)).hexdigest(),
              "answered_file":"answered.csv","checked_answers":checked,"training_started":False,
              "note":("Only answers from the verified worksheet were transferred. The new private copy "
                      "includes the original candidate fields; CSV quoting or encoding may be normalized. "
                      "The original files stay unchanged. Review the answer counts and fingerprints before "
                      "any separate training step. No model was fitted.")}
+    if additional_sheets:
+        merged=_worksheet_bytes(columns,([*row[:-1],answers.get(int(row[0]),"")] for row in rows))
+        if len(merged)>MAX_CSV_BYTES:
+            raise ValueError("merged worksheet exceeds the local CSV size limit")
+        # The same compatible snapshots produce the same result regardless
+        # of their order. Repeated input bytes do not inflate agreement.
+        receipt.pop("filled_sheet_sha256")
+        receipt.update(state="numeric_measurement_sheets_imported",
+                       supplied_sheet_count=1+len(additional_sheets),
+                       unique_source_sheets=[{"sheet_sha256":h,"recorded_answers":sources[h]}
+                                             for h in sorted(sources)],
+                       identical_overlap_records=len(identical_overlap),
+                       merged_sheet_file="merged-measurements.csv",
+                       merged_sheet_sha256=hashlib.sha256(merged).hexdigest(),
+                       note=("Nonblank answers from compatible worksheets were combined. Blanks never "
+                             "erase a recorded answer; identical decoded answer strings agree, different "
+                             "strings require review. Repeated identical sheet bytes add no evidence. "
+                             "The private full candidate copy includes original fields. Keep original "
+                             "files; no model was fitted. Review the answer counts before training."))
     with new_run(output) as tmp:
+        if additional_sheets:
+            (tmp/"merged-measurements.csv").write_bytes(merged)
         (tmp/"answered.csv").write_bytes(changed)
         (tmp/"import-manifest.json").write_text(json.dumps(receipt,ensure_ascii=False,indent=2)+"\n")
     return receipt

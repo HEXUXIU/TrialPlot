@@ -144,7 +144,7 @@ def main():
     filled_sheet = sub.add_parser("import-numeric-measurement-sheet",help="check a filled worksheet and restore answers into a new local copy")
     filled_sheet.add_argument("--candidate",type=Path,required=True)
     filled_sheet.add_argument("--plan",type=Path,required=True)
-    filled_sheet.add_argument("--sheet",type=Path,required=True)
+    filled_sheet.add_argument("--sheet",type=Path,action="append",required=True,help="filled worksheet (repeat up to eight times to combine compatible copies)")
     filled_sheet.add_argument("--confirmed-plan-sha256",required=True)
     filled_sheet.add_argument("--output",type=Path,required=True,help="new local answer-copy folder")
     measured = sub.add_parser("check-numeric-measurement-answers", help="check a completed or partial copy against the original numerical measurement plan")
@@ -484,7 +484,7 @@ def main():
             result=export_measurement_sheet(a.candidate,a.plan,a.output,confirmed_plan_sha256=a.confirmed_plan_sha256)
         elif a.command == "import-numeric-measurement-sheet":
             from .numeric_measurement_plan import import_measurement_sheet
-            result=import_measurement_sheet(a.candidate,a.plan,a.sheet,a.output,confirmed_plan_sha256=a.confirmed_plan_sha256)
+            result=import_measurement_sheet(a.candidate,a.plan,a.sheet[0],a.output,confirmed_plan_sha256=a.confirmed_plan_sha256,additional_sheets=a.sheet[1:])
         elif a.command == "check-numeric-measurement-answers":
             from .numeric_measurement_plan import check_measurement_answers
             result=check_measurement_answers(a.candidate,a.answered,a.plan)

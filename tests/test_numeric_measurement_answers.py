@@ -531,3 +531,88 @@ class MeasurementAnswerTest(unittest.TestCase):
             r=m.import_measurement_sheet(self.candidate,self.plan,path,out,confirmed_plan_sha256=sha)
         self.assertEqual(r["checked_answers"]["total_recorded_answers"],16)
         self.assertEqual((out/"answered.csv").read_bytes(),self.answered.read_bytes())
+
+    def test_merge_works_in_either_order_and_preserves_same_answer_once(self):
+        from agentic_automl.numeric_measurement_plan import import_measurement_sheet
+        sha,_,path,header,rows=self.make_filled_sheet()
+        later=self.candidate.parent/"later.csv"
+        self.write(path,[[*row[:-1],row[-1] if i<=8 else ""] for i,row in enumerate(rows)],header)
+        self.write(later,[[*row[:-1],row[-1] if i>=7 else ""] for i,row in enumerate(rows)],header)
+        inputs={p:p.read_bytes() for p in (path,later,self.candidate,self.plan,self.answered)}
+        out=self.candidate.parent/"merged"
+        with patch("joblib.load",side_effect=AssertionError("load")), \
+             patch("agentic_automl.numeric_run.fit_menu",side_effect=AssertionError("fit")):
+            r=import_measurement_sheet(self.candidate,self.plan,path,out,confirmed_plan_sha256=sha,additional_sheets=[later])
+        self.assertEqual(r["checked_answers"],self.check())
+        self.assertEqual(r["identical_overlap_records"],2)
+        self.assertEqual(r["supplied_sheet_count"],2)
+        self.assertEqual(sorted(v["recorded_answers"] for v in r["unique_source_sheets"]),[9,9])
+        self.assertEqual((out/"answered.csv").read_bytes(),inputs[self.answered])
+        self.assertEqual(r["merged_sheet_sha256"],hashlib.sha256((out/"merged-measurements.csv").read_bytes()).hexdigest())
+        self.assertNotIn("private-",json.dumps(r))
+        self.assertEqual(inputs,{p:p.read_bytes() for p in inputs})
+        second=out.with_name("reversed")
+        cli_result=cli("import-numeric-measurement-sheet","--candidate",self.candidate,"--plan",self.plan,
+                       "--sheet",later,"--sheet",path,"--confirmed-plan-sha256",sha,"--output",second)
+        self.assertEqual(cli_result.returncode,0,cli_result.stderr)
+        self.assertEqual(json.loads(cli_result.stdout),r)
+        for p in out.iterdir():self.assertEqual(p.read_bytes(),(second/p.name).read_bytes())
+        resumed=out.with_name("resumed")
+        single=import_measurement_sheet(self.candidate,self.plan,out/"merged-measurements.csv",resumed,confirmed_plan_sha256=sha)
+        self.assertEqual(single["checked_answers"],r["checked_answers"])
+
+    def test_merge_conflict_does_not_overwrite_or_infer_numeric_equivalence(self):
+        from agentic_automl.numeric_measurement_plan import import_measurement_sheet
+        sha,_,path,header,rows=self.make_filled_sheet()
+        later=self.candidate.parent/"later.csv"
+        self.write(path,rows,header)
+        out=self.candidate.parent/"merged"
+        for value in ("99999",rows[0][-1]+".0",rows[0][-1]+" "):
+            other=[r.copy() for r in rows]
+            other[0][-1]=value
+            self.write(later,other,header)
+            before={p:p.read_bytes() for p in (path,later,self.candidate,self.plan)}
+            for first,second in [(path,later),(later,path)]:
+                with self.assertRaisesRegex(ValueError,f"disagree at original data record {rows[0][0]}") as error:
+                    import_measurement_sheet(self.candidate,self.plan,first,out,confirmed_plan_sha256=sha,additional_sheets=[second])
+                self.assertNotIn(value,str(error.exception))
+                self.assertFalse(out.exists())
+            self.assertEqual(before,{p:p.read_bytes() for p in before})
+
+    def test_merge_duplicate_or_blank_worksheets_do_not_inflate_counts(self):
+        from agentic_automl.numeric_measurement_plan import import_measurement_sheet
+        sha,_,path,header,rows=self.make_filled_sheet()
+        blank=self.candidate.parent/"blank.csv"
+        duplicate=self.candidate.parent/"duplicate.csv"
+        self.write(path,[[*r[:-1],r[-1] if i<5 else ""] for i,r in enumerate(rows)],header)
+        self.write(blank,[[*r[:-1],""] for r in rows],header)
+        duplicate.write_bytes(path.read_bytes())
+        out=self.candidate.parent/"merged"
+        r=import_measurement_sheet(self.candidate,self.plan,path,out,confirmed_plan_sha256=sha,additional_sheets=[duplicate,blank])
+        self.assertEqual(r["supplied_sheet_count"],3)
+        self.assertEqual(len(r["unique_source_sheets"]),2)
+        self.assertEqual(r["identical_overlap_records"],0)
+        self.assertEqual(r["checked_answers"]["total_recorded_answers"],5)
+        self.assertEqual(r["checked_answers"]["total_missing_answers"],11)
+        with self.assertRaisesRegex(ValueError,"missing"):
+            run_measurement_model(self.candidate,out/"answered.csv",self.plan,out.with_name("not-trained"),
+                                  confirmed_plan_sha256=sha,
+                                  confirmed_answered_sha256=r["checked_answers"]["answered_csv_sha256"])
+        self.assertFalse(out.with_name("not-trained").exists())
+
+    def test_merge_validates_every_copy_and_bounds_count_before_writes(self):
+        from agentic_automl.numeric_measurement_plan import import_measurement_sheet
+        sha,_,path,header,rows=self.make_filled_sheet()
+        self.write(path,rows,header)
+        extra=self.candidate.parent/"extra.csv"
+        out=self.candidate.parent/"merged"
+        for rs,regex in [(rows[:-1],"exactly the requested"),
+                         ([[*rows[0][:-1],"inf"]]+rows[1:],"finite number"),
+                         ([[rows[0][0],"changed",*rows[0][2:]]]+rows[1:],"record number or measurement")]:
+            self.write(extra,rs,header)
+            with self.assertRaisesRegex(ValueError,regex):
+                import_measurement_sheet(self.candidate,self.plan,path,out,confirmed_plan_sha256=sha,additional_sheets=[extra])
+            self.assertFalse(out.exists())
+        with self.assertRaisesRegex(ValueError,"at most eight"):
+            import_measurement_sheet(self.candidate,self.plan,path,out,confirmed_plan_sha256=sha,additional_sheets=[extra]*8)
+        self.assertFalse(out.exists())

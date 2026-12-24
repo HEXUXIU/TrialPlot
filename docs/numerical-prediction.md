@@ -897,3 +897,60 @@ error profile. Both counts matched independent recounts, repeated exactly,
 and left the original model files and predictions unchanged. This is a
 mechanics test, not a model-quality or SOTA result.
 [Receipt](results/numeric-input-range-development-2026-12-25.json).
+
+### Finish the measurements over several sessions
+
+You do not have to fill all the cells in a single sitting. If you have
+two or more partial versions of the same compatible worksheet, supply
+them together instead of copying answers by hand:
+
+```sh
+agentic-automl import-numeric-measurement-sheet \
+ --candidate candidate-measurements.csv --plan measurement-plan.json \
+ --sheet monday.csv --sheet thursday.csv \
+ --confirmed-plan-sha256 PLAN_SHA256 --output runs/combined-answers
+```
+
+Supply up to eight local worksheet copies. Each must have exactly the
+expected rows, headings, record order and original measurement strings
+from the confirmed plan. Keep these worksheets private and do not assume
+that the file name establishes who measured an answer. The check can
+verify compatibility, not the actual provenance or correctness of a
+measurement.
+
+The union of nonblank recorded answers becomes the new answered copy.
+A blank never erases a previously recorded answer. The same exact
+decoded nonblank answer string appearing on different worksheets is
+counted once. Byte-identical repeated worksheets are deduplicated by
+their fingerprint and are not independent evidence. If two nonblank
+answer strings differ, even `1` versus `1.0`, the command stops and
+identifies the original data-record number without printing either
+answer. Discuss what happened, retain the original copies, and
+deliberately resolve the disputed cell in a separate edited copy
+before combining compatible worksheets. No automatic average, rounding,
+newer-file-wins rule, or output folder on conflicts.
+
+The new private folder contains `answered.csv`, `import-manifest.json`,
+and a small `merged-measurements.csv`. The latter contains only the
+original requested inputs and combined answers, and can itself be
+included alongside a later partial worksheet (using the same confirmed
+plan and original table). The manifest lists sorted unique input
+fingerprints, each filled count, supplied sheet count, and the number
+of original records with identical nonblank overlap across distinct
+sheet byte snapshots. It also preserves the ordinary answer-check
+receipt and fingerprint of the merged worksheet. It does not print
+measurements, answers, private path names, or group IDs. A single
+`--sheet` retains its original receipt and behavior. All versions
+remain local; incomplete answers still cannot start training.
+
+In a replay using the previously inspected public acoustic data, split
+the 28 earlier answers into 3 worksheets (11, 11, 10 values, 4 exact
+overlaps). First two combined to 20 answers. Adding the third brought
+that to 28. Reversing the source order produced identical manifests
+and files, and resuming from the merged partial sheet gave the same
+full-size answered CSV byte-for-byte as the earlier single import.
+A deliberately conflicting answer was refused; the original input
+files and single-sheet receipt were unchanged. These are historical
+answers and a mechanics check, not newly collected observations or a
+training/SOTA result.
+[Receipt](results/numeric-measurement-sheet-merge-development-2026-12-25.json).
