@@ -113,6 +113,14 @@ def main():
     repeats.add_argument("--max-mean-absolute-error", type=float, help="optional proposed average absolute error")
     repeats.add_argument("--max-absolute-error", type=float, help="optional proposed largest absolute error")
     repeats.add_argument("--locate", action="store_true", help="explicitly include anonymous repeated-record positions, not values")
+    audio_check = sub.add_parser("check-audio-data", help="check local recording paths and known categories without training")
+    audio_check.add_argument("--csv", type=Path, required=True)
+    audio_check.add_argument("--root", type=Path, required=True)
+    audio_check.add_argument("--audio-column", required=True)
+    audio_check.add_argument("--target", required=True)
+    audio_check.add_argument("--source-column")
+    audio_check.add_argument("--validation-source")
+    audio_check.add_argument("--review-source")
     image_check = sub.add_parser("check-image-data", help="check local image paths, answers and repeated pixels without training")
     image_check.add_argument("--csv", type=Path, required=True)
     image_check.add_argument("--root", type=Path, required=True, help="chosen local image folder")
@@ -363,6 +371,10 @@ def main():
             result = check_numeric_repeats(a.csv, a.target, a.feature_column,
                                            max_mean_absolute_error=a.max_mean_absolute_error,
                                            max_absolute_error=a.max_absolute_error, locate=a.locate)
+        elif a.command == "check-audio-data":
+            from .audio_check import check_audio_data
+            result = check_audio_data(a.csv,a.root,a.audio_column,a.target,source_column=a.source_column,
+                                      validation_source=a.validation_source,review_source=a.review_source)
         elif a.command == "check-image-data":
             from .image_check import check_image_data
             result = check_image_data(a.csv,a.root,a.image_column,a.target,source_column=a.source_column,
@@ -565,7 +577,7 @@ def main():
     except MemoryError:
         if a.command in ("check-review-separation", "check-table-time-model", "check-numeric-model", "check-forecast-model", "check-text-model", "check-image-model"):
             p.exit(2, "error: Not enough memory to check both tables. No training was started.\n")
-        if a.command in ("check-csv", "check-table-time", "draft-table-time", "check-numeric-target", "check-numeric-repeats", "check-forecast-data", "check-text-data", "draft-text", "check-image-data", "draft-image"):
+        if a.command in ("check-csv", "check-table-time", "draft-table-time", "check-numeric-target", "check-numeric-repeats", "check-forecast-data", "check-text-data", "draft-text", "check-image-data", "draft-image", "check-audio-data"):
             p.exit(2, "error: Not enough memory to finish checking this file. No training was started. "
                       "Try again with more available memory, or check a smaller copy as a separate trial.\n")
         if a.command == "draft-csv":
@@ -580,7 +592,7 @@ def main():
     print(json.dumps(result, indent=2, ensure_ascii=False))
     if a.command == "check-review-separation" and result["status"] != "no_exact_matches_found":
         raise SystemExit(2)
-    if a.command == "check-table-time" and result["status"] == "needs_review":
+    if a.command in ("check-table-time", "check-audio-data") and result["status"] == "needs_review":
         raise SystemExit(2)
     if a.command == "check-bundle" and (
             result["integrity"] != "matches_manifest" or result["installed_version_differences"]):

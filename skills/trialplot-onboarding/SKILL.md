@@ -73,6 +73,11 @@ wants, not by imposing a model architecture:
   a distinction. Optional image support: install `".[images]"` in the chosen
   venv; the current safe reader needs POSIX descriptor-relative access.
 
+- Category from a short recording: [read-only audio preparation](../../docs/audio-preparation.md).
+  Ask which sounds matter and whether new recording conditions must work;
+  explicit source choices, no conversion, playback, training or prediction.
+  Keep the intent in research-only state.
+
 Use the mode's own check and reviewed draft (where available), then its run,
 prediction and separate review commands from the linked guide. Do not use
 `draft-csv` or its `run_arguments` for other kinds of draft. Those experimental

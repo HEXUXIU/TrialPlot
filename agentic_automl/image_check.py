@@ -3,12 +3,12 @@ from collections import Counter, defaultdict
 import hashlib
 import io
 import os
-import stat
 import struct
 import warnings
 from pathlib import PurePosixPath
 
 from .csv_header import MAX_CSV_BYTES, _csv_records, _validated_columns
+from .local_media import local_parts, read_regular_file
 
 MAX_IMAGE_ROWS = 4000
 MAX_IMAGE_BYTES = 5_000_000
@@ -20,36 +20,13 @@ FIT_SQUARE_SIDES = (28,32,64)
 
 
 def _safe_parts(value):
-    # Only portable relative names, never URLs, drive names or traversal.
-    parts = value.split("/")
-    if (len(value)>1024 or len(parts)>32 or any(not p or p in (".","..")
-            or "\\" in p or ":" in p or "\x00" in p for p in parts)
-            or PurePosixPath(value).suffix.lower() not in (".png",".jpg",".jpeg")):
-        raise ValueError("use a relative PNG or JPEG path inside the chosen image folder")
-    return parts
+    return local_parts(value, (".png",".jpg",".jpeg"),
+                       "use a relative PNG or JPEG path inside the chosen image folder")
 
 
 def _read_file(root_fd, parts):
-    # Descriptor-relative walking prevents symlink traversal even if a path
-    # changes between opening its parent and opening the next component.
-    fd = os.dup(root_fd)
-    try:
-        for part in parts[:-1]:
-            next_fd=os.open(part,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW,dir_fd=fd)
-            os.close(fd)
-            fd=next_fd
-        image_fd=os.open(parts[-1],os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK,dir_fd=fd)
-        with os.fdopen(image_fd,"rb") as f:
-            if not stat.S_ISREG(os.fstat(f.fileno()).st_mode):
-                raise ValueError("image path is not a regular file")
-            raw=f.read(MAX_IMAGE_BYTES+1)
-        if len(raw)>MAX_IMAGE_BYTES:
-            raise ValueError("an image exceeds the 5 MB local file limit")
-        return raw
-    except OSError:
-        raise ValueError("image is missing, unreadable or a symbolic link inside the chosen folder") from None
-    finally:
-        os.close(fd)
+    return read_regular_file(root_fd, parts, MAX_IMAGE_BYTES, "image",
+                             "an image exceeds the 5 MB local file limit")
 
 
 def fit_square_pixels(image,side,mode):
