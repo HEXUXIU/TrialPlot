@@ -288,14 +288,17 @@ def _review_rows(path, columns, target, group, expected_sha):
     return result, answers, groups, digest
 
 
-def check_numeric_model(bundle, pool, review, *, expected_csv_sha256=None,
-                        keep_repeated_measurements=False):
-    """Score a trusted saved predictor only after same-snapshot overlap checks."""
-    from .review_separation import _read_records
+def _validate_review_options(expected_csv_sha256, keep_repeated_measurements):
     if expected_csv_sha256 is not None and (
             not isinstance(expected_csv_sha256, str) or len(expected_csv_sha256) != 64
             or any(c not in "0123456789abcdef" for c in expected_csv_sha256)):
         raise ValueError("expected review CSV fingerprint must be a lowercase SHA-256")
+    if type(keep_repeated_measurements) is not bool:
+        raise ValueError("repeated measurement choice must be explicit")
+
+
+def _checked_review_source(bundle,pool,*,same_pool_source=None):
+    from .review_separation import _read_records
     manifest, raw_model = _checked_model_snapshot(bundle)
     report = _read_json(bundle / "report.json")
     draft = report.get("draft")
@@ -312,7 +315,7 @@ def check_numeric_model(bundle, pool, review, *, expected_csv_sha256=None,
             not isinstance(group, str) or not group.strip() or group in [*columns, target]):
         raise ValueError("original report has an invalid sample group role")
     original_kept = draft.get("keep_repeated_measurements", False)
-    if type(original_kept) is not bool or type(keep_repeated_measurements) is not bool:
+    if type(original_kept) is not bool:
         raise ValueError("repeated measurement choice must be explicit")
     if draft.get("schema_sha256") != _numeric_schema(target, columns, group, original_kept):
         raise ValueError("original report has inconsistent numerical column roles")
@@ -324,10 +327,23 @@ def check_numeric_model(bundle, pool, review, *, expected_csv_sha256=None,
         raise ValueError("original report has invalid error limits")
 
     # Include every record from the original pool, not only acquired labels.
-    original, original_groups, _, pool_sha = _read_records(pool, columns, group, "original table")
+    if same_pool_source is None:
+        original, original_groups, _, pool_sha = _read_records(pool, columns, group, "original table")
+    else:
+        if (same_pool_source["manifest"]["feature_columns"]!=columns or
+                same_pool_source["manifest"]["target_column"]!=target or
+                same_pool_source["group"]!=group):
+            raise ValueError("compare models with the same ordered measurements, numerical answer and group role")
+        original,original_groups,pool_sha=(same_pool_source[key]
+                                           for key in ("original","original_groups","pool_sha"))
     if pool_sha != draft.get("csv_sha256") or len(original) != draft.get("records"):
         raise ValueError("original CSV does not match the saved numerical draft")
-    xs, ys, groups, review_sha = _review_rows(review, columns, target, group, expected_csv_sha256)
+    return dict(manifest=manifest,raw_model=raw_model,group=group,
+                original_kept=original_kept,limits=limits,original=original,
+                original_groups=original_groups,pool_sha=pool_sha)
+
+
+def _check_review_overlap(original,original_groups,original_kept,xs,groups,keep_repeated_measurements):
     aset = set(original)
     if ((not original_kept and len(aset) != len(original))
             or (not keep_repeated_measurements and len(set(xs)) != len(xs))):
@@ -338,6 +354,18 @@ def check_numeric_model(bundle, pool, review, *, expected_csv_sha256=None,
     if matching or group_matching:
         raise ValueError(f"review overlaps original table: {matching} matching measurements, "
                          f"{group_matching} records in shared sample groups; no model was scored")
+
+
+def check_numeric_model(bundle, pool, review, *, expected_csv_sha256=None,
+                        keep_repeated_measurements=False):
+    """Score a trusted saved predictor only after same-snapshot overlap checks."""
+    _validate_review_options(expected_csv_sha256,keep_repeated_measurements)
+    source=_checked_review_source(bundle,pool)
+    manifest,raw_model=source["manifest"],source["raw_model"]
+    group,original_kept,limits=source["group"],source["original_kept"],source["limits"]
+    original,pool_sha=source["original"],source["pool_sha"]
+    xs, ys, groups, review_sha = _review_rows(review,manifest["feature_columns"],manifest["target_column"],group,expected_csv_sha256)
+    _check_review_overlap(original,source["original_groups"],original_kept,xs,groups,keep_repeated_measurements)
     scores = metrics(ys, _predict_rows(manifest, raw_model, xs), profile=True)
     response = {"state": "numeric_model_checked", "review_records": len(xs),
                 "original_csv_sha256": pool_sha, "review_csv_sha256": review_sha,
@@ -360,3 +388,55 @@ def check_numeric_model(bundle, pool, review, *, expected_csv_sha256=None,
             "Limits recorded in the original draft, checked on these supplied review records. "
             "No model change or retry; met limits do not certify future quality.")
     return response
+
+
+def compare_numeric_models(first,second,first_pool,second_pool,review,*,
+                           expected_csv_sha256=None,keep_repeated_measurements=False):
+    """Compare both trusted exports on one separately recorded review snapshot."""
+    _validate_review_options(expected_csv_sha256,keep_repeated_measurements)
+    a=_checked_review_source(first,first_pool)
+    # The explicitly same original path is read once: both manifests
+    # must match that exact snapshot, even if the file is later edited.
+    b=_checked_review_source(second,second_pool,same_pool_source=a if first_pool==second_pool else None)
+    ma,mb=a["manifest"],b["manifest"]
+    if (ma["feature_columns"]!=mb["feature_columns"] or
+            ma["target_column"]!=mb["target_column"] or a["group"]!=b["group"]):
+        raise ValueError("compare models with the same ordered measurements, numerical answer and group role")
+    if ma.get("dependencies")!=mb.get("dependencies"):
+        raise ValueError("both numerical models must use the same recorded dependency versions")
+    xs,ys,groups,review_sha=_review_rows(review,ma["feature_columns"],ma["target_column"],
+                                          a["group"],expected_csv_sha256)
+    # Validate both original sources and the same review bytes before
+    # deserializing either model. Never drop an overlapping row.
+    for source in (a,b):
+        _check_review_overlap(source["original"],source["original_groups"],source["original_kept"],
+                              xs,groups,keep_repeated_measurements)
+    import numpy as np
+    pa=_predict_rows(ma,a["raw_model"],xs)
+    pb=_predict_rows(mb,b["raw_model"],xs)
+    sa,sb=metrics(ys,pa,profile=True),metrics(ys,pb,profile=True)
+    # metrics() already verified finite absolute errors and finite aggregates.
+    ea,eb=np.abs(pa-np.asarray(ys,dtype=float)),np.abs(pb-np.asarray(ys,dtype=float))
+    out=dict(state="numeric_models_compared",review_records=len(xs),review_csv_sha256=review_sha,
+             sample_groups_checked=a["group"] is not None,training_started=False,
+             first=dict(original_records=len(a["original"]),original_csv_sha256=a["pool_sha"],review=sa),
+             second=dict(original_records=len(b["original"]),original_csv_sha256=b["pool_sha"],review=sb),
+             paired=dict(first_closer=int(np.count_nonzero(ea<eb)),
+                         second_closer=int(np.count_nonzero(eb<ea)),
+                         equal_absolute_error=int(np.count_nonzero(ea==eb)),
+                         mean_absolute_error_second_minus_first=sb["mae"]-sa["mae"],
+                         max_absolute_error_second_minus_first=sb["max_absolute_error"]-sa["max_absolute_error"]),
+             note=("Both predictors saw the same separately supplied records; neither original table had exact "
+                   "measurement or configured group overlap with this review. Smaller error means closer to the "
+                   "recorded answer, not necessarily useful for your goal. Same columns do not prove matching units "
+                   "or independent observations. No model was preferred, changed, retrained or uploaded."))
+    for name,source,scores in (("first",a,sa),("second",b,sb)):
+        if source["limits"]:
+            out[name]["review_acceptance"]=_acceptance(scores,source["limits"],
+                "Limits from this model's original draft, not a common decision rule; no model is changed.")
+        if source["original_kept"]:
+            out[name]["original_kept_repeated_measurements"]=True
+    if keep_repeated_measurements:
+        out.update(review_kept_repeated_measurements=True,review_distinct_measurement_vectors=len(set(xs)),
+                   repeat_note="Every recorded answer counts separately; repeated measurements are not independent evidence.")
+    return out

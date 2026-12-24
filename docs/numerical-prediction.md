@@ -396,3 +396,113 @@ If your objective is to predict later observations from a chronological
 series, see the separate [forecast data audit](forecast-preparation.md).
 It checks explicit time boundaries and past-label availability without
 fitting, rather than treating every row as an exchangeable example.
+
+## Two saved predictors, the same separately recorded examples
+
+You may want to understand the cost of switching from one numerical
+model to another. The comparison is not a contest or a decision to
+replace a model. Both saved predictors must describe the same ordered
+inputs, answer column and sample-group role, and both must be trusted
+local exports using the same recorded dependency versions. Matching
+column names alone do not prove matching units.
+
+```sh
+python -m agentic_automl compare-numeric-models \
+ --first first-model --second second-model \
+ --first-pool first-original.csv --second-pool second-original.csv \
+ --csv separately-recorded.csv --trust-local-models
+```
+
+Supply each model's entire original CSV, including the original
+reserved review, not just the rows it learned from. If both used the
+same exact path, the program parses that original snapshot once and
+checks both saved fingerprints against it. The new table is parsed
+once for both models. Before either model is deserialized, the same
+review records are checked for exact predictor-vector overlap and
+configured sample-group overlap with **both** original tables.
+Any overlap, incompatible roles, bad fingerprint, or incompatible
+recorded versions refuses the comparison; no rows are silently
+removed. A dependency mismatch with the installed environment also
+fails before loading. An explicit `--expected-csv-sha256` binds the
+comparison to the previously reviewed bytes. This is a local trust
+contract, not proof of independently gathered samples, units,
+training provenance, or safe model files.
+
+Read the two review summaries separately, including the average
+absolute error, direction of signed bias, and largest absolute error.
+The paired counts show how many *same* recorded examples each
+predictor came closer to, or where the absolute errors were exactly
+equal as computed. These counts and the two error differences are
+not votes, equivalence within a practical tolerance, or a confidence
+interval. A smaller average with a larger worst error can be a
+real tradeoff. The two predictors may use different learned recipes
+and training amounts; this comparison cannot attribute a difference
+to one setting alone. Any original error limits are shown separately,
+not silently turned into a common selection rule. An explicit
+`--keep-repeated-measurements` counts every recorded answer in a new
+review with within-review repeated measurements, but never permits
+overlap with the original pools. Repeated rows are not independent
+evidence. No model is preferred, changed, retrained or uploaded;
+a new training trial requires a separately agreed plan and fresh
+evaluation records.
+
+### Real local development replay (no final benchmark claim)
+
+In the public acoustic measurement example above, keep the exact
+recorded condition tuples whose derived integer identifier is
+divisible by five in a separate file **before** preparing either
+trial. This yields 1,179 original rows (84 condition groups) and 324
+separate review rows (22 groups). Both original trial drafts used
+727/216/236 training-pool/validation/review records and 12 acquired
+training answers. First used uniform acquisition and selected
+ExtraTrees; second used representative acquisition and selected
+Ridge, each by its own validation score. The later comparison
+therefore measures the saved models, not a controlled estimate of
+the acquisition rule's causal effect.
+
+| Same separate 324 measurements | First | Second |
+|---|---:|---:|
+| Closer to recorded answer | 138 | 186 |
+| Mean absolute error (dB) | 4.984 | 4.115 |
+| Largest absolute error (dB) | 19.283 | 19.549 |
+| Mean signed error (dB) | -1.494 | +1.279 |
+
+No equal-error ties. These reviews are new relative to the two
+particular saved models, not untouched project data: the source was
+used previously in development. Do not tune or choose models using
+these same scores and then report them as a fresh test. The second
+has a lower mean but a slightly larger maximum and a different
+direction of bias. No recommendation to switch follows.
+
+Reproduce from the previously derived `/tmp/acoustic.csv`:
+
+```sh
+python - <<'PYCODE'
+import csv
+with open("/tmp/acoustic.csv", newline="") as f:
+    reader=csv.reader(f)
+    header=next(reader)
+    rows=list(reader)
+with open("/tmp/acoustic-original.csv","w",newline="") as a, open("/tmp/acoustic-later.csv","w",newline="") as b:
+    wa,wb=csv.writer(a),csv.writer(b)
+    wa.writerow(header)
+    wb.writerow(header)
+    for row in rows:
+        (wb if int(row[-1])%5==0 else wa).writerow(row)
+PYCODE
+```
+
+Rerun both draft/export commands in the preceding example with
+`/tmp/acoustic-original.csv` and distinct absent output folders,
+then compare both saved models with this same original CSV and
+`/tmp/acoustic-later.csv`. Three comparison runs produced the same
+JSON bytes; each single-model review also matched the original
+pre-comparison implementation exactly. Pair counts were independently
+recounted using the individual exported predictors. The
+[comparison receipt](results/numeric-pair-development-2026-12-24.json)
+records the exact inputs and model fingerprints. 46 existing numeric
+workflow tests and six paired-comparison tests passed, including
+overlap with only the second pool, a stale review fingerprint, a
+corrupt second model and mismatched schema before either load,
+reversal, exact ties, and repeated-review refusal. No interactive
+UI, human study, or SOTA claim.

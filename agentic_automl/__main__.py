@@ -273,6 +273,15 @@ def main():
     numeric_check.add_argument("--trust-local-model", action="store_true", required=True)
     numeric_check.add_argument("--keep-repeated-measurements", action="store_true",
                                help="explicitly count all repeated answers within this new review")
+    numeric_compare=sub.add_parser("compare-numeric-models",help="compare two trusted numerical predictors on the same separate new recorded answers")
+    numeric_compare.add_argument("--first",type=Path,required=True)
+    numeric_compare.add_argument("--second",type=Path,required=True)
+    numeric_compare.add_argument("--first-pool",type=Path,required=True,help="first predictor's original full CSV")
+    numeric_compare.add_argument("--second-pool",type=Path,required=True,help="second predictor's original full CSV")
+    numeric_compare.add_argument("--csv",type=Path,required=True,help="same new measurements and recorded numerical answers for both")
+    numeric_compare.add_argument("--expected-csv-sha256")
+    numeric_compare.add_argument("--trust-local-models",action="store_true",required=True)
+    numeric_compare.add_argument("--keep-repeated-measurements",action="store_true")
     labels = sub.add_parser("plan-labels", help="suggest answers for a numeric CSV without training; opt in to continuing earlier work")
     labels.add_argument("--csv", type=Path, required=True)
     labels.add_argument("--answer-column", required=True, help="existing answer column; empty unless --continue-existing")
@@ -507,6 +516,11 @@ def main():
             from .numeric_run import check_numeric_model
             result = check_numeric_model(a.bundle, a.pool, a.csv, expected_csv_sha256=a.expected_csv_sha256,
                                          keep_repeated_measurements=a.keep_repeated_measurements)
+        elif a.command == "compare-numeric-models":
+            from .numeric_run import compare_numeric_models
+            result=compare_numeric_models(a.first,a.second,a.first_pool,a.second_pool,a.csv,
+                                          expected_csv_sha256=a.expected_csv_sha256,
+                                          keep_repeated_measurements=a.keep_repeated_measurements)
         elif a.command == "plan-labels":
             from .label_plan import plan_labels
             result = plan_labels(a.csv, a.answer_column, a.feature_column, a.budget, a.method, a.seed,
@@ -645,7 +659,7 @@ def main():
         p.exit(130, "Trial interrupted. Check the output folder before starting another run. "
                     "No retry was started.\n")
     except MemoryError:
-        if a.command in ("check-review-separation", "check-table-time-model", "check-numeric-model", "check-forecast-model", "check-text-model", "check-image-model", "check-audio-model"):
+        if a.command in ("check-review-separation", "check-table-time-model", "check-numeric-model", "compare-numeric-models", "check-forecast-model", "check-text-model", "check-image-model", "check-audio-model"):
             p.exit(2, "error: Not enough memory to check both tables. No training was started.\n")
         if a.command in ("check-csv", "check-table-time", "draft-table-time", "check-numeric-target", "check-numeric-repeats", "check-forecast-data", "check-text-data", "draft-text", "check-image-data", "draft-image", "check-audio-data", "draft-audio"):
             p.exit(2, "error: Not enough memory to finish checking this file. No training was started. "

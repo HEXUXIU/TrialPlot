@@ -69,6 +69,12 @@ wants, not by imposing a model architecture:
   answers, cannot acquire lab measurements, and is not compatible with the
   explicit repeat-preserving workflow. Keep uniform otherwise. Do not choose
   a winning acquisition strategy from inspection of reserved review results.
+  To discuss two saved numerical predictors, compare the same separate
+  recorded answers with `compare-numeric-models` and both original full
+  CSVs. Respect the same input/answer/group roles, verify units and trusted
+  exports, and let the owner decide which kinds of error matter.
+  Do not treat more closer answers or a smaller average error as authority
+  to switch models.
 - Next measurement at a defined interval: [forecast preparation](../../docs/forecast-preparation.md).
   Confirm how far ahead and whether earlier measurements will really be available;
   the current workflow is one-step, not arbitrary future forecasts.

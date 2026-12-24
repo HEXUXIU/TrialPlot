@@ -1,0 +1,79 @@
+{
+  "derived_original_sha256": "4874804a295e9f33399b00c2cea505ecd8b6d9270c31e620f5b05b2dbe8743c9",
+  "derived_review_sha256": "2831b04e2846d20024a317a01fcbde0165d389db237bdeeb05dc93c020d0d47f",
+  "independent_pair_recount": true,
+  "individual_checks_unchanged": true,
+  "models": {
+    "representative": {
+      "files": {
+        "numeric-manifest.json": "0c72ff4c5c296a2bb37c01322682654cddda12a5184ef7d314f1c6e984e64c08",
+        "numeric-model.joblib": "12ae3fe88298ac946bc164874383f41a5bf7a4aca8492dd0de8e2eb72518dd75",
+        "report.json": "30d0107afde125406a585049f898317fe6b0abfbc365a144e85cec1e667d9d82",
+        "split.npz": "cbbb3770144076767bc7bc9a955b59f9c3be06437e3ff0ce1f65eb275f90c67f"
+      },
+      "selected_model": "ridge"
+    },
+    "uniform": {
+      "files": {
+        "numeric-manifest.json": "2842a4c56f996d41e35b3978a16cce0f0e9ba47343048eb81cae41e8519c2049",
+        "numeric-model.joblib": "22fa9d74589a938eba0e1b7406c70ab45975abf25d4779dcd607c72c5a6298c9",
+        "report.json": "b3cde8246fd6e83b864b3856d926cc51c761478fff26ba5bb27e55b06a3bc8c9",
+        "split.npz": "a4ba2273cf538883c1f17e1882209277ec93584b342960f5744b88d430a37f71"
+      },
+      "selected_model": "extra_trees"
+    }
+  },
+  "original_groups": 84,
+  "original_split": [
+    727,
+    216,
+    236
+  ],
+  "paired_report": {
+    "first": {
+      "original_csv_sha256": "4874804a295e9f33399b00c2cea505ecd8b6d9270c31e620f5b05b2dbe8743c9",
+      "original_records": 1179,
+      "review": {
+        "exact_matches": 0,
+        "mae": 4.9843849344135815,
+        "max_absolute_error": 19.28284374999997,
+        "overestimates": 117,
+        "rmse": 6.210102446490129,
+        "signed_mean_error": -1.4939779128086434,
+        "underestimates": 207
+      }
+    },
+    "note": "Both predictors saw the same separately supplied records; neither original table had exact measurement or configured group overlap with this review. Smaller error means closer to the recorded answer, not necessarily useful for your goal. Same columns do not prove matching units or independent observations. No model was preferred, changed, retrained or uploaded.",
+    "paired": {
+      "equal_absolute_error": 0,
+      "first_closer": 138,
+      "max_absolute_error_second_minus_first": 0.2659106207159283,
+      "mean_absolute_error_second_minus_first": -0.8697904066514281,
+      "second_closer": 186
+    },
+    "review_csv_sha256": "2831b04e2846d20024a317a01fcbde0165d389db237bdeeb05dc93c020d0d47f",
+    "review_records": 324,
+    "sample_groups_checked": true,
+    "second": {
+      "original_csv_sha256": "4874804a295e9f33399b00c2cea505ecd8b6d9270c31e620f5b05b2dbe8743c9",
+      "original_records": 1179,
+      "review": {
+        "exact_matches": 0,
+        "mae": 4.114594527762153,
+        "max_absolute_error": 19.548754370715898,
+        "overestimates": 199,
+        "rmse": 5.38360964544088,
+        "signed_mean_error": 1.2794134221577564,
+        "underestimates": 125
+      }
+    },
+    "state": "numeric_models_compared",
+    "training_started": false
+  },
+  "report_sha256": "ef00e67ca104e49beb255e5fe1299f00b7d1679220a0f7aaff8f26ba2d3c3437",
+  "review_groups": 22,
+  "scope": "separate_model_review_previously_inspected_development_source",
+  "source_sha256": "5c7767ba53ad827d3f48ba1eb9434117f4892df8f10bc4c99e118a9e8a7ae07c",
+  "three_exact_comparison_results": true,
+  "training_labels": 12
+}
