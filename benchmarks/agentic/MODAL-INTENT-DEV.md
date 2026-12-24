@@ -94,3 +94,85 @@ adopt either prompt as a default, and never treat a guessed route
 as permission to start training. Retain the negative record.
 153 agentic regression tests passed, including the frozen case
 counts, correct failure accounting and no gold in the prompt.
+
+## Diagnostic: meaningful route names and menu order
+
+Reuse the same previously inspected 25 briefs and the scaffold
+brief, not a new independent test. Two possible explanations for
+the collapsed letter output are arbitrary code tokens and menu
+order. Run three new conditions:
+
+1. **Reversed letters:** reverse the menu descriptions only;
+   the original letter grammar and rest of the prompt remain.
+2. **Named routes:** use meaningful output tokens
+   (`table_classification`, `numeric_prediction`,
+   `next_observation`, `text_classification`,
+   `image_classification`, `clarify_goal`, `unsupported_goal`).
+   Preserve descriptions and forward menu order, adjust only
+   the code references and exact-name output instruction, and
+   constrain generation to those exact names.
+3. **Reversed names:** same named grammar and prompt as 2,
+   reverse description order only.
+
+Keep both grammars fixed within their encoding regardless of
+display order. Use the previous forward-letter scaffold result
+as a fixed comparator: verify its recorded digest and every
+case/prompt against the new harness before calling. Fresh
+process per request, rotate the condition execution order per
+case, no re-use of results as feedback or retry. 75 new calls,
+same Qwen checkpoint and all inference settings. Decode output
+names to the same semantic route IDs before scoring.
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=. \
+python benchmarks/agentic/modal_intent_encoding.py \
+  --cli llama-b13504/llama-completion --model model.gguf \
+  --archive llama-b13504-bin-ubuntu-x64.tar.gz \
+  --prior benchmarks/agentic/modal-intent-ab-results.json
+```
+
+A change with menu order or representation demonstrates an
+interface sensitivity for this checkpoint, not improved
+general reasoning. No prompts or route choices can start tasks.
+
+### Measured diagnostic outcome
+
+| Scaffold interface | Correct / 25 | Wrong direct routes | Unnecessary ask | Ambiguity missed / 5 | Unsupported missed / 5 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Prior letters, forward menu | 3 | 17 | 2 | 5 | 5 |
+| Letters, reversed menu | 3 | 19 | 2 | 5 | 4 |
+| Names, forward menu | 7 | 11 | 7 | 1 | 5 |
+| Names, reversed menu | 3 | 22 | 0 | 5 | 5 |
+
+All 75 new requests were syntactically valid. Reversing the
+letter menu changed 20 of 25 previous choices despite identical
+total accuracy and prompt-token count. Its mode changed from
+forecast (14/25) to text (11/25). Named forward routes improved
+ambiguity recognition (four of five) but asked seven unnecessary
+questions, missed every unsupported goal, and only correctly
+routed the three explicit forecasts among the supported goals.
+Reversing the named menu made the model choose forecast in
+**all 25 cases**. Only 14/25 named choices agreed across display
+orders. Correctness is not stable under this irrelevant change.
+
+Each letter arm has 4,922 prompt tokens and 25 backend generation
+runs; each named arm 5,197 prompt tokens and 75 generation runs.
+The named outputs require more decoding work; the backend run
+counter is not billable token use. No stable end-to-end latency
+claim from this diagnostic. None of these choices is remotely
+good enough to select a task autonomously. Route names or a
+grammar alone do not fix the underlying problem. More useful
+directions to test separately: break down the user's intended
+answer and input dependencies before routing, compare a stronger
+locally available model, or ask the user to verify a natural
+language summary rather than present an opaque category choice.
+
+[Full 75-call diagnostic record](modal-intent-encoding-results.json),
+SHA-256
+`399366477804796dcc8da3fc5a2f59ebb7a70cd575320fe56776e2e6ea181309`.
+The old forward-letter scaffold record remained unchanged.
+155 agentic tests pass, including exact prior prompt equality,
+semantic decode, case counts, and controlled menu/grammar order.
+These are previously inspected authored development briefs,
+with no independent scoring or new repeatability claim for the
+75 calls. No training, data access, or default change.
