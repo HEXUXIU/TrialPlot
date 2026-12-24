@@ -136,6 +136,11 @@ def main():
     audio_run.add_argument("--draft", type=Path, required=True)
     audio_run.add_argument("--output", type=Path, required=True)
     audio_run.add_argument("--confirm-draft", action="store_true", required=True)
+    audio_predict = sub.add_parser("predict-audio", help="predict categories of local recordings with a trusted saved model")
+    audio_predict.add_argument("--csv", type=Path, required=True)
+    audio_predict.add_argument("--root", type=Path, required=True)
+    audio_predict.add_argument("--bundle", type=Path, required=True)
+    audio_predict.add_argument("--trust-local-model", action="store_true", required=True)
     image_check = sub.add_parser("check-image-data", help="check local image paths, answers and repeated pixels without training")
     image_check.add_argument("--csv", type=Path, required=True)
     image_check.add_argument("--root", type=Path, required=True, help="chosen local image folder")
@@ -398,6 +403,9 @@ def main():
         elif a.command == "run-audio":
             from .audio_run import run_audio
             result = run_audio(a.csv,a.root,a.draft,a.output)
+        elif a.command == "predict-audio":
+            from .audio_predict import predict_audio
+            result = predict_audio(a.bundle,a.csv,a.root)
         elif a.command == "check-image-data":
             from .image_check import check_image_data
             result = check_image_data(a.csv,a.root,a.image_column,a.target,source_column=a.source_column,

@@ -63,17 +63,12 @@ def groups(rows,index,partition):
             "cross_partition_groups":sum(len({partition(r[3]) for r in g})>1 for g in repeated) if partition else None}
 
 
-def prepare_audio_audit(path,root,audio_column,target,*,source_column=None,validation_source=None,review_source=None,capture_pcm=False):
+def read_audio_table(path,root,audio_column,target=None,*,source_column=None,capture_pcm=False):
     if type(capture_pcm) is not bool:
         raise ValueError("capture choice must be explicit")
-    roles=[audio_column,target]+([source_column] if source_column is not None else [])
+    roles=[audio_column]+([target] if target is not None else [])+([source_column] if source_column is not None else [])
     if any(not isinstance(c,str) or not c.strip() for c in roles) or len(set(roles))!=len(roles):
         raise ValueError("name distinct audio path, answer and optional recording source columns")
-    if validation_source is not None or review_source is not None:
-        if (source_column is None or any(not isinstance(s,str) or not s.strip() for s in (validation_source,review_source))
-                or validation_source.strip()==review_source.strip()):
-            raise ValueError("name two different recording sources for validation and review, or neither")
-        validation_source,review_source=validation_source.strip(),review_source.strip()
     if not hasattr(os,"O_NOFOLLOW") or not hasattr(os,"O_DIRECTORY") or os.open not in os.supports_dir_fd:
         raise ValueError("safe local recording-folder checking currently requires POSIX descriptor-relative file access")
     with path.open("rb") as f:
@@ -99,8 +94,8 @@ def prepare_audio_audit(path,root,audio_column,target,*,source_column=None,valid
             for line,row in records:
                 if len(rows)>=MAX_AUDIO_ROWS or len(row)!=len(cols):
                     raise ValueError(f"CSV record starting at line {line}: too many records or wrong field count")
-                label=row[indices[1]].strip()
-                source=row[indices[2]].strip() if source_column is not None else None
+                label=row[indices[1]].strip() if target is not None else ""
+                source=row[indices[-1]].strip() if source_column is not None else None
                 if source=="":
                     raise ValueError(f"CSV record starting at line {line}: recording source is blank")
                 try:
@@ -127,6 +122,22 @@ def prepare_audio_audit(path,root,audio_column,target,*,source_column=None,valid
         os.close(root_fd)
     if not rows:
         raise ValueError("CSV has no recording records")
+    stats={"csv_sha256":hashlib.sha256(table).hexdigest(),"ordered_audio_bytes_sha256":digest.hexdigest(),
+           "unused_column_count":len(cols)-len(roles),"total_file_bytes":total_bytes,"total_frames":total_frames,
+           "frame_range":[min(frame_counts),max(frame_counts)],"sample_rate":8000,"constant_records":constant,
+           "all_zero_records":zeros,"has_pcm_saturation_extreme_records":extremes}
+    return stats,rows
+
+
+def prepare_audio_audit(path,root,audio_column,target,*,source_column=None,validation_source=None,review_source=None,capture_pcm=False):
+    if not isinstance(target,str) or not target.strip():
+        raise ValueError("name an answer column")
+    if validation_source is not None or review_source is not None:
+        if (source_column is None or any(not isinstance(s,str) or not s.strip() for s in (validation_source,review_source))
+                or validation_source.strip()==review_source.strip()):
+            raise ValueError("name two different recording sources for validation and review, or neither")
+        validation_source,review_source=validation_source.strip(),review_source.strip()
+    stats,rows=read_audio_table(path,root,audio_column,target,source_column=source_column,capture_pcm=capture_pcm)
     sources={r[3] for r in rows}
     partitions=None
     partition=None
@@ -144,21 +155,19 @@ def prepare_audio_audit(path,root,audio_column,target,*,source_column=None,valid
             missing[role]=len(all_labels-{r[2] for r in selected if r[2]})
     repeat={name:groups(rows,i,partition) for name,i in (("exact_file",0),("exact_pcm",1),("exact_affine_samples",4))}
     reasons=[]
-    if constant: reasons.append("constant_recordings")
+    if stats["constant_records"]: reasons.append("constant_recordings")
     if repeat["exact_affine_samples"]["repeated_groups"]: reasons.append("repeated_recordings")
     if any(v["conflicting_answer_groups"] for v in repeat.values()): reasons.append("conflicting_answers")
     if any(v["cross_partition_groups"] for v in repeat.values()): reasons.append("cross_partition_recordings")
     if any(missing.values()): reasons.append("missing_partition_categories")
     if counts(rows)["answer_categories"]<2: reasons.append("fewer_than_two_known_categories")
     report={"state":"audio_data_checked_not_started","status":"needs_review" if reasons else "checked",
-            "review_reasons":reasons,"csv_sha256":hashlib.sha256(table).hexdigest(),
-            "ordered_audio_bytes_sha256":digest.hexdigest(),"audio_column":audio_column,"target_column":target,
+            "review_reasons":reasons,"csv_sha256":stats["csv_sha256"],
+            "ordered_audio_bytes_sha256":stats["ordered_audio_bytes_sha256"],"audio_column":audio_column,"target_column":target,
             "source_column":source_column,"validation_source":validation_source,"review_source":review_source,
             "source_count":len(sources) if source_column is not None else None,
-            "unused_column_count":len(cols)-len(roles),**counts(rows),
-            "total_file_bytes":total_bytes,"total_frames":total_frames,"frame_range":[min(frame_counts),max(frame_counts)],
-            "sample_rate":8000,"constant_records":constant,"all_zero_records":zeros,
-            "has_pcm_saturation_extreme_records":extremes,**repeat,"source_partitions":partitions,
+            "unused_column_count":stats["unused_column_count"],**counts(rows),
+            **{k:v for k,v in stats.items() if k not in ("csv_sha256","ordered_audio_bytes_sha256","unused_column_count")},**repeat,"source_partitions":partitions,
             "missing_categories_by_partition":missing if partitions is not None else None,"training_started":False,
             "note":"Read only named simple mono PCM WAV files; no playback, synthesis, trimming, conversion or model training. "
                    "Exact affine samples compare equal-length integer differences after common scaling and polarity; not near duplicates. "

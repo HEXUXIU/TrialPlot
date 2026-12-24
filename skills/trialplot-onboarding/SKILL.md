@@ -77,8 +77,9 @@ wants, not by imposing a model architecture:
   Ask which sounds matter and whether new recording conditions must work;
   agree on explicit source choices and the proposed label counts/recipe menu
   before creating a read-only draft. A separately confirmed run can fit/export
-  a bounded recording classifier; no conversion, playback or saved-bundle
-  prediction yet. Keep the intent in research-only state.
+  a bounded recording classifier; prediction requires a trusted saved bundle.
+  No conversion or playback. New-source review and routing remain incomplete;
+  keep the intent in research-only state.
 
 Use the mode's own check and reviewed draft (where available), then its run,
 prediction and separate review commands from the linked guide. Do not use

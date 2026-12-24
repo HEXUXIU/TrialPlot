@@ -92,9 +92,9 @@ smaller set for an unchanged scope, seed and balance choice; validation
 uses a separate random stream, so it does not change with fitting counts.
 The draft returns aggregate counts, unused records, fixed recipe names,
 and a partition fingerprint. No individual paths, raw feature vectors,
-audio output or model. Review the proposal before starting; training requires a separate explicit confirmation. Prediction from a saved
-bundle is not integrated yet; the intent contract still keeps audio in
-research-only state.
+audio output or model. Review the proposal before starting; training requires a separate explicit confirmation. Saved-bundle prediction
+is now available. Separate new-source review and the conversational routing
+contract are still incomplete, so audio remains research-only there.
 
 ## Run an agreed local trial
 
@@ -124,9 +124,32 @@ The new output folder contains `audio-model.joblib`,
 `report.json` (validation and review counts) and `split.npz` (record
 indices). A model may contain private recording descriptors, e.g. RBF
 support vectors, and category names. Keep it local and do not deserialize
-untrusted Joblib: it can execute code. Model reload/prediction from a
-separate CSV still needs a dedicated command. Never interpret a completed
-trial as proof of a reliable recognizer.
+untrusted Joblib: it can execute code. Never interpret a completed trial as proof of a reliable recognizer.
+
+## Take the classifier with you
+
+Copy only the model and manifest into a folder you control; no original
+training CSV or report is needed for prediction. Use a local environment
+with the same recorded package versions and recordings in the same
+explicitly supported format. Prepare a CSV whose column name matches the
+saved recording column; it needs no known answers or source identifiers.
+
+```sh
+agentic-automl predict-audio --trust-local-model --bundle my-recording-model \
+  --csv new-recordings.csv --root new-recordings
+```
+
+The flag is a deliberate choice to load a model you created and trust.
+Before loading Joblib, the program checks the manifest, bounded regular
+file fingerprint, dependency versions and input recordings. It rejects
+symlink paths, special bundle files, malformed recordings, unsupported
+formats, and constants that have no usable variation. It uses the exact
+saved feature representation, returns categories in CSV order, and
+does not play audio, retrain, upload, or alter any files. These checks
+are not a proof of model safety or correctness. Do not load someone else's
+untrusted model. A prediction on already-seen clips is not a new-source
+review. A dedicated review command with full original-set exclusion
+is still pending.
 
 ## Real development replay
 
@@ -221,3 +244,28 @@ matched the independent development implementation bit-for-bit on all
 2,700 recorded clips. Fourteen audio tests (including selection order,
 missing confirmation, conflicting feature keys and no export on review
 collision) and six lightweight CLI tests passed.
+
+
+### Portable prediction replay
+
+Only the two model and manifest files from each 80/400-label trial were
+copied into separate local folders. A filename-only CSV of the same 450
+already-reviewed source-0 recordings was used to reload and predict.
+The resulting per-category correct counts exactly reproduced 141/450
+and 315/450, including the weak categories. Two runs per bundle,
+including network calls denied, yielded identical predictions without
+changing either file. The aggregate prediction file SHA-256 values are
+`8379bb228242dc81e2de9fcd76e7fbe29d1c164ab83aaa81d220149485cd5417`
+and
+`367fed3bba53ca6924bb5365b08991bda8f6960733eba9a9bcd45783f02cdb65`.
+No recordings, categories per record, or fitted weights published.
+This is a same-environment functional portability check, not an accuracy
+improvement, new data evaluation or cross-platform compatibility claim.
+
+After refactoring the bounded reader, both two-file bundles still matched
+the offline prediction replay. A real one-byte-tampered model copy was
+refused before deserialization; unit tests also reject symlink and FIFO
+model files, missing trust flags, dependency mismatches and invalid
+predictions. The original 2,700-record audit and all four small-trial
+export files remained byte-identical. 20 audio, 40 numeric and six
+lightweight CLI regression tests passed (shared JSON parser retained).

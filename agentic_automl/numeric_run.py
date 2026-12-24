@@ -14,7 +14,7 @@ MAX_DRAFT_BYTES = 65_536
 MAX_MODEL_BYTES = 128 * 1024 * 1024
 
 
-def _read_json(path, *, max_bytes=MAX_DRAFT_BYTES):
+def _decode_json(raw, *, max_bytes=MAX_DRAFT_BYTES):
     def unique(pairs):
         result = {}
         for k, v in pairs:
@@ -22,8 +22,6 @@ def _read_json(path, *, max_bytes=MAX_DRAFT_BYTES):
                 raise ValueError("local JSON repeats a field")
             result[k] = v
         return result
-    with path.open("rb") as f:
-        raw = f.read(max_bytes+1)
     if len(raw) > max_bytes:
         raise ValueError(f"local JSON exceeds {max_bytes // 1024} KiB")
     try:
@@ -34,6 +32,11 @@ def _read_json(path, *, max_bytes=MAX_DRAFT_BYTES):
         raise ValueError("expected a local JSON object")
     return result
 
+
+def _read_json(path, *, max_bytes=MAX_DRAFT_BYTES):
+    with path.open("rb") as f:
+        raw = f.read(max_bytes+1)
+    return _decode_json(raw, max_bytes=max_bytes)
 
 def _same_json(a, b):
     return json.dumps(a, sort_keys=True) == json.dumps(b, sort_keys=True)
