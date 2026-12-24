@@ -21,7 +21,7 @@ question; it does not infer or authorize the task.
 
 ### What you can make in this development branch
 
-- **Choose among answers from a table:** the active-label workflow below.
+- **Choose among answers from a table:** the active-label workflow below, or the [explicit chronological batch workflow](docs/table-time-review.md) for later measurements.
 - **Predict a number:** [local numeric prediction](docs/numerical-prediction.md).
 - **Estimate the next observation in a regular time series:** [one-step forecast](docs/forecast-preparation.md), with the earlier measurements supplied; not unrestricted future forecasts.
 - **Assign a category to a text record:** [local text classification](docs/text-preparation.md), with a bounded vocabulary and a user-reviewed source split.
@@ -67,7 +67,7 @@ The [invented parcel-routing example](examples/parcel-routing/README.md) walks t
 
 ### Bring your own data
 
-If the model needs to work on later experiments, [review chronological batches](docs/table-time-review.md) before proposing a split. This read-only check and explicit history draft do not train a chronological model. Do not substitute the default random split when time order matters.
+If the model needs to work on later experiments, [review chronological batches](docs/table-time-review.md) before proposing a split. A separate reviewed draft and local runner support this chronological experiment. Do not substitute the default random split when time order matters.
 
 Not sure which column contains the answers? Run `agentic-automl check-csv --header-only --csv train.csv` to list the column names in a valid header without reading the data records. It stops at a 64 KiB header limit. It runs locally; check the names before sharing them. It does not choose your target or tell you whether the data is suitable for training. Use full preflight with your chosen target next. If measurements exist but answers are entirely blank, the experimental [first-answer suggestions](examples/parcel-routing/README.md#if-you-have-measurements-but-no-answers-yet) can identify candidate records to review, without training. If you are continuing a previous suggestion, [verify the answered copy and plan the next batch](examples/parcel-routing/README.md#continue-without-asking-for-answers-you-already-provided) in one read-only step.
 

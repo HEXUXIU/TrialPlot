@@ -7,6 +7,7 @@ import random
 from .numeric_run import MAX_DRAFT_BYTES, _read_json, _same_json
 from .table_time import MAX_ROWS, prepare_table_time
 
+MAX_FIT_RECORDS = 4000
 CLEAR = "no_exact_cross_role_overlap_or_missing_category_found"
 SETTINGS = ("target", "features", "batch_column", "batches", "group_column",
             "fit_history", "fit_per_category", "validation_per_category", "seed")
@@ -52,6 +53,8 @@ def prepare_table_time_trial(path, audit, *, target, features, batch_column, bat
     if report["status"] != CLEAR:
         raise ValueError("review missing categories, repeated measurements or shared specimens before drafting")
     labels = {r[1] for r in records}
+    if fit_per_category * len(labels) > MAX_FIT_RECORDS:
+        raise ValueError("the bounded chronological recipe menu supports at most 4,000 fitting records")
     fit_pool = roles["fit"]
     if fit_history == "latest":
         fit_pool = [i for i in fit_pool if records[i][2] == len(batches)-3]

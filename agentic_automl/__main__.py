@@ -79,6 +79,15 @@ def main():
     time_draft.add_argument("--fit-per-category", type=int, required=True)
     time_draft.add_argument("--validation-per-category", type=int, required=True)
     time_draft.add_argument("--seed", type=int, default=17)
+    time_run = sub.add_parser("run-table-time", help="train from an explicitly confirmed chronological classification draft")
+    time_run.add_argument("--csv", type=Path, required=True)
+    time_run.add_argument("--draft", type=Path, required=True)
+    time_run.add_argument("--output", type=Path, required=True)
+    time_run.add_argument("--confirm-draft", action="store_true", required=True)
+    time_predict = sub.add_parser("predict-table-time", help="predict new measurements with a trusted local chronological classifier")
+    time_predict.add_argument("--csv", type=Path, required=True)
+    time_predict.add_argument("--bundle", type=Path, required=True)
+    time_predict.add_argument("--trust-local-model", action="store_true", required=True)
     numeric = sub.add_parser("check-numeric-target", help="draft a separate numerical prediction split without training")
     numeric.add_argument("--csv", type=Path, required=True)
     numeric.add_argument("--target", required=True, help="one finite numeric answer column to predict")
@@ -328,6 +337,12 @@ def main():
                 batch_column=a.batch_column, batches=a.batch, group_column=a.group_column,
                 fit_history=a.fit_history, fit_per_category=a.fit_per_category,
                 validation_per_category=a.validation_per_category, seed=a.seed)
+        elif a.command == "run-table-time":
+            from .table_time_run import run_table_time
+            result = run_table_time(a.csv, a.draft, a.output)
+        elif a.command == "predict-table-time":
+            from .table_time_run import predict_table_time
+            result = predict_table_time(a.bundle, a.csv)
         elif a.command == "check-numeric-target":
             from .numeric_trial import check_numeric_target
             result = check_numeric_target(a.csv, a.target, a.feature_column, a.group_column, a.seed,
@@ -534,7 +549,7 @@ def main():
                          validation_max_flagged=a.validation_max_flagged,
                          ignored_columns=a.ignore_column)
     except KeyboardInterrupt:
-        if a.command not in ("run", "run-numeric", "run-forecast", "run-text", "run-image"):
+        if a.command not in ("run", "run-numeric", "run-forecast", "run-text", "run-image", "run-table-time"):
             raise
         p.exit(130, "Trial interrupted. Check the output folder before starting another run. "
                     "No retry was started.\n")
@@ -547,7 +562,7 @@ def main():
         if a.command == "draft-csv":
             p.exit(2, "error: Not enough memory to prepare the draft. No training was started. "
                       "Try again with more available memory.\n")
-        if a.command in ("run", "run-numeric", "run-forecast", "run-text", "run-image"):
+        if a.command in ("run", "run-numeric", "run-forecast", "run-text", "run-image", "run-table-time"):
             p.exit(2, "error: Not enough memory to finish the trial. Check the output folder before "
                       "starting another run. No retry was started.\n")
         raise

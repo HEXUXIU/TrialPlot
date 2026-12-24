@@ -23,8 +23,8 @@ all except the final two belong to the proposed fitting pool. The
 command does not choose a label budget, start training, fit a scaler,
 or consume a review score. The actual chronology must still be confirmed
 by the person who knows how the measurements were collected. The existing
-random/grouped classifier does **not** consume this proposal; a
-chronological classification runner remains a research/development task.
+random/grouped classifier does **not** consume this proposal; use the
+separate chronological runner described below.
 
 This check supports an explicitly named finite numeric view (1–64
 columns), up to 20,000 records, 2–32 recorded categories, 3–256
@@ -98,7 +98,7 @@ the local file. The draft's local settings contain user-supplied
 column and batch names: review before sharing. No answer values or
 sample IDs are returned. The local draft replay checks the entire
 audit, role identities, exact sample counts and settings.
-No training or model export command consumes this draft yet.
+Only the separate, explicitly confirmed run below consumes this draft.
 
 ### Actual draft replay (research-only)
 
@@ -120,3 +120,75 @@ latest `d6b874d23fe30b5cf73e6176609cd63b055181a3a1f32c499ee641b2322ef0a0`.
 no-ML-import/no-socket/no-file-write draft check, insufficient latest
 history, modified audit and modified saved draft. No public source
 records, models, or claim of SOTA.
+
+## Start only the agreed trial
+
+After the person confirms the exact reviewed draft, use a new output
+folder:
+
+```sh
+agentic-automl run-table-time --csv measurements.csv --draft draft.json \
+  --output runs/first-chronological --confirm-draft
+agentic-automl predict-table-time --csv later-measurements.csv \
+  --bundle runs/first-chronological --trust-local-model
+```
+
+The prediction CSV must contain exactly the same ordered measurement
+columns, no batch, answer or sample identifiers. The draft never starts
+training. The run refuses changes to the CSV, choices, or partitions,
+and does not overwrite an existing output. It uses the two fixed
+recipes: train-only standardization with logistic regression (C=1,
+max 4,000 iterations, tolerance 1e-6), or RBF SVC (C=4, gamma scale,
+max 20,000 iterations). One CPU thread; fits that fail convergence
+are recorded as skipped, not retried. At most 4,000 fitting records
+in total; measurements with absolute value over 1e100 are refused
+instead of silently rescaled or clipped. Validation balanced accuracy
+chooses the recipe, ties favor logistic. The entire specified final
+batch is scored only after that choice; no review-driven retry or
+refit. A single-category constant reference uses the first category
+of the ordered training categories (the selected fitting counts
+are equal per category). The report gives category-level support and
+hits. No automatic criterion for deciding whether a model is useful
+is imposed. Numerical overflow, changed files or a failed fit must
+not silently produce a successful export.
+
+The folder contains `report.json`, `split.npz` (zero-based original
+CSV data record indices), `table-time-model.joblib`, and
+`table-time-manifest.json`. The latter two suffice for prediction
+in the matching local runtime. The manifest fingerprints the exact
+model file and checks dependency versions before the trusted model
+is loaded. Joblib can execute arbitrary code; a fingerprint is
+not proof of trust. Review the draft/report for private column and
+batch names, and the model/manifest for answer names and potentially
+retained fitting examples. No upload or public deployment. Prediction
+alone is not an independent evaluation; a further separate
+chronological-model review command is not yet implemented.
+
+### Real research-only development replay
+
+Use the two previous saved drafts of the same 32-feature sensor CSV
+(120 fitting, 180 validation, 294 batch-8 review; no batch 9 or 10 model
+scoring). Both select logistic regression. On this deliberately reused
+development window, validation balanced accuracy 66.67% for all-history,
+68.33% for latest; review 33.71% and 52.63% respectively (65/294 and
+109/294 correct). This is one seed, not a claim that latest is universally
+better. The different sample selection compared with the earlier
+five-seed investigation is documented above. These weak results are
+additional evidence against treating the model as a reliable instrument.
+No automatic choice to discard earlier data.
+
+Two fresh CLI runs per draft produced all four export files
+byte-identically. Reloaded copies containing only the model and
+manifest gave the same held-out correct counts; Python socket operations
+were denied throughout these CLI runs. No data or models published.
+Model size all/latest 3,386/3,392 bytes. Model SHA-256 all
+`aae6f5eed4000c2a7ef5fcfa1c4f9c7acf116bae69ec717fcdbf5b811166ced6`,
+latest `ea0562ce4e716d19e7f8541ddaff3e3663b57061cb058d5f4fa0a2c2d43fb250`.
+Report SHA-256 all
+`da4a2f051802d5b2bc5a6d6d05ccf51d48d3f5110b2431a7a672e103b2b0dd35`,
+latest `09d0fc31be406b3688379a2172c15471db2c29b3174f4bc5f56ae4f9c88d1ea3`.
+20 chronological tests passed, including spy assertions that only the
+selected recipe predicts the final batch, no overwrite, no silent
+train on a changed CSV, strict trust/confirmation flags, and mismatch
+refusal before deserialization. The development comparison is not
+an independent test, safety validation, or SOTA evidence.

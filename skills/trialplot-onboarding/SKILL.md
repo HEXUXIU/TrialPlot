@@ -89,9 +89,9 @@ autonomous system just because a local recipe ran.
    chronological order and use [the read-only batch check](../../docs/table-time-review.md).
    If they want a trial proposal, the same guide has the read-only
    `draft-table-time` step: agree on all earlier or latest fitting batch
-   and counts before creating it. This does not enable chronological
-   classification training; do not fall
-   back to a random split without the person changing their goal.
+   and counts before creating it. After explicit confirmation use
+   `run-table-time --confirm-draft` and its own prediction command.
+   Do not fall back to a random split without the person changing their goal.
    Use the same chosen roles for `check-csv` and
    `draft-csv`. Current CSV support is finite numeric inputs plus up to
    four explicitly declared categorical fields.
