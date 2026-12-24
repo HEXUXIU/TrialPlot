@@ -138,6 +138,13 @@ def main():
     measured.add_argument("--candidate",type=Path,required=True,help="original wholly unanswered candidate CSV")
     measured.add_argument("--answered",type=Path,required=True,help="separate copy containing only requested numerical answers")
     measured.add_argument("--plan",type=Path,required=True)
+    measured_run = sub.add_parser("run-numeric-measurements", help="train from all explicitly confirmed planned numerical answers")
+    measured_run.add_argument("--candidate",type=Path,required=True)
+    measured_run.add_argument("--answered",type=Path,required=True)
+    measured_run.add_argument("--plan",type=Path,required=True)
+    measured_run.add_argument("--confirmed-plan-sha256",required=True,help="fingerprint from the reviewed answer check")
+    measured_run.add_argument("--confirmed-answered-sha256",required=True,help="fingerprint from the reviewed answer check")
+    measured_run.add_argument("--output",type=Path,required=True,help="new local output folder")
     repeats = sub.add_parser("check-numeric-repeats", help="inspect repeated inputs and observed error lower bounds without training")
     repeats.add_argument("--csv", type=Path, required=True)
     repeats.add_argument("--target", required=True, help="one numerical answer column")
@@ -455,6 +462,11 @@ def main():
         elif a.command == "check-numeric-measurement-answers":
             from .numeric_measurement_plan import check_measurement_answers
             result=check_measurement_answers(a.candidate,a.answered,a.plan)
+        elif a.command == "run-numeric-measurements":
+            from .numeric_measurement_plan import run_measurement_model
+            result=run_measurement_model(a.candidate,a.answered,a.plan,a.output,
+                                         confirmed_plan_sha256=a.confirmed_plan_sha256,
+                                         confirmed_answered_sha256=a.confirmed_answered_sha256)
         elif a.command == "check-numeric-repeats":
             from .numeric_trial import check_numeric_repeats
             result = check_numeric_repeats(a.csv, a.target, a.feature_column,
@@ -679,7 +691,7 @@ def main():
                          validation_max_flagged=a.validation_max_flagged,
                          ignored_columns=a.ignore_column)
     except KeyboardInterrupt:
-        if a.command not in ("run", "run-numeric", "run-forecast", "run-text", "run-image", "run-table-time", "run-audio"):
+        if a.command not in ("run", "run-numeric", "run-numeric-measurements", "run-forecast", "run-text", "run-image", "run-table-time", "run-audio"):
             raise
         p.exit(130, "Trial interrupted. Check the output folder before starting another run. "
                     "No retry was started.\n")
@@ -692,7 +704,7 @@ def main():
         if a.command == "draft-csv":
             p.exit(2, "error: Not enough memory to prepare the draft. No training was started. "
                       "Try again with more available memory.\n")
-        if a.command in ("run", "run-numeric", "run-forecast", "run-text", "run-image", "run-table-time", "run-audio"):
+        if a.command in ("run", "run-numeric", "run-numeric-measurements", "run-forecast", "run-text", "run-image", "run-table-time", "run-audio"):
             p.exit(2, "error: Not enough memory to finish the trial. Check the output folder before "
                       "starting another run. No retry was started.\n")
         raise

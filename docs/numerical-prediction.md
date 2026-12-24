@@ -576,9 +576,11 @@ split doesn't prove experimental independence. Check units and
 what a group means first.
 
 **Current boundary:** use the check below to verify recorded
-answers against this plan. An explicit partial-answer training
-runner is not yet implemented. The existing complete-table
-numerical workflow still requires every target answer. Do not fill dummy
+answers against this plan and the separate confirmed training command
+when every requested answer is present. Version 1 plans retain their
+original historical note so prior saved plans replay unchanged. The
+existing complete-table numerical workflow still requires every target
+answer. Do not fill dummy
 values or discard unselected candidate rows and resplit the
 subset to make training appear to work; that would silently
 change the reserved evaluation. Discuss any changed plan before
@@ -630,7 +632,7 @@ subsequent use. A missing answer is not a failure; the draft can
 remain on the desk. A fully recorded plan is also not permission
 to train or proof of correctness. No model is fitted or file
 modified. An explicit verified training step on these reserved
-records is still required.
+records is still required; it is never triggered by the check.
 
 In the same public development example, copy the already recorded
 answers for exactly 28 planned rows (not real new measurements).
@@ -639,3 +641,48 @@ of 12/8/8 recorded. Both read-only checks reproduced twice,
 and the original plan remained byte-identical; see the
 [receipt](results/numeric-measurement-answer-check-development-2026-12-25.json).
 No performance score or automated continuation.
+
+
+### Train only after reviewing the recorded answers
+
+When all requested records are present and the user has reviewed the
+check, use its two fingerprints (replace these placeholders with the
+actual lowercase SHA-256 values). The original candidate, plan and
+answered copy are checked again before fitting. A changed file,
+incomplete answer set or existing destination refuses rather than
+silently changing the trial.
+
+```sh
+python -m agentic_automl run-numeric-measurements \
+ --candidate candidate-measurements.csv --answered recorded-copy.csv \
+ --plan measurement-plan.json \
+ --confirmed-plan-sha256 PLAN_SHA256 \
+ --confirmed-answered-sha256 ANSWERED_SHA256 \
+ --output runs/measurement-model
+```
+
+The fixed three-recipe menu sees only the recorded fitting and
+validation roles. The chosen model and median reference are then
+scored on the reserved recorded review role. All other target cells
+stay blank. There is no resplit, new measurement, retry, or upload.
+The saved report includes the pre-training check and original plan,
+and `split.npz` records the zero-based original candidate positions
+of the three answered roles. The model and numerical manifest work
+with the existing `predict-numeric` command (use a trusted local
+bundle and the exact recorded feature order).
+The later-review and pairwise comparison commands still require
+ordinary complete-table numeric exports; this new export does not
+pretend to have the old complete-table draft. Fingerprints identify
+the reviewed bytes, not the authenticity of consent or measurements.
+A small review set is not a reliable generalization estimate.
+
+The public 308-row development replay above used only its requested
+12 fitting, 8 validation and 8 review answers. Ridge was selected
+(validation MAE 4.834, ExtraTrees 4.860, median 8.699); reserved
+eight-record review MAE 4.583 versus median 8.091, with maximum
+absolute error 21.747 and seven underestimates. Both exports matched
+byte-for-byte; independent direct recipe selection on the original
+record positions and portable reload reproduced the scores and
+predictions. These are recorded historical answers, not a new
+measurement campaign, independently confirmed quality or SOTA.
+See the [receipt](results/numeric-measurement-run-development-2026-12-25.json).

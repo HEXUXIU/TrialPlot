@@ -77,7 +77,7 @@ def _local_snapshot(path,limit,message):
 def checked_measurement_answers(candidate,answered,plan_path):
     """Recompute plan and compare exact snapshots; don't expose any answer values.
 
-    The private in-memory return is for a future explicit partial-answer runner.
+    The private in-memory return supports the explicit partial-answer runner.
     Public callers receive the report only. No model is fitted.
     """
     plan_bytes=_local_snapshot(plan_path,65536,"measurement plan exceeds 64 KiB")
@@ -144,9 +144,77 @@ def checked_measurement_answers(candidate,answered,plan_path):
             "note":("No answer values, group identifiers or input values are listed. Only the exact reviewed "
                     "locations may be filled; keep the remaining cells blank. Completeness is not correctness, "
                     "independence, or permission to train. No model was fitted or file changed. "
-                    "A separate explicit partial-answer training step is not yet implemented.")}
+                    "Use a separate explicit training step only after reviewing the fingerprints.")}
     return result,replay,changed
 
 
 def check_measurement_answers(candidate,answered,plan_path):
     return checked_measurement_answers(candidate,answered,plan_path)[0]
+
+def run_measurement_model(candidate, answered, plan_path, output, *,
+                          confirmed_plan_sha256, confirmed_answered_sha256):
+    """Fit only the named answer roles; never repartition filled records."""
+    from .core import validate_new_run_path
+    from .numeric_run import fit_menu, metrics, _export_numeric
+    validate_new_run_path(output)
+    checked, plan, snapshot = checked_measurement_answers(candidate, answered, plan_path)
+    for supplied, field in ((confirmed_plan_sha256, "plan_sha256"),
+                            (confirmed_answered_sha256, "answered_csv_sha256")):
+        if supplied != checked[field]:
+            raise ValueError("confirmed measurement plan or answered copy changed; review the latest check before training")
+    if checked["total_missing_answers"]:
+        raise ValueError("some requested answers are still missing; keep the draft until all three roles are complete")
+    # Parse the same verified bytes, not an independently reopened file.
+    # Review answers are deliberately not included in the fit/selection arrays.
+    requested={r["data_record"]:role for role in ROLES
+               for r in plan["partitions"][role]["record_locations"]}
+    role_rows={k:{} for k in ROLES}
+    with io.TextIOWrapper(io.BytesIO(snapshot),newline="",encoding="utf-8-sig") as stream:
+        records=_csv_records(stream)
+        _, header=next(records)
+        indices=[header.index(c) for c in plan["feature_columns"]]
+        target=header.index(plan["target_column"])
+        for n,(line,row) in enumerate(records,1):
+            role=requested.get(n)
+            if role is not None:
+                role_rows[role][n]=([_number(row[j],line,j,"measurement") for j in indices],
+                                    _number(row[target],line,target,"numerical answer"))
+
+    def rows(role):
+        return [role_rows[role][r["data_record"]]
+                for r in plan["partitions"][role]["record_locations"]]
+    import numpy as np
+    from threadpoolctl import threadpool_limits
+    fit, validation = rows("fit"), rows("validation")
+    x, y = zip(*(fit+validation))
+    x, y = np.asarray(x,dtype=float), np.asarray(y,dtype=float)
+    acquired=np.arange(len(fit))
+    selection=np.arange(len(fit),len(fit)+len(validation))
+    try:
+        with threadpool_limits(limits=1):
+            selected, reference, scores, name=fit_menu(x,y,acquired,selection,plan["seed"])
+            rx,ry=zip(*rows("review"))
+            rx=np.asarray(rx,dtype=float)
+            review_score=metrics(ry,selected.predict(rx),profile=True)
+            baseline_score=metrics(ry,reference.predict(rx),profile=True)
+    except FloatingPointError:
+        raise ValueError("numerical fitting overflowed; review measurement units") from None
+    report={"state":"numeric_measurement_model_exported",
+            "plan":plan, "checked_answers":checked,
+            "training_labels":len(fit), "validation_labels":len(validation),
+            "review_labels":len(ry), "selected_model":name, "validation":scores,
+            "review":review_score,"median_reference_review":baseline_score,
+            "review_beats_median_mae":review_score["mae"]<baseline_score["mae"],
+            "note":("Only explicitly requested, supplied answers entered this trial. No unrequested "
+                    "labels, resplitting, new measurement, retry or upload. Selection used fitting and "
+                    "validation only; the fixed median reference and selected model were scored on "
+                    "reserved review answers. Small review sets and known groups are not proof of "
+                    "independence or future quality. split.npz stores zero-based original candidate "
+                    "positions for the three answered roles, not positions in a compact training array. "
+                    "Use predict-numeric for trusted local inference; later-review and comparison "
+                    "commands currently require ordinary complete-table exports.")}
+    positions={role:np.array([r["data_record"]-1 for r in plan["partitions"][role]["record_locations"]],dtype=np.int64)
+               for role in ROLES}
+    _export_numeric(output,selected,plan,report,acquired=positions["fit"],
+                    validation=positions["validation"],review=positions["review"])
+    return report

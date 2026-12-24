@@ -101,8 +101,11 @@ and optional whole-sample groups. It proposes a split without training
 or treating exact numeric answers as separate categories. After review,
 `run-numeric` can fit a bounded single-target local model, compare three
 fixed recipes on validation, score the selected model on reserved records,
-and export it for `predict-numeric`. Experimental: numeric inputs only,
-a uniform acquisition budget, not general autonomous regression.
+and export it for `predict-numeric`. A separate measurement workflow
+can propose a small set of future answers, verify a partially filled copy,
+and train only when every requested answer has arrived and the reviewed
+fingerprints are explicitly confirmed. Experimental: numeric inputs only,
+bounded uniform or representative acquisition, not general autonomous regression.
 
 ### Explicit categorical columns
 

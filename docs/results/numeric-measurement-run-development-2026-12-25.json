@@ -1,0 +1,77 @@
+{
+  "bundle_sha256": {
+    "numeric-manifest.json": "d994aae714392831fb15fb84946e32a07655d6cc9481209a5fc070b86ae44d21",
+    "numeric-model.joblib": "c5564c8fd8c78c446c11fcbdf5c021fd3f07d5e9f81b955bdc41d51e68737e14",
+    "report.json": "640d8d5b4b75ce12d94cb94706e111a661e619a9a1249fc55b964be2060e4949",
+    "split.npz": "f489dcb6eb7555e423c71fc81acfb4588486dad4a28976a3b994e8324dc1edf6"
+  },
+  "checked": {
+    "answered_csv_sha256": "48238c044d94f9d4efc54ce55c8669dfb76ac4c77966b8898788e86e1347244b",
+    "candidate_csv_sha256": "c29bb7ab30d9f5fc12178429a513e30402666a1019f0e052dbf2ecc5fa1bac80",
+    "note": "No answer values, group identifiers or input values are listed. Only the exact reviewed locations may be filled; keep the remaining cells blank. Completeness is not correctness, independence, or permission to train. No model was fitted or file changed. Use a separate explicit training step only after reviewing the fingerprints.",
+    "partitions": {
+      "fit": {
+        "missing_record_numbers": [],
+        "recorded_answers": 12,
+        "requested_answers": 12
+      },
+      "review": {
+        "missing_record_numbers": [],
+        "recorded_answers": 8,
+        "requested_answers": 8
+      },
+      "validation": {
+        "missing_record_numbers": [],
+        "recorded_answers": 8,
+        "requested_answers": 8
+      }
+    },
+    "plan_sha256": "7a44fcdd597c56653d71c67a29800f48c544aa71295478744392a1f9703d2f82",
+    "reserved_split_sha256": "9d87c3c625f9a08a28ff9ae9290af464e01c68ddc1114c56f8a350cfbb869110",
+    "state": "numeric_measurements_checked",
+    "total_missing_answers": 0,
+    "total_recorded_answers": 28,
+    "total_requested_answers": 28,
+    "training_started": false
+  },
+  "context": "Public Yacht table, replay of existing answers only; not new measurements or an independent evaluation",
+  "direct_recipe_and_reload_match": true,
+  "exact_repeat": true,
+  "median_reference_review": {
+    "exact_matches": 0,
+    "mae": 8.091249999999999,
+    "max_absolute_error": 31.959999999999997,
+    "overestimates": 4,
+    "rmse": 13.06203803010847,
+    "signed_mean_error": -6.81375,
+    "underestimates": 4
+  },
+  "original_positions_match": true,
+  "review": {
+    "exact_matches": 0,
+    "mae": 4.583011100116581,
+    "max_absolute_error": 21.74736919959792,
+    "overestimates": 1,
+    "rmse": 8.184460492398982,
+    "signed_mean_error": -4.356327425868267,
+    "underestimates": 7
+  },
+  "selected_model": "ridge",
+  "validation": [
+    {
+      "mae": 8.69875,
+      "model": "median",
+      "rmse": 14.26905962213348
+    },
+    {
+      "mae": 4.8336354168172,
+      "model": "ridge",
+      "rmse": 9.07276082842825
+    },
+    {
+      "mae": 4.8601953125,
+      "model": "extra_trees",
+      "rmse": 9.72490787319293
+    }
+  ]
+}

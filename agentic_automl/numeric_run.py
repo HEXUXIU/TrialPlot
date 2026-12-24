@@ -125,15 +125,12 @@ def _acceptance(score, limits, note):
 
 
 def run_numeric(path, draft_path, budget, output):
-    from .core import validate_new_run_path, new_run
+    from .core import validate_new_run_path
     validate_new_run_path(output)
     draft, x, y, (pool, validation, review) = checked_draft(path, draft_path)
     if type(budget) is not int or not 8 <= budget <= len(pool):
         raise ValueError("choose at least 8 training answers and no more than the drafted training pool")
-    import joblib
     import numpy as np
-    import sklearn
-    import scipy
     from threadpoolctl import threadpool_limits
 
     x, y = np.asarray(x, dtype=float), np.asarray(y, dtype=float)
@@ -173,6 +170,18 @@ def run_numeric(path, draft_path, budget, output):
             "Only the limits in the reviewed draft are checked, on the reserved review "
             "after selection. A missed limit still exports the model and report; "
             "no retry or adjustment is started. Met limits do not certify future quality.")
+    _export_numeric(output, selected, draft, report,
+                    training_pool=pool, acquired=acquired, validation=validation, review=review)
+    return report
+
+
+def _export_numeric(output, selected, draft, report, **split_arrays):
+    from .core import new_run
+    import joblib
+    import numpy as np
+    import sklearn
+    import scipy
+
     with new_run(output) as tmp:
         model_path = tmp / "numeric-model.joblib"
         joblib.dump({"kind": MODEL_KIND, "model": selected,
@@ -188,9 +197,7 @@ def run_numeric(path, draft_path, budget, output):
                             "The fingerprint checks file consistency, not safety or compatibility."}
         (tmp / "numeric-manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2)+"\n")
         (tmp / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False)+"\n")
-        np.savez_compressed(tmp / "split.npz", training_pool=pool, acquired=acquired,
-                            validation=validation, review=review)
-    return report
+        np.savez_compressed(tmp / "split.npz", **split_arrays)
 
 
 def _prediction_rows(path, columns):
