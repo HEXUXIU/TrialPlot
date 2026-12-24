@@ -176,3 +176,78 @@ semantic decode, case counts, and controlled menu/grammar order.
 These are previously inspected authored development briefs,
 with no independent scoring or new repeatability claim for the
 75 calls. No training, data access, or default change.
+
+## Diagnostic: another checkpoint in the same family
+
+The previous experiments only tested a small 0.5B model.
+Compare the official [Qwen2.5-1.5B-Instruct GGUF](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF)
+(Apache 2.0, 1.54B parameters per creator) at Q4_K_M, revision
+`91cad51170dc346986eccefdc2dd33a9da36ead9`. Exact published LFS
+size 1,117,320,736 bytes and SHA-256
+`6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e`.
+Downloaded the creator's pinned file and verified the checksum.
+No weights redistributed.
+
+Same llama.cpp binary, sampling, context, timeout and grammar;
+use the prior named-route forward/reverse menus, keeping *every
+prompt byte* equal to the corresponding accepted prior run.
+The script verifies the older result file hash and case IDs
+before generation, and actual prompt hash on every new request.
+Change the model alone, 25 previously inspected cases per
+direction, no retries or feedback. Compare matched route
+correctness including failures, question burden and unsupported
+goals; the two checkpoints differ in capacity and learned
+weights, so do not isolate parameter count as a causal variable.
+No claim about other models or real user performance.
+
+```sh
+curl -fL 'https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/91cad51170dc346986eccefdc2dd33a9da36ead9/qwen2.5-1.5b-instruct-q4_k_m.gguf' -o qwen15b.gguf
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=. \
+python benchmarks/agentic/modal_intent_model_size.py \
+  --cli llama-b13504/llama-completion --model qwen15b.gguf \
+  --archive llama-b13504-bin-ubuntu-x64.tar.gz \
+  --prior benchmarks/agentic/modal-intent-encoding-results.json \
+  --direction forward
+```
+
+Repeat with `--direction reverse` for the other pre-existing menu.
+Neither choice can initiate a task; owner review remains necessary.
+
+### Actual checkpoint comparison
+
+| Named routes | Correct / 25 | Wrong direct routes | Unnecessary ask | Ambiguity missed / 5 | Unsupported missed / 5 |
+|---|---:|---:|---:|---:|---:|
+| 0.5B forward (prior) | 7 | 11 | 7 | 1 | 5 |
+| 1.5B forward | 11 | 13 | 1 | 3 | 5 |
+| 0.5B reversed (prior) | 3 | 22 | 0 | 5 | 5 |
+| 1.5B reversed | 11 | 11 | 3 | 3 | 5 |
+
+All 50 new requests returned legal choices, and all **50 prompt
+hashes exactly matched their prior counterpart**. The larger
+checkpoint increased exact route matches, but it did not identify
+any of the five explicitly unsupported goals. The 1.5B forward
+condition also made two more wrong direct routes and asked
+fewer clarification questions than the 0.5B forward condition.
+Paired forward: both right 4, larger-only 7, smaller-only 3,
+neither 11. Reversed: both right 1, larger-only 10, smaller-only 2,
+neither 12. Even though both 1.5B directions score 11/25,
+only **11/25 actual decisions agree** across directions.
+No reason to call this a reliable intent router.
+
+Both 1.5B directions used 5,197 prompt tokens, matching prior.
+Backend evaluation runs 60 forward and 58 reversed, versus
+75 in either 0.5B condition. These counters are not throughput
+or a fixed billing measure; this diagnostic did not measure a
+controlled latency comparison. No GPU or paid API.
+
+Full [forward](modal-intent-model-size-forward.json) and
+[reverse](modal-intent-model-size-reverse.json) records, SHA-256
+`7967b67935d9807c2553c5ad217b629b99c21301969a4404fa8ca38793045e0d`
+and
+`fd4f62f780d49b59bd8f9d74e1f4a05c9750360a2c1dbc69edcb3554bcd652ca`.
+No independent rerun of either direction. 158 agentic tests
+pass, including pinned model validation, exact prompt matching,
+and serialization of missing/timeout choices. No default
+change. Bigger local models alone should not be a substitute
+for verifying the intended answer and explicit permission
+with the person.
