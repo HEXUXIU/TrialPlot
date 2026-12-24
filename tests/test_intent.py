@@ -113,7 +113,9 @@ class IntentTest(unittest.TestCase):
         goal="估计纸样晾干时间"
         expected={"recorded":("numeric-prediction","check-numeric-target"),
                   "blank":("numeric-measurements","plan-numeric-measurements"),
-                  "planned":("numeric-measurement-resume","check-numeric-measurement-answers")}
+                  "planned":("numeric-measurement-resume","check-numeric-measurement-answers"),
+                  "supplement":("numeric-supplement","plan-numeric-supplement"),
+                  "supplement-planned":("numeric-supplement-resume","check-numeric-supplement-answers")}
         for mode,pair in expected.items():
             r=draft_intent(goal,"number","table",language="zh",numeric_answers=mode)
             self.assertEqual((r["route"],r["next_read_only_check"]),pair)

@@ -21,6 +21,8 @@ Replace the workflow with the agreed goal:
 | Number from complete measurements | numeric-prediction |
 | Number; answers not yet recorded | numeric-measurements |
 | Number; earlier measurement plan to resume | numeric-measurement-resume |
+| Number; explicitly use previous answers for fitting only | numeric-supplement |
+| Number; earlier supplemental measurement plan to resume | numeric-supplement-resume |
 | Next time-series observation | one-step-forecast |
 | Category from words | text-classification |
 | Category from a picture | image-classification |

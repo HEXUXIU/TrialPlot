@@ -151,3 +151,33 @@ main()
                                   cwd=root,capture_output=True,text=True,timeout=5)
             self.assertEqual(result.returncode,2)
             self.assertIn("regular",result.stderr)
+
+    def test_supplement_requires_explicit_choice_and_new_confirmation(self):
+        from agentic_automl.doctor import diagnose_workflow
+        calls=[]
+        def env(workflow,language):
+            calls.append(workflow)
+            return diagnose_workflow((3,12,0),lambda n:None,workflow,language=language)
+        mixed=raw(draft_intent("my paper idea","number","table",numeric_answers="mixed"))
+        self.assertEqual(prepare_handoff(mixed,digest(mixed),environment=env)["state"],"research_open")
+        proposal=raw(draft_intent("my paper idea","number","table",numeric_answers="supplement"))
+        resume=raw(draft_intent("my paper idea","number","table",numeric_answers="supplement-planned"))
+        pause=raw(draft_intent("my paper idea","number","table",numeric_answers="supplement",pause=True))
+        for snapshot,confirmed,state in ((proposal,None,"idea_review_needed"),
+                                         (proposal,digest(mixed),"idea_changed"),
+                                         (resume,digest(proposal),"idea_changed"),
+                                         (pause,digest(pause),"paused")):
+            r=prepare_handoff(snapshot,confirmed,environment=env)
+            self.assertEqual(r["state"],state)
+            self.assertIsNone(r["next_read_only_check"])
+            self.assertFalse(r["training_permission"])
+        self.assertEqual(calls,[])
+        for snapshot,expected in ((proposal,"plan-numeric-supplement"),(resume,"check-numeric-supplement-answers")):
+            result=prepare_handoff(snapshot,digest(snapshot),environment=env)
+            self.assertEqual(result["next_read_only_check"],expected)
+            self.assertTrue(result["sample_review_required"])
+            self.assertFalse(result["training_permission"])
+        forged=json.loads(proposal);forged["next_read_only_check"]="run-numeric-supplement"
+        with self.assertRaises(ValueError):
+            prepare_handoff(raw(forged),environment=env)
+        self.assertEqual(calls,["numeric-supplement","numeric-supplement-resume"])

@@ -42,6 +42,8 @@ WORKFLOWS = {
     "numeric-prediction": ("agentic_automl.numeric_run", "check-numeric-target"),
     "numeric-measurements": ("agentic_automl.numeric_measurement_plan", "plan-numeric-measurements"),
     "numeric-measurement-resume": ("agentic_automl.numeric_measurement_plan", "check-numeric-measurement-answers"),
+    "numeric-supplement": ("agentic_automl.numeric_supplement", "plan-numeric-supplement"),
+    "numeric-supplement-resume": ("agentic_automl.numeric_supplement", "check-numeric-supplement-answers"),
     "one-step-forecast": ("agentic_automl.forecast_run", "check-forecast-data"),
     "text-classification": ("agentic_automl.text_run", "check-text-data"),
     "image-classification": ("agentic_automl.image_run", "check-image-data"),

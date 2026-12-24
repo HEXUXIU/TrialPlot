@@ -80,10 +80,12 @@ wants, not by imposing a model architecture:
   without a plan remains open for discussion; use the optional read-only
   `check-numeric-answer-coverage` to count known/blank records and linked
   groups. Its blank count is not a task list. If the person explicitly
-  wants existing answers for fitting only, `plan-numeric-supplement`
-  can propose new disjoint whole-group selection/review and fitting
-  measurements. Use the separate read-only
-  `check-numeric-supplement-answers` with the original mixed file,
+  wants existing answers for fitting only, record `draft-intent
+  --numeric-answers supplement`, review the changed intent and confirm
+  it separately. `plan-numeric-supplement` can then propose new disjoint whole-group selection/review and fitting
+  measurements. For an existing supplemental plan, record
+  `--numeric-answers supplement-planned` and review that handoff.
+  Use the separate read-only `check-numeric-supplement-answers` with the original mixed file,
   supplemental plan and separate answered copy; verify that prior
   answers remain unchanged. Use dedicated `export-numeric-supplement-sheet`
   and `import-numeric-supplement-sheet` only after plan fingerprint approval;

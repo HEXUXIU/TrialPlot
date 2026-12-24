@@ -6,11 +6,13 @@ INPUT_KINDS=("table","text","image","time-series","audio","other","unknown")
 HORIZONS=("next","multiple","unknown")
 PAST=("available","unavailable","unknown")
 AUDIO_SCOPES=("whole-clip-category","other","unknown")
-NUMERIC_ANSWERS=("recorded","blank","planned","mixed","unknown")
+NUMERIC_ANSWERS=("recorded","blank","planned","mixed","supplement","supplement-planned","unknown")
 NUMERIC_ROUTES={
     "recorded":("numeric-prediction","check-numeric-target"),
     "blank":("numeric-measurements","plan-numeric-measurements"),
     "planned":("numeric-measurement-resume","check-numeric-measurement-answers"),
+    "supplement":("numeric-supplement","plan-numeric-supplement"),
+    "supplement-planned":("numeric-supplement-resume","check-numeric-supplement-answers"),
 }
 ROUTES={
     ("category","table"):("table-classification","check-csv"),
@@ -33,9 +35,9 @@ QUESTIONS={
     },
     "numeric_answers":{
         "en":("Which numerical answers are ready?",
-              ("The table already has all numerical answers","All answers are still blank","I have an earlier TrialPlot measurement plan","A mixture of known and blank answers without that plan","Not sure yet")),
+              ("The table already has all numerical answers","All answers are still blank","I have an earlier TrialPlot measurement plan","A mixture of known and blank answers; discuss how to use them","Use existing answers for fitting only and plan new measurements","I have an earlier supplemental measurement plan","Not sure yet")),
         "zh":("你手头的测量答案，现在记录到哪一步了？",
-              ("这张表已有完整的数值答案","有测量输入，答案还全是空白","已有试田的测量方案，想接着做","部分答案已有，但没有之前的方案","还没想定")),
+              ("这张表已有完整的数值答案","有测量输入，答案还全是空白","已有试田的测量方案，想接着做","部分答案已有，先聊聊怎么用","同意旧答案只供模型学习，拟定补测方案","已有补测方案，想接着做","还没想定")),
         "values":NUMERIC_ANSWERS,
     },
     "forecast_horizon":{
@@ -162,6 +164,10 @@ def draft_intent(goal,answer_kind="unknown",input_kind="unknown",
                      "先核对候选输入、愿意测的数量和选样办法。不会自动测量或训练。"),
             "planned":("Keep the original candidate and plan. Review the answered copy or worksheet before any explicit verified import; do not request the same answers again or repartition.",
                        "保留原候选表和计划。先核对答卷或工作表，再明确确认导入，不重复要答案，也不重新切分。"),
+            "supplement":("Use previously recorded answers for fitting only, not independent evaluation. Agree on units, group history and new fitting, selection and review counts before proposing a supplemental plan. No measurements or training start.",
+                          "旧答案只供模型学习，不再当作新的独立检查。先讨论原来的使用情况、单位、样本组和愿意补测的数量，再拟新方案；不会自动测量或训练。"),
+            "supplement-planned":("Keep the full original mixed table and its supplemental plan. Check the new answer copy without replacing old answers; a blank cell is not a request. No fitting starts.",
+                                  "保留完整原混合表和补测计划。先核对新增答卷，不覆盖原答案，也不把其他空白当待办；不会自动训练。"),
         }
         draft["scope_note"]=scope[numeric_answers][1 if language=="zh" else 0]
         draft["state"]="route_proposed"

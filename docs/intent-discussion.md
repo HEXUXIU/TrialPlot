@@ -111,6 +111,8 @@ they wish to resume. The helper itself sends no messages.
 | Numeric value | Complete local numerical answers | `check-numeric-target` |
 | Numeric value | Wholly unanswered candidate table | `plan-numeric-measurements` |
 | Numeric value | Earlier local measurement plan | `check-numeric-measurement-answers` |
+| Numeric value | Mixed answers, explicitly use old answers for fitting only | `plan-numeric-supplement` |
+| Numeric value | Earlier supplemental measurement plan | `check-numeric-supplement-answers` |
 | Category | Text record | `check-text-data` |
 | Whole-image category | Picture | `check-image-data` |
 | Next reading, actual past readings available | Regular time series | `check-forecast-data` |
@@ -132,7 +134,17 @@ invent missing values, discard the known ones, or silently repartition.
 If the person chose a local mixed table, the optional read-only
 `check-numeric-answer-coverage` is available for counts and linked groups;
 it proposes no split and is not a training route. A blank count is not
-a required answer budget. For an existing plan, keep its original candidate table and worksheet or
+a required answer budget. After discussion, if the person explicitly
+agrees to use the existing answers for fitting **only**, choose
+`supplement` instead of `mixed`. This proposes the separate
+`plan-numeric-supplement` route, not the all-blank planner. If they
+already have a reviewed supplemental plan, choose `supplement-planned`;
+the next proposed check is `check-numeric-supplement-answers`.
+Neither replaces the original goal or authorizes fitting. A changed
+choice requires its own fresh confirmation before even the scoped
+environment check.
+
+For an existing plan, keep its original candidate table and worksheet or
 answer copy; explicitly review and import a small worksheet if needed,
 then check the full answered copy. The handoff only names the next
 read-only check and checks imports once the new proposal is confirmed.
@@ -144,8 +156,9 @@ data and confirmation boundaries.
 Omit the availability choice when undecided. The proposed question,
 rather than an environment check, is returned even if someone supplied
 the draft fingerprint. Old saved numerical intent drafts lacked this
-choice; preserve them in history and make a new proposed draft after
-discussion. The previous confirmation does not apply. Existing
+choice, and the old unanswered availability question did not offer
+the supplemental choices. Preserve those drafts in history and make
+a new proposed draft after discussion. The previous confirmation does not apply. Existing
 non-numerical drafts keep the same structure.
 
 A recording-classification proposal deliberately needs an additional

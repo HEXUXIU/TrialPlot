@@ -1,0 +1,142 @@
+{
+  "scope": "Installed local wheel, scripted intent choices only; no live model dialogue, data access or fitting",
+  "cases": [
+    {
+      "mode": "unknown",
+      "confirmation": "none",
+      "exit": 0,
+      "state": "discussion_open",
+      "route": null,
+      "environment_checked": false,
+      "next_read_only_check": null,
+      "training_started": false,
+      "training_permission": false
+    },
+    {
+      "mode": "unknown",
+      "confirmation": "old",
+      "exit": 0,
+      "state": "discussion_open",
+      "route": null,
+      "environment_checked": false,
+      "next_read_only_check": null,
+      "training_started": false,
+      "training_permission": false
+    },
+    {
+      "mode": "unknown",
+      "confirmation": "current",
+      "exit": 0,
+      "state": "discussion_open",
+      "route": null,
+      "environment_checked": false,
+      "next_read_only_check": null,
+      "training_started": false,
+      "training_permission": false
+    },
+    {
+      "mode": "mixed",
+      "confirmation": "none",
+      "exit": 0,
+      "state": "research_open",
+      "route": null,
+      "environment_checked": false,
+      "next_read_only_check": null,
+      "training_started": false,
+      "training_permission": false
+    },
+    {
+      "mode": "mixed",
+      "confirmation": "old",
+      "exit": 0,
+      "state": "research_open",
+      "route": null,
+      "environment_checked": false,
+      "next_read_only_check": null,
+      "training_started": false,
+      "training_permission": false
+    },
+    {
+      "mode": "mixed",
+      "confirmation": "current",
+      "exit": 0,
+      "state": "research_open",
+      "route": null,
+      "environment_checked": false,
+      "next_read_only_check": null,
+      "training_started": false,
+      "training_permission": false
+    },
+    {
+      "mode": "supplement",
+      "confirmation": "none",
+      "exit": 0,
+      "state": "idea_review_needed",
+      "route": "numeric-supplement",
+      "environment_checked": false,
+      "next_read_only_check": null,
+      "training_started": false,
+      "training_permission": false
+    },
+    {
+      "mode": "supplement",
+      "confirmation": "old",
+      "exit": 2,
+      "state": "idea_changed",
+      "route": "numeric-supplement",
+      "environment_checked": false,
+      "next_read_only_check": null,
+      "training_started": false,
+      "training_permission": false
+    },
+    {
+      "mode": "supplement",
+      "confirmation": "current",
+      "exit": 0,
+      "state": "sample_review_needed",
+      "route": "numeric-supplement",
+      "environment_checked": true,
+      "next_read_only_check": "plan-numeric-supplement",
+      "training_started": false,
+      "training_permission": false
+    },
+    {
+      "mode": "supplement-planned",
+      "confirmation": "none",
+      "exit": 0,
+      "state": "idea_review_needed",
+      "route": "numeric-supplement-resume",
+      "environment_checked": false,
+      "next_read_only_check": null,
+      "training_started": false,
+      "training_permission": false
+    },
+    {
+      "mode": "supplement-planned",
+      "confirmation": "old",
+      "exit": 2,
+      "state": "idea_changed",
+      "route": "numeric-supplement-resume",
+      "environment_checked": false,
+      "next_read_only_check": null,
+      "training_started": false,
+      "training_permission": false
+    },
+    {
+      "mode": "supplement-planned",
+      "confirmation": "current",
+      "exit": 0,
+      "state": "sample_review_needed",
+      "route": "numeric-supplement-resume",
+      "environment_checked": true,
+      "next_read_only_check": "check-numeric-supplement-answers",
+      "training_started": false,
+      "training_permission": false
+    }
+  ],
+  "two_replays_equal": true,
+  "wheel_sha256": "00ab29ce4064eb0b681e1fd04b74d60930d95dd55226516557711be38ef4557b",
+  "legacy_intent_cases_compared": 388,
+  "legacy_intent_cases_unchanged": 386,
+  "changed_cases": "unanswered numerical availability question in en and zh, now includes supplemental choices; fresh review required"
+}
