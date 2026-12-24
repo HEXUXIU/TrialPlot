@@ -111,18 +111,17 @@ def _counts(records):
             "smallest_category_records":min(answers.values(),default=0)}
 
 
-def prepare_image_audit(path,root,image_column,target,*,source_column=None,review_source=None,capture_view=None):
+def read_image_table(path,root,image_column,target=None,*,source_column=None,capture_view=None):
+    """One bounded local file snapshot, with optional answers and pixel buffers."""
     try:
         from PIL import Image
     except ImportError:
         raise ValueError("install the optional local image support: pip install 'agentic-automl[images]'") from None
     if capture_view not in (None,"original-gray","original-rgb"):
         raise ValueError("invalid fixed-grid image view")
-    roles=[image_column,target]+([source_column] if source_column is not None else [])
+    roles=[image_column]+([target] if target is not None else [])+([source_column] if source_column is not None else [])
     if any(not isinstance(c,str) or not c.strip() for c in roles) or len(set(roles))!=len(roles):
         raise ValueError("name distinct image path, answer and optional source columns")
-    if review_source is not None and (source_column is None or not isinstance(review_source,str) or not review_source.strip()):
-        raise ValueError("reserve a named review source only with a named source column")
     if not hasattr(os,"O_NOFOLLOW") or not hasattr(os,"O_DIRECTORY") or os.open not in os.supports_dir_fd:
         raise ValueError("safe local image-folder checking currently requires a POSIX system with descriptor-relative file access")
     with path.open("rb") as f:
@@ -149,8 +148,8 @@ def prepare_image_audit(path,root,image_column,target,*,source_column=None,revie
             for line,row in rows:
                 if len(records)>=MAX_IMAGE_ROWS or len(row)!=len(cols):
                     raise ValueError(f"CSV record starting at line {line}: too many records or wrong field count")
-                label=row[indices[1]].strip()
-                source=row[indices[2]].strip() if source_column is not None else None
+                label=row[indices[1]].strip() if target is not None else ""
+                source=row[indices[-1]].strip() if source_column is not None else None
                 if source=="":
                     raise ValueError(f"CSV record starting at line {line}: record source is blank")
                 try:
@@ -174,6 +173,21 @@ def prepare_image_audit(path,root,image_column,target,*,source_column=None,revie
         os.close(root_fd)
     if not records:
         raise ValueError("CSV has no image records")
+    stats={"csv_sha256":hashlib.sha256(table).hexdigest(),
+           "ordered_image_bytes_sha256":digest.hexdigest(),"unused_column_count":len(cols)-len(roles),
+           "total_file_bytes":total_bytes,"total_decoded_pixels":total_pixels,
+           "distinct_dimensions":len(dimensions),"width_range":[min(w for w,h in dimensions),max(w for w,h in dimensions)],
+           "height_range":[min(h for w,h in dimensions),max(h for w,h in dimensions)],
+           "image_modes":dict(modes),"images_with_color_profile":profiles}
+    return stats,records
+
+
+def prepare_image_audit(path,root,image_column,target,*,source_column=None,review_source=None,capture_view=None):
+    if not isinstance(target,str) or not target.strip():
+        raise ValueError("name an answer column")
+    if review_source is not None and (source_column is None or not isinstance(review_source,str) or not review_source.strip()):
+        raise ValueError("reserve a named review source only with a named source column")
+    stats,records=read_image_table(path,root,image_column,target,source_column=source_column,capture_view=capture_view)
     sources={r[3] for r in records}
     review_source=review_source.strip() if review_source is not None else None
     if review_source is not None and (review_source not in sources or len(sources)<2):
@@ -181,14 +195,12 @@ def prepare_image_audit(path,root,image_column,target,*,source_column=None,revie
     partitions=None if review_source is None else {
         "other_sources":_counts([r for r in records if r[3]!=review_source]),
         "reserved_source":_counts([r for r in records if r[3]==review_source])}
-    report={"state":"image_data_checked_not_started","csv_sha256":hashlib.sha256(table).hexdigest(),
-            "ordered_image_bytes_sha256":digest.hexdigest(),"image_column":image_column,"target_column":target,
-            "source_column":source_column,"review_source":review_source,"unused_column_count":len(cols)-len(roles),
+    report={"state":"image_data_checked_not_started","csv_sha256":stats["csv_sha256"],
+            "ordered_image_bytes_sha256":stats["ordered_image_bytes_sha256"],"image_column":image_column,"target_column":target,
+            "source_column":source_column,"review_source":review_source,"unused_column_count":stats["unused_column_count"],
             "source_count":len(sources) if source_column is not None else None,
-            **_counts(records),"total_file_bytes":total_bytes,"total_decoded_pixels":total_pixels,
-            "distinct_dimensions":len(dimensions),"width_range":[min(w for w,h in dimensions),max(w for w,h in dimensions)],
-            "height_range":[min(h for w,h in dimensions),max(h for w,h in dimensions)],
-            "image_modes":dict(modes),"images_with_color_profile":profiles,
+            **_counts(records),**{k:v for k,v in stats.items() if k not in
+                ("csv_sha256","ordered_image_bytes_sha256","unused_column_count")},
             "exact_file":_group_counts(records,0,review_source),"exact_decoded_rgb":_group_counts(records,1,review_source),
             "source_partitions":partitions,"training_started":False,
             "note":"Only named regular single-frame PNG/JPEG images under the selected folder were read. "

@@ -688,3 +688,21 @@ four exported files identical on two processes 6.209/5.693s
 image+20 text+6 lightweight CLI tests. Portable direct prediction
 CLI pending. RBF artifacts can retain training pixels; not committed.
 No independent source/official test/SOTA claim.
+
+### 09:15 Taipei — standalone trusted image prediction
+
+`predict-image` needs only model+manifest, new CSV image column
+and explicitly selected folder. Same bounded reader, strict saved
+shape/color view, model hash and exact dependencies before loading.
+No implicit resize, original training table requirement or refit.
+Real 200 same-source Fashion-MNIST training examples outside prior
+2,000, exact raw arrays disjoint; 200 predictions equal independent
+raw IDX reloaded prediction, 162/200 correct (81%; category counts
+16,20,12,15,13,20,10,17,20,19 of20). This is development data,
+not independent deployment or official test. Source and installed
+wheel SHA 1a5c8445481b0b382bc03279d20903170aaea02a4717a528c5e8c643d24e8fd2
+(outside checkout, socket operations denied) prediction JSON byte
+identical SHA d6f1fe223ebe6c19caf8d2a83e66c167504479d60be388279ea9e379df35b06c.
+Two bundle files and previous audit/draft unchanged. 14 image + 6
+light CLI tests passed, including bad shape/mode/path, tamper and
+version refusal before deserialization. Non-SOTA.

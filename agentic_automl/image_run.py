@@ -134,3 +134,65 @@ def run_image(path,root,draft_path,output,training_per_category):
                 excluded_cross_source=np.asarray(excluded["cross_source"],dtype=int),
                 excluded_repeated=np.asarray(excluded["repeated"],dtype=int))
     return report
+
+
+def read_image_bundle(bundle):
+    from .image_check import MAX_GRID_PIXELS
+    m=_read_json(bundle/"image-manifest.json")
+    c=m.get("config")
+    if (m.get("kind")!=KIND or m.get("model_file")!="image-model.joblib"
+            or not isinstance(c,dict) or set(c)!={"image_column","image_view","width","height","channels","categories"}
+            or not isinstance(c["image_column"],str) or not c["image_column"].strip()
+            or c["image_view"] not in ("original-gray","original-rgb")
+            or any(type(c[k]) is not int or c[k]<1 for k in ("width","height","channels"))
+            or c["width"]*c["height"]>MAX_GRID_PIXELS
+            or c["channels"]!=(1 if c["image_view"]=="original-gray" else 3)
+            or not isinstance(c["categories"],list) or not 2<=len(c["categories"])<=32
+            or any(not isinstance(x,str) or not x.strip() or len(x)>256 for x in c["categories"])
+            or sorted(set(c["categories"]))!=c["categories"]):
+        raise ValueError("invalid fixed-grid image model manifest")
+    with (bundle/"image-model.joblib").open("rb") as f: raw=f.read(MAX_MODEL_BYTES+1)
+    if len(raw)>MAX_MODEL_BYTES or hashlib.sha256(raw).hexdigest()!=m.get("model_sha256"):
+        raise ValueError("image model file does not match its saved fingerprint")
+    if image_versions()!=m.get("dependencies"):
+        raise ValueError("image model dependency versions differ; restore the recorded environment")
+    return m,c,raw
+
+
+def image_inputs(path,root,c,target=None):
+    from .image_check import read_image_table
+    stats,rows=read_image_table(path,root,c["image_column"],target,capture_view=c["image_view"])
+    if stats["width_range"]!=[c["width"]]*2 or stats["height_range"]!=[c["height"]]*2:
+        raise ValueError("images must use the saved input grid; no automatic resize or crop")
+    if stats["images_with_color_profile"]:
+        raise ValueError("images have color profiles; agree on a compatible color representation")
+    if c["image_view"]=="original-gray" and set(stats["image_modes"])!={"L"}:
+        raise ValueError("saved grayscale view requires grayscale images; no automatic color removal")
+    x=feature_matrix([r[4] for r in rows],c["width"],c["height"],c["channels"])
+    return stats,rows,x
+
+
+def checked_image_predictions(c,raw,x):
+    import io
+    import joblib
+    import numpy as np
+    from threadpoolctl import threadpool_limits
+    loaded=joblib.load(io.BytesIO(raw))
+    if (not isinstance(loaded,dict) or loaded.get("kind")!=KIND
+            or not _same_json(loaded.get("config"),c)
+            or not callable(getattr(loaded.get("model"),"predict",None))):
+        raise ValueError("image model contents do not match its manifest")
+    with threadpool_limits(limits=1):
+        pred=np.asarray(loaded["model"].predict(x))
+    if pred.shape!=(len(x),) or not np.isin(pred,c["categories"]).all():
+        raise ValueError("image model returned invalid answer categories")
+    return pred.tolist()
+
+
+def predict_image(bundle,path,root):
+    m,c,raw=read_image_bundle(bundle)
+    _,_,x=image_inputs(path,root,c)
+    values=checked_image_predictions(c,raw,x)
+    return {"state":"image_predictions","records":len(values),"predictions":values,
+            "note":"Predictions follow CSV row order and use only the selected local image files. "
+                   "No new training or file changes; answers can be wrong."}

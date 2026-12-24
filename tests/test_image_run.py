@@ -101,3 +101,60 @@ class ImageRunTest(unittest.TestCase):
         self.assertFalse(self.out.exists())
         with self.assertRaisesRegex(ValueError,"agreed input"):
             feature_matrix([b"short"],3,4,3)
+
+    def test_prediction_two_file_handoff_and_row_order(self):
+        import shutil
+        import subprocess
+        import sys
+        from agentic_automl.image_run import predict_image
+        self.prepare()
+        run_image(self.csv,self.root,self.draft,self.out,8)
+        portable=self.base/"portable";portable.mkdir()
+        for name in ("image-model.joblib","image-manifest.json"):
+            shutil.copyfile(self.out/name,portable/name)
+        fresh=self.base/"fresh";fresh.mkdir()
+        Image.frombytes("L",(3,4),bytes([125,240]*6)).save(fresh/"b.png")
+        Image.frombytes("L",(3,4),bytes([126,15]*6)).save(fresh/"a.png")
+        table=self.base/"new.csv"
+        table.write_text("file\nb.png\na.png\nb.png\n")
+        before={p.name:p.read_bytes() for p in portable.iterdir()}
+        # Original file and training images no longer available.
+        shutil.rmtree(self.root);self.csv.unlink()
+        self.assertEqual(predict_image(portable,table,fresh)["predictions"],["b","a","b"])
+        r=subprocess.run([sys.executable,"-m","agentic_automl","predict-image","--bundle",str(portable),
+                   "--csv",str(table),"--root",str(fresh),"--trust-local-model"],
+                   capture_output=True,text=True,check=True)
+        self.assertEqual(json.loads(r.stdout)["predictions"],["b","a","b"])
+        self.assertEqual(before,{p.name:p.read_bytes() for p in portable.iterdir()})
+
+    def test_invalid_input_and_manifest_stop_before_deserializing(self):
+        from agentic_automl.image_run import predict_image
+        self.prepare();run_image(self.csv,self.root,self.draft,self.out,8)
+        path=self.base/"test.csv"
+        Image.new("L",(4,3)).save(self.root/"wrong-grid.png")
+        Image.new("RGB",(3,4)).save(self.root/"wrong-mode.png")
+        Image.new("L",(3,4)).save(self.root/"profile.png",icc_profile=b"x")
+        path.write_text("file\n0.png\n")
+        with patch("joblib.load",side_effect=AssertionError("loaded")):
+            for filename,reason in [("wrong-grid.png","saved input grid"),
+                    ("wrong-mode.png","grayscale"),("profile.png","color profiles"),("../unknown.png","relative"),
+                    ("missing.png","missing")]:
+                path.write_text("file\n"+filename+"\n")
+                with self.assertRaisesRegex(ValueError,reason):
+                    predict_image(self.out,path,self.root)
+            path.write_text("file\n0.png\n")
+            mf=self.out/"image-manifest.json"
+            original=mf.read_text()
+            config=json.loads(original);config["config"]["channels"]=True
+            mf.write_text(json.dumps(config))
+            with self.assertRaisesRegex(ValueError,"invalid fixed-grid"):
+                predict_image(self.out,path,self.root)
+            config=json.loads(original);config["dependencies"]["Pillow"]="different"
+            mf.write_text(json.dumps(config))
+            with self.assertRaisesRegex(ValueError,"versions differ"):
+                predict_image(self.out,path,self.root)
+            mf.write_text(original)
+            model=self.out/"image-model.joblib"
+            model.write_bytes(model.read_bytes()+b"tampered")
+            with self.assertRaisesRegex(ValueError,"fingerprint"):
+                predict_image(self.out,path,self.root)

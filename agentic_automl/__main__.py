@@ -98,6 +98,11 @@ def main():
     image_run.add_argument("--draft", type=Path, required=True)
     image_run.add_argument("--output", type=Path, required=True)
     image_run.add_argument("--training-per-category", type=int, required=True)
+    image_predict = sub.add_parser("predict-image", help="predict new images with a trusted local model")
+    image_predict.add_argument("--csv", type=Path, required=True)
+    image_predict.add_argument("--root", type=Path, required=True)
+    image_predict.add_argument("--bundle", type=Path, required=True)
+    image_predict.add_argument("--trust-local-model", action="store_true", required=True)
     text_check = sub.add_parser("check-text-data", help="audit text, answers and possible source overlap without training")
     text_check.add_argument("--csv", type=Path, required=True)
     text_check.add_argument("--text-column", required=True)
@@ -303,6 +308,9 @@ def main():
         elif a.command == "run-image":
             from .image_run import run_image
             result = run_image(a.csv,a.root,a.draft,a.output,a.training_per_category)
+        elif a.command == "predict-image":
+            from .image_run import predict_image
+            result = predict_image(a.bundle,a.csv,a.root)
         elif a.command == "check-text-data":
             from .text_check import check_text_data
             result = check_text_data(a.csv,a.text_column,a.target,source_column=a.source_column,

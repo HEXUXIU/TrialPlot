@@ -172,8 +172,8 @@ including Pillow. The per-category report uses indices. Never load
 untrusted Joblib files (they can execute code). In particular an RBF
 SVC can retain training images in its support vectors, not merely
 learned abstractions; model and manifest should remain private
-unless reviewed. Local model export and manual trusted reload tested;
-a simple new-image prediction command is still to be added.
+unless reviewed. Use the direct local prediction command below to
+use the trusted model without the original training data.
 
 ### Real fixed-grid training receipt
 
@@ -196,3 +196,43 @@ socket operations) yielded all four identical export files.
 `6ce6a808b9184328ccf33c5cc2a87406d982635deeade32793b1bd67cde65ec1`.
 Independent reloaded model scored exact original IDX arrays,
 reproducing all ten counts. No training data or model committed.
+
+## Use the saved model on new images
+
+Copy only the two trusted handoff files (`image-model.joblib` and
+`image-manifest.json`) into a local folder in the recorded dependency
+environment. Provide the new folder and a CSV with the same image
+path column. Answers and original training data are not needed.
+
+```sh
+python -m agentic_automl predict-image --bundle my-image-model --csv new-pictures.csv --root ./new-pictures --trust-local-model
+```
+
+The same bounded descriptor-relative image reader is used as the
+audit. It verifies the saved fixed image dimensions and view;
+unexpected shapes, color profiles or color input into a grayscale
+model are not silently converted. Model hash and exact dependency
+versions, input paths and pixel shape are checked before trusted
+Joblib deserialization. Predicted answers follow row order, including
+repeated rows; no score is implied by a predicted answer. This is a
+two-file local handoff, not a service, cross-version compatibility
+guarantee, or independent new-data evaluation workflow.
+
+Actual handoff: copy the 09:00 model and manifest unchanged. From
+the same public Fashion-MNIST training archive, take the first 20
+examples per category not in the original 2,000-row table and with
+distinct raw 28×28 arrays from it and one another. No extra duplicate
+exclusions needed. 200 new images, official test untouched.
+An unlabeled path-only CSV works with the portable bundle. All
+200 predicted labels matched an independent prediction from raw IDX
+arrays. Independent retrospective recount: 162/200 correct (81%),
+16,20,12,15,13,20,10,17,20,19 correct per 20; the weak category
+remains weak. These are known same-source development examples,
+not a blind test or data from a new setting. No fit or mutation.
+
+Installed wheel outside the source tree, Python socket operations
+denied, produced byte-identical JSON to the source command.
+Prediction JSON SHA
+`d6f1fe223ebe6c19caf8d2a83e66c167504479d60be388279ea9e379df35b06c`;
+path-only CSV SHA `8f29cd0856b3f409d7afba6af511a0bf47aa928ccb59324e2ce0279fa69246cc`.
+Model and manifest file fingerprints unchanged.
