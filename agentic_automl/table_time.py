@@ -11,7 +11,7 @@ from .review_separation import MAX_ROWS, MAX_FEATURES
 ROLES = ("fit", "validation", "review")
 
 
-def check_table_time(path, target, features, batch_column, batches, group_column=None):
+def prepare_table_time(path, target, features, batch_column, batches, group_column=None):
     # The order is supplied by the owner; neither lexicographic order nor CSV
     # record order is evidence of chronological order.
     columns = [target, batch_column, *features]
@@ -36,6 +36,7 @@ def check_table_time(path, target, features, batch_column, batches, group_column
     role_groups = {r: set() for r in ROLES}
     role_rows = {r: [] for r in ROLES}
     answers = set()
+    records = []
     with io.TextIOWrapper(io.BytesIO(raw), newline="", encoding="utf-8-sig") as stream:
         reader = _csv_records(stream)
         _, header = next(reader, (1, None))
@@ -71,6 +72,7 @@ def check_table_time(path, target, features, batch_column, batches, group_column
             role_counts[role][label] += 1
             role_vectors[role][vector] += 1
             role_rows[role].append(row_index)
+            records.append((vector, label, batch))
             if gi is not None:
                 group = row[gi].strip()
                 if not group:
@@ -101,7 +103,7 @@ def check_table_time(path, target, features, batch_column, batches, group_column
                 "min_recorded_category_support": min(counter.values())}
     def digest(value):
         return hashlib.sha256(json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
-    return {
+    report = {
         "status": status, "csv_sha256": hashlib.sha256(raw).hexdigest(),
         "requested_roles_sha256": digest([target, list(features), batch_column, list(batches), group_column]),
         "batches_in_owner_order": [{"position": i+1, **summary(c)} for i, c in enumerate(counts)],
@@ -118,3 +120,9 @@ def check_table_time(path, target, features, batch_column, batches, group_column
                 "Equal feature values or shared groups require review. Different values do not prove independence. "
                 "This check does not enable chronological training or establish readiness."
     }
+
+    return report, records, role_rows
+
+
+def check_table_time(path, target, features, batch_column, batches, group_column=None):
+    return prepare_table_time(path, target, features, batch_column, batches, group_column)[0]

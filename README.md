@@ -67,7 +67,7 @@ The [invented parcel-routing example](examples/parcel-routing/README.md) walks t
 
 ### Bring your own data
 
-If the model needs to work on later experiments, [review chronological batches](docs/table-time-review.md) before proposing a split. This read-only check does not train a chronological model. Do not substitute the default random split when time order matters.
+If the model needs to work on later experiments, [review chronological batches](docs/table-time-review.md) before proposing a split. This read-only check and explicit history draft do not train a chronological model. Do not substitute the default random split when time order matters.
 
 Not sure which column contains the answers? Run `agentic-automl check-csv --header-only --csv train.csv` to list the column names in a valid header without reading the data records. It stops at a 64 KiB header limit. It runs locally; check the names before sharing them. It does not choose your target or tell you whether the data is suitable for training. Use full preflight with your chosen target next. If measurements exist but answers are entirely blank, the experimental [first-answer suggestions](examples/parcel-routing/README.md#if-you-have-measurements-but-no-answers-yet) can identify candidate records to review, without training. If you are continuing a previous suggestion, [verify the answered copy and plan the next batch](examples/parcel-routing/README.md#continue-without-asking-for-answers-you-already-provided) in one read-only step.
 

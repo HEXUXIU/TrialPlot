@@ -66,12 +66,19 @@ def main():
     c.add_argument("--seed", type=int, help="split seed for full checks (default: 17)")
     c.add_argument("--group-column", help="keep matching CSV group IDs together; exclude this column from features")
     time_check = sub.add_parser("check-table-time", help="check an explicitly ordered chronological classification table without fitting")
-    time_check.add_argument("--csv", type=Path, required=True)
-    time_check.add_argument("--target", required=True)
-    time_check.add_argument("--feature-column", action="append", required=True)
-    time_check.add_argument("--batch-column", required=True)
-    time_check.add_argument("--batch", action="append", required=True, help="batch value; repeat in confirmed earliest-to-latest order")
-    time_check.add_argument("--group-column", help="optional same-specimen column, excluded from measurements")
+    time_draft = sub.add_parser("draft-table-time", help="prepare a chronological classification proposal from a reviewed audit")
+    for parser in (time_check, time_draft):
+        parser.add_argument("--csv", type=Path, required=True)
+        parser.add_argument("--target", required=True)
+        parser.add_argument("--feature-column", action="append", required=True)
+        parser.add_argument("--batch-column", required=True)
+        parser.add_argument("--batch", action="append", required=True, help="batch value; repeat in confirmed earliest-to-latest order")
+        parser.add_argument("--group-column", help="optional same-specimen column, excluded from measurements")
+    time_draft.add_argument("--audit", type=Path, required=True)
+    time_draft.add_argument("--fit-history", choices=("all","latest"), required=True)
+    time_draft.add_argument("--fit-per-category", type=int, required=True)
+    time_draft.add_argument("--validation-per-category", type=int, required=True)
+    time_draft.add_argument("--seed", type=int, default=17)
     numeric = sub.add_parser("check-numeric-target", help="draft a separate numerical prediction split without training")
     numeric.add_argument("--csv", type=Path, required=True)
     numeric.add_argument("--target", required=True, help="one finite numeric answer column to predict")
@@ -315,6 +322,12 @@ def main():
         elif a.command == "check-table-time":
             from .table_time import check_table_time
             result = check_table_time(a.csv, a.target, a.feature_column, a.batch_column, a.batch, a.group_column)
+        elif a.command == "draft-table-time":
+            from .table_time_trial import draft_table_time
+            result = draft_table_time(a.csv, a.audit, target=a.target, features=a.feature_column,
+                batch_column=a.batch_column, batches=a.batch, group_column=a.group_column,
+                fit_history=a.fit_history, fit_per_category=a.fit_per_category,
+                validation_per_category=a.validation_per_category, seed=a.seed)
         elif a.command == "check-numeric-target":
             from .numeric_trial import check_numeric_target
             result = check_numeric_target(a.csv, a.target, a.feature_column, a.group_column, a.seed,
@@ -528,7 +541,7 @@ def main():
     except MemoryError:
         if a.command in ("check-review-separation", "check-numeric-model", "check-forecast-model", "check-text-model", "check-image-model"):
             p.exit(2, "error: Not enough memory to check both tables. No training was started.\n")
-        if a.command in ("check-csv", "check-table-time", "check-numeric-target", "check-numeric-repeats", "check-forecast-data", "check-text-data", "draft-text", "check-image-data", "draft-image"):
+        if a.command in ("check-csv", "check-table-time", "draft-table-time", "check-numeric-target", "check-numeric-repeats", "check-forecast-data", "check-text-data", "draft-text", "check-image-data", "draft-image"):
             p.exit(2, "error: Not enough memory to finish checking this file. No training was started. "
                       "Try again with more available memory, or check a smaller copy as a separate trial.\n")
         if a.command == "draft-csv":

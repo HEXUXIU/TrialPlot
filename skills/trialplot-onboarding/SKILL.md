@@ -87,7 +87,10 @@ autonomous system just because a local recipe ran.
    --header-only`. Don't guess targets, categories, groups, or columns
    that should be ignored. If the goal is later batches, ask about the
    chronological order and use [the read-only batch check](../../docs/table-time-review.md).
-   This does not enable chronological classification training; do not fall
+   If they want a trial proposal, the same guide has the read-only
+   `draft-table-time` step: agree on all earlier or latest fitting batch
+   and counts before creating it. This does not enable chronological
+   classification training; do not fall
    back to a random split without the person changing their goal.
    Use the same chosen roles for `check-csv` and
    `draft-csv`. Current CSV support is finite numeric inputs plus up to
