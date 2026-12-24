@@ -66,7 +66,9 @@ wants, not by imposing a model architecture:
   how many fitting, model-choice and independent review measurements they
   can afford in total. Use `plan-numeric-measurements` with explicit counts
   and acquisition method to propose separate locations without training.
-  The partial-answer continuation/runner is not implemented; do not
+  Use `check-numeric-measurement-answers` on a separate answered copy to
+  retain the fixed reserved split and show missing counts by role. An
+  explicit partial-answer training runner is not implemented; never
   fabricate answers or silently resplit only observed rows.
   With a small measurement budget, discuss uniform selection versus selecting
   representatives of different measured inputs. Only put

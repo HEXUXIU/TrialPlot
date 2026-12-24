@@ -1,0 +1,79 @@
+{
+  "both_checks_twice_exact": true,
+  "checks": {
+    "complete": {
+      "file_sha256": "5e32d5eaba2c73a3f730479584023bb1a378098bd8fe7f9a0ea41cfa7f663108",
+      "result": {
+        "answered_csv_sha256": "48238c044d94f9d4efc54ce55c8669dfb76ac4c77966b8898788e86e1347244b",
+        "candidate_csv_sha256": "c29bb7ab30d9f5fc12178429a513e30402666a1019f0e052dbf2ecc5fa1bac80",
+        "note": "No answer values, group identifiers or input values are listed. Only the exact reviewed locations may be filled; keep the remaining cells blank. Completeness is not correctness, independence, or permission to train. No model was fitted or file changed. A separate explicit partial-answer training step is not yet implemented.",
+        "partitions": {
+          "fit": {
+            "missing_record_numbers": [],
+            "recorded_answers": 12,
+            "requested_answers": 12
+          },
+          "review": {
+            "missing_record_numbers": [],
+            "recorded_answers": 8,
+            "requested_answers": 8
+          },
+          "validation": {
+            "missing_record_numbers": [],
+            "recorded_answers": 8,
+            "requested_answers": 8
+          }
+        },
+        "plan_sha256": "7a44fcdd597c56653d71c67a29800f48c544aa71295478744392a1f9703d2f82",
+        "reserved_split_sha256": "9d87c3c625f9a08a28ff9ae9290af464e01c68ddc1114c56f8a350cfbb869110",
+        "state": "numeric_measurements_checked",
+        "total_missing_answers": 0,
+        "total_recorded_answers": 28,
+        "total_requested_answers": 28,
+        "training_started": false
+      }
+    },
+    "partial": {
+      "file_sha256": "5d944cc7a9ee1854a95a2e7b9e6cb8b8b855e99cafb06be5402651b328fffe13",
+      "result": {
+        "answered_csv_sha256": "687c8d4efe067b8fedbc49785d41c28aab978456278349004430c984297cc0e1",
+        "candidate_csv_sha256": "c29bb7ab30d9f5fc12178429a513e30402666a1019f0e052dbf2ecc5fa1bac80",
+        "note": "No answer values, group identifiers or input values are listed. Only the exact reviewed locations may be filled; keep the remaining cells blank. Completeness is not correctness, independence, or permission to train. No model was fitted or file changed. A separate explicit partial-answer training step is not yet implemented.",
+        "partitions": {
+          "fit": {
+            "missing_record_numbers": [
+              273
+            ],
+            "recorded_answers": 11,
+            "requested_answers": 12
+          },
+          "review": {
+            "missing_record_numbers": [
+              304
+            ],
+            "recorded_answers": 7,
+            "requested_answers": 8
+          },
+          "validation": {
+            "missing_record_numbers": [
+              290
+            ],
+            "recorded_answers": 7,
+            "requested_answers": 8
+          }
+        },
+        "plan_sha256": "7a44fcdd597c56653d71c67a29800f48c544aa71295478744392a1f9703d2f82",
+        "reserved_split_sha256": "9d87c3c625f9a08a28ff9ae9290af464e01c68ddc1114c56f8a350cfbb869110",
+        "state": "numeric_measurements_incomplete",
+        "total_missing_answers": 3,
+        "total_recorded_answers": 25,
+        "total_requested_answers": 28,
+        "training_started": false
+      }
+    }
+  },
+  "plan_bytes_unchanged": true,
+  "prior_measurement_plan_receipt_sha256": "7e1e575434d480af764d1a853d411dd5047b438246c247dc387eee4d906e0feb",
+  "scope": "replay_with_existing_public_answers_not_new_measurements",
+  "training_started": false
+}

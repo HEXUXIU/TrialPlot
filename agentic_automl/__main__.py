@@ -134,6 +134,10 @@ def main():
     measurements.add_argument("--validation-answers",type=int,required=True)
     measurements.add_argument("--review-answers",type=int,required=True)
     measurements.add_argument("--acquisition",choices=("uniform","representative"),required=True)
+    measured = sub.add_parser("check-numeric-measurement-answers", help="check a completed or partial copy against the original numerical measurement plan")
+    measured.add_argument("--candidate",type=Path,required=True,help="original wholly unanswered candidate CSV")
+    measured.add_argument("--answered",type=Path,required=True,help="separate copy containing only requested numerical answers")
+    measured.add_argument("--plan",type=Path,required=True)
     repeats = sub.add_parser("check-numeric-repeats", help="inspect repeated inputs and observed error lower bounds without training")
     repeats.add_argument("--csv", type=Path, required=True)
     repeats.add_argument("--target", required=True, help="one numerical answer column")
@@ -448,6 +452,9 @@ def main():
             result=plan_numeric_measurements(a.csv,a.target,a.feature_column,a.group_column,a.seed,
                                              a.fit_answers,a.validation_answers,a.review_answers,
                                              acquisition=a.acquisition)
+        elif a.command == "check-numeric-measurement-answers":
+            from .numeric_measurement_plan import check_measurement_answers
+            result=check_measurement_answers(a.candidate,a.answered,a.plan)
         elif a.command == "check-numeric-repeats":
             from .numeric_trial import check_numeric_repeats
             result = check_numeric_repeats(a.csv, a.target, a.feature_column,
@@ -679,7 +686,7 @@ def main():
     except MemoryError:
         if a.command in ("check-review-separation", "check-table-time-model", "check-numeric-model", "compare-numeric-models", "check-forecast-model", "check-text-model", "check-image-model", "check-audio-model"):
             p.exit(2, "error: Not enough memory to check both tables. No training was started.\n")
-        if a.command in ("check-csv", "check-table-time", "draft-table-time", "check-numeric-target", "plan-numeric-measurements", "check-numeric-repeats", "check-forecast-data", "check-text-data", "draft-text", "check-image-data", "draft-image", "check-audio-data", "draft-audio"):
+        if a.command in ("check-csv", "check-table-time", "draft-table-time", "check-numeric-target", "plan-numeric-measurements", "check-numeric-measurement-answers", "check-numeric-repeats", "check-forecast-data", "check-text-data", "draft-text", "check-image-data", "draft-image", "check-audio-data", "draft-audio"):
             p.exit(2, "error: Not enough memory to finish checking this file. No training was started. "
                       "Try again with more available memory, or check a smaller copy as a separate trial.\n")
         if a.command == "draft-csv":

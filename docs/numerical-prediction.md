@@ -575,10 +575,10 @@ representatives may miss rare conditions; even an exact group
 split doesn't prove experimental independence. Check units and
 what a group means first.
 
-**Current boundary:** this is a local proposed measurement plan
-only. A verified partial-answer continuation and training runner
-are not yet implemented. The existing complete-table numerical
-workflow still requires every target answer. Do not fill dummy
+**Current boundary:** use the check below to verify recorded
+answers against this plan. An explicit partial-answer training
+runner is not yet implemented. The existing complete-table
+numerical workflow still requires every target answer. Do not fill dummy
 values or discard unselected candidate rows and resplit the
 subset to make training appear to work; that would silently
 change the reserved evaluation. Discuss any changed plan before
@@ -602,3 +602,40 @@ reserved split; the ordinary complete-table draft was byte-for-byte
 unchanged from the prior release branch. See the
 [receipt](results/numeric-measurement-plan-development-2026-12-25.json).
 No new labels collected, no model fitted.
+
+
+### When some or all of the requested answers arrive
+
+Keep the original candidate CSV unchanged. Work on a separate
+copy with the same header, record order, input measurements,
+group and other fields. Only fill requested target cells, using
+finite numerical answers in the agreed units. Empty cells remain
+empty; do not use zeros as placeholders.
+
+```sh
+python -m agentic_automl check-numeric-measurement-answers \
+ --candidate candidate-measurements.csv --answered recorded-copy.csv \
+ --plan measurement-plan.json
+```
+
+The checker first replays the exact original plan and its full
+candidate snapshot, then verifies the copy's unchanged non-answer
+fields and record positions. It refuses altered plans, added or
+removed rows, reordered fields, answers outside the request,
+nonfinite answers, or an altered original file. It reports
+recorded and missing counts per agreed role, plus missing record
+numbers, without values, predictions or raw group identifiers.
+Compare the original, plan, and checked copy fingerprints before
+subsequent use. A missing answer is not a failure; the draft can
+remain on the desk. A fully recorded plan is also not permission
+to train or proof of correctness. No model is fitted or file
+modified. An explicit verified training step on these reserved
+records is still required.
+
+In the same public development example, copy the already recorded
+answers for exactly 28 planned rows (not real new measurements).
+A second copy leaves one requested answer per role blank: 11/7/7
+of 12/8/8 recorded. Both read-only checks reproduced twice,
+and the original plan remained byte-identical; see the
+[receipt](results/numeric-measurement-answer-check-development-2026-12-25.json).
+No performance score or automated continuation.

@@ -53,11 +53,14 @@ def _numeric_roles(target, features, group):
 
 
 def _read_numeric_table(path, target, features, group, roles, *, allow_repeated=False,
-                        record_lines=None, require_blank_target=False):
-    if not path.is_file():
-        raise ValueError("CSV must be a local file")
-    with path.open("rb") as f:
-        raw = read_bounded(f, MAX_CSV_BYTES, "CSV exceeds the local file size limit")
+                        record_lines=None, require_blank_target=False, snapshot=None):
+    if snapshot is None:
+        if not path.is_file():
+            raise ValueError("CSV must be a local file")
+        with path.open("rb") as f:
+            raw = read_bounded(f, MAX_CSV_BYTES, "CSV exceeds the local file size limit")
+    else:
+        raw = snapshot
     x, y, groups, seen = [], [], {}, set()
     with io.TextIOWrapper(io.BytesIO(raw), newline="", encoding="utf-8-sig") as stream:
         rows = _csv_records(stream)
