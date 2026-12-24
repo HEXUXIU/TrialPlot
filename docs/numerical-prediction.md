@@ -1179,8 +1179,8 @@ answers. The same fixed inexpensive model menu and selection rule as
 the other numerical workflow are used. Review answers are excluded
 from all fitting and selection arrays. No retry, new measurement or
 upload is started automatically. Use the ordinary `predict-numeric`
-inference command with this trusted bundle. Separate-source review and
-model comparison for supplemental exports are not available yet.
+inference command with this trusted bundle. For later separate-source
+review or model comparison, retain the full original mixed table.
 
 In a historical acoustic replay, 25 previously recorded answers plus
 12 new fitting answers were used to train; 8 new records each were used
@@ -1193,3 +1193,34 @@ identical predictions for 324 other input records. The 8-review-record
 single-group result is only a historical development replay, not
 a fresh independent test or a measured generalization improvement.
 [Receipt](results/numeric-supplement-training-development-2026-12-25.json).
+
+### Examine a supplemental model on other records
+
+Use the ordinary `check-numeric-model`, `check-numeric-input-range` and
+`compare-numeric-models` commands. For the supplemental model's pool
+argument, provide the **full original mixed CSV**, not the completed
+copy, small worksheet, or only the records used to fit. Its exact
+fingerprint must match the saved plan, and the plan and answer counts
+must agree with the saved report. These checks are file consistency,
+not a signature or proof of training provenance.
+
+The same overlap protection applies to every original record, even
+unmeasured and unrequested ones. Matching measurement vectors or
+configured sample groups stop review before either predictor is loaded;
+nothing is silently removed. For comparisons with an earlier
+all-blank-plan model, give each its own original pool.
+
+Historical acoustic replay on the previously inspected 324-record
+review (22 condition groups, disjoint from both full original tables):
+the earlier 12-fitting-answer Ridge reported 4.1146 dB MAE and
+19.5488 dB maximum absolute error. The supplemental 37-fitting-answer
+Ridge reported 4.1104 dB MAE and 20.0797 dB maximum error. The earlier
+model was closer on 173 records, the supplemental model on 151, with
+no ties. The tiny reduction in mean error (0.0042 dB) and worse largest
+error do **not** establish an improvement from extra measurements;
+the fitting and selection sets also differ. Both bundles stayed
+byte-identical and reversing the comparison reversed the counts.
+Range checking found no records beyond any original column range,
+despite the substantial errors. This is a development replay,
+not an independent scientific evaluation.
+[Receipt](results/numeric-supplement-review-development-2026-12-25.json).

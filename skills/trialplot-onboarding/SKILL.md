@@ -90,8 +90,9 @@ wants, not by imposing a model architecture:
   the export contains only new requested records. Once every requested
   new answer is present, `run-numeric-supplement` requires both exact
   reviewed plan and answer-copy fingerprints. Existing answers are for
-  fitting only; do not resplit. Separate-source review is not yet
-  supported for these exports. Never fill missing answers by
+  fitting only; do not resplit. For separate review, comparison or
+  input-range checks use the full original mixed CSV as the pool,
+  not the completed copy or worksheet. Never fill missing answers by
   guessing or reuse a previously inspected review as new evidence.
   With a small measurement budget, discuss uniform selection versus selecting
   representatives of different measured inputs. Only put

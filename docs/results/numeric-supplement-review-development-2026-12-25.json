@@ -1,0 +1,112 @@
+{
+  "scope": "Previously inspected historical acoustic review records; disjoint exact input and groups, not a fresh independent experiment or controlled effect of adding answers.",
+  "supplement_review": {
+    "state": "numeric_model_checked",
+    "review_records": 324,
+    "original_csv_sha256": "242245dcaa5f1a754fba7e02cdf2fe085b52f27f9bf00e53e9c197767b024840",
+    "review_csv_sha256": "2831b04e2846d20024a317a01fcbde0165d389db237bdeeb05dc93c020d0d47f",
+    "original_records": 1179,
+    "sample_groups_checked": true,
+    "review": {
+      "mae": 4.110428919660594,
+      "rmse": 5.613693316965716,
+      "signed_mean_error": 0.6226655071530611,
+      "max_absolute_error": 20.079715407908594,
+      "overestimates": 165,
+      "underestimates": 159,
+      "exact_matches": 0
+    },
+    "training_started": false,
+    "note": "No exact measurement overlap or configured sample-group overlap was found. This does not establish independent samples, matching units or correct recorded answers. Use the original trusted report; its fingerprint records file consistency, not proof of training provenance. No records were removed; no fitting or retry was started.",
+    "original_source": "full original mixed table"
+  },
+  "comparison": {
+    "state": "numeric_models_compared",
+    "review_records": 324,
+    "review_csv_sha256": "2831b04e2846d20024a317a01fcbde0165d389db237bdeeb05dc93c020d0d47f",
+    "sample_groups_checked": true,
+    "training_started": false,
+    "first": {
+      "original_records": 1179,
+      "original_csv_sha256": "141c52249e8c32ab24e998b6a5d1135cf9d805ef198dc7f55e0df34a52fd6e00",
+      "review": {
+        "mae": 4.114594527762153,
+        "rmse": 5.38360964544088,
+        "signed_mean_error": 1.2794134221577564,
+        "max_absolute_error": 19.548754370715898,
+        "overestimates": 199,
+        "underestimates": 125,
+        "exact_matches": 0
+      },
+      "original_source": "full unanswered candidate table"
+    },
+    "second": {
+      "original_records": 1179,
+      "original_csv_sha256": "242245dcaa5f1a754fba7e02cdf2fe085b52f27f9bf00e53e9c197767b024840",
+      "review": {
+        "mae": 4.110428919660594,
+        "rmse": 5.613693316965716,
+        "signed_mean_error": 0.6226655071530611,
+        "max_absolute_error": 20.079715407908594,
+        "overestimates": 165,
+        "underestimates": 159,
+        "exact_matches": 0
+      },
+      "original_source": "full original mixed table"
+    },
+    "paired": {
+      "first_closer": 173,
+      "second_closer": 151,
+      "equal_absolute_error": 0,
+      "mean_absolute_error_second_minus_first": -0.004165608101559748,
+      "max_absolute_error_second_minus_first": 0.5309610371926965
+    },
+    "note": "Both predictors saw the same separately supplied records; neither original table had exact measurement or configured group overlap with this review. Smaller error means closer to the recorded answer, not necessarily useful for your goal. Same columns do not prove matching units or independent observations. No model was preferred, changed, retrained or uploaded."
+  },
+  "input_range": {
+    "state": "numeric_input_range_checked",
+    "original_source": "full original mixed table",
+    "original_csv_sha256": "242245dcaa5f1a754fba7e02cdf2fe085b52f27f9bf00e53e9c197767b024840",
+    "prediction_csv_sha256": "c8495870ddc05866878bf172c716ff792899c2125c8746691da45c3dbef59766",
+    "original_records": 1179,
+    "prediction_records": 324,
+    "records_outside_any_original_column_range": 0,
+    "records_within_all_original_column_ranges": 324,
+    "measurements": [
+      {
+        "measurement": "frequency",
+        "below_original_minimum": 0,
+        "above_original_maximum": 0
+      },
+      {
+        "measurement": "angle",
+        "below_original_minimum": 0,
+        "above_original_maximum": 0
+      },
+      {
+        "measurement": "chord",
+        "below_original_minimum": 0,
+        "above_original_maximum": 0
+      },
+      {
+        "measurement": "flow",
+        "below_original_minimum": 0,
+        "above_original_maximum": 0
+      },
+      {
+        "measurement": "thickness",
+        "below_original_minimum": 0,
+        "above_original_maximum": 0
+      }
+    ],
+    "training_started": false,
+    "prediction_started": false,
+    "note": "Compared with the full original table, including rows not used for fitting. Equality at a recorded minimum or maximum stays within range. Counts are per column and per record; a record can exceed several ranges. Staying inside all ranges does not mean the model has seen that combination, was trained on it, or will be accurate. No answer values or actual bounds are listed. No model was deserialized, run, changed or fitted. Review measurement names before sharing this report."
+  },
+  "reverse_pair_counts_agree": true,
+  "both_bundle_files_unchanged": true,
+  "model_sha256": {
+    "before": "12ae3fe88298ac946bc164874383f41a5bf7a4aca8492dd0de8e2eb72518dd75",
+    "supplement": "643e9a010f9f03656227a3f10c20f3b65966d2efbd1acbc387f6a466816deb16"
+  }
+}

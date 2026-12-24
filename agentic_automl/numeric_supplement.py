@@ -311,8 +311,8 @@ def run_supplement_model(original,answered,plan_path,output,*,confirmed_plan_sha
                     "measurement, retry or upload. Only the selected predictor and fixed median reference "
                     "see the reserved review. Completeness and disjoint groups do not prove independence "
                     "or future quality. split.npz uses original zero-based positions; prior_fit identifies "
-                    "old fitting answers. Use predict-numeric for trusted local inference. Separate-source "
-                    "review and comparisons of supplemental exports are not yet supported.")}
+                    "old fitting answers. Use predict-numeric for trusted local inference. For separate-source "
+                    "review or comparison, retain the full original mixed table as the pool.")}
     import numpy as np
     _export_numeric(output,selected,plan,report,
                     acquired=np.asarray(positions["fit"],dtype=np.int64),

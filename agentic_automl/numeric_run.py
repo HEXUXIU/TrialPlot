@@ -304,6 +304,81 @@ def _validate_review_options(expected_csv_sha256, keep_repeated_measurements):
         raise ValueError("repeated measurement choice must be explicit")
 
 
+def _supplement_review_fields(report,draft):
+    """Check a trusted supplemental export's internal receipt consistency.
+
+    This is not a signature or proof that the model was trained as claimed.
+    The caller also checks the full original mixed CSV fingerprint before
+    any model is deserialized.
+    """
+    from .numeric_measurement_plan import ROLES
+    def reject():
+        raise ValueError("original supplemental report has an inconsistent plan or answer check")
+    checked=report.get("checked_answers")
+    if (draft.get("state")!="numeric_supplement_proposed_not_started"
+            or type(draft.get("plan_version")) is not int or draft["plan_version"]!=1
+            or not isinstance(checked,dict) or checked.get("state")!="numeric_supplement_checked"
+            or checked.get("mixed_csv_sha256")!=draft.get("mixed_csv_sha256")
+            or checked.get("reserved_split_sha256")!=draft.get("reserved_split_sha256")
+            or "keep_repeated_measurements" in draft or "review_limits" in draft
+            or "review_limits" in checked
+            or draft.get("training_started") is not False
+            or checked.get("training_started") is not False):
+        reject()
+    for source,keys in ((draft,("mixed_csv_sha256","reserved_split_sha256","existing_fit_records_sha256")),
+                        (checked,("plan_sha256","answered_csv_sha256"))):
+        for key in keys:
+            value=source.get(key)
+            if not isinstance(value,str) or len(value)!=64 or any(c not in "0123456789abcdef" for c in value):
+                reject()
+    count=draft.get("candidate_records");old=draft.get("existing_answers_for_fit")
+    total=draft.get("total_requested_new_answers")
+    if (any(type(v) is not int for v in (count,old,total))
+            or not 1<=old<count<=MAX_ROWS or not 8<=total<=200 or old+total>count):
+        reject()
+    def equal_int(source,key,expected):
+        return type(source.get(key)) is int and source[key]==expected
+    if (not equal_int(checked,"preserved_existing_fit_answers",old)
+            or not equal_int(checked,"total_missing_new_answers",0)
+            or any(not equal_int(checked,k,total) for k in
+                   ("total_requested_new_answers","total_recorded_new_answers"))):
+        reject()
+    parts=draft.get("partitions");filled=checked.get("partitions")
+    if (not isinstance(parts,dict) or set(parts)!=set(ROLES)
+            or not isinstance(filled,dict) or set(filled)!=set(ROLES)):
+        reject()
+    requested=set();budgets={}
+    for role in ROLES:
+        part=parts[role];receipt=filled[role]
+        if not isinstance(part,dict) or not isinstance(receipt,dict):
+            reject()
+        n=part.get("requested_new_answers");locations=part.get("record_locations")
+        if (type(n) is not int or not (0 if role=="fit" else 4)<=n<=total
+                or not isinstance(locations,list) or len(locations)!=n
+                or not equal_int(receipt,"requested_new_answers",n)
+                or not equal_int(receipt,"recorded_new_answers",n)
+                or not equal_int(receipt,"prior_answers",old if role=="fit" else 0)
+                or receipt.get("missing_record_numbers")!=[]):
+            reject()
+        budgets[role]=n
+        for loc in locations:
+            if not isinstance(loc,dict):
+                reject()
+            pos=loc.get("data_record")
+            if type(pos) is not int or not 1<=pos<=count or pos in requested:
+                reject()
+            requested.add(pos)
+    fit=old+budgets["fit"]
+    if (sum(budgets.values())!=total or fit<8
+            or not equal_int(draft,"total_proposed_fit_answers",fit)
+            or any(not equal_int(report,k,v) for k,v in
+                   (("training_labels",fit),("previous_training_labels",old),
+                    ("new_training_labels",budgets["fit"]),("validation_labels",budgets["validation"]),
+                    ("review_labels",budgets["review"])))):
+        reject()
+    return draft["mixed_csv_sha256"],count
+
+
 def _checked_review_source(bundle,pool,*,same_pool_source=None):
     from .review_separation import _read_records
     manifest, raw_model = _checked_model_snapshot(bundle)
@@ -311,7 +386,8 @@ def _checked_review_source(bundle,pool,*,same_pool_source=None):
     # answer-check receipt, so their report can exceed the draft's 64 KiB.
     report = _read_json(bundle / "report.json",max_bytes=128*1024)
     planned=report.get("state")=="numeric_measurement_model_exported"
-    draft = report.get("plan" if planned else "draft")
+    supplemental=report.get("state")=="numeric_supplement_model_exported"
+    draft = report.get("plan" if planned or supplemental else "draft")
     if not isinstance(draft,dict):
         raise ValueError("use the original trusted numerical export with its report")
     if planned:
@@ -332,6 +408,8 @@ def _checked_review_source(bundle,pool,*,same_pool_source=None):
             raise ValueError("original measurement report has an inconsistent plan or answer check")
         original_sha=draft.get("candidate_csv_sha256")
         original_count=draft.get("candidate_records")
+    elif supplemental:
+        original_sha,original_count=_supplement_review_fields(report,draft)
     else:
         if (report.get("state")!="numeric_model_exported"
                 or draft.get("state")!="numeric_draft_not_started"):
@@ -371,12 +449,16 @@ def _checked_review_source(bundle,pool,*,same_pool_source=None):
         original,original_groups,pool_sha=(same_pool_source[key]
                                            for key in ("original","original_groups","pool_sha"))
     if pool_sha != original_sha or type(original_count) is not int or len(original) != original_count:
+        if supplemental:
+            raise ValueError("original CSV does not match the saved supplemental plan; use the full original mixed table")
         if planned:
             raise ValueError("original CSV does not match the saved measurement plan; use the full unanswered candidate table")
         raise ValueError("original CSV does not match the saved numerical draft")
     return dict(manifest=manifest,raw_model=raw_model,group=group,
                 original_kept=original_kept,limits=limits,original=original,
-                original_groups=original_groups,pool_sha=pool_sha,planned=planned)
+                original_groups=original_groups,pool_sha=pool_sha,planned=planned,
+                source_label=("full original mixed table" if supplemental else
+                              "full unanswered candidate table" if planned else None))
 
 
 def check_numeric_input_range(bundle,pool,path,*,locate=False):
@@ -410,7 +492,7 @@ def check_numeric_input_range(bundle,pool,path,*,locate=False):
             if locate and len(locations)<20:
                 locations.append(n)
     result={"state":"numeric_input_range_checked",
-            "original_source":"full unanswered candidate table" if source["planned"] else "full original numerical table",
+            "original_source":source["source_label"] or "full original numerical table",
             "original_csv_sha256":source["pool_sha"],"prediction_csv_sha256":digest,
             "original_records":len(original),"prediction_records":len(rows),
             "records_outside_any_original_column_range":outside,
@@ -461,8 +543,8 @@ def check_numeric_model(bundle, pool, review, *, expected_csv_sha256=None,
                          "This does not establish independent samples, matching units or correct recorded answers. "
                          "Use the original trusted report; its fingerprint records file consistency, not proof "
                          "of training provenance. No records were removed; no fitting or retry was started.")}
-    if source["planned"]:
-        response["original_source"]="full unanswered candidate table"
+    if source["source_label"]:
+        response["original_source"]=source["source_label"]
     if original_kept or keep_repeated_measurements:
         response.update(original_kept_repeated_measurements=original_kept,
                         review_kept_repeated_measurements=keep_repeated_measurements,
@@ -536,8 +618,8 @@ def compare_numeric_models(first,second,first_pool,second_pool,review,*,
                                  "Tied largest errors are all counted. No input values, answers or predictions are listed.")
         }
     for name,source,scores in (("first",a,sa),("second",b,sb)):
-        if source["planned"]:
-            out[name]["original_source"]="full unanswered candidate table"
+        if source["source_label"]:
+            out[name]["original_source"]=source["source_label"]
         if source["limits"]:
             out[name]["review_acceptance"]=_acceptance(scores,source["limits"],
                 "Limits from this model's original draft, not a common decision rule; no model is changed.")

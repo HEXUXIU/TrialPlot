@@ -332,3 +332,55 @@ class SupplementTest(unittest.TestCase):
                 run_supplement_model(self.path,out,p,fresh,confirmed_plan_sha256=sha,
                                      confirmed_answered_sha256=hashlib.sha256(out.read_bytes()).hexdigest())
         self.assertFalse(fresh.exists())
+
+    def test_full_original_mixed_source_review_comparison_and_overlap(self):
+        from agentic_automl.numeric_supplement import run_supplement_model
+        from agentic_automl.numeric_run import check_numeric_model,compare_numeric_models,check_numeric_input_range
+        from agentic_automl.review_separation import _read_records
+        plan,p,out,requested,rows,save=self._answer_fixture()
+        first=self.root/"model";review=self.root/"review.csv";new=self.root/"new.csv"
+        run_supplement_model(self.path,out,p,first,
+                             confirmed_plan_sha256=hashlib.sha256(p.read_bytes()).hexdigest(),
+                             confirmed_answered_sha256=hashlib.sha256(out.read_bytes()).hexdigest())
+        review.write_text("x,answer,group\n90,2,new-1\n91,3,new-2\n")
+        actual=check_numeric_model(first,self.path,review)
+        self.assertEqual(actual["original_records"],len(rows))
+        self.assertEqual(actual["original_source"],"full original mixed table")
+        with patch("agentic_automl.review_separation._read_records",wraps=_read_records) as read:
+            pair=compare_numeric_models(first,first,self.path,self.path,review)
+        self.assertEqual(read.call_count,1)
+        self.assertEqual(pair["paired"]["equal_absolute_error"],2)
+        self.assertEqual(pair["first"]["review"],actual["review"])
+        self.assertEqual(pair["first"]["original_source"],"full original mixed table")
+        new.write_text("x\n90\n2\n")
+        with patch("joblib.load",side_effect=AssertionError("load")):
+            range_result=check_numeric_input_range(first,self.path,new)
+            self.assertEqual(range_result["original_source"],"full original mixed table")
+            self.assertEqual(range_result["records_outside_any_original_column_range"],1)
+            with self.assertRaisesRegex(ValueError,"full original mixed"):
+                check_numeric_model(first,out,review)
+            # An unmeasured unrequested record still blocks overlap.
+            ignored=next(i for i,r in enumerate(rows) if not r[1])
+            review.write_text(f"x,answer,group\n{ignored},2,new-1\n")
+            with self.assertRaisesRegex(ValueError,"1 matching"):
+                check_numeric_model(first,self.path,review)
+            review.write_text(f"x,answer,group\n90,2,{rows[ignored][2]}\n")
+            with self.assertRaisesRegex(ValueError,"1 records in shared"):
+                compare_numeric_models(first,first,self.path,self.path,review)
+        # Reject structural changes before deserializing even a trusted model.
+        report=first/"report.json";raw=report.read_bytes()
+        review.write_text("x,answer,group\n90,2,new-1\n")
+        for mutate in (
+            lambda x:x["checked_answers"].update(total_missing_new_answers=1),
+            lambda x:x["checked_answers"].update(preserved_existing_fit_answers=True),
+            lambda x:x["plan"]["partitions"]["validation"].update(record_locations=x["plan"]["partitions"]["review"]["record_locations"][:5]),
+            lambda x:x.update(training_labels=13),
+            lambda x:x["plan"].update(review_limits={"mae":1}),
+            lambda x:x["checked_answers"]["partitions"]["fit"].update(prior_answers=0),
+        ):
+            content=json.loads(raw);mutate(content);report.write_text(json.dumps(content))
+            with patch("joblib.load",side_effect=AssertionError("load")):
+                with self.assertRaisesRegex(ValueError,"inconsistent plan"):
+                    check_numeric_model(first,self.path,review)
+        report.write_bytes(raw)
+        self.assertEqual(check_numeric_model(first,self.path,review)["review_records"],1)
