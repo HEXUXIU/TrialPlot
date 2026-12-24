@@ -74,7 +74,10 @@ wants, not by imposing a model architecture:
   CSVs. Respect the same input/answer/group roles, verify units and trusted
   exports, and let the owner decide which kinds of error matter.
   Do not treat more closer answers or a smaller average error as authority
-  to switch models.
+  to switch models. If the person wants to examine individual differences,
+  opt in to `--locate-differences` for bounded record positions in the
+  fingerprinted review table. Never remove a hard example or expose private
+  inputs or answers merely because one model did worse.
 - Next measurement at a defined interval: [forecast preparation](../../docs/forecast-preparation.md).
   Confirm how far ahead and whether earlier measurements will really be available;
   the current workflow is one-step, not arbitrary future forecasts.

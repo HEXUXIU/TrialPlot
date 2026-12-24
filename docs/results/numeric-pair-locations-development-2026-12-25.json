@@ -1,0 +1,80 @@
+{
+  "independent_record_recount": true,
+  "located_report_sha256": "e298288f97be007c45d5e993bcbac9453b6e67cb44a1d0dde0c3886219bb910e",
+  "prior_receipt_sha256": "494bc3c4a1c8b4a66c3bcdcf24f7b66d097cab72cd28ffd1428847736fc2873a",
+  "record_locations": {
+    "equal_absolute_error": {
+      "count": 0,
+      "first_record_numbers": []
+    },
+    "first_closer": {
+      "count": 138,
+      "first_record_numbers": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        20,
+        21,
+        24,
+        25,
+        26,
+        41,
+        49,
+        50,
+        51,
+        56,
+        69,
+        70,
+        75,
+        76,
+        77
+      ]
+    },
+    "first_largest_absolute_error": {
+      "count": 1,
+      "first_record_numbers": [
+        278
+      ]
+    },
+    "record_numbering": "Data records start at 1 after the header, in the exact fingerprinted review CSV; not physical lines or sample identifiers. Up to 20 per category in file order. Tied largest errors are all counted. No input values, answers or predictions are listed.",
+    "second_closer": {
+      "count": 186,
+      "first_record_numbers": [
+        1,
+        2,
+        3,
+        4,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        22,
+        23,
+        27,
+        28,
+        29,
+        30
+      ]
+    },
+    "second_largest_absolute_error": {
+      "count": 1,
+      "first_record_numbers": [
+        256
+      ]
+    }
+  },
+  "records": 324,
+  "review_csv_sha256": "2831b04e2846d20024a317a01fcbde0165d389db237bdeeb05dc93c020d0d47f",
+  "scope": "separate_model_review_previously_inspected_development_source",
+  "training_started": false,
+  "two_located_reports_exact": true,
+  "unchanged_default_report_sha256": "ef00e67ca104e49beb255e5fe1299f00b7d1679220a0f7aaff8f26ba2d3c3437"
+}

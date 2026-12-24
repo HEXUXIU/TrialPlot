@@ -282,6 +282,8 @@ def main():
     numeric_compare.add_argument("--expected-csv-sha256")
     numeric_compare.add_argument("--trust-local-models",action="store_true",required=True)
     numeric_compare.add_argument("--keep-repeated-measurements",action="store_true")
+    numeric_compare.add_argument("--locate-differences",action="store_true",
+                                 help="list up to 20 record numbers per error comparison, without values")
     labels = sub.add_parser("plan-labels", help="suggest answers for a numeric CSV without training; opt in to continuing earlier work")
     labels.add_argument("--csv", type=Path, required=True)
     labels.add_argument("--answer-column", required=True, help="existing answer column; empty unless --continue-existing")
@@ -520,7 +522,8 @@ def main():
             from .numeric_run import compare_numeric_models
             result=compare_numeric_models(a.first,a.second,a.first_pool,a.second_pool,a.csv,
                                           expected_csv_sha256=a.expected_csv_sha256,
-                                          keep_repeated_measurements=a.keep_repeated_measurements)
+                                          keep_repeated_measurements=a.keep_repeated_measurements,
+                                          locate_differences=a.locate_differences)
         elif a.command == "plan-labels":
             from .label_plan import plan_labels
             result = plan_labels(a.csv, a.answer_column, a.feature_column, a.budget, a.method, a.seed,

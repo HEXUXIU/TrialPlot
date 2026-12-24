@@ -446,6 +446,21 @@ evidence. No model is preferred, changed, retrained or uploaded;
 a new training trial requires a separately agreed plan and fresh
 evaluation records.
 
+If you want to inspect individual disagreements rather than just
+summaries, add `--locate-differences` to the same command. This reports
+total counts and the first 20 record numbers in file order for each
+of the three closer/equal-error categories, plus records at each
+model's largest observed absolute error (all exact ties count).
+The numbering starts at 1 after the header; a quoted multiline
+record still counts as one. These positions refer only to the exact
+review CSV fingerprint in the report, not physical line numbers
+or original sample IDs. Explicitly kept repeat readings each retain
+their own position. The output does not include inputs, answers,
+predictions or groups. Positions themselves may be sensitive in
+your context, so review them before sharing. These are investigation
+pointers, not exceptional cases to delete or labels to change.
+Without the option the original summary is unchanged.
+
 ### Real local development replay (no final benchmark claim)
 
 In the public acoustic measurement example above, keep the exact
@@ -506,3 +521,13 @@ overlap with only the second pool, a stale review fingerprint, a
 corrupt second model and mismatched schema before either load,
 reversal, exact ties, and repeated-review refusal. No interactive
 UI, human study, or SOTA claim.
+
+On the same 324-record public development review, the optional
+location report identifies the largest observed absolute error of
+the first model at record 278 and of the second at record 256.
+Independent predictions from the saved local exports reproduced all
+three paired categories and both largest-error indices; two located
+reports matched byte-for-byte, and the ordinary summary matched the
+previous version byte-for-byte. See the [location receipt](results/numeric-pair-locations-development-2026-12-25.json).
+These are pointers for discussion, not evidence of a cause or
+instructions to exclude observations.

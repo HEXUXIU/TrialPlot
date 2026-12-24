@@ -391,8 +391,11 @@ def check_numeric_model(bundle, pool, review, *, expected_csv_sha256=None,
 
 
 def compare_numeric_models(first,second,first_pool,second_pool,review,*,
-                           expected_csv_sha256=None,keep_repeated_measurements=False):
+                           expected_csv_sha256=None,keep_repeated_measurements=False,
+                           locate_differences=False):
     """Compare both trusted exports on one separately recorded review snapshot."""
+    if type(locate_differences) is not bool:
+        raise ValueError("record-location choice must be explicit")
     _validate_review_options(expected_csv_sha256,keep_repeated_measurements)
     a=_checked_review_source(first,first_pool)
     # The explicitly same original path is read once: both manifests
@@ -430,6 +433,21 @@ def compare_numeric_models(first,second,first_pool,second_pool,review,*,
                    "measurement or configured group overlap with this review. Smaller error means closer to the "
                    "recorded answer, not necessarily useful for your goal. Same columns do not prove matching units "
                    "or independent observations. No model was preferred, changed, retrained or uploaded."))
+    if locate_differences:
+        def locate(mask):
+            positions = np.flatnonzero(mask)
+            return {"count": int(positions.size),
+                    "first_record_numbers": (positions[:20]+1).tolist()}
+        out["record_locations"] = {
+            "first_closer": locate(ea<eb),
+            "second_closer": locate(eb<ea),
+            "equal_absolute_error": locate(ea==eb),
+            "first_largest_absolute_error": locate(ea==ea.max()),
+            "second_largest_absolute_error": locate(eb==eb.max()),
+            "record_numbering": ("Data records start at 1 after the header, in the exact fingerprinted review CSV; "
+                                 "not physical lines or sample identifiers. Up to 20 per category in file order. "
+                                 "Tied largest errors are all counted. No input values, answers or predictions are listed.")
+        }
     for name,source,scores in (("first",a,sa),("second",b,sb)):
         if source["limits"]:
             out[name]["review_acceptance"]=_acceptance(scores,source["limits"],

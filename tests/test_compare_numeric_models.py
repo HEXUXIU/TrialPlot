@@ -62,6 +62,53 @@ class CompareNumericTest(unittest.TestCase):
         self.assertFalse(r["training_started"])
         self.assertEqual(before,{p:p.read_bytes() for p in before})
 
+    def test_opt_in_locations_match_predictions_and_do_not_change_summary(self):
+        original=self.compare()
+        self.assertNotIn("record_locations",original)
+        actual=self.compare(locate_differences=True)
+        loc=actual.pop("record_locations")
+        self.assertEqual(original,actual)
+        a=np.asarray(predict_numeric(self.a,self.predict)["predictions"])
+        b=np.asarray(predict_numeric(self.b,self.predict)["predictions"])
+        ea,eb=np.abs(a-[400,610,500]),np.abs(b-[400,610,500])
+        masks={"first_closer":ea<eb,"second_closer":eb<ea,"equal_absolute_error":ea==eb,
+               "first_largest_absolute_error":ea==ea.max(),
+               "second_largest_absolute_error":eb==eb.max()}
+        for key,mask in masks.items():
+            self.assertEqual(loc[key],{"count":int(mask.sum()),
+                                       "first_record_numbers":(np.flatnonzero(mask)+1).tolist()})
+        self.assertEqual(set(loc),set(masks)|{"record_numbering"})
+        reversed_loc=compare_numeric_models(self.b,self.a,self.pb,self.pa,self.review,
+                                            locate_differences=True)["record_locations"]
+        self.assertEqual(loc["first_closer"],reversed_loc["second_closer"])
+        self.assertEqual(loc["first_largest_absolute_error"],reversed_loc["second_largest_absolute_error"])
+
+    def test_all_ties_are_counted_but_locations_bounded_in_record_order(self):
+        # Embedded multiline text in an ignored column does not alter record numbering.
+        self.review.write_text('x,y,group,note\n'+''.join(
+            f'{200+i},400,30,"line 1\nline 2"\n' for i in range(25)))
+        with patch("agentic_automl.numeric_run._predict_rows", return_value=np.full(25,401.)):
+            out=self.compare(locate_differences=True)
+        loc=out["record_locations"]
+        for key in ("equal_absolute_error","first_largest_absolute_error","second_largest_absolute_error"):
+            self.assertEqual(loc[key],{"count":25,"first_record_numbers":list(range(1,21))})
+        for key in ("first_closer","second_closer"):
+            self.assertEqual(loc[key],{"count":0,"first_record_numbers":[]})
+
+    def test_locations_keep_explicit_repeated_records_and_require_boolean(self):
+        self.review.write_text("x,y,group\n200,400,30\n200,410,30\n")
+        with patch("joblib.load",side_effect=AssertionError("load")):
+            with self.assertRaisesRegex(ValueError,"explicit"):
+                self.compare(locate_differences=1)
+            with self.assertRaisesRegex(ValueError,"repeated"):
+                self.compare(locate_differences=True)
+        with patch("agentic_automl.numeric_run._predict_rows",side_effect=[
+                np.array([400.,400.]),np.array([410.,410.])]):
+            loc=self.compare(locate_differences=True,keep_repeated_measurements=True)["record_locations"]
+        self.assertEqual(loc["first_closer"]["first_record_numbers"],[1])
+        self.assertEqual(loc["second_closer"]["first_record_numbers"],[2])
+        self.assertEqual(loc["first_largest_absolute_error"]["first_record_numbers"],[2])
+
     def test_overlap_with_only_second_model_refuses_before_either_load(self):
         with patch("joblib.load",side_effect=AssertionError("load")):
             self.review.write_text("x,y,group\n110,400,30\n")
@@ -108,6 +155,9 @@ class CompareNumericTest(unittest.TestCase):
         result=cli(*args,"--trust-local-models")
         self.assertEqual(result.returncode,0,result.stderr)
         self.assertEqual(json.loads(result.stdout),self.compare())
+        located=cli(*args,"--trust-local-models","--locate-differences")
+        self.assertEqual(located.returncode,0,located.stderr)
+        self.assertEqual(json.loads(located.stdout),self.compare(locate_differences=True))
 
     def test_different_target_refused_before_load(self):
         pool=self.pa.with_name("other.csv")
