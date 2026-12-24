@@ -1,0 +1,95 @@
+{
+  "python": "3.12.16",
+  "repeat_exact_without_random_tokens": true,
+  "scenarios": [
+    {
+      "case": "pending_a",
+      "code": 0,
+      "environment_checked": false,
+      "next_read_only_check": null,
+      "route": "table-classification",
+      "state": "idea_review_needed"
+    },
+    {
+      "case": "confirmed_a",
+      "code": 0,
+      "environment_checked": true,
+      "next_read_only_check": "check-csv",
+      "route": "table-classification",
+      "state": "sample_review_needed"
+    },
+    {
+      "case": "superseded_a",
+      "code": 2,
+      "environment_checked": false,
+      "next_read_only_check": null,
+      "route": null,
+      "state": "idea_changed"
+    },
+    {
+      "case": "pending_b",
+      "code": 0,
+      "environment_checked": false,
+      "next_read_only_check": null,
+      "route": "numeric-prediction",
+      "state": "idea_review_needed"
+    },
+    {
+      "case": "confirmed_b",
+      "code": 0,
+      "environment_checked": true,
+      "next_read_only_check": "check-numeric-target",
+      "route": "numeric-prediction",
+      "state": "sample_review_needed"
+    },
+    {
+      "case": "reverted_a_old_token",
+      "code": 2,
+      "environment_checked": false,
+      "next_read_only_check": null,
+      "route": null,
+      "state": "idea_changed"
+    },
+    {
+      "case": "reverted_a_pending",
+      "code": 0,
+      "environment_checked": false,
+      "next_read_only_check": null,
+      "route": "table-classification",
+      "state": "idea_review_needed"
+    },
+    {
+      "case": "paused",
+      "code": 0,
+      "environment_checked": false,
+      "next_read_only_check": null,
+      "route": null,
+      "state": "paused"
+    },
+    {
+      "case": "superseded_a2",
+      "code": 2,
+      "environment_checked": false,
+      "next_read_only_check": null,
+      "route": null,
+      "state": "idea_changed"
+    },
+    {
+      "case": "resumed_old_token",
+      "code": 2,
+      "environment_checked": false,
+      "next_read_only_check": null,
+      "route": null,
+      "state": "idea_changed"
+    },
+    {
+      "case": "resumed_new_token",
+      "code": 0,
+      "environment_checked": true,
+      "next_read_only_check": "check-csv",
+      "route": "table-classification",
+      "state": "sample_review_needed"
+    }
+  ],
+  "scope": "installed_local_revision_guard_no_training"
+}

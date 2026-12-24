@@ -185,3 +185,89 @@ and 24 scenario results](results/handoff-development-2026-12-24.json)
 record the evidence. These are scripted coordinator transitions with
 invented confirmations, not a benchmark of a live language model, human
 usability, authentication, Windows, or an end-to-end automated agent.
+
+### Keep the coordinator pointed at the current idea
+
+When the conversation can revise or pause an idea, use a single private,
+local state file per idea. This optional revision guard fixes a specific
+gap in a stateless fingerprint: after the person changes A to B and
+later returns to exactly the same A bytes, the first A confirmation
+must not become current again.
+
+After the person and assistant have discussed what should be recorded,
+create a new local state:
+
+```sh
+agentic-automl record-intent-revision --state-file idea.sqlite --intent-draft idea.json --create
+```
+
+The state contains only the current draft's byte fingerprint and an
+opaque, new revision token; no goal text or user data is stored in
+it. Its path is explicitly chosen. It never overwrites an existing
+file on creation. No data or model is inspected. The separately
+saved draft remains local and may contain private information.
+
+For an actual new proposal, correction, pause or resumption, save the
+new draft separately (preserve the old result) and use the **last current**
+revision from the state:
+
+```sh
+agentic-automl record-intent-revision --state-file idea.sqlite \
+ --intent-draft revised.json --expected-revision CURRENT_TOKEN
+```
+
+It compares and updates the current pointer in one local database
+transaction. A stale token is refused; do not retry with a fresh token
+without reviewing the actual current proposal. Re-recording precisely
+the same current draft is a no-op, not a new revision. A changed draft,
+even returning to earlier bytes, receives a distinct revision token.
+A paused draft can be reviewed without a check; to resume, explicitly
+record the resumed draft as a new revision.
+
+Inspect the current draft without any confirmation:
+
+```sh
+agentic-automl prepare-current-handoff --state-file idea.sqlite \
+ --intent-draft revised.json --language zh
+```
+
+Only after the person actually agrees to that current version, repeat
+with `--confirmed-revision CURRENT_TOKEN`. This may run the same
+read-only environment check as before. An old token or an old draft
+is refused before the diagnostic. If the current pointer changes
+during the diagnostic, its obsolete recommendation is also suppressed.
+Every successful response carries the revision token. Recheck the
+current revision before acting on a later response.
+
+The revision token is **not authentication**, never grants permission
+to train, and is not persisted as approval. It prevents stale
+references in a coordinator that uses the same intact state file for
+the idea. Copying, restoring or replacing an old database can bypass
+that freshness property; it is not a security boundary against a
+writer with filesystem access. Use a trusted file on a local disk,
+not a shared or synced filesystem. There is no distributed locking,
+global history, authorization service or automatic message. The
+stateless handoff remains available for independent one-off review;
+do not fall back to it when a revision fails. The coordinator must
+still ask the person rather than infer a scope change from a model.
+
+Verification: six revision tests include 30 repeated two-writer contests
+(one replacement succeeded in each, and the stale writer refused),
+pause/resume, A→B→A, an actual state update during a read-only diagnostic,
+duplicate-create refusal, and subprocess checks without ML imports or
+sockets for pending/stale paths. Together with handoff, intent, doctor
+and lightweight CLI regressions, 35 tests passed. In addition,
+[`scripts/smoke_revision.py`](../scripts/smoke_revision.py) ran from outside
+the checkout in a fresh installed Linux Python 3.12.16 environment
+(ordinary base dependencies only). Two independently created states
+each ran 11 invented scenarios; the normalized outcomes matched
+exactly (opaque random tokens intentionally differ). Only three
+explicitly confirmed current revisions ran actual local environment
+checks; the remaining paths blocked ML imports. All subprocesses
+denied socket operations. No samples, training, model files or
+notifications were involved. The [scenario receipt](results/idea-revision-development-2026-12-24.json)
+SHA-256 is `137580f80b93b63d162ee0c3f96c9c27419544cdf9e38277a31eaecb533f0542`.
+Tested development wheel: 129,553 bytes,
+SHA-256 `4ecc0598a6a9a66f7b237e65f7784f571e4012d70517d15a880e4990d2ea9483`.
+This is a local installed run, not a published binary, live language
+model evaluation or cross-platform guarantee.
