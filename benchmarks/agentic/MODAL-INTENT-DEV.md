@@ -287,3 +287,82 @@ byte-identical repeated JSON SHA-256
 `d88b0f8652777b64cab65b7e3926e2ec50574bab80b45644a16ab6d729cc57a4`.
 This is deterministic workflow verification, not SOTA or real
 participant testing.
+
+## Diagnostic: extract the intended answer and available information separately
+
+The seven-way route mixes two different decisions. Test whether
+a smaller multiple-choice question can retain the person's idea
+more faithfully. Use the same 1.5B checkpoint, same 25 previously
+inspected briefs, same system instruction and inference limits as
+the named-forward model-size probe. Two independent prompts per
+case, one asks what answer is explicitly wanted (category, number,
+next reading, longer forecast, different answer, unresolved);
+the other asks what information will be available (table, text,
+pictures, earlier time-series readings, audio, other, unresolved).
+The grammar accepts the named choices only. Neither call sees
+the other reply or the gold route. Rotate which question goes
+first. Fifty fresh process calls, no repairs or training.
+
+Deterministically combine the hypotheses into the existing
+five route families or clarify/explore. The actual read-only
+`draft-intent` contract is also exercised: for forecasts, never
+fabricate availability of prior actual readings, nor a human's
+confirmation. In the diagnostic, an intended next-reading route
+can therefore count correct even while the contract rightly asks
+about past observations before proposing the audit. Unknown or
+unsupported routes cannot authorize training; all contracts
+require owner review. These extracted fields are model guesses,
+not actual agreed user dimensions.
+
+Compare to the pinned named-forward single-call 1.5B result,
+record exact per-case differences and the added prompt and
+generation work. The decomposed representation has two calls
+rather than one, so accuracy and question burden are not
+equal-budget measures. No case was independently sampled and
+no actual conversation or model training follows.
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=. \
+python benchmarks/agentic/modal_intent_factorized.py \
+  --cli llama-b13504/llama-completion --model qwen15b.gguf \
+  --archive llama-b13504-bin-ubuntu-x64.tar.gz \
+  --prior benchmarks/agentic/modal-intent-model-size-forward.json
+```
+
+### Measured factorization: fewer wrong direct routes, but premature deferral
+
+| 1.5B diagnostic | Correct / 25 | Wrong direct routes | Unnecessary ask | Ambiguity missed / 5 | Unsupported missed / 5 | Model calls |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Prior named-forward route | 11 | 13 | 1 | 3 | 5 | 25 |
+| Two independent dimensions | 9 | 1 | 0 | 4 | 0 | 50 |
+
+All 50 new responses obeyed the grammars. The two-dimension
+method catches all five unsupported goals and greatly reduces
+wrong direct routes. But it proposes exploration for **20 of 25**
+briefs, including 12 of 15 explicit supported goals and three
+of five ambiguous goals. Only three supported goals, one
+unresolved goal, and five unsupported goals match reference.
+This is not a helpful default: it would abandon too many ideas
+the person actually could investigate. The only wrong direct
+route is an unresolved photo idea, proposed as image classification.
+All 25 resulting contracts still require owner review, with zero
+training starts; 20 research-only hypotheses, one clarification,
+four proposed read-only checks (one a wrong route).
+
+Matched outcomes: both correct 2, factorized-only correct 7,
+prior-only correct 9, neither 7. Prompt tokens 5,197→7,819,
+backend evaluation runs 60→76. Twice the model calls. These
+are not a latency or billing comparison. The conservative
+behavior is a useful diagnostic for what can go wrong, not a
+reason to automatically reject a user's idea. A possible future
+study may use differing proposals to guide a single targeted
+question, but must assess the lost direct answers and actual
+user burden, not just lower false routes.
+
+[Full record](modal-intent-factorized-results.json), SHA-256
+`f60c6810958d410c157d16c0d724e598f9fe12b978368dc6a2077842ecbd6919`.
+161 agentic regression tests passed, including independent
+dimension prompts, deterministic composition, and the rule
+that forecast readiness cannot be inferred from a guessed
+next-reading category. No independent replay of the 50 calls,
+no model weights or private data committed, no default change.
