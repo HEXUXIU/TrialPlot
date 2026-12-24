@@ -733,3 +733,20 @@ whole/object versus detail or own idea/pause; coordinator preserves
 originals, no automatic crop/resize/training. Rendered720×1950,
 visual inspection 360px logical; 26 text bounds no intersections,
 four targets≥46px, conservative contrast≥5.99:1. Static only.
+
+### 10:00 Taipei — classical image features with measured tradeoffs
+
+Fixed raw RBF vs simplified 324D HOG vs normalized raw+HOG1108D,
+same Fashion-MNIST 2,000 training-subset data, 5 fixed new seeds,
+nested200/800 fit,300 val/400 review per split, one fit per
+fixed method. Raw/HOG/joint BA200:75.60/77.20/79.80%; BA800:
+82.15/81.60/83.95%. Joint vs raw 5/0/0 and4/1/0, every validation
+selection joint, but mean model bytes182,076→448,849 and
+591,672→1,427,496; review latency roughly2.2–2.8× or1.6–1.8×.
+HOG-only 324 rather than784 dimensions, 800 review faster but
+accuracy falls and compressed bytes grow. Category6 at800:
+98→116/200 repeated review visits. Two30-fit replays 11.955/11.703s
+ledger SHA 11bb97ad4726f122d31813ef4ab18b204a1612dafde4ee11ed3695c8cc4e4352.
+No equal compute, no independent dataset or official test,
+no default switch. See FASHION-HOG-DEV.md for measured prep/fit/
+predict times and storage. Three targeted tests and all 86 active-learning tests passed.
