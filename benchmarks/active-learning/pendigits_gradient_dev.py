@@ -13,7 +13,15 @@ from pendigits_first_batch_centers import ARCHIVE_SHA256, folds, read_training
 INITIAL, BUDGET, BATCHES = 40, 200, (20, 80)
 
 
-def fold_probe(x, y, pool, review, fold, seeds=SEEDS):
+def original_choice(method, model, x, n, rng):
+    entries = 0
+    if model is not None and method.startswith("gradient_"):
+        entries = (n-1) * (len(x) if method == "gradient_badge" else min(4*n, len(x)))
+    return choice(method, model, x, n, rng), entries
+
+
+def fold_probe(x, y, pool, review, fold, seeds=SEEDS,
+               methods=METHODS, select=original_choice):
     if set(pool) & set(review):
         raise ValueError("sample crosses role boundary")
     rows = []
@@ -22,7 +30,7 @@ def fold_probe(x, y, pool, review, fold, seeds=SEEDS):
         start = order[:INITIAL]
         eligible = order[INITIAL:]
         for batch in BATCHES:
-            for method in METHODS:
+            for method in methods:
                 chosen, options = start.copy(), eligible.copy()
                 rng = np.random.default_rng(seed + 2**32)
                 fallback = fits = entries = 0
@@ -34,10 +42,8 @@ def fold_probe(x, y, pool, review, fold, seeds=SEEDS):
                     n = min(batch, BUDGET - len(chosen))
                     if model is None:
                         fallback += n
-                    elif method.startswith("gradient_"):
-                        entries += (n-1) * (len(options) if method == "gradient_badge"
-                                             else min(4*n, len(options)))
-                    take = choice(method, model, x[options], n, rng)
+                    take, cost = select(method, model, x[options], n, rng)
+                    entries += cost
                     chosen = np.r_[chosen, options[take]]
                     options = np.delete(options, take)
                 if len(set(chosen)) != BUDGET or not set(chosen) <= set(pool):
@@ -58,7 +64,7 @@ def fold_probe(x, y, pool, review, fold, seeds=SEEDS):
     return rows
 
 
-def run(archive):
+def run(archive, methods=METHODS, select=original_choice):
     data, writers = read_training(archive)
     table = np.asarray(data)
     writers = np.asarray(writers)
@@ -69,7 +75,7 @@ def run(archive):
             pool = np.setdiff1d(np.arange(len(table)), review)
             if set(writers[pool]) & set(writers[review]):
                 raise ValueError("writer crosses role boundary")
-            records.extend(fold_probe(table[:, :-1], table[:, -1], pool, review, fold))
+            records.extend(fold_probe(table[:, :-1], table[:, -1], pool, review, fold, methods=methods, select=select))
     return dict(scope="reused_development_writer_folds_official_training_only",
                 archive_sha256=ARCHIVE_SHA256, initial=INITIAL, budget=BUDGET,
                 batches=BATCHES, seeds=SEEDS, records=records)
