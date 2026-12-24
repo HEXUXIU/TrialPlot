@@ -636,3 +636,23 @@ Pareto improvement; no default change. Two 240-fit replays 31.148 /
 33.989s, identical ledger SHA 9ab0fe33d477661776771187c6196f263b5e46f5524d609c27a59979a76a9ea0;
 83 active-learning tests passed. Unequal compute, repeated development
 review data, no broad or confirmatory SOTA claim.
+
+### 08:30 Taipei — bounded local image preparation, no fitting
+
+New optional Pillow image audit with explicit CSV column roles and
+folder. Descriptor-relative regular-file access rejects relative
+symlink/traversal/FIFO and unsupported/oversized/rotated/transparent/
+truncated images. Only bounded static PNG/JPEG decoded, exact
+dimension+RGB keys and file-byte duplicate/source counts, no
+training, path output or image modifications. POSIX-only safe access,
+no perceptual duplicate/source independence claim.
+
+Actual Fashion-MNIST official training files (Zalando Research, MIT;
+see image-preparation.md): first200 per category/2,000 total, all
+28×28 grayscale, distinct2,000, each decoded PNG exactly matches
+source bytes. 1,033,690 file bytes, 1,568,000 pixels. Audits 0.468 /
+0.450s same JSON, SHA 82b8adea0822a00b750c996ae508dc42b302a28dd247050e0ae9e32a80e9e9d6.
+Installed wheel SHA 244fad4f4ae33176dff3b238caa5016ae0dca3899d09212ebc03316e6d4efd48
+outside source with socket/training-import audit denial same result.
+5 image and 6 light-CLI tests passed. Official test files not decoded.
+Image model fitting and prediction not implemented yet; non-SOTA.

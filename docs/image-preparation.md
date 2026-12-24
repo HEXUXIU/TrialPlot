@@ -1,0 +1,98 @@
+# Start with the images, not a model choice
+
+An image classification idea may mean recognizing a type of plant,
+a surface flaw or a piece of clothing. Before any fitting, check
+what examples and answers you have, and where they came from.
+
+This is the first **read-only** local image preparation path in
+TrialPlot's week branch. It does not train an image model, detect
+objects, segment images, identify people or generate images.
+
+## Check the selected folder
+
+Optional image support (Pillow) is isolated from the existing
+numerical/text workflows. From an approved local checkout:
+
+```sh
+python -m pip install '.[images]'
+python -m agentic_automl check-image-data --csv pictures.csv --root ./pictures --image-column file --target answer
+```
+
+The CSV names images relative to that one folder and names the answers.
+For example, the following is an invented table format, not a dataset:
+
+```csv
+file,answer,source
+tray1/leaf01.png,healthy,greenhouse-a
+tray2/leaf04.jpg,spot,greenhouse-b
+```
+
+If the model should work in a different greenhouse or camera setup,
+explicitly name `--source-column source --review-source greenhouse-b`.
+That reserves the named source **as an audit count only**, not a
+training split or permission to train. Folder names are not inferred
+as truth. Blank answers are counted, not filled or guessed.
+
+The checker uses only named regular files under the explicitly
+chosen folder. Absolute paths, URLs, traversal components, symbolic
+links in relative path components, non-regular files and format
+mismatches are rejected without following them. Safe descriptor-
+relative access is currently POSIX-only; no unsafe Windows fallback.
+The path names are case-sensitive where the filesystem is;
+use ordinary slash-separated relative filenames.
+
+Supported inputs: single-frame PNG/JPEG, opaque 8-bit grayscale
+or RGB at their stored dimensions and normal orientation. Rotation
+metadata, alpha/transparency, palette or high-bit-depth images are
+not silently changed. Other formats need a conscious preparation
+choice or a later extension. Color profiles are counted but not
+applied. Bounded limits: 4,000 records; 25 MB CSV; 5 MB per image,
+500 MB combined; 4 million pixels per image, 100 million decoded
+pixels combined. Truncated and unsupported files stop the audit,
+without dropping images.
+
+The output counts:
+* Original CSV fingerprint and ordered image-byte fingerprint
+  (each record's SHA-256 file digest, in table order).
+* Known/blank answers, category count and minimum category support.
+* Dimensions, decoded modes and embedded color-profile count.
+* Both identical file bytes and equal decoded RGB pixels (dimensions
+  included, grayscale expanded into identical RGB channels).
+* Repeated groups, conflicting known answers, across-source groups
+  and reserved-source overlaps.
+
+Different encodings or metadata may leave identical decoded pixels.
+This detects exact decoded equality, not near-duplicates, different
+crops, camera bursts, specimen identity, colors after profile
+management, or source independence. It does not create a split,
+remove repeats, write images or fit a model. No image bytes, paths,
+answer names or unselected source names are written into the result.
+Selected column names and explicitly reserved source can be private.
+
+## Real image data receipt
+
+[Fashion-MNIST](https://github.com/zalandoresearch/fashion-mnist) by
+Zalando Research (MIT; copyright 2017 Zalando SE), official **training**
+IDX files. Gzip digests:
+
+* images: `3aede38d61863908ad78613f6a32ed271626dd12800ba2636569512369268a84`
+* labels: `a04f17134ac03560a47e3764e11b92fc97de4d1bfaf8ba1a3aa29af54cc90845`
+
+Confirmed official MD5 values and IDX magic numbers, sizes and counts.
+Take the first 200 rows of each of the ten labels in original input
+order, retain original row index in the local filename, encode each
+28×28 uint8 grayscale array as PNG (compression level 3). Verified
+each decoded array against every source byte. The resulting 2,000
+images total 1,033,690 compressed bytes and 1,568,000 pixels,
+2,000 distinct exact bytes and decoded arrays, balanced labels.
+No source grouping asserted; no official test examples used.
+Only the training archives were decoded. This is an audit, not
+evidence of model performance; no source images or labels committed.
+
+CSV SHA-256 `07c9547adf90b40df0756faedb935e17db3f6394506af86f604677e17539ebfa`;
+ordered byte fingerprint `f4ebae37a759ab8e1413c03bbed87401c743e835139a5dff5f447af1556a335b`.
+Repeated audits (Pillow 13.0.0/Linux) produced byte-identical output
+SHA-256 `82b8adea0822a00b750c996ae508dc42b302a28dd247050e0ae9e32a80e9e9d6`.
+Installed wheel outside checkout with Python socket operations and
+scientific model imports blocked produced the same audit JSON.
+No other machine or Pillow version was tested.
