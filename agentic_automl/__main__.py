@@ -151,6 +151,17 @@ def main():
     supplement_check.add_argument("--original",type=Path,required=True,help="original mixed answer CSV")
     supplement_check.add_argument("--answered",type=Path,required=True,help="separate copy with requested new answers")
     supplement_check.add_argument("--plan",type=Path,required=True)
+    supplement_sheet = sub.add_parser("export-numeric-supplement-sheet",help="export only new requested measurements")
+    supplement_sheet.add_argument("--original",type=Path,required=True)
+    supplement_sheet.add_argument("--plan",type=Path,required=True)
+    supplement_sheet.add_argument("--confirmed-plan-sha256",required=True)
+    supplement_sheet.add_argument("--output",type=Path,required=True)
+    supplemental_import = sub.add_parser("import-numeric-supplement-sheet",help="merge compatible new worksheet answers without training")
+    supplemental_import.add_argument("--original",type=Path,required=True)
+    supplemental_import.add_argument("--plan",type=Path,required=True)
+    supplemental_import.add_argument("--sheet",type=Path,action="append",required=True)
+    supplemental_import.add_argument("--confirmed-plan-sha256",required=True)
+    supplemental_import.add_argument("--output",type=Path,required=True)
     sheet = sub.add_parser("export-numeric-measurement-sheet",help="export only the planned measurements to a new local worksheet")
     sheet.add_argument("--candidate",type=Path,required=True)
     sheet.add_argument("--plan",type=Path,required=True)
@@ -508,6 +519,12 @@ def main():
         elif a.command == "check-numeric-supplement-answers":
             from .numeric_supplement import check_supplement_answers
             result=check_supplement_answers(a.original,a.answered,a.plan)
+        elif a.command == "export-numeric-supplement-sheet":
+            from .numeric_supplement import export_supplement_sheet
+            result=export_supplement_sheet(a.original,a.plan,a.output,confirmed_plan_sha256=a.confirmed_plan_sha256)
+        elif a.command == "import-numeric-supplement-sheet":
+            from .numeric_supplement import import_supplement_sheet
+            result=import_supplement_sheet(a.original,a.plan,a.sheet[0],a.output,confirmed_plan_sha256=a.confirmed_plan_sha256,additional_sheets=a.sheet[1:])
         elif a.command == "export-numeric-measurement-sheet":
             from .numeric_measurement_plan import export_measurement_sheet
             result=export_measurement_sheet(a.candidate,a.plan,a.output,confirmed_plan_sha256=a.confirmed_plan_sha256)
@@ -752,14 +769,14 @@ def main():
                          validation_max_flagged=a.validation_max_flagged,
                          ignored_columns=a.ignore_column)
     except KeyboardInterrupt:
-        if a.command in ("export-numeric-measurement-sheet", "import-numeric-measurement-sheet"):
+        if a.command in ("export-numeric-measurement-sheet", "import-numeric-measurement-sheet", "export-numeric-supplement-sheet", "import-numeric-supplement-sheet"):
             p.exit(130, "Worksheet operation interrupted. Check the output folder before retrying. No training started.\n")
         if a.command not in ("run", "run-numeric", "run-numeric-measurements", "run-forecast", "run-text", "run-image", "run-table-time", "run-audio"):
             raise
         p.exit(130, "Trial interrupted. Check the output folder before starting another run. "
                     "No retry was started.\n")
     except MemoryError:
-        if a.command in ("export-numeric-measurement-sheet", "import-numeric-measurement-sheet"):
+        if a.command in ("export-numeric-measurement-sheet", "import-numeric-measurement-sheet", "export-numeric-supplement-sheet", "import-numeric-supplement-sheet"):
             p.exit(2, "error: Not enough memory to finish the worksheet operation. Check the output folder. No training started.\n")
         if a.command in ("check-review-separation", "check-table-time-model", "check-numeric-input-range", "check-numeric-model", "compare-numeric-models", "check-forecast-model", "check-text-model", "check-image-model", "check-audio-model"):
             p.exit(2, "error: Not enough memory to check both tables. No training was started.\n")

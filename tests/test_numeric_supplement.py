@@ -210,3 +210,69 @@ class SupplementTest(unittest.TestCase):
         self.rows[0][1]="999";self.write(self.rows)
         with self.assertRaisesRegex(ValueError,"original mixed CSV changed"):
             check_supplement_answers(self.path,out,p)
+
+    def test_supplement_worksheet_merge_preserves_old_answers_and_original(self):
+        from agentic_automl.numeric_supplement import export_supplement_sheet,import_supplement_sheet
+        plan,p,out,requested,rows,save=self._answer_fixture()
+        sha=hashlib.sha256(p.read_bytes()).hexdigest()
+        original=self.path.read_bytes()
+        export=self.root/"new-sheet"
+        r=cli("export-numeric-supplement-sheet","--original",self.path,"--plan",p,
+              "--confirmed-plan-sha256",sha,"--output",export)
+        self.assertEqual(r.returncode,0,r.stderr)
+        blank=(export/"measurements.csv").read_bytes()
+        self.assertNotIn(b"private",blank);self.assertNotIn(b"secret-",blank)
+        self.assertNotIn(b"validation",blank);self.assertNotIn(b"review",blank)
+        with (export/"measurements.csv").open(newline="") as f:
+            h,*records=csv.reader(f)
+        self.assertEqual(len(records),15)
+        self.assertEqual({int(row[0])-1 for row in records},set().union(*map(set,requested.values())))
+        self.assertTrue(all(not row[-1] for row in records))
+        self.assertEqual(json.loads(r.stdout)["preserved_existing_fit_answers"],8)
+        def sheet(name,start,end,value="453.125"):
+            f=self.root/name
+            with f.open("w",newline="") as stream:
+                w=csv.writer(stream);w.writerow(h)
+                w.writerows([*row[:-1],value if start<=i<end else ""] for i,row in enumerate(records))
+            return f
+        a=sheet("a.csv",0,9);b=sheet("b.csv",6,len(records))
+        first=self.root/"merged-a";second=self.root/"merged-b"
+        result=import_supplement_sheet(self.path,p,a,first,confirmed_plan_sha256=sha,additional_sheets=(b,a))
+        reverse=import_supplement_sheet(self.path,p,b,second,confirmed_plan_sha256=sha,additional_sheets=(a,a))
+        self.assertEqual(result,reverse)
+        self.assertEqual(result["identical_overlap_records"],3)
+        self.assertEqual(len(result["unique_source_sheets"]),2)
+        self.assertEqual(result["checked_answers"]["total_recorded_new_answers"],15)
+        self.assertEqual((first/"answered.csv").read_bytes(),out.read_bytes())
+        self.assertEqual((second/"merged-measurements.csv").read_bytes(),(first/"merged-measurements.csv").read_bytes())
+        self.assertEqual(self.path.read_bytes(),original)
+        self.assertEqual((export/"measurements.csv").read_bytes(),blank)
+        self.assertFalse(result["training_started"])
+        partial=self.root/"partial"
+        r=cli("import-numeric-supplement-sheet","--original",self.path,"--plan",p,
+              "--confirmed-plan-sha256",sha,"--sheet",a,"--output",partial)
+        self.assertEqual(r.returncode,0,r.stderr)
+        self.assertEqual(json.loads(r.stdout)["checked_answers"]["total_missing_new_answers"],6)
+        conflict=sheet("conflict.csv",8,10,"453.1250")
+        fresh=self.root/"conflict"
+        with self.assertRaisesRegex(ValueError,"disagree"):
+            import_supplement_sheet(self.path,p,a,fresh,confirmed_plan_sha256=sha,additional_sheets=(conflict,))
+        self.assertFalse(fresh.exists())
+        with self.assertRaisesRegex(ValueError,"plan changed"):
+            export_supplement_sheet(self.path,p,fresh,confirmed_plan_sha256="wrong")
+        self.assertFalse(fresh.exists())
+        with self.assertRaisesRegex(ValueError,"at most eight"):
+            import_supplement_sheet(self.path,p,a,fresh,confirmed_plan_sha256=sha,additional_sheets=(b,)*8)
+        self.assertFalse(fresh.exists())
+
+    def test_old_note_replays_but_unknown_note_fails(self):
+        from agentic_automl.numeric_supplement import check_supplement_answers
+        plan,p,out,requested,rows,save=self._answer_fixture()
+        old=plan["note"].replace(
+            "Use only the dedicated supplemental worksheet and answer-checking tools. This proposal itself authorizes neither collection nor fitting. ",
+            "This proposal has no compatible supplemental worksheet or training runner yet. ")
+        p.write_text(json.dumps(dict(plan,note=old)))
+        self.assertEqual(check_supplement_answers(self.path,out,p)["state"],"numeric_supplement_checked")
+        p.write_text(json.dumps(dict(plan,note="anything")))
+        with self.assertRaisesRegex(ValueError,"does not match"):
+            check_supplement_answers(self.path,out,p)

@@ -85,8 +85,10 @@ wants, not by imposing a model architecture:
   measurements. Use the separate read-only
   `check-numeric-supplement-answers` with the original mixed file,
   supplemental plan and separate answered copy; verify that prior
-  answers remain unchanged. This design is not yet a runnable worksheet
-  or training plan. Never fill missing answers by
+  answers remain unchanged. Use dedicated `export-numeric-supplement-sheet`
+  and `import-numeric-supplement-sheet` only after plan fingerprint approval;
+  only new requested records leave the original file. It still has no
+  training runner. Never fill missing answers by
   guessing or reuse a previously inspected review as new evidence.
   With a small measurement budget, discuss uniform selection versus selecting
   representatives of different measured inputs. Only put

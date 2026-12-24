@@ -5,7 +5,9 @@ import random
 from collections import Counter
 
 from .numeric_trial import _numeric_roles, _read_numeric_table, _digest, _numeric_schema, _number
-from .numeric_measurement_plan import MAX_TOTAL_ANSWERS, ROLES, _local_snapshot, _answer_copy_rows
+from .numeric_measurement_plan import (MAX_TOTAL_ANSWERS, ROLES, _local_snapshot, _answer_copy_rows,
+                                       _measurement_sheet_parts, _worksheet_bytes, _collect_sheet_answers,
+                                       _restore_sheet_answers, MAX_IMPORT_SHEETS)
 from .csv_header import MAX_CSV_BYTES
 from .numeric_run import _decode_json, _same_json
 
@@ -112,8 +114,9 @@ def plan_numeric_supplement(path,target,features,group,seed,fit_new,validation_n
                     "minimizing their combined reserved row count, not expected error. If no group is named, "
                     "each row is its own group; confirm independence separately. Uniform choices and "
                     "original record locations are tied to the exact mixed CSV. Lack of an answer "
-                    "does not prove it has never been inspected. This proposal has no compatible "
-                    "supplemental worksheet or training runner yet. No answers, model or files changed. "
+                    "does not prove it has never been inspected. Use only the dedicated supplemental "
+                    "worksheet and answer-checking tools. This proposal itself authorizes neither collection nor fitting. "
+                    "No answers, model or files changed. "
                     "Do not use the ordinary all-blank or complete-table runner for this design.")}
     if len(json.dumps(report,indent=2,ensure_ascii=False).encode("utf-8"))+1>65536:
         raise ValueError("supplemental plan exceeds 64 KiB; choose shorter column names")
@@ -141,6 +144,13 @@ def _checked_supplement_plan(original,plan_path):
     replay=plan_numeric_supplement(original,plan["target_column"],plan["feature_columns"],
                                    plan["group_column"],plan.get("seed"),*budgets,
                                    use_existing_for_fit=True,snapshot=raw)
+    # Older version-1 plans had the same executable fields, but the note
+    # predates worksheet support. Replay only that exact known wording.
+    old_note=replay["note"].replace(
+        "Use only the dedicated supplemental worksheet and answer-checking tools. This proposal itself authorizes neither collection nor fitting. ",
+        "This proposal has no compatible supplemental worksheet or training runner yet. ")
+    if plan.get("note")==old_note:
+        replay["note"]=old_note
     if not _same_json(replay,plan):
         raise ValueError("supplemental plan does not match the original local suggestions; review it again")
     return raw,replay,hashlib.sha256(plan_bytes).hexdigest()
@@ -191,3 +201,60 @@ def check_supplement_answers(original,answered,plan_path):
     raw,replay,plan_sha=_checked_supplement_plan(original,plan_path)
     changed=_local_snapshot(answered,MAX_CSV_BYTES,"answered CSV exceeds the local file size limit")
     return _check_supplement_snapshot(raw,replay,plan_sha,changed)
+
+def export_supplement_sheet(original,plan_path,output,*,confirmed_plan_sha256):
+    """Export only the supplemental plan's new measurements."""
+    from .core import new_run,validate_new_run_path
+    validate_new_run_path(output)
+    raw,plan,sha=_checked_supplement_plan(original,plan_path)
+    if confirmed_plan_sha256!=sha:
+        raise ValueError("supplemental plan changed; review it before exporting a worksheet")
+    columns,rows=_measurement_sheet_parts(raw,plan)
+    sheet=_worksheet_bytes(columns,rows)
+    if len(sheet)>MAX_CSV_BYTES:
+        raise ValueError("supplemental worksheet exceeds the local CSV size limit")
+    receipt={"state":"numeric_supplement_sheet_exported","sheet_version":1,
+             "mixed_csv_sha256":plan["mixed_csv_sha256"],"plan_sha256":sha,
+             "blank_sheet_sha256":hashlib.sha256(sheet).hexdigest(),
+             "sheet_file":"measurements.csv","preserved_existing_fit_answers":plan["existing_answers_for_fit"],
+             "requested_new_answers":len(rows),"training_started":False,
+             "note":("Fill only the recorded answer column. The worksheet contains only new requested "
+                     "measurements, not old answers, group identifiers, ignored fields or review roles. "
+                     "Keep the original mixed table and reviewed plan. No model fitted.")}
+    with new_run(output) as tmp:
+        (tmp/"measurements.csv").write_bytes(sheet)
+        (tmp/"sheet-manifest.json").write_text(json.dumps(receipt,ensure_ascii=False,indent=2)+"\n")
+    return receipt
+
+
+def import_supplement_sheet(original,plan_path,sheet_path,output,*,confirmed_plan_sha256,additional_sheets=()):
+    """Merge verified new answers without modifying old measurements."""
+    from .core import new_run,validate_new_run_path
+    validate_new_run_path(output)
+    if not isinstance(additional_sheets,(list,tuple)) or len(additional_sheets)>=MAX_IMPORT_SHEETS:
+        raise ValueError("choose at most eight worksheets for the same supplemental plan")
+    raw,plan,sha=_checked_supplement_plan(original,plan_path)
+    if confirmed_plan_sha256!=sha:
+        raise ValueError("supplemental plan changed; review it before importing a worksheet")
+    columns,rows=_measurement_sheet_parts(raw,plan)
+    answers,sources,overlap=_collect_sheet_answers((sheet_path,*additional_sheets),columns,rows)
+    changed=_restore_sheet_answers(raw,plan,answers)
+    checked=_check_supplement_snapshot(raw,plan,sha,changed)
+    merged=_worksheet_bytes(columns,([*row[:-1],answers.get(int(row[0]),"")] for row in rows))
+    if len(merged)>MAX_CSV_BYTES:
+        raise ValueError("merged supplemental worksheet exceeds the local CSV size limit")
+    receipt={"state":"numeric_supplement_sheets_imported","sheet_version":1,
+             "blank_sheet_sha256":hashlib.sha256(_worksheet_bytes(columns,rows)).hexdigest(),
+             "supplied_sheet_count":1+len(additional_sheets),
+             "unique_source_sheets":[{"sheet_sha256":h,"recorded_answers":sources[h]} for h in sorted(sources)],
+             "identical_overlap_records":len(overlap),"merged_sheet_file":"merged-measurements.csv",
+             "merged_sheet_sha256":hashlib.sha256(merged).hexdigest(),"answered_file":"answered.csv",
+             "checked_answers":checked,"training_started":False,
+             "note":("Compatible new answers were combined. Blanks never erase old answers; conflicts "
+                     "require review, and identical input bytes add no evidence. Original files stay "
+                     "unchanged; CSV quoting may be normalized. No model fitted.")}
+    with new_run(output) as tmp:
+        (tmp/"merged-measurements.csv").write_bytes(merged)
+        (tmp/"answered.csv").write_bytes(changed)
+        (tmp/"import-manifest.json").write_text(json.dumps(receipt,ensure_ascii=False,indent=2)+"\n")
+    return receipt

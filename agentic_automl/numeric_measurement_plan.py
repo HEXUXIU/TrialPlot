@@ -337,20 +337,12 @@ def _read_sheet_answers(sheet,columns,rows):
     return answers
 
 
-def import_measurement_sheet(candidate,plan_path,sheet_path,output,*,confirmed_plan_sha256,additional_sheets=()):
-    """Restore only verified finite answers to a new private full-size copy."""
-    from .core import new_run,validate_new_run_path
-    validate_new_run_path(output)
-    if not isinstance(additional_sheets,(list,tuple)) or len(additional_sheets)>=MAX_IMPORT_SHEETS:
-        raise ValueError("choose at most eight worksheets for the same original plan")
-    raw,plan,sha=_checked_measurement_plan(candidate,plan_path)
-    if confirmed_plan_sha256!=sha:
-        raise ValueError("measurement plan changed; review the current plan before importing the sheet")
-    columns,rows=_measurement_sheet_parts(raw,plan)
+def _collect_sheet_answers(sheet_paths,columns,rows):
+    """Merge compatible exact snapshots, rejecting conflicting answers."""
     answers={}
     identical_overlap=set()
     sources={}
-    for sheet_file in (sheet_path,*additional_sheets):
+    for sheet_file in sheet_paths:
         sheet=_local_snapshot(sheet_file,MAX_CSV_BYTES,"measurement sheet exceeds the local CSV size limit")
         digest=hashlib.sha256(sheet).hexdigest()
         if digest in sources:
@@ -365,6 +357,10 @@ def import_measurement_sheet(candidate,plan_path,sheet_path,output,*,confirmed_p
                 identical_overlap.add(n)
             else:
                 answers[n]=value
+    return answers,sources,identical_overlap
+
+
+def _restore_sheet_answers(raw,plan,answers):
     # Only a nonblank, checked answer changes the original decoded fields.
     # Leave every other cell (including blank target whitespace) intact.
     buffer=io.StringIO(newline="")
@@ -381,6 +377,21 @@ def import_measurement_sheet(candidate,plan_path,sheet_path,output,*,confirmed_p
     changed=buffer.getvalue().encode("utf-8")
     if len(changed)>MAX_CSV_BYTES:
         raise ValueError("answered CSV exceeds the local file size limit")
+    return changed
+
+
+def import_measurement_sheet(candidate,plan_path,sheet_path,output,*,confirmed_plan_sha256,additional_sheets=()):
+    """Restore only verified finite answers to a new private full-size copy."""
+    from .core import new_run,validate_new_run_path
+    validate_new_run_path(output)
+    if not isinstance(additional_sheets,(list,tuple)) or len(additional_sheets)>=MAX_IMPORT_SHEETS:
+        raise ValueError("choose at most eight worksheets for the same original plan")
+    raw,plan,sha=_checked_measurement_plan(candidate,plan_path)
+    if confirmed_plan_sha256!=sha:
+        raise ValueError("measurement plan changed; review the current plan before importing the sheet")
+    columns,rows=_measurement_sheet_parts(raw,plan)
+    answers,sources,identical_overlap=_collect_sheet_answers((sheet_path,*additional_sheets),columns,rows)
+    changed=_restore_sheet_answers(raw,plan,answers)
     checked,_,_=_check_answered_snapshot(raw,plan,sha,changed)
     receipt={"state":"numeric_measurement_sheet_imported","sheet_version":1,
              "filled_sheet_sha256":next(iter(sources)),

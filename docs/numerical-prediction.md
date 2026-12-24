@@ -1063,8 +1063,8 @@ seen or that groups are independent. Discuss measurement units, old
 selection history and the actual prospective review separately. The
 plan fingerprints the input, reserved partitions and previously recorded
 positions. It neither collects data nor starts fitting. A separate
-supplemental worksheet and training workflow will be needed;
-the existing all-blank planner's worksheet and runner intentionally
+supplemental worksheet is available below; a separate training runner
+is still needed. The ordinary all-blank worksheet and runner intentionally
 refuse this different plan state.
 
 Historical public acoustic development replay: from the previously
@@ -1088,6 +1088,7 @@ the plan is reviewed, enter the requested new numbers into a separate
 copy, preserving **every original recorded answer** and all unrequested
 cells (even a different spelling of the same recorded number is a change).
 The normal blank-table worksheet remains incompatible with this plan.
+Use the dedicated supplemental worksheet if you prefer a small file.
 
 ```sh
 agentic-automl check-numeric-supplement-answers \
@@ -1109,3 +1110,45 @@ copies. With one omitted new measurement per role the checker reported
 reported 28/28 (12, 8, 8); both checks repeated identically. This verifies
 copy integrity only, not a new scientific measurement or model result.
 [Receipt](results/numeric-supplement-answer-check-development-2026-12-25.json).
+
+
+### Take just the new measurements away as a worksheet
+
+After the person reviews the exact plan, use its reviewed SHA-256
+fingerprint (shown by the answer checker or computed from the saved
+plan itself) to export a separate local folder.
+
+```sh
+agentic-automl export-numeric-supplement-sheet \
+ --original partial.csv --plan supplement.json \
+ --confirmed-plan-sha256 "$REVIEWED_PLAN_SHA256" --output new-measurements
+```
+
+The small worksheet contains only selected new record numbers, named
+numerical measurements and blank answer cells. Old answers, group
+IDs, unrelated fields and evaluation roles are left in the original
+file. Fill only the answer cells. To combine separately completed copies:
+
+```sh
+agentic-automl import-numeric-supplement-sheet \
+ --original partial.csv --plan supplement.json \
+ --confirmed-plan-sha256 "$REVIEWED_PLAN_SHA256" \
+ --sheet lab-a.csv --sheet lab-b.csv --output checked-new-answers
+```
+
+Repeat `--sheet` up to eight times. Blank cells never erase an answer.
+Different nonblank strings at the same original position require a
+decision, even if they represent the same number. Identical input files
+do not add evidence. The new folder contains a merged small worksheet,
+a full answered copy, and a manifest showing old and new counts and
+fingerprints. Original files remain untouched. CSV formatting may be
+normalized but decoded original fields are preserved. No fitting occurs.
+
+In the historical acoustic replay the supplemental sheet was 1,278
+bytes rather than the 45,703-byte mixed table; it contained only the
+28 requested new rows. Three compatible copies with five overlapping
+answers merged to 28/28, preserving all 25 old answers; reversing the
+order with a repeated identical sheet produced identical output. Two
+copies yielded 20/28 without training. The complete answered CSV
+matched the direct answer-check replay byte for byte.
+[Receipt](results/numeric-supplement-worksheet-development-2026-12-25.json).

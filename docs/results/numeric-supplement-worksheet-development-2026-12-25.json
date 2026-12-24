@@ -1,0 +1,143 @@
+{
+  "scope": "Historical public acoustic rows: simulate new worksheet answers, not new measurement or training",
+  "export": {
+    "state": "numeric_supplement_sheet_exported",
+    "sheet_version": 1,
+    "mixed_csv_sha256": "242245dcaa5f1a754fba7e02cdf2fe085b52f27f9bf00e53e9c197767b024840",
+    "plan_sha256": "a1f94196c15fafa5aaf5bf5ca455ec3eadf289e982c085e9abf70660fd13c672",
+    "blank_sheet_sha256": "59eb7cd41864909bbbdadaca21776fdb99f270cc9b438ea26d345e6f7b9d59d3",
+    "sheet_file": "measurements.csv",
+    "preserved_existing_fit_answers": 25,
+    "requested_new_answers": 28,
+    "training_started": false,
+    "note": "Fill only the recorded answer column. The worksheet contains only new requested measurements, not old answers, group identifiers, ignored fields or review roles. Keep the original mixed table and reviewed plan. No model fitted."
+  },
+  "complete_merge": {
+    "state": "numeric_supplement_sheets_imported",
+    "sheet_version": 1,
+    "blank_sheet_sha256": "59eb7cd41864909bbbdadaca21776fdb99f270cc9b438ea26d345e6f7b9d59d3",
+    "supplied_sheet_count": 4,
+    "unique_source_sheets": [
+      {
+        "sheet_sha256": "11db4822b06651e7568c9261535330896e60c9fd62e7f9c42f740d7acc709564",
+        "recorded_answers": 12
+      },
+      {
+        "sheet_sha256": "c579e48a6017702f6b55acd23a4223f88bf24bfa9ee80eff9a459ba07bc87aec",
+        "recorded_answers": 10
+      },
+      {
+        "sheet_sha256": "f37a1a7c67c2891662d559df507656e41853920d62922911b3865a6ba91e6833",
+        "recorded_answers": 11
+      }
+    ],
+    "identical_overlap_records": 5,
+    "merged_sheet_file": "merged-measurements.csv",
+    "merged_sheet_sha256": "3d6fb3cad994c6cccb48bf8aa8178772bab0a733e63d8a0c4147e6e805d04cce",
+    "answered_file": "answered.csv",
+    "checked_answers": {
+      "state": "numeric_supplement_checked",
+      "mixed_csv_sha256": "242245dcaa5f1a754fba7e02cdf2fe085b52f27f9bf00e53e9c197767b024840",
+      "plan_sha256": "a1f94196c15fafa5aaf5bf5ca455ec3eadf289e982c085e9abf70660fd13c672",
+      "answered_csv_sha256": "9cbecabaa90fc66685b91b47114c5a0a9084804a7fd38118efb6edd8523a2afa",
+      "reserved_split_sha256": "1a1911b042db66f71f2142ea4a5367079a0cad08aecd4c999ab7981d165fb94a",
+      "preserved_existing_fit_answers": 25,
+      "total_requested_new_answers": 28,
+      "total_recorded_new_answers": 28,
+      "total_missing_new_answers": 0,
+      "partitions": {
+        "fit": {
+          "requested_new_answers": 12,
+          "recorded_new_answers": 12,
+          "missing_record_numbers": [],
+          "prior_answers": 25
+        },
+        "validation": {
+          "requested_new_answers": 8,
+          "recorded_new_answers": 8,
+          "missing_record_numbers": [],
+          "prior_answers": 0
+        },
+        "review": {
+          "requested_new_answers": 8,
+          "recorded_new_answers": 8,
+          "missing_record_numbers": [],
+          "prior_answers": 0
+        }
+      },
+      "training_started": false,
+      "note": "Previously recorded answers and unrequested cells must remain unchanged. Only requested new answers may be added; no values are listed. Completeness is not correctness or proof of independent evidence. No model was fitted or file changed; a separate supplemental training runner is not yet available."
+    },
+    "training_started": false,
+    "note": "Compatible new answers were combined. Blanks never erase old answers; conflicts require review, and identical input bytes add no evidence. Original files stay unchanged; CSV quoting may be normalized. No model fitted."
+  },
+  "partial_merge": {
+    "state": "numeric_supplement_sheets_imported",
+    "sheet_version": 1,
+    "blank_sheet_sha256": "59eb7cd41864909bbbdadaca21776fdb99f270cc9b438ea26d345e6f7b9d59d3",
+    "supplied_sheet_count": 2,
+    "unique_source_sheets": [
+      {
+        "sheet_sha256": "11db4822b06651e7568c9261535330896e60c9fd62e7f9c42f740d7acc709564",
+        "recorded_answers": 12
+      },
+      {
+        "sheet_sha256": "f37a1a7c67c2891662d559df507656e41853920d62922911b3865a6ba91e6833",
+        "recorded_answers": 11
+      }
+    ],
+    "identical_overlap_records": 3,
+    "merged_sheet_file": "merged-measurements.csv",
+    "merged_sheet_sha256": "ed15bb9db647c38471df7b8be466a4ea4d64ed9728867d31d3e3dedf43d88686",
+    "answered_file": "answered.csv",
+    "checked_answers": {
+      "state": "numeric_supplement_incomplete",
+      "mixed_csv_sha256": "242245dcaa5f1a754fba7e02cdf2fe085b52f27f9bf00e53e9c197767b024840",
+      "plan_sha256": "a1f94196c15fafa5aaf5bf5ca455ec3eadf289e982c085e9abf70660fd13c672",
+      "answered_csv_sha256": "195e384d066f954822f0e6bb722d2541ee35f60d8a853745d4e9cab69e95e457",
+      "reserved_split_sha256": "1a1911b042db66f71f2142ea4a5367079a0cad08aecd4c999ab7981d165fb94a",
+      "preserved_existing_fit_answers": 25,
+      "total_requested_new_answers": 28,
+      "total_recorded_new_answers": 20,
+      "total_missing_new_answers": 8,
+      "partitions": {
+        "fit": {
+          "requested_new_answers": 12,
+          "recorded_new_answers": 10,
+          "missing_record_numbers": [
+            1110,
+            1148
+          ],
+          "prior_answers": 25
+        },
+        "validation": {
+          "requested_new_answers": 8,
+          "recorded_new_answers": 8,
+          "missing_record_numbers": [],
+          "prior_answers": 0
+        },
+        "review": {
+          "requested_new_answers": 8,
+          "recorded_new_answers": 2,
+          "missing_record_numbers": [
+            1063,
+            1065,
+            1066,
+            1067,
+            1068,
+            1069
+          ],
+          "prior_answers": 0
+        }
+      },
+      "training_started": false,
+      "note": "Previously recorded answers and unrequested cells must remain unchanged. Only requested new answers may be added; no values are listed. Completeness is not correctness or proof of independent evidence. No model was fitted or file changed; a separate supplemental training runner is not yet available."
+    },
+    "training_started": false,
+    "note": "Compatible new answers were combined. Blanks never erase old answers; conflicts require review, and identical input bytes add no evidence. Original files stay unchanged; CSV quoting may be normalized. No model fitted."
+  },
+  "complete_copy_matches_direct_checked_copy": true,
+  "reversed_imports_byte_identical": true,
+  "original_csv_bytes": 45703,
+  "blank_worksheet_bytes": 1278
+}
