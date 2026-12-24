@@ -62,8 +62,8 @@ def partitions(y,seed,budget):
 
 def hog_descriptor(images):
     """324 values: unsigned angle interpolation, hard cell assignment, L2-Hys blocks."""
-    if images.ndim!=3 or images.shape[1:]!=(28,28) or images.dtype!=np.uint8:
-        raise ValueError("expected 28x28 uint8 grayscale images")
+    if images.ndim!=3 or images.shape[1:] not in ((28,28),(32,32)) or images.dtype!=np.uint8:
+        raise ValueError("expected 28x28 or 32x32 uint8 grayscale images")
     x=images.astype(np.float64)/255
     gx=np.zeros_like(x);gy=np.zeros_like(x)
     gx[:,:,1:-1]=x[:,:,2:]-x[:,:,:-2]
@@ -72,9 +72,11 @@ def hog_descriptor(images):
     bins=np.mod(np.arctan2(gy,gx),np.pi)*(9/np.pi)
     base=np.floor(bins).astype(np.int64)
     frac=bins-base
-    # 4x4 cells, 7x7 pixels. One histogram per cell per image.
-    cy,cx=np.indices((28,28))
-    cell=(cy//7)*4+cx//7
+    # 4x4 cells of equal width. One histogram per cell per image.
+    side=images.shape[1]
+    cell_side=side//4
+    cy,cx=np.indices((side,side))
+    cell=(cy//cell_side)*4+cx//cell_side
     offset=(np.arange(len(x))*16)[:,None,None]*9+cell[None,:,:]*9
     low=np.bincount((offset+base%9).ravel(),weights=(magnitude*(1-frac)).ravel(),
                     minlength=len(x)*16*9)
@@ -89,13 +91,24 @@ def hog_descriptor(images):
     return blocks.reshape(len(x),324).astype(np.float32)
 
 
+def luminance(images):
+    if images.ndim!=4 or images.shape[1:]!=(32,32,3) or images.dtype!=np.uint8:
+        raise ValueError("expected 32x32 uint8 RGB images")
+    u=images.astype(np.uint16)
+    return ((77*u[...,0]+150*u[...,1]+29*u[...,2]+128)>>8).astype(np.uint8)
+
+
 def features(images,name):
+    if images.dtype!=np.uint8 or images.shape[1:] not in ((28,28),(32,32,3)):
+        raise ValueError("expected 28x28 grayscale or 32x32 RGB uint8 images")
+    def gradient():
+        return hog_descriptor(luminance(images) if images.ndim==4 else images)
     if name=="hog":
-        return hog_descriptor(images)
-    raw=images.reshape(len(images),784).astype(np.float32)/np.float32(255)
+        return gradient()
+    raw=images.reshape(len(images),-1).astype(np.float32)/np.float32(255)
     if name=="raw":return raw
     if name!="raw_hog":raise ValueError("unknown fixed recipe")
-    hog=hog_descriptor(images)
+    hog=gradient()
     # Give the two representations equal per-image L2 energy, with
     # well-defined zero vectors. No learned normalization.
     def unit(z):
@@ -124,8 +137,7 @@ def evaluate(x,y,parts,name):
     return record,(prep,train,inference)
 
 
-def run(images,labels):
-    x,y,indices=load_subset(images,labels)
+def run_evaluations(x,y):
     records=[]
     timings={n:[] for n in NAMES}
     with threadpool_limits(limits=1):
@@ -145,6 +157,12 @@ def run(images,labels):
         for budget in BUDGETS:
             v=np.array([r[1:] for r in times if r[0]==budget])
             print(name,budget,"median prep/fit/review-feature+predict seconds",np.median(v,axis=0).tolist(),file=sys.stderr)
+    return records
+
+
+def run(images,labels):
+    x,y,indices=load_subset(images,labels)
+    records=run_evaluations(x,y)
     return {"scope":"development_only_same_fashion_mnist_training_subset",
             "archive_sha256":[IMAGE_SHA,LABEL_SHA],"source_index_sha256":hashlib.sha256(
             json.dumps(indices,separators=(",",":")).encode()).hexdigest(),

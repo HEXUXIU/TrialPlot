@@ -750,3 +750,19 @@ ledger SHA 11bb97ad4726f122d31813ef4ab18b204a1612dafde4ee11ed3695c8cc4e4352.
 No equal compute, no independent dataset or official test,
 no default switch. See FASHION-HOG-DEV.md for measured prep/fit/
 predict times and storage. Three targeted tests and all 86 active-learning tests passed.
+
+### 10:15 Taipei — second RGB corpus, fixed gradient tradeoff
+
+Official CIFAR-10 binary archive checksummed; read only first training
+batch, 200/class for2,000 distinct RGB32×32. Same5 split seeds,
+200/800 fit,300 val/400 review. Fixed raw RGB vs luminance HOG vs
+normalized joint, one C4 RBF fit per recipe. At200 BA28.45/36.45/39.85%;
+at800 37.05/44.55/49.50%. HOG-only wins5/5 both, model ~4.26×/4.16×
+smaller; 400-image feature+predict median ~3.0–3.1× and11.6–16.5×
+faster respectively on two local runs. Luminance omits color and
+previous Fashion-MNIST HOG800 loses accuracy, so no universal/default
+claim. Fusion gains more accuracy but larger model. Validation menu
+39.20% at200,49.50% at800, needs3 fits. 2×30 fits 62.847/55.853s
+identical ledger SHA f1036d3a6e391fa522e07af7d306d48f0ea630086bed46db3375989cea71147f;
+prior Fashion-MNIST ledger unchanged, all89 active tests. No official
+test or independent deployment/SOTA, no raw data/weights committed.
