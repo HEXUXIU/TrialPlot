@@ -94,8 +94,9 @@ def hist_regions(v,bins):
 
 
 def color_texture(images):
-    if images.dtype!=np.uint8 or images.ndim!=4 or images.shape[1:]!=(64,64,3):
-        raise ValueError("expected 64x64 uint8 RGB")
+    if (images.dtype!=np.uint8 or images.ndim!=4 or images.shape[-1]!=3
+            or images.shape[1]!=images.shape[2] or images.shape[1] not in (28,32,64)):
+        raise ValueError("expected 28x28, 32x32 or 64x64 uint8 RGB")
     u=images.astype(np.int16)
     r,g,b=(u[...,i] for i in range(3))
     color=np.concatenate([hist_regions(v,8) for v in
