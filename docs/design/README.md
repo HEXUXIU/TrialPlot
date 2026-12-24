@@ -1311,3 +1311,42 @@ specified text palette and three backgrounds is 5.12:1. Counts
 and rounded error numbers checked against the receipt. The local CLI
 supports these data operations; the composition and actions are design
 only, not deployed UI, responsive behavior or human usability evidence.
+
+## A new measurement is not an emergency · desktop
+
+![A warm research desk with the saved fictional paper-time model, the new-input range count, an uncommitted note, and two equally weighted next choices.](new-input-range-desktop-zh.svg)
+
+This design focuses on the moment before predicting new records with an
+already saved model. It uses the [fictional paper drying exercise](../../examples/paper-drying/README.md)
+and the exact [input-range check receipt](../results/numeric-input-range-development-2026-12-25.json).
+The original candidate table contains 60 records, with 28 fictional
+answers filled for the finished trial. New records 4–12 are above
+the original thickness maximum, while records 1–3 lie within each
+column's original range; all 12 temperatures remain within range.
+The 12 numbered cards are actual data-record positions, not scores,
+confidence levels, or a progress bar. No raw limits or future answers
+are needed for this view. The comparison covers the entire original
+table, not merely the 12 acquired fitting answers: even an in-range
+new record may be a combination the model has never seen.
+
+On the board, the saved artifact remains complete, the new input
+check is also complete, and a possible new idea (humidity) remains a
+memo, not an assigned task. Considering a new input does not invalidate
+the previous result. The coordinator suggests two choices of equal visual
+weight: explicitly run the **existing** local model for a prediction
+(no changes to the model), or return to exploratory discussion about
+a future measurement plan (no new task until its scope is agreed).
+The question is about what the person wants to learn, not a demand
+for immediate attention. Leaving the desk does not start either
+operation, send reminders, or transform unfinished ideas into work.
+
+The current CLI performs the read-only range check and separate
+prediction, but this board and discussion behavior remain **static
+design only**. The diagram uses retrospective fictional inputs, not a
+new physical experiment. Rendered 1120×820 in Inkscape using Noto CJK
+and visually inspected; 49 text bounds inside margins with no text
+intersections, both choices 48px high, minimum palette text contrast
+4.87:1. At smaller widths stack the saved artifact, the check and then
+the coordinator question; preserve the explicit counts and record
+numbers instead of hiding them behind a tab. No responsive implementation,
+human usability validation, or SOTA claim.

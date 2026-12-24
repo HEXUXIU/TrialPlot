@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="820" viewBox="0 0 1120 820" role="img" aria-labelledby="title desc" xml:lang="zh-Hans">
+  <title id="title">试田｜下一批纸样，先看看测量范围</title>
+  <desc id="desc">静态设计，虚构纸样练习。已保留旧版测量模型，60 条原始候选，28 条模拟答案。新输入12条，其中记录4至12厚度超过整张原始候选表的范围，3 条各列仍在范围内，但不能据此断言模型熟悉组合或准确。温度均在原范围内。核对完成，没有开始这批预测或追加训练。继续预测只用原模型；讨论测量则先讨论新方案。暂时离开不会触发任务或催促。</desc>
+  <defs>
+    <pattern id="grain" width="11" height="11" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".4" fill="#9c8365" opacity=".13"/></pattern>
+    <style>
+      text{font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;fill:#30291f}
+      .serif{font-family:"Noto Serif CJK SC","Songti SC",serif;fill:#263e30}
+      .muted{fill:#645447}.pine{fill:#335846}.clay{fill:#85563f}
+    </style>
+  </defs>
+  <rect width="1120" height="820" fill="#f6f0e5"/>
+  <rect width="1120" height="820" fill="url(#grain)"/>
+  <g transform="translate(48 32)" stroke="#335846" fill="none" stroke-width="1.5" stroke-linecap="round">
+    <path d="M3 23V9L16 3l13 6v14l-13 6Z"/><path d="m3 9 13 7 13-7M16 16v13M16 3v7"/>
+  </g>
+  <text id="brand" x="89" y="54" class="serif" font-size="24" font-weight="600">试田</text>
+  <text id="wordmark" x="149" y="52" class="muted" font-size="12" letter-spacing="1">TRIALPLOT</text>
+  <text id="project" x="1072" y="52" text-anchor="end" class="muted" font-size="13">研究桌 / 纸样晾干时间</text>
+  <path d="M48 78H1072" stroke="#cabcaa"/>
+  <text id="kicker" x="48" y="118" class="pine" font-size="13" letter-spacing="1.5">练习项目 · 全部数据为虚构</text>
+  <text id="heading" x="46" y="168" class="serif" font-size="42" font-weight="600">下一批纸样，跟原来不太一样。</text>
+  <text id="subtitle" x="48" y="201" class="muted" font-size="16">“更厚的纸样，我还可以用之前训练的模型吗？”</text>
+
+  <!-- A single calm board, not an inbox or tabs. -->
+  <text id="board" x="48" y="244" class="pine" font-size="13" letter-spacing="1.4">这张研究桌</text>
+  <text id="discussion" x="412" y="244" class="pine" font-size="13" letter-spacing="1.4">现在可以聊的事</text>
+  <rect x="48" y="260" width="340" height="172" rx="15" fill="#fffaf0" stroke="#d0c1ac"/>
+  <circle cx="78" cy="291" r="10" fill="#e5ecdf" stroke="#b8c7b2"/>
+  <path d="m73 291 4 4 7-8" stroke="#335846" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text id="done" x="98" y="296" class="pine" font-size="13">已完成 · 保留在桌上</text>
+  <text id="artifact" x="72" y="337" class="serif" font-size="21">纸样时间模型</text>
+  <text id="artifact_detail" x="72" y="364" class="muted" font-size="14">60 条原候选 · 28 个练习答案</text>
+  <path d="M72 382H364" stroke="#ded1bf"/>
+  <text id="artifact_state" x="72" y="409" font-size="14">模型已经保存，可以带走。</text>
+
+  <rect x="48" y="448" width="340" height="129" rx="15" fill="#e5ecdf" stroke="#b8c7b2"/>
+  <text id="now" x="72" y="479" class="pine" font-size="13">已核对 · 不需立即决定</text>
+  <text id="newdata" x="72" y="512" class="serif" font-size="20">新来的 12 条记录</text>
+  <text id="not_started" x="72" y="543" class="muted" font-size="14">只是检查输入，尚未开始预测。</text>
+
+  <rect x="48" y="593" width="340" height="158" rx="15" fill="none" stroke="#cabcaa" stroke-dasharray="4 5"/>
+  <text id="memo_title" x="72" y="623" class="muted" font-size="13">随手记 · 还不是任务</text>
+  <text id="memo1" x="72" y="658" class="serif" font-size="18">也许要考虑湿度？</text>
+  <text id="memo2" x="72" y="688" class="muted" font-size="13">这只是个新问题，还没确认。</text>
+  <text id="memo3" x="72" y="717" class="muted" font-size="13">没安排测量或训练。</text>
+
+  <rect x="412" y="260" width="660" height="303" rx="15" fill="#fffaf0" stroke="#d0c1ac"/>
+  <text id="rangeheading" x="436" y="296" class="serif" font-size="21">先对照原来的测量范围</text>
+  <text id="score" x="435" y="358" class="serif" font-size="52">9</text>
+  <text id="denom" x="479" y="356" class="muted" font-size="21">/ 12 条</text>
+  <text id="range_label" x="590" y="336" font-size="16" class="clay">厚度超过原候选表的最大值。</text>
+  <text id="temperature" x="590" y="361" class="muted" font-size="13">室温都还在原候选表范围内。</text>
+  <path d="M436 380H1048" stroke="#ded1bf"/>
+  <!-- Actual original input record numbers, not a confidence scale. -->
+      <rect id="sample-1" x="436" y="402" width="42" height="49" rx="7" fill="#eeeae0" stroke="#a79e8e"/>
+      <path d="M446 435h22" stroke="#a79e8e" stroke-width="1" stroke-linecap="round"/>
+      <text id="n1" x="457" y="426" text-anchor="middle" class="muted" font-size="14">01</text>
+      <rect id="sample-2" x="486" y="402" width="42" height="49" rx="7" fill="#eeeae0" stroke="#a79e8e"/>
+      <path d="M496 435h22" stroke="#a79e8e" stroke-width="1" stroke-linecap="round"/>
+      <text id="n2" x="507" y="426" text-anchor="middle" class="muted" font-size="14">02</text>
+      <rect id="sample-3" x="536" y="402" width="42" height="49" rx="7" fill="#eeeae0" stroke="#a79e8e"/>
+      <path d="M546 435h22" stroke="#a79e8e" stroke-width="1" stroke-linecap="round"/>
+      <text id="n3" x="557" y="426" text-anchor="middle" class="muted" font-size="14">03</text>
+      <rect id="sample-4" x="586" y="402" width="42" height="49" rx="7" fill="#f2e2d1" stroke="#a98264"/>
+      <path d="M596 435h22" stroke="#a98264" stroke-width="2" stroke-linecap="round"/>
+      <text id="n4" x="607" y="426" text-anchor="middle" class="clay" font-size="14">04</text>
+      <rect id="sample-5" x="636" y="402" width="42" height="49" rx="7" fill="#f2e2d1" stroke="#a98264"/>
+      <path d="M646 435h22" stroke="#a98264" stroke-width="2" stroke-linecap="round"/>
+      <text id="n5" x="657" y="426" text-anchor="middle" class="clay" font-size="14">05</text>
+      <rect id="sample-6" x="686" y="402" width="42" height="49" rx="7" fill="#f2e2d1" stroke="#a98264"/>
+      <path d="M696 435h22" stroke="#a98264" stroke-width="2" stroke-linecap="round"/>
+      <text id="n6" x="707" y="426" text-anchor="middle" class="clay" font-size="14">06</text>
+      <rect id="sample-7" x="736" y="402" width="42" height="49" rx="7" fill="#f2e2d1" stroke="#a98264"/>
+      <path d="M746 435h22" stroke="#a98264" stroke-width="2" stroke-linecap="round"/>
+      <text id="n7" x="757" y="426" text-anchor="middle" class="clay" font-size="14">07</text>
+      <rect id="sample-8" x="786" y="402" width="42" height="49" rx="7" fill="#f2e2d1" stroke="#a98264"/>
+      <path d="M796 435h22" stroke="#a98264" stroke-width="2" stroke-linecap="round"/>
+      <text id="n8" x="807" y="426" text-anchor="middle" class="clay" font-size="14">08</text>
+      <rect id="sample-9" x="836" y="402" width="42" height="49" rx="7" fill="#f2e2d1" stroke="#a98264"/>
+      <path d="M846 435h22" stroke="#a98264" stroke-width="2" stroke-linecap="round"/>
+      <text id="n9" x="857" y="426" text-anchor="middle" class="clay" font-size="14">09</text>
+      <rect id="sample-10" x="886" y="402" width="42" height="49" rx="7" fill="#f2e2d1" stroke="#a98264"/>
+      <path d="M896 435h22" stroke="#a98264" stroke-width="2" stroke-linecap="round"/>
+      <text id="n10" x="907" y="426" text-anchor="middle" class="clay" font-size="14">10</text>
+      <rect id="sample-11" x="936" y="402" width="42" height="49" rx="7" fill="#f2e2d1" stroke="#a98264"/>
+      <path d="M946 435h22" stroke="#a98264" stroke-width="2" stroke-linecap="round"/>
+      <text id="n11" x="957" y="426" text-anchor="middle" class="clay" font-size="14">11</text>
+      <rect id="sample-12" x="986" y="402" width="42" height="49" rx="7" fill="#f2e2d1" stroke="#a98264"/>
+      <path d="M996 435h22" stroke="#a98264" stroke-width="2" stroke-linecap="round"/>
+      <text id="n12" x="1007" y="426" text-anchor="middle" class="clay" font-size="14">12</text>
+  <rect x="436" y="470" width="15" height="15" rx="3" fill="#eeeae0" stroke="#a79e8e"/>
+  <text id="legend_within" x="460" y="482" class="muted" font-size="13">3 条，每列在范围内</text>
+  <rect x="749" y="470" width="15" height="15" rx="3" fill="#f2e2d1" stroke="#a98264"/>
+  <text id="legend_outside" x="773" y="482" class="clay" font-size="13">9 条，厚度超出范围</text>
+  <text id="scope" x="436" y="519" class="muted" font-size="13">对照的是全部 60 条原候选，不只是模型学过的记录。</text>
+  <text id="limits" x="436" y="543" class="muted" font-size="13">范围以内也不能保证模型熟悉这种组合，或预测得准。</text>
+
+  <rect x="412" y="579" width="660" height="172" rx="15" fill="#e5ecdf" stroke="#b8c7b2"/>
+  <circle cx="449" cy="608" r="12" fill="#335846"/>
+  <path d="M444 610c6 0 9-4 9-9M444 614v-4" fill="none" stroke="#fffaf0" stroke-width="1.5" stroke-linecap="round"/>
+  <text id="coordinator" x="471" y="612" class="pine" font-size="12">负责协调的伙伴 · 两种做法都可以</text>
+  <text id="prompt" x="436" y="648" class="serif" font-size="20">想先看看旧模型，还是聊聊新纸样？</text>
+  <rect id="predict-action" x="436" y="667" width="298" height="48" rx="9" fill="#fffaf0" stroke="#b8c7b2"/>
+  <text id="predict-action-text" x="585" y="686" text-anchor="middle" class="pine" font-size="14">先用旧模型预测</text>
+  <text id="predict-action-hint" x="585" y="704" text-anchor="middle" class="muted" font-size="11">不改动模型</text>
+  <rect id="discuss-action" x="746" y="667" width="302" height="48" rx="9" fill="#fffaf0" stroke="#b8c7b2"/>
+  <text id="discuss-action-text" x="897" y="686" text-anchor="middle" class="pine" font-size="14">聊聊要不要多测一些</text>
+  <text id="discuss-action-hint" x="897" y="704" text-anchor="middle" class="muted" font-size="11">先讨论，确认后才开始</text>
+  <text id="coordinator_foot" x="436" y="739" class="muted" font-size="12">也可以先离开，旧模型与记录都在。不会发催促或自动开始。</text>
+
+  <path d="M48 779H1072" stroke="#cabcaa"/>
+  <text id="footer" x="48" y="805" class="muted" font-size="11">静态设计稿 · 练习范围计数来自本地实跑 · 不代表测量可靠性</text>
+  <text id="footer2" x="1072" y="805" text-anchor="end" class="muted" font-size="11">想聊再聊。</text>
+</svg>
