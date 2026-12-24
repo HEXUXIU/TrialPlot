@@ -130,6 +130,12 @@ def main():
     audio_draft.add_argument("--fit-balance", choices=("category","category-and-source"), required=True)
     audio_draft.add_argument("--recipe-menu", choices=("compact","compare"), required=True)
     audio_draft.add_argument("--seed", type=int, default=17)
+    audio_run = sub.add_parser("run-audio", help="train from an explicitly confirmed recording classification draft")
+    audio_run.add_argument("--csv", type=Path, required=True)
+    audio_run.add_argument("--root", type=Path, required=True)
+    audio_run.add_argument("--draft", type=Path, required=True)
+    audio_run.add_argument("--output", type=Path, required=True)
+    audio_run.add_argument("--confirm-draft", action="store_true", required=True)
     image_check = sub.add_parser("check-image-data", help="check local image paths, answers and repeated pixels without training")
     image_check.add_argument("--csv", type=Path, required=True)
     image_check.add_argument("--root", type=Path, required=True, help="chosen local image folder")
@@ -389,6 +395,9 @@ def main():
             result = draft_audio(a.csv,a.root,a.audit,fit_per_category=a.fit_per_category,
                                  validation_per_category=a.validation_per_category,fit_balance=a.fit_balance,
                                  recipe_menu=a.recipe_menu,seed=a.seed)
+        elif a.command == "run-audio":
+            from .audio_run import run_audio
+            result = run_audio(a.csv,a.root,a.draft,a.output)
         elif a.command == "check-image-data":
             from .image_check import check_image_data
             result = check_image_data(a.csv,a.root,a.image_column,a.target,source_column=a.source_column,
@@ -584,7 +593,7 @@ def main():
                          validation_max_flagged=a.validation_max_flagged,
                          ignored_columns=a.ignore_column)
     except KeyboardInterrupt:
-        if a.command not in ("run", "run-numeric", "run-forecast", "run-text", "run-image", "run-table-time"):
+        if a.command not in ("run", "run-numeric", "run-forecast", "run-text", "run-image", "run-table-time", "run-audio"):
             raise
         p.exit(130, "Trial interrupted. Check the output folder before starting another run. "
                     "No retry was started.\n")
@@ -597,7 +606,7 @@ def main():
         if a.command == "draft-csv":
             p.exit(2, "error: Not enough memory to prepare the draft. No training was started. "
                       "Try again with more available memory.\n")
-        if a.command in ("run", "run-numeric", "run-forecast", "run-text", "run-image", "run-table-time"):
+        if a.command in ("run", "run-numeric", "run-forecast", "run-text", "run-image", "run-table-time", "run-audio"):
             p.exit(2, "error: Not enough memory to finish the trial. Check the output folder before "
                       "starting another run. No retry was started.\n")
         raise

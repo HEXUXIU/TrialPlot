@@ -1,6 +1,6 @@
 # Explore an idea involving recordings（录音分类探索）
 
-**Read-only check, not yet a training workflow.** Start with the idea:
+**Bounded local recording classifier preview.** Start with the idea:
 what should the model distinguish, and will it be useful on recordings made
 by a different person, instrument, room, or day? Ask rather than inventing
 the categories or converting data silently. Discuss whether the person has
@@ -92,9 +92,41 @@ smaller set for an unchanged scope, seed and balance choice; validation
 uses a separate random stream, so it does not change with fitting counts.
 The draft returns aggregate counts, unused records, fixed recipe names,
 and a partition fingerprint. No individual paths, raw feature vectors,
-audio output or model. Review the proposal before starting; training and
-prediction commands are not integrated yet. The intent contract therefore
-still keeps audio in research-only state.
+audio output or model. Review the proposal before starting; training requires a separate explicit confirmation. Prediction from a saved
+bundle is not integrated yet; the intent contract still keeps audio in
+research-only state.
+
+## Run an agreed local trial
+
+Only after reviewing the saved draft, explicitly confirm:
+
+```sh
+agentic-automl run-audio --confirm-draft --csv examples.csv --root recordings \
+  --draft audio-draft.json --output my-recording-model
+```
+
+The command replays the exact audit and draft and captures bounded PCM
+from that same read; it does not reopen a changed source file after
+verification. Fitting uses only the agreed labels and single-threaded,
+train-scaled logistic (C=1, 4,000 iterations) or RBF (C=4, 20,000 iterations)
+recipes. Each recording is represented by the fixed measured mathematical
+features from the development experiment, not a trained external encoder.
+No generated audio. Exact conflicting representation keys or cross-role
+matches stop the trial. A model that fails numerically is recorded as
+skipped, not retried. Pick the highest validation correct count (equal
+validation class supports make it equivalent to balanced accuracy),
+first wins ties. Review is predicted by the winner only after selection.
+No refit or review-driven tuning. Review labels were available for the
+audited split, so not an independent sealed scorer.
+
+The new output folder contains `audio-model.joblib`,
+`audio-manifest.json` (fingerprint, dependencies and representation),
+`report.json` (validation and review counts) and `split.npz` (record
+indices). A model may contain private recording descriptors, e.g. RBF
+support vectors, and category names. Keep it local and do not deserialize
+untrusted Joblib: it can execute code. Model reload/prediction from a
+separate CSV still needs a dedicated command. Never interpret a completed
+trial as proof of a reliable recognizer.
 
 ## Real development replay
 
@@ -153,3 +185,39 @@ read-only audio audit remains byte-identical. Ten audio and six lightweight
 CLI tests passed, including stale-file/audit refusal, tampered partitions,
 unavailable source/category combinations, nested selection and no silent
 balance fallback. Official test recordings remain untouched.
+
+
+### Real confirmed run
+
+The preceding two draft proposals were exercised on the same development
+source. Both selected MFCC-like RBF solely from validation:
+
+| Proposed fitting labels / menu | Validation | Different-source review | Bundle model bytes |
+|---|---:|---:|---:|
+| 80 / six fits | 413/450 (91.78%) | 141/450 (31.33%) | 58,268 |
+| 400 / two fits | 398/450 (88.44%) | 315/450 (70.00%) | 234,007 |
+
+With equal review category supports these percentages are also balanced
+accuracy. The smaller trial missed all review examples in two categories;
+the larger still missed 36 of 45 examples in its weakest category.
+Validation accuracy can mislead when deploying on a different source.
+The fitting label count and menu both differ, so this is not a controlled
+menu comparison or a general learning curve. Both selected the same
+recipe. Do not make a reliable-recognition or SOTA claim from it.
+
+The model file SHA-256 values are
+`84e53e2af1ae23a3ec8afa1f3de76c060fada39e7360fd421d56eee2a54f9f9c`
+and
+`e83226426210395715bf395e94952bb03ebdce64bc4ea3e43d943da1c27b4390`.
+The report SHA-256 values are
+`7f2ecba3caa12bc5645e2d63f9151f1efd9b4449b6c168d8104aeec61c8437f5`
+and
+`aaabf57f62c800405f2ee70479a5126b34c7b17b74c0b4024140a3f4b1fc129a`.
+No model artifacts or recordings published. No official test member read.
+
+Both runs replayed with network calls denied; all four exported files
+were byte-identical for each respective proposal. The product's descriptors
+matched the independent development implementation bit-for-bit on all
+2,700 recorded clips. Fourteen audio tests (including selection order,
+missing confirmation, conflicting feature keys and no export on review
+collision) and six lightweight CLI tests passed.

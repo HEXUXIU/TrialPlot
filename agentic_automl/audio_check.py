@@ -63,7 +63,9 @@ def groups(rows,index,partition):
             "cross_partition_groups":sum(len({partition(r[3]) for r in g})>1 for g in repeated) if partition else None}
 
 
-def prepare_audio_audit(path,root,audio_column,target,*,source_column=None,validation_source=None,review_source=None):
+def prepare_audio_audit(path,root,audio_column,target,*,source_column=None,validation_source=None,review_source=None,capture_pcm=False):
+    if type(capture_pcm) is not bool:
+        raise ValueError("capture choice must be explicit")
     roles=[audio_column,target]+([source_column] if source_column is not None else [])
     if any(not isinstance(c,str) or not c.strip() for c in roles) or len(set(roles))!=len(roles):
         raise ValueError("name distinct audio path, answer and optional recording source columns")
@@ -119,7 +121,8 @@ def prepare_audio_audit(path,root,audio_column,target,*,source_column=None,valid
                 constant+=c
                 zeros+=z
                 extremes+=e
-                rows.append((sha,hashlib.sha256(pcm).hexdigest(),label,source,key))
+                record=(sha,hashlib.sha256(pcm).hexdigest(),label,source,key)
+                rows.append((*record,pcm) if capture_pcm else record)
     finally:
         os.close(root_fd)
     if not rows:

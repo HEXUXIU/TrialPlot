@@ -33,7 +33,7 @@ def select(rows, indices, per_category, labels, seed, by_source=False):
     return sorted(selected)
 
 
-def prepare_audio_trial(path,root,audit,*,fit_per_category,validation_per_category,fit_balance,recipe_menu,seed=17):
+def prepare_audio_trial(path,root,audit,*,fit_per_category,validation_per_category,fit_balance,recipe_menu,seed=17,capture_pcm=False):
     if (not isinstance(audit,dict) or audit.get("state")!="audio_data_checked_not_started"
             or any(k not in audit for k in AUDIT_FIELDS)):
         raise ValueError("use a saved check-audio-data audit")
@@ -48,7 +48,7 @@ def prepare_audio_trial(path,root,audit,*,fit_per_category,validation_per_catego
     if type(seed) is not int or not 0<=seed<2**32:
         raise ValueError("choose an integer seed from 0 to 4294967295")
     report,rows=prepare_audio_audit(path,root,audit["audio_column"],audit["target_column"],
-        source_column=audit["source_column"],validation_source=audit["validation_source"],review_source=audit["review_source"])
+        source_column=audit["source_column"],validation_source=audit["validation_source"],review_source=audit["review_source"],capture_pcm=capture_pcm)
     if not _same_json(report,audit):
         raise ValueError("CSV, recording bytes or source choices changed; review a fresh check")
     if report["status"]!="checked":
@@ -95,13 +95,13 @@ def draft_audio(path,root,audit_path,**kwargs):
     return prepare_audio_trial(path,root,_read_json(audit_path),**kwargs)[0]
 
 
-def checked_audio_draft(path,root,draft_path):
+def checked_audio_draft(path,root,draft_path,*,capture_pcm=False):
     draft=_read_json(draft_path)
     settings=draft.get("settings")
     if (draft.get("state")!="audio_draft_not_started" or not isinstance(settings,dict)
             or set(settings)!=set(SETTINGS) or not isinstance(draft.get("audit"),dict)):
         raise ValueError("use a saved draft-audio proposal")
-    result,rows,parts=prepare_audio_trial(path,root,draft["audit"],**settings)
+    result,rows,parts=prepare_audio_trial(path,root,draft["audit"],capture_pcm=capture_pcm,**settings)
     if not _same_json(result,draft):
         raise ValueError("draft contents or partitions changed; review a fresh draft")
     return result,rows,parts
