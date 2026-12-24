@@ -8,7 +8,17 @@
 - **想试有文字也有数字的表。** [美术教室的小试验](../examples/art-materials/README.md)用材质和折痕数做判断，也能看出哪些记录有没见过的类别。
 - **只想看看「研究桌」长什么样。** [五张设计稿](design/first-look-zh.md)可以直接看，不用装东西。图上的按钮不能操作。
 
-现在能跑的是本地终端里的小表格分类，不是上线的对话工作台。没网的电脑可参考[离线安装](offline-wheel-transfer.md)。
+现在能跑的是本地终端里的实验工具，不是上线的对话工作台。没网的电脑可参考[离线安装](offline-wheel-transfer.md)。
+
+### 这个开发分支目前可以练习什么？
+
+- 用表格数据判断类别，或比较下一批最值得标的例子（下文）。
+- [预测一个数值](numerical-prediction.md)，例如单个连续测量值。
+- [预测下一次观测](forecast-preparation.md)，先提供规定间隔的历史记录；不等于预测任意长的未来。
+- [判断一段文字属于哪一类](text-preparation.md)，明确来源与答案后，用小规模本地模型。
+- [判断一张图片属于哪一类](image-preparation.md)，先明确要观察什么。已有[真实叶片照片实验](results/beans-square-development-2026-12-24.md)，也保留失败与取舍，不能用于可靠病害诊断。
+
+这些都是有边界的本地工作流：先确认方案、拟合、保留模型与复核记录，再对新例子试用。主动标注目前只在原表格分类流程实现模拟；其他流程使用已有答案。还没有完整的自主采集、训练任意模型或上线的 VibeML 界面，也没有证明 SOTA。
 
 ## 安装并试跑
 
@@ -19,6 +29,8 @@ python3 -m venv .venv
 .venv/bin/python -m pip install .
 .venv/bin/python -m agentic_automl run --goal "Recognize handwritten digits" --budget 200 --batch-size 50 --output runs/digits
 ```
+
+若要使用图片流程，请在同一环境安装 `.venv/bin/python -m pip install ".[images]"`。目前仅支持有安全目录访问能力的 POSIX 环境。
 
 Windows 用户见 [PowerShell 配置](../skills/trialplot-onboarding/SKILL.md#set-up)。克隆和安装通常需联网；不需要注册账号。
 

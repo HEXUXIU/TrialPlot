@@ -766,3 +766,40 @@ claim. Fusion gains more accuracy but larger model. Validation menu
 identical ledger SHA f1036d3a6e391fa522e07af7d306d48f0ea630086bed46db3375989cea71147f;
 prior Fashion-MNIST ledger unchanged, all89 active tests. No official
 test or independent deployment/SOTA, no raw data/weights committed.
+
+### 12:30 Taipei — full multimodal regression and an actual offline kit
+
+At parent `cca44904b2f4d1cb8d22e412d6db0f9d780c4fa9`, all source
+package and benchmark tests passed: 260 product (546.188s), 150
+agentic (12.840s), 94 active-learning (5.464s), 6 local-workflow
+(0.023s), total **510**. Single-thread BLAS settings, Linux CPython
+3.12.16. This is the full regression after text and image extensions;
+not a model-ranking or human usability test.
+
+The working image workflow now supports explicit square fit and
+optional compact color/texture features; see [image preparation](../image-preparation.md).
+The [positive color histogram result on agricultural photos](beans-color-texture-development-2026-12-24.md)
+and [negative transfers on two image tasks](color-texture-transfer-development-2026-12-24.md)
+are kept separately, no automatic feature change. Local text, single-target
+numerical and one-step forecast modes have their own preparation and
+review guides in README. Updated the onboarding skill to route by the
+person's idea (validated front matter and local links), rather than
+treat every project as tabular classification.
+
+Built the development wheel with the updated package description
+(91,592 bytes, SHA-256
+`89069767c80e2790985ae8da3257293a40ba53563a9beb698f112172d06df5a8`),
+downloaded the six compatible pinned dependency wheels, and installed the
+seven wheels (68,110,981 bytes) into a new venv with no system-site packages,
+indexes, cache or Python sockets. Separate one-byte-tampered Pillow wheel
+was refused by hash in dry run. The installed package's existing Beans
+color review (49/60), text review (700/992), appliance forecast review
+JSON, and four re-fitted Beans exports matched source results exactly.
+The invented full base/table, numerical and forecast smoke, and newly
+added text and image smoke alternatives, also passed with socket denial.
+Each modal smoke checks a later batch without refitting and refuses
+overlap before loading. [Wheel hashes and smoke record](offline-wheel-transfer-development-2026-12-24.json).
+[Offline instructions](../offline-wheel-transfer.md) include optional image
+support. Files are not redistributed, no external upload or cross-platform
+claim. Main remains v0.4; SOTA and the complete interactive VibeML
+workspace have not been established.

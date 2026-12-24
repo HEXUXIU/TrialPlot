@@ -1,6 +1,6 @@
 ---
 name: trialplot-onboarding
-description: Help a beginner set up TrialPlot, try its offline example, or agree on, run and verify a local CSV classification trial.
+description: Help a beginner set up TrialPlot, try its offline example, or agree on and verify a supported local model trial.
 ---
 
 # First successful TrialPlot run
@@ -47,7 +47,34 @@ available, use the [verified uv fallback](../../docs/local-setup-with-uv.md).
 If setup is still blocked, name the specific missing piece. Do not
 install globally, modify system settings, or claim a container exists.
 
-## Review the proposal before running
+## Choose the workflow that fits the idea
+
+Check the actual installed version/branch supports the command before using it.
+On the development branch, choose the local workflow by the answer the person
+wants, not by imposing a model architecture:
+
+- Category from a small table: use the CSV workflow below.
+- Number from measured inputs: [numerical prediction](../../docs/numerical-prediction.md).
+- Next measurement at a defined interval: [forecast preparation](../../docs/forecast-preparation.md).
+  Confirm how far ahead and whether earlier measurements will really be available;
+  the current workflow is one-step, not arbitrary future forecasts.
+- Category from words: [text preparation](../../docs/text-preparation.md). Ask
+  whose writing or which sources the model should work with.
+- Category from a picture: [image preparation](../../docs/image-preparation.md).
+  Ask which distinctions matter, for example color or local detail. Do not
+  silently resize, remove colors, or substitute a representation that loses
+  a distinction. Optional image support: install `".[images]"` in the chosen
+  venv; the current safe reader needs POSIX descriptor-relative access.
+
+Use the mode's own check and reviewed draft (where available), then its run,
+prediction and separate review commands from the linked guide. Do not use
+`draft-csv` or its `run_arguments` for other kinds of draft. Those experimental
+paths use existing answers, not the active-label acquisition simulator. If
+the idea is beyond the implemented scope, keep it as a research question and
+discuss what a useful test would look like. Never claim a completed end-to-end
+autonomous system just because a local recipe ran.
+
+## Review a table-classification proposal before running
 
 1. Read just the column names if you need them: `check-csv --csv train.csv
    --header-only`. Don't guess targets, categories, groups, or columns

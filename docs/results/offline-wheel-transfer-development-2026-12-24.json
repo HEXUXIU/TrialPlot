@@ -1,0 +1,111 @@
+{
+  "scope": "development_branch_linux_x86_64_offline_with_optional_images",
+  "package_source_commit": "cca44904b2f4d1cb8d22e412d6db0f9d780c4fa9",
+  "package_metadata_sha256": "b74d662be4bc7b7691d1b91aa9cbdc83b33626fdab79b8aeb478c6668a8ada6f",
+  "note": "Wheel built from parent package code plus revised description in this checkpoint; other changes are docs and external smoke script. Wheel not committed.",
+  "python": "3.12.16",
+  "machine": "x86_64",
+  "libc": [
+    "glibc",
+    "2.41"
+  ],
+  "bytes": 68110981,
+  "wheel_count": 7,
+  "wheels": [
+    {
+      "filename": "agentic_automl-0.4.0-py3-none-any.whl",
+      "bytes": 91592,
+      "sha256": "89069767c80e2790985ae8da3257293a40ba53563a9beb698f112172d06df5a8"
+    },
+    {
+      "filename": "joblib-1.5.3-py3-none-any.whl",
+      "bytes": 309071,
+      "sha256": "5fc3c5039fc5ca8c0276333a188bbd59d6b7ab37fe6632daa76bc7f9ec18e713"
+    },
+    {
+      "filename": "numpy-2.3.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "bytes": 16606086,
+      "sha256": "0d8163f43acde9a73c2a33605353a4f1bc4798745a8b1d73183b28e5b435ae28"
+    },
+    {
+      "filename": "pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "bytes": 7144542,
+      "sha256": "42d63be3af4f9b951b199b0a9d23365d37ab14687e6d77b74940432c8515c4ca"
+    },
+    {
+      "filename": "scikit_learn-1.8.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "bytes": 8931904,
+      "sha256": "a0bcfe4d0d14aec44921545fd2af2338c7471de9cb701f1da4c9d85906ab847a"
+    },
+    {
+      "filename": "scipy-1.17.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "bytes": 35009148,
+      "sha256": "9eeb9b5f5997f75507814ed9d298ab23f62cf79f5a3ef90031b1ee2506abdb5b"
+    },
+    {
+      "filename": "threadpoolctl-3.6.0-py3-none-any.whl",
+      "bytes": 18638,
+      "sha256": "43a0b8fd5a2928500110039e43a5eed8480b918967083ea48dc3ab9f13c4a7fb"
+    }
+  ],
+  "isolated_install_socket_denied": true,
+  "tampered_pillow_wheel_dry_run_refused": true,
+  "installed_real_known_data_replays": {
+    "beans_review_correct": 49,
+    "beans_review_records": 60,
+    "beans_four_export_files_identical": true,
+    "text_review_correct": 700,
+    "text_review_records": 992,
+    "forecast_review_json_identical": true
+  },
+  "invented_install_smoke": {
+    "text_completion": "verified",
+    "text_new_review_records": 4,
+    "text_normalized_overlap_refused": true,
+    "image_completion": "verified",
+    "image_new_review_records": 4,
+    "image_exact_overlap_refused": true,
+    "base_numeric_forecast_and_table": {
+      "numerical_draft_run_reload": "verified",
+      "numerical_training_records": 16,
+      "numerical_review_records": 5,
+      "numerical_group_separation": true,
+      "numerical_error_profile_recounted": true,
+      "numerical_tamper_rejected": true,
+      "numerical_drafted_error_limits_checked": true,
+      "fresh_numerical_review_and_overlap_refusal": true,
+      "repeated_numerical_audit": "verified",
+      "repeated_numerical_locations": "verified",
+      "repeated_numerical_records_preserved": 82,
+      "repeated_numerical_linked_groups": 8,
+      "repeated_numerical_review_records": 3,
+      "repeated_numerical_cross_table_overlap_refused": true,
+      "forecast_completion": "verified",
+      "forecast_eligible_records": 47,
+      "forecast_portable_prediction": "verified",
+      "later_forecast_review_records": 8,
+      "forecast_lag_gap_overlap_source_drift_refused": true,
+      "draft": "not_started",
+      "bundle": "verified",
+      "reviewed_examples": 2,
+      "review_matches_prediction_counts": true,
+      "categorical_install_and_unseen_check": "verified",
+      "answer_summary_explicit_opt_in": "verified",
+      "first_answer_suggestions_read_only": "verified",
+      "partial_answer_check_and_rejections": "verified",
+      "continued_answers_preserved_across_batches": "verified",
+      "answer_subset_export_and_review_separation": "verified",
+      "review_locations_and_checked_snapshot": "verified",
+      "validation_slots_and_previous_bundle": "verified"
+    }
+  },
+  "full_source_regression": {
+    "parent": "cca44904b2f4d1cb8d22e412d6db0f9d780c4fa9",
+    "product": 260,
+    "agentic": 150,
+    "active_learning": 94,
+    "local_workflow": 6,
+    "total": 510,
+    "all_passed": true
+  }
+}

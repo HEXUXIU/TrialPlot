@@ -12,7 +12,23 @@
 - **Try a table with words as well as numbers.** The [art materials example (中文)](examples/art-materials/README.md) uses material and crease count. It shows how to spot an unfamiliar value without changing the fitted model.
 - **Just look around.** [Five screens from the research table (中文)](docs/design/first-look-zh.md) is a tour of the design. These are static mockups, not screens you can use to train.
 
-The working preview runs in a terminal and trains classifiers on small tables. It doesn't require a hosted model. A conversation-led workspace is the product direction, not part of this preview.
+The working preview runs locally in a terminal and does not require a hosted model.
+A conversation-led workspace is the product direction, not part of this preview.
+
+### What you can make in this development branch
+
+- **Choose among answers from a table:** the active-label workflow below.
+- **Predict a number:** [local numeric prediction](docs/numerical-prediction.md).
+- **Estimate the next observation in a regular time series:** [one-step forecast](docs/forecast-preparation.md), with the earlier measurements supplied; not unrestricted future forecasts.
+- **Assign a category to a text record:** [local text classification](docs/text-preparation.md), with a bounded vocabulary and a user-reviewed source split.
+- **Assign a category to a picture:** [local image classification](docs/image-preparation.md), optional Pillow support, explicit small image preparation and feature choices. The [500×500 leaf-photo example](docs/results/beans-square-development-2026-12-24.md) is real but not a reliable disease recognizer.
+
+These experimental workflows run from local labelled data, allow a reviewed
+draft, fit a bounded model and support later local prediction/review. They
+do not autonomously collect all data, train arbitrary architectures or
+guarantee the intended result. Only the original table-classification path
+currently includes simulated active label acquisition. The new workflows
+are not evidence of SOTA or a deployed VibeML interface.
 
 ## First run
 
@@ -28,6 +44,8 @@ python3 -m venv .venv
 ```
 
 For PowerShell and assistant-guided setup, see the [onboarding skill](skills/trialplot-onboarding/SKILL.md). In later examples, either activate your virtual environment or replace `agentic-automl` with `.venv/bin/python -m agentic_automl`.
+
+For the optional image workflow, install the same local checkout with `.venv/bin/python -m pip install ".[images]"`. It uses bounded PNG/JPEG inputs and currently needs POSIX descriptor-relative file access.
 
 The digits data ships with scikit-learn; after installation this run works offline. Use a **new** output directory for each trial. Open `runs/digits/report.json` to see the choices and final score. Its `held_out_baseline` compares the fitted model with always predicting the most common acquired label. Both use the same test rows. The report also shows, for each anonymous class, how many held-out examples it saw and how many it got right. A small sample can give a misleadingly good (or bad) result. Class indices follow the saved estimator’s local class order; class names are not added to the report, but counts may still be sensitive. A tie or loss in balanced accuracy is a reason not to trust the model’s score alone; a win on one split does not establish usefulness. The same directory contains `split.npz` (split indices), `model.joblib` (fitted model), and `model-manifest.json` (prediction command, ordered input columns and recorded runtime versions). Before sharing, review the manifest for private column names and the report for private goal text. Some fitted models, such as SVMs, can retain training-derived examples; treat the model itself as potentially sensitive.
 

@@ -76,3 +76,61 @@ separate test copy blocked installation before TrialPlot became available.
 The socket check is a regression guard, not an OS sandbox. Only the
 [aggregate record](results/offline-wheel-transfer.json) is in this repo;
 the wheel binaries are not redistributed here.
+
+## Development branch: optional image support
+
+The newer branch also has bounded numerical, forecasting, text and image
+workflows. For pictures, prepare the same wheelhouse with **one additional
+compatible Pillow wheel**. On the reviewed Linux/CPython 3.12 environment
+the tested version was Pillow 13.0.0 (within the declared optional range).
+Use the development checkout you actually intend to transfer. In the
+download step above add `'Pillow==13.0.0'`; in the trusted manifest step
+expect seven wheels instead of six. Keep the same checksum-pinned offline
+installation instructions. Install only into an isolated new venv; no
+backend service or GPU is required. Other machines may need different
+binary wheels and the image reader currently requires POSIX
+descriptor-relative file access. Do not use this Linux wheelhouse as a
+generic cross-platform installer.
+
+The new delivery does not include pictures, trained models, user tables,
+or a public service. The recorded package version is still the
+development branch's 0.4.0; its wheel bytes differ from main's release.
+Keep the wheel hash together with the corresponding Git revision. Do not
+overwrite a trusted prior wheel simply because its version label matches.
+
+For a checkout carrying the development smoke runner, test the text and
+image paths separately from an outside directory using the installed
+environment's Python. The examples are invented local fixtures and the
+runner denies Python socket operations in each command:
+
+```sh
+/path/to/offline-trialplot/.venv/bin/python -I /path/to/TrialPlot/scripts/smoke_installed.py --text-only
+/path/to/offline-trialplot/.venv/bin/python -I /path/to/TrialPlot/scripts/smoke_installed.py --image-only
+```
+
+Both verify the check/draft/run/export/prediction/labelled-review
+journey, recount the four new answers, refuse a deliberate overlap, and
+verify originals and saved models remain unchanged. Image smoke explicitly
+chooses a square fit and compact color representation before starting.
+No accuracy guarantee is inferred from invented fixtures.
+
+Verified development kit: [wheel sizes and hashes](results/offline-wheel-transfer-development-2026-12-24.json),
+seven wheels totaling 68,110,981 bytes, installed in a new non-system-site
+venv with indexes/cache disabled, hash verification, and Python socket
+operations denied. An appended byte to a separate Pillow wheel copy was
+refused by the original hash during dry run. No trusted wheel overwritten.
+The installed package and all six dependencies resolved inside the new
+environment; source tree excluded using `-I`.
+
+From the installed package, the previously checked Beans color model
+reproduced its 49/60 later score; fitting again from its reviewed draft
+reproduced all four export files byte-for-byte. The existing text model's
+700/992 later count and appliance forecast review JSON matched exactly.
+These are known-data replays, not new performance evidence.
+
+The same isolated environment also completed the full invented
+table/numeric/forecast smoke (including fit and reload, draft flags,
+earlier answer preservation, review overlap, and changed-source refusal).
+The additional text and image smoke paths passed separately. This is an
+installation/interface verification, not a benchmark or a substitute for
+testing the user's actual idea.

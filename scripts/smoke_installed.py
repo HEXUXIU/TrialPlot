@@ -721,6 +721,96 @@ def smoke_forecast(cwd):
                 "forecast_lag_gap_overlap_source_drift_refused":True}
 
 
+def smoke_text(cwd):
+    root=cwd/"text trial";root.mkdir()
+    table=root/"texts.csv";audit=root/"audit.json";draft=root/"draft.json";bundle=root/"bundle"
+    rows=[(f"{word} category example {source} {i}",label,source)
+          for word,label in (("orchard apple","fruit"),("violin piano","instrument"))
+          for source,count in (("prep",20),("review",8)) for i in range(count)]
+    with table.open("w",newline="") as f:
+        csv.writer(f).writerows([("text","answer","source"),*rows])
+    saved=table.read_bytes()
+    a=cli(root,"check-text-data","--csv",table,"--text-column","text","--target","answer",
+          "--text-policy","normalized","--source-column","source","--review-source","review")
+    audit.write_text(json.dumps(a))
+    d=cli(root,"draft-text","--csv",table,"--audit",audit,"--validation-per-category","4")
+    require(d["training_started"] is False and not bundle.exists(),"text draft started training")
+    draft.write_text(json.dumps(d))
+    final=cli(root,"run-text","--csv",table,"--draft",draft,"--training-per-category","12","--output",bundle)
+    require(final["review_records"]==16 and final["training_records"]==24,"text counts differ")
+    fresh=[("orchard apple fresh morning","fruit"),("orchard apple fresh night","fruit"),
+           ("violin piano fresh morning","instrument"),("violin piano fresh night","instrument")]
+    test=root/"new.csv"
+    def write(records):
+        with test.open("w",newline="") as f:
+            csv.writer(f).writerows([("text","answer"),*records])
+    write(fresh)
+    before={p.name:p.read_bytes() for p in bundle.iterdir()}
+    predicted=cli(root,"predict-text","--bundle",bundle,"--csv",test,"--trust-local-model")["predictions"]
+    args=("check-text-model","--bundle",bundle,"--original",table,"--csv",test,"--trust-local-model")
+    review=cli(root,*args)
+    require(review["review"]["correct"]==sum(p==r[1] for p,r in zip(predicted,fresh)) and review["review_records"]==4,
+            "text review did not match prediction")
+    write([*fresh,(rows[0][0].upper(),rows[0][1])])
+    cli(root,*args,expected_error="original")
+    require(table.read_bytes()==saved and before=={p.name:p.read_bytes() for p in bundle.iterdir()},
+            "text review changed original or bundle")
+    return {"text_completion":"verified","text_review_records":4,"text_normalized_overlap_refused":True}
+
+
+def smoke_image(cwd):
+    from PIL import Image
+    import random
+    root=cwd/"image trial";root.mkdir()
+    orig=root/"pictures";orig.mkdir();fresh=root/"new-pictures";fresh.mkdir()
+    table=root/"pictures.csv";audit=root/"audit.json";draft=root/"draft.json";bundle=root/"bundle"
+    def picture(folder,i,label):
+        rng=random.Random(i)
+        w,h=(96,64) if i%2 else (64,96)
+        pixels=bytearray(rng.randrange(128) for _ in range(w*h*3))
+        for j in range(0,len(pixels),3):pixels[j+(label=="green")]+=128
+        name=f"{i}.png";Image.frombytes("RGB",(w,h),bytes(pixels)).save(folder/name)
+        return name
+    rows=[]
+    for i,(label,source) in enumerate((label,source) for label in ("red","green")
+                 for source,count in (("prep",20),("review",8)) for _ in range(count)):
+        rows.append((picture(orig,i,label),label,source))
+    with table.open("w",newline="") as f:
+        csv.writer(f).writerows([("file","answer","source"),*rows])
+    saved=table.read_bytes();inputs={p.name:p.read_bytes() for p in orig.iterdir()}
+    a=cli(root,"check-image-data","--csv",table,"--root",orig,"--image-column","file","--target","answer",
+          "--source-column","source","--review-source","review")
+    audit.write_text(json.dumps(a))
+    d=cli(root,"draft-image","--csv",table,"--root",orig,"--audit",audit,"--image-view","original-rgb",
+          "--fit-square","64","--feature-view","color-distribution","--validation-per-category","4")
+    require(d["training_started"] is False and d["selected_feature_distinctness"]["distinct_retained"]==56
+            and not bundle.exists(),"image draft changed data or started training")
+    draft.write_text(json.dumps(d))
+    r=cli(root,"run-image","--csv",table,"--root",orig,"--draft",draft,"--training-per-category","12","--output",bundle)
+    require(r["review_records"]==16 and r["training_records"]==24 and r["selected_recipe"]=="color-distribution_rbf",
+            "wrong image fit counts or implicit feature switch")
+    test=root/"new.csv"
+    records=[(picture(fresh,100+i,label),label) for i,label in enumerate(("red","red","green","green"))]
+    def write(records):
+        with test.open("w",newline="") as f:
+            csv.writer(f).writerows([("file","answer"),*records])
+    write(records)
+    before={p.name:p.read_bytes() for p in bundle.iterdir()}
+    predicted=cli(root,"predict-image","--bundle",bundle,"--csv",test,"--root",fresh,"--trust-local-model")["predictions"]
+    args=("check-image-model","--bundle",bundle,"--original",table,"--original-root",orig,"--csv",test,"--root",fresh,"--trust-local-model")
+    review=cli(root,*args)
+    require(review["review"]["correct"]==sum(p==row[1] for p,row in zip(predicted,records))
+            and review["review_records"]==4 and review["selected_feature_distinctness"]["review_distinct_from_original"],
+            "image review did not match predictions")
+    (fresh/"same.png").write_bytes(inputs[rows[0][0]])
+    write([*records,("same.png",rows[0][1])])
+    cli(root,*args,expected_error="match decoded pixels")
+    require(table.read_bytes()==saved and inputs=={p.name:p.read_bytes() for p in orig.iterdir()}
+            and before=={p.name:p.read_bytes() for p in bundle.iterdir()},"image review changed originals or bundle")
+    return {"image_completion":"verified","image_review_records":4,"representation_saved":"color-distribution",
+            "original_pixel_overlap_refused":True}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
@@ -730,9 +820,17 @@ def main():
                       help="verify only the installed numerical prediction workflow")
     mode.add_argument("--forecast-only", action="store_true",
                       help="verify only the installed rolling forecast workflow")
+    mode.add_argument("--text-only", action="store_true", help="verify only the installed text workflow")
+    mode.add_argument("--image-only", action="store_true", help="verify only the installed image workflow (Pillow required)")
     flags = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="trialplot-installed-") as tmp:
         cwd = Path(tmp)
+        if flags.text_only:
+            print(json.dumps(smoke_text(cwd)))
+            return
+        if flags.image_only:
+            print(json.dumps(smoke_image(cwd)))
+            return
         if flags.forecast_only:
             print(json.dumps(smoke_forecast(cwd)))
             return
