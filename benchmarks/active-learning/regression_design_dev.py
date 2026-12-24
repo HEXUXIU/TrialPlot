@@ -21,11 +21,12 @@ def design(raw, budget, seed, method):
 
     D: maximize log-determinant increase (equivalent to leverage).
     V: maximize pool-average predictive variance reduction.
-    Both use the same fixed, standardized, intercept-augmented design space.
+    Mixed-D: alternate a remaining seeded-permutation row and D.
+    All use the same fixed, standardized, intercept-augmented design space.
     """
     raw = np.asarray(raw,dtype=np.float64)
     if (raw.ndim!=2 or not len(raw) or not raw.shape[1] or
-            not np.isfinite(raw).all() or not 1<=budget<=len(raw) or method not in ("D","V")):
+            not np.isfinite(raw).all() or not 1<=budget<=len(raw) or method not in ("D","V","mixed-D")):
         raise ValueError("invalid design pool or budget")
     # Tie break in a seeded common row order, with no target information.
     order = np.random.default_rng(seed).permutation(len(raw))
@@ -37,10 +38,21 @@ def design(raw, budget, seed, method):
     available = np.ones(len(z),dtype=bool)
     picked = []
     objectives = [float(np.trace(covariance@inverse))]
-    for _ in range(budget):
+    for step in range(budget):
+        if method=="mixed-D" and step%2==0:
+            i=int(np.flatnonzero(available)[0])
+            u_i=z[i]@inverse
+            lever=float(u_i@z[i])
+            if not np.isfinite(lever) or lever<0:
+                raise ValueError("numerical design update failed")
+            picked.append(i)
+            available[i]=False
+            inverse-=np.outer(u_i,u_i)/(1+lever)
+            objectives.append(float(np.trace(covariance@inverse)))
+            continue
         u = z@inverse
         leverage = np.einsum("ij,ij->i",u,z)
-        if method=="D":
+        if method in ("D","mixed-D"):
             score = leverage
         else:
             score = np.einsum("ij,ij->i",u@covariance,u)/(1+leverage)
