@@ -1271,3 +1271,43 @@ persuasion to continue. Rendered at 720×2040, logical width 360; actual
 receipt values and bar lengths cross-checked. Text bounding boxes and
 44px action heights checked, visually inspected; no responsive or human
 usability test.
+
+## The finished trial belongs on the desk · desktop
+
+![A warm research desk with a local exported model, its 28-answer accounting, two different scopes of review, and an unhurried coordinator.](measurement-result-desktop-zh.svg)
+
+This static composition follows the actual
+[measurement review development receipt](../results/numeric-measurement-review-development-2026-12-25.json).
+The representative-acquisition model used 12 fitting answers, 8 for
+choosing a recipe and 8 for its first check, out of 1,179 candidate records;
+the partition strip is exactly 12:8:8, not a progress indicator. These
+were already recorded public answers replayed into a blank candidate
+table, not measurements newly acquired by TrialPlot. There is a local
+export and all the original files remain. The candidate table is not
+an indication that 1,179 new answers are expected.
+
+The right side gives the same frozen model's two distinct review scopes:
+eight reserved answers (mean absolute error 3.58 dB, maximum 6.11 dB)
+and 324 separate records in 22 condition groups (4.11 and 19.55 dB).
+These are development data already inspected, not comparable pre/post
+tests or unseen independent confirmation. A higher number on the right
+is not evidence of deterioration in the model, and the observed maximum
+is not a bound for future predictions. Identical visual weight avoids
+either hiding the larger error or making an artificial trend.
+
+One coordinator invites the person to discuss their own intended use
+and which errors matter, while keeping the finished artifact as a
+completed task rather than announcing it as something new to resolve.
+There is no required choice, countdown, new collection, automatic
+training or notification. For narrow layouts, preserve the exported
+artifact and answer budget first, then both review scopes as adjacent
+reading cards, then the coordinator note. Do not render the scopes as
+separate tabs.
+
+Rendered in Inkscape at 1120×820 with Noto CJK, visually inspected.
+All 44 text bounds are inside the margin, none intersect, both action
+rectangles are 46px high, and the minimum contrast across the
+specified text palette and three backgrounds is 5.12:1. Counts
+and rounded error numbers checked against the receipt. The local CLI
+supports these data operations; the composition and actions are design
+only, not deployed UI, responsive behavior or human usability evidence.

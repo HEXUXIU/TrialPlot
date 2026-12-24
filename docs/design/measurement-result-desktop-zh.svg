@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="820" viewBox="0 0 1120 820" role="img" aria-labelledby="title desc" xml:lang="zh-Hans">
+  <title id="title">试田｜把试验带回研究桌</title>
+  <desc id="desc">静态桌面草案，公开声学历史记录的开发重放。代表性选点模型使用12条拟合、8条选方案、8条初次检查，共28个已有答案。可本地保存模型。初查8条平均绝对误差3.58分贝、最大6.11；后来另外22组324条的平均绝对误差4.11、最大19.55。不是相同记录上的前后变化，不是新测量或最终验证。没有待确认的任务，不会自动追加测量或训练。讨论误差或先保留结果同样可行。</desc>
+  <defs>
+    <pattern id="grain" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".4" fill="#9c8365" opacity=".13"/></pattern>
+    <style>
+      text{font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;fill:#30291f}
+      .serif{font-family:"Noto Serif CJK SC","Songti SC",serif;fill:#263e30}
+      .muted{fill:#645447}.pine{fill:#335846}.clay{fill:#85563f}
+    </style>
+  </defs>
+  <rect width="1120" height="820" fill="#f6f0e5"/>
+  <rect width="1120" height="820" fill="url(#grain)"/>
+  <g transform="translate(48 32)" stroke="#335846" fill="none" stroke-width="1.5" stroke-linecap="round">
+    <path d="M3 23V9L16 3l13 6v14l-13 6Z"/><path d="m3 9 13 7 13-7M16 16v13M16 3v7"/>
+  </g>
+  <text id="brand" x="89" y="54" class="serif" font-size="24" font-weight="600">试田</text>
+  <text id="wordmark" x="149" y="52" class="muted" font-size="12" letter-spacing="1">TRIALPLOT</text>
+  <text id="crumb" x="1072" y="52" text-anchor="end" font-size="13" class="muted">研究桌 / 声音测量</text>
+  <path d="M48 78H1072" stroke="#cabcaa"/>
+  <text id="kicker" x="48" y="116" class="pine" font-size="13" letter-spacing="1.4">公开数据示例 · 既有答案重放</text>
+  <text id="heading" x="46" y="168" class="serif" font-size="42" font-weight="600">把试验带回研究桌。</text>
+  <text id="subheading" x="48" y="201" class="muted" font-size="16">“我想从一些条件，预测可能测到的声音大小。”</text>
+
+  <text id="worklabel" x="48" y="245" class="pine" font-size="13" letter-spacing="1.4">桌上的成果</text>
+  <text id="reviewlabel" x="590" y="245" class="pine" font-size="13" letter-spacing="1.4">模型的两次检查</text>
+  <rect x="48" y="261" width="518" height="363" rx="16" fill="#fffaf0" stroke="#d0c1ac"/>
+  <rect x="72" y="283" width="42" height="42" rx="10" fill="#e5ecdf"/>
+  <path d="M84 305l7 7 11-16" stroke="#335846" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <text id="artifacttitle" x="128" y="299" class="serif" font-size="21">声音测量模型</text>
+  <text id="artifactstate" x="128" y="320" class="pine" font-size="12">已导出 · 可本地预测</text>
+  <path d="M72 342H542" stroke="#ded1bf"/>
+  <text id="countcaption" x="72" y="372" class="muted" font-size="13">候选记录 1,179 条 · 本次填回的既有答案</text>
+  <text id="count" x="72" y="425" class="serif" font-size="48">28</text>
+  <text id="countunit" x="158" y="423" class="muted" font-size="16">条</text>
+  <!-- Exact apportionment: 12/28, 8/28, 8/28. -->
+  <g>
+    <rect x="72" y="446" width="201.428571429" height="10" rx="2" fill="#789181"/>
+    <rect x="273.428571429" y="446" width="134.285714286" height="10" rx="2" fill="#b49670"/>
+    <rect x="407.714285715" y="446" width="134.285714285" height="10" rx="2" fill="#ccbfa9"/>
+  </g>
+  <text id="fitn" x="72" y="488" class="pine" font-size="22">12</text>
+  <text id="fit" x="72" y="512" class="muted" font-size="13">用来学习</text>
+  <text id="valn" x="275" y="488" class="clay" font-size="22">8</text>
+  <text id="val" x="275" y="512" class="muted" font-size="13">用来选方案</text>
+  <text id="testn" x="410" y="488" class="serif" font-size="22">8</text>
+  <text id="test" x="410" y="512" class="muted" font-size="13">留作初查</text>
+  <path d="M72 535H542" stroke="#ded1bf"/>
+  <text id="artifactfoot1" x="72" y="565" font-size="14">原始候选表、答案副本、模型各自保留。</text>
+  <text id="artifactfoot2" x="72" y="591" class="muted" font-size="13">没有再选别的答案，也没有把空白当作零。</text>
+
+  <!-- Two evidence scopes, equally styled, no relative score indicator. -->
+  <rect x="590" y="261" width="482" height="363" rx="16" fill="#fffaf0" stroke="#d0c1ac"/>
+  <text id="evidenceheading" x="614" y="297" class="serif" font-size="21">同一份模型，不同的记录</text>
+  <text id="units" x="1048" y="319" text-anchor="end" class="muted" font-size="12">偏离记录值 · 分贝（dB）</text>
+  <path d="M614 342H1048" stroke="#ded1bf"/>
+  <text id="initialheading" x="614" y="369" class="pine" font-size="13">初次检查</text>
+  <text id="laterheading" x="842" y="369" class="pine" font-size="13">另一次检查</text>
+  <text id="initialsize" x="614" y="401" class="serif" font-size="24">8 条</text>
+  <text id="latersize" x="842" y="401" class="serif" font-size="24">324 条</text>
+  <text id="initialdetail" x="614" y="424" class="muted" font-size="12">本次预留记录</text>
+  <text id="laterdetail" x="842" y="424" class="muted" font-size="12">另 22 组记录</text>
+  <path d="M820 354V535" stroke="#e1d6c4"/>
+  <text id="initialmean" x="614" y="463" class="serif" font-size="25">3.58</text>
+  <text id="latermean" x="842" y="463" class="serif" font-size="25">4.11</text>
+  <text id="initialmeanlabel" x="614" y="484" class="muted" font-size="12">平均偏离</text>
+  <text id="latermeanlabel" x="842" y="484" class="muted" font-size="12">平均偏离</text>
+  <text id="initialmax" x="614" y="513" font-size="17">最大 6.11</text>
+  <text id="latermax" x="842" y="513" font-size="17">最大 19.55</text>
+  <path d="M614 535H1048" stroke="#ded1bf"/>
+  <text id="evidencefoot1" x="614" y="565" font-size="14">这不是同一批记录的前后变化。</text>
+  <text id="evidencefoot2" x="614" y="591" class="muted" font-size="13">两次都是开发示例，不保证以后每次都准。</text>
+
+  <!-- Coordinator, not an inbox or a prompt to continue. -->
+  <rect x="48" y="646" width="1024" height="122" rx="15" fill="#e5ecdf" stroke="#b8c7b2"/>
+  <circle cx="76" cy="674" r="12" fill="#335846"/>
+  <path d="M71 676c6 0 9-4 9-9M71 680v-4" fill="none" stroke="#fffaf0" stroke-width="1.5" stroke-linecap="round"/>
+  <text id="coordinator" x="99" y="678" class="pine" font-size="12">负责协调的伙伴 · 没有待确认任务</text>
+  <text id="note1" x="72" y="714" class="serif" font-size="21">哪些时候的误差，对你的想法最重要？</text>
+  <text id="note2" x="72" y="742" class="muted" font-size="13">模型就在桌上。想聊再聊，不会自动追加测量或训练。</text>
+  <rect id="discuss-action" x="684" y="694" width="178" height="46" rx="9" fill="#fffaf0" stroke="#b8c7b2"/>
+  <text id="discuss" x="773" y="723" text-anchor="middle" class="pine" font-size="14">聊聊误差</text>
+  <rect id="leave-action" x="874" y="694" width="174" height="46" rx="9" fill="#fffaf0" stroke="#b8c7b2"/>
+  <text id="leave" x="961" y="723" text-anchor="middle" class="pine" font-size="14">先留在桌上</text>
+  <path d="M48 787H1072" stroke="#cabcaa"/>
+  <text id="footer" x="48" y="807" font-size="11" class="muted">静态设计稿 · 真实开发重放数值，不是新采集实验或运行界面</text>
+  <text id="footer2" x="1072" y="807" text-anchor="end" font-size="11" class="muted">下次来也可以。</text>
+</svg>
