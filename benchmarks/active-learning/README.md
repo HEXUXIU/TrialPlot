@@ -124,3 +124,8 @@ matched historical windows, fixed recipes and a validation-only
 weighted-median blend. The blend improves four reused monthly
 development reviews, residual recipes lose selection; compute cost
 increases and independent validation remains needed.
+
+[Implicit gradient geometry and log-det development probe](GRADIENT-LOGDET-DEV.md):
+180 matched-label, zero-class-oracle starts; meaningful Digits diversity
+gain, no consistent advantage over simpler alternatives across all three
+reused datasets. No default or SOTA claim.
