@@ -670,9 +670,10 @@ and `split.npz` records the zero-based original candidate positions
 of the three answered roles. The model and numerical manifest work
 with the existing `predict-numeric` command (use a trusted local
 bundle and the exact recorded feature order).
-The later-review and pairwise comparison commands still require
-ordinary complete-table numeric exports; this new export does not
-pretend to have the old complete-table draft. Fingerprints identify
+The later-review and pairwise comparison commands also support these
+measurement-plan exports. Use the original **fully unanswered candidate
+CSV**, not the recorded copy or the subset actually used for fitting,
+as the pool. See below. Fingerprints identify
 the reviewed bytes, not the authenticity of consent or measurements.
 A small review set is not a reliable generalization estimate.
 
@@ -686,3 +687,42 @@ record positions and portable reload reproduced the scores and
 predictions. These are recorded historical answers, not a new
 measurement campaign, independently confirmed quality or SOTA.
 See the [receipt](results/numeric-measurement-run-development-2026-12-25.json).
+
+
+### Review a measurement-plan model against separate recorded answers
+
+Use the same existing review commands with the original fully unanswered
+candidate table. The model bundle's recorded plan and answer-check
+receipt must be consistent, with matching schema, original candidate
+fingerprint and record count. An answered copy is not an acceptable
+substitute for that original. Every original candidate vector and
+configured sample group, including unrequested rows, must be separate
+from the new review. The report is a local trusted record; these checks
+are not cryptographic proof of training provenance or of independence.
+
+```sh
+python -m agentic_automl check-numeric-model \
+ --bundle runs/measurement-model --pool candidate-measurements.csv \
+ --csv separately-recorded.csv --trust-local-model
+```
+
+The same rule applies to each `--first-pool` and `--second-pool` in
+`compare-numeric-models`. Ordinary complete-table numerical exports
+still use their original full table. A pair may combine these two
+export types if their ordered measurement columns, answer, group
+role and software versions match. Neither model loads before the
+two original source checks and shared review overlap check succeed.
+The commands do not fit, change or recommend either model.
+
+On the previously inspected public acoustic development partition,
+we emptied all 1,179 original answers and replayed 12/8/8 planned
+answers for each acquisition. The chosen uniform ExtraTrees and
+representative Ridge exported the **same model bytes** as the earlier
+complete-table development workflow that used the same fitting rows
+and winning recipes. On the same separate 324 records, MAE was
+4.984 versus 4.115 with 138 versus 186 closer predictions; neither
+tied. The representative run's largest error was slightly worse
+(19.549 versus 19.283). Two comparisons matched, independent prediction
+recount confirmed all paired counts and neither bundle changed.
+This validates the new workflow, not a new efficacy result, causal
+comparison or independent SOTA evaluation. [Receipt](results/numeric-measurement-review-development-2026-12-25.json).

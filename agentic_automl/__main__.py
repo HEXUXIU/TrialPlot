@@ -288,7 +288,7 @@ def main():
     numeric_predict.add_argument("--trust-local-model", action="store_true", required=True)
     numeric_check = sub.add_parser("check-numeric-model", help="check a trusted numeric model on new recorded answers")
     numeric_check.add_argument("--bundle", type=Path, required=True, help="original export with its report")
-    numeric_check.add_argument("--pool", type=Path, required=True, help="original full numerical CSV used to draft the trial")
+    numeric_check.add_argument("--pool", type=Path, required=True, help="original full numerical CSV or full unanswered measurement candidate table")
     numeric_check.add_argument("--csv", type=Path, required=True, help="new measurements and recorded numerical answers")
     numeric_check.add_argument("--expected-csv-sha256", help="require the exact previously checked review CSV bytes")
     numeric_check.add_argument("--trust-local-model", action="store_true", required=True)

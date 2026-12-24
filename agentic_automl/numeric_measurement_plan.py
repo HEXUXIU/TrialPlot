@@ -211,8 +211,8 @@ def run_measurement_model(candidate, answered, plan_path, output, *,
                     "reserved review answers. Small review sets and known groups are not proof of "
                     "independence or future quality. split.npz stores zero-based original candidate "
                     "positions for the three answered roles, not positions in a compact training array. "
-                    "Use predict-numeric for trusted local inference; later-review and comparison "
-                    "commands currently require ordinary complete-table exports.")}
+                    "Use predict-numeric for trusted local inference. For separate review and comparison, "
+                    "use the full original unanswered candidate CSV as the pool.")}
     positions={role:np.array([r["data_record"]-1 for r in plan["partitions"][role]["record_locations"]],dtype=np.int64)
                for role in ROLES}
     _export_numeric(output,selected,plan,report,acquired=positions["fit"],

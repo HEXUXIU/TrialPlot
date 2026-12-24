@@ -200,3 +200,78 @@ class MeasurementAnswerTest(unittest.TestCase):
         self.assertEqual(a,b)
         for p in first.iterdir():
             self.assertEqual(p.read_bytes(),(second/p.name).read_bytes())
+
+    def test_new_review_uses_full_original_not_only_answered_rows(self):
+        from agentic_automl.numeric_run import check_numeric_model
+        out=self.candidate.parent/"model"
+        self.train(out)
+        review=self.candidate.parent/"new.csv"
+        self.write(review,[[str(i),str(i%7),str(1000+i),f"new-{i}",""] for i in range(40,44)])
+        a=check_numeric_model(out,self.candidate,review)
+        self.assertEqual(a["original_source"],"full unanswered candidate table")
+        self.assertEqual(a["original_records"],40)
+        self.assertEqual(a["review_records"],4)
+        self.assertFalse(a["training_started"])
+        args=("check-numeric-model","--bundle",out,"--pool",self.candidate,
+              "--csv",review,"--trust-local-model")
+        cli_result=cli(*args)
+        self.assertEqual(cli_result.returncode,0,cli_result.stderr)
+        self.assertEqual(json.loads(cli_result.stdout),a)
+        # A candidate that was never acquired still blocks overlap.
+        i=next(i for i in range(40) if i not in self.wanted)
+        with patch("joblib.load",side_effect=AssertionError("unexpected load")):
+            with self.assertRaisesRegex(ValueError,"full unanswered candidate"):
+                check_numeric_model(out,self.answered,review)
+            self.write(review,[[str(i),str(i%7),"10","new",""]])
+            with self.assertRaisesRegex(ValueError,"1 matching measurements"):
+                check_numeric_model(out,self.candidate,review)
+            self.write(review,[["100","8","10",self.rows[i][3],""]])
+            with self.assertRaisesRegex(ValueError,"1 records in shared sample groups"):
+                check_numeric_model(out,self.candidate,review)
+
+    def test_pairwise_same_original_and_mixed_export(self):
+        from agentic_automl.numeric_run import compare_numeric_models,run_numeric
+        from agentic_automl.numeric_trial import prepare_numeric
+        from agentic_automl.review_separation import _read_records
+        out=self.candidate.parent/"model"
+        self.train(out)
+        second=self.candidate.parent/"second"
+        self.train(second)
+        review=self.candidate.parent/"new.csv"
+        self.write(review,[[str(i),str(i%7),str(1000+i),f"new-{i}",""] for i in range(40,44)])
+        with patch("agentic_automl.review_separation._read_records",wraps=_read_records) as spy:
+            r=compare_numeric_models(out,second,self.candidate,self.candidate,review)
+        self.assertEqual(spy.call_count,1)
+        self.assertEqual(r["paired"]["equal_absolute_error"],4)
+        self.assertEqual(r["first"]["original_source"],"full unanswered candidate table")
+        # Ordinary complete-table export can be compared without changing old API.
+        full=self.candidate.parent/"full.csv"
+        self.write(full,[[row[0],row[1],str(1000+i),row[3],row[4]]
+                         for i,row in enumerate(self.rows)])
+        draft=full.with_suffix(".json")
+        draft.write_text(json.dumps(prepare_numeric(full,"result",["x","z"],"group",17)[0]))
+        third=self.candidate.parent/"third"
+        run_numeric(full,draft,8,third)
+        mixed=compare_numeric_models(out,third,self.candidate,full,review)
+        self.assertEqual(mixed["first"]["original_source"],"full unanswered candidate table")
+        self.assertNotIn("original_source",mixed["second"])
+        self.assertEqual(sum(mixed["paired"][k] for k in ("first_closer","second_closer","equal_absolute_error")),4)
+
+    def test_inconsistent_measurement_report_blocks_deserialization(self):
+        from agentic_automl.numeric_run import check_numeric_model
+        out=self.candidate.parent/"model"
+        self.train(out)
+        review=self.candidate.parent/"new.csv"
+        self.write(review,[["80","2","9","new",""]])
+        file=out/"report.json"
+        original=file.read_bytes()
+        with patch("joblib.load",side_effect=AssertionError("unexpected load")):
+            for section,key,value in (("plan","candidate_records",1),("plan","group_column",None),
+                                      ("checked_answers","total_missing_answers",1),
+                                      ("checked_answers","candidate_csv_sha256","0"*64),
+                                      ("plan","reserved_split_sha256","1"*64)):
+                changed=json.loads(original)
+                changed[section][key]=value
+                file.write_text(json.dumps(changed))
+                with self.assertRaises(ValueError):
+                    check_numeric_model(out,self.candidate,review)

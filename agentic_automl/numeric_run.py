@@ -307,13 +307,38 @@ def _validate_review_options(expected_csv_sha256, keep_repeated_measurements):
 def _checked_review_source(bundle,pool,*,same_pool_source=None):
     from .review_separation import _read_records
     manifest, raw_model = _checked_model_snapshot(bundle)
-    report = _read_json(bundle / "report.json")
-    draft = report.get("draft")
+    # Measurement exports also retain the (bounded) original plan and
+    # answer-check receipt, so their report can exceed the draft's 64 KiB.
+    report = _read_json(bundle / "report.json",max_bytes=128*1024)
+    planned=report.get("state")=="numeric_measurement_model_exported"
+    draft = report.get("plan" if planned else "draft")
+    if not isinstance(draft,dict):
+        raise ValueError("use the original trusted numerical export with its report")
+    if planned:
+        checked=report.get("checked_answers")
+        if (draft.get("state")!="numeric_measurements_proposed_not_started"
+                or type(draft.get("plan_version")) is not int or draft["plan_version"]!=1
+                or not isinstance(checked,dict) or checked.get("state")!="numeric_measurements_checked"
+                or checked.get("candidate_csv_sha256")!=draft.get("candidate_csv_sha256")
+                or checked.get("reserved_split_sha256")!=draft.get("reserved_split_sha256")
+                or type(checked.get("total_missing_answers")) is not int or checked["total_missing_answers"]!=0
+                or type(draft.get("total_requested_answers")) is not int
+                or not 16<=draft["total_requested_answers"]<=200
+                or any(checked.get(k)!=draft["total_requested_answers"]
+                       for k in ("total_requested_answers","total_recorded_answers"))
+                or "keep_repeated_measurements" in draft or "review_limits" in draft):
+            raise ValueError("original measurement report has an inconsistent plan or answer check")
+        original_sha=draft.get("candidate_csv_sha256")
+        original_count=draft.get("candidate_records")
+    else:
+        if (report.get("state")!="numeric_model_exported"
+                or draft.get("state")!="numeric_draft_not_started"):
+            raise ValueError("use the original trusted numerical export with its report")
+        original_sha=draft.get("csv_sha256")
+        original_count=draft.get("records")
     columns = manifest["feature_columns"]
     target = manifest.get("target_column")
-    if (report.get("state") != "numeric_model_exported" or not isinstance(draft, dict)
-            or draft.get("state") != "numeric_draft_not_started"
-            or not isinstance(target, str) or not target.strip() or target in columns
+    if (not isinstance(target, str) or not target.strip() or target in columns
             or draft.get("target_column") != target or draft.get("feature_columns") != columns
             or "group_column" not in draft):
         raise ValueError("use the original trusted numerical export with its report")
@@ -343,11 +368,13 @@ def _checked_review_source(bundle,pool,*,same_pool_source=None):
             raise ValueError("compare models with the same ordered measurements, numerical answer and group role")
         original,original_groups,pool_sha=(same_pool_source[key]
                                            for key in ("original","original_groups","pool_sha"))
-    if pool_sha != draft.get("csv_sha256") or len(original) != draft.get("records"):
+    if pool_sha != original_sha or type(original_count) is not int or len(original) != original_count:
+        if planned:
+            raise ValueError("original CSV does not match the saved measurement plan; use the full unanswered candidate table")
         raise ValueError("original CSV does not match the saved numerical draft")
     return dict(manifest=manifest,raw_model=raw_model,group=group,
                 original_kept=original_kept,limits=limits,original=original,
-                original_groups=original_groups,pool_sha=pool_sha)
+                original_groups=original_groups,pool_sha=pool_sha,planned=planned)
 
 
 def _check_review_overlap(original,original_groups,original_kept,xs,groups,keep_repeated_measurements):
@@ -383,6 +410,8 @@ def check_numeric_model(bundle, pool, review, *, expected_csv_sha256=None,
                          "This does not establish independent samples, matching units or correct recorded answers. "
                          "Use the original trusted report; its fingerprint records file consistency, not proof "
                          "of training provenance. No records were removed; no fitting or retry was started.")}
+    if source["planned"]:
+        response["original_source"]="full unanswered candidate table"
     if original_kept or keep_repeated_measurements:
         response.update(original_kept_repeated_measurements=original_kept,
                         review_kept_repeated_measurements=keep_repeated_measurements,
@@ -456,6 +485,8 @@ def compare_numeric_models(first,second,first_pool,second_pool,review,*,
                                  "Tied largest errors are all counted. No input values, answers or predictions are listed.")
         }
     for name,source,scores in (("first",a,sa),("second",b,sb)):
+        if source["planned"]:
+            out[name]["original_source"]="full unanswered candidate table"
         if source["limits"]:
             out[name]["review_acceptance"]=_acceptance(scores,source["limits"],
                 "Limits from this model's original draft, not a common decision rule; no model is changed.")

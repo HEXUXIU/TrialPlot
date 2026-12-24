@@ -1,0 +1,196 @@
+{
+  "candidate_sha256": "141c52249e8c32ab24e998b6a5d1135cf9d805ef198dc7f55e0df34a52fd6e00",
+  "comparison": {
+    "first": {
+      "original_csv_sha256": "141c52249e8c32ab24e998b6a5d1135cf9d805ef198dc7f55e0df34a52fd6e00",
+      "original_records": 1179,
+      "original_source": "full unanswered candidate table",
+      "review": {
+        "exact_matches": 0,
+        "mae": 4.9843849344135815,
+        "max_absolute_error": 19.28284374999997,
+        "overestimates": 117,
+        "rmse": 6.210102446490129,
+        "signed_mean_error": -1.4939779128086434,
+        "underestimates": 207
+      }
+    },
+    "note": "Both predictors saw the same separately supplied records; neither original table had exact measurement or configured group overlap with this review. Smaller error means closer to the recorded answer, not necessarily useful for your goal. Same columns do not prove matching units or independent observations. No model was preferred, changed, retrained or uploaded.",
+    "paired": {
+      "equal_absolute_error": 0,
+      "first_closer": 138,
+      "max_absolute_error_second_minus_first": 0.2659106207159283,
+      "mean_absolute_error_second_minus_first": -0.8697904066514281,
+      "second_closer": 186
+    },
+    "record_locations": {
+      "equal_absolute_error": {
+        "count": 0,
+        "first_record_numbers": []
+      },
+      "first_closer": {
+        "count": 138,
+        "first_record_numbers": [
+          5,
+          6,
+          7,
+          8,
+          9,
+          20,
+          21,
+          24,
+          25,
+          26,
+          41,
+          49,
+          50,
+          51,
+          56,
+          69,
+          70,
+          75,
+          76,
+          77
+        ]
+      },
+      "first_largest_absolute_error": {
+        "count": 1,
+        "first_record_numbers": [
+          278
+        ]
+      },
+      "record_numbering": "Data records start at 1 after the header, in the exact fingerprinted review CSV; not physical lines or sample identifiers. Up to 20 per category in file order. Tied largest errors are all counted. No input values, answers or predictions are listed.",
+      "second_closer": {
+        "count": 186,
+        "first_record_numbers": [
+          1,
+          2,
+          3,
+          4,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          22,
+          23,
+          27,
+          28,
+          29,
+          30
+        ]
+      },
+      "second_largest_absolute_error": {
+        "count": 1,
+        "first_record_numbers": [
+          256
+        ]
+      }
+    },
+    "review_csv_sha256": "2831b04e2846d20024a317a01fcbde0165d389db237bdeeb05dc93c020d0d47f",
+    "review_records": 324,
+    "sample_groups_checked": true,
+    "second": {
+      "original_csv_sha256": "141c52249e8c32ab24e998b6a5d1135cf9d805ef198dc7f55e0df34a52fd6e00",
+      "original_records": 1179,
+      "original_source": "full unanswered candidate table",
+      "review": {
+        "exact_matches": 0,
+        "mae": 4.114594527762153,
+        "max_absolute_error": 19.548754370715898,
+        "overestimates": 199,
+        "rmse": 5.38360964544088,
+        "signed_mean_error": 1.2794134221577564,
+        "underestimates": 125
+      }
+    },
+    "state": "numeric_models_compared",
+    "training_started": false
+  },
+  "context": "Development replay of already recorded public UCI Airfoil Self-Noise table; previously inspected separate condition groups, not new data or independent confirmation",
+  "independent_recount": true,
+  "no_bundle_changes": true,
+  "repeat_exact": true,
+  "runs": {
+    "representative": {
+      "answered": "2df38562fe74592bc7ce94fe87de8c8d4fa6b663e3b7459db2d85fb35c047388",
+      "counts": [
+        12,
+        8,
+        8
+      ],
+      "model_sha256": "12ae3fe88298ac946bc164874383f41a5bf7a4aca8492dd0de8e2eb72518dd75",
+      "plan": "bf4285ca85cc9d398506748a79fe64766e4e16118f36b43d1b602a1d4e11f4d4",
+      "reserved_review": {
+        "exact_matches": 0,
+        "mae": 3.5751721005262205,
+        "max_absolute_error": 6.1097556626102545,
+        "overestimates": 5,
+        "rmse": 3.8248149550822053,
+        "signed_mean_error": 1.1166991204482066,
+        "underestimates": 3
+      },
+      "selected_model": "ridge",
+      "validation": [
+        {
+          "mae": 4.766999999999998,
+          "model": "median",
+          "rmse": 5.923230030988156
+        },
+        {
+          "mae": 3.781840236544399,
+          "model": "ridge",
+          "rmse": 4.38685842027485
+        },
+        {
+          "mae": 5.517117187499968,
+          "model": "extra_trees",
+          "rmse": 5.998278923954785
+        }
+      ]
+    },
+    "uniform": {
+      "answered": "2eab524e9a7c22ff22fce03f14c544aee18217bca5c221e2198958209e8ad12c",
+      "counts": [
+        12,
+        8,
+        8
+      ],
+      "model_sha256": "22fa9d74589a938eba0e1b7406c70ab45975abf25d4779dcd607c72c5a6298c9",
+      "plan": "00bcc8817ac126a96d76fa5341a89ac63692292fb3b81a7623995200873cee40",
+      "reserved_review": {
+        "exact_matches": 0,
+        "mae": 4.925921874999993,
+        "max_absolute_error": 9.844999999999999,
+        "overestimates": 4,
+        "rmse": 5.90352856188203,
+        "signed_mean_error": -1.7742578124999966,
+        "underestimates": 4
+      },
+      "selected_model": "extra_trees",
+      "validation": [
+        {
+          "mae": 7.9052499999999934,
+          "model": "median",
+          "rmse": 8.903846724871217
+        },
+        {
+          "mae": 6.520159863686475,
+          "model": "ridge",
+          "rmse": 8.0246354678102
+        },
+        {
+          "mae": 5.147957031250005,
+          "model": "extra_trees",
+          "rmse": 5.993563884287398
+        }
+      ]
+    }
+  },
+  "source_complete_sha256": "4874804a295e9f33399b00c2cea505ecd8b6d9270c31e620f5b05b2dbe8743c9"
+}
