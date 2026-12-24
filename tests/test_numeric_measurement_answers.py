@@ -275,3 +275,88 @@ class MeasurementAnswerTest(unittest.TestCase):
                 file.write_text(json.dumps(changed))
                 with self.assertRaises(ValueError):
                     check_numeric_model(out,self.candidate,review)
+
+    def test_agreed_measurement_limits_do_not_change_choice_or_positions(self):
+        from agentic_automl.numeric_run import check_numeric_model,compare_numeric_models
+        root=self.candidate.parent
+        original=json.loads(self.plan.read_text())
+        plain=root/"plain"
+        baseline=self.train(plain)
+        self.assertNotIn("review_acceptance",baseline)
+        baseline_bytes=(plain/"numeric-model.joblib").read_bytes()
+        review=root/"new.csv"
+        self.write(review,[["100","10","9999","new",""]])
+        for i,(mean,maximum,expected) in enumerate([
+                (baseline["review"]["mae"],baseline["review"]["max_absolute_error"],True),
+                (0.,0.,False)]):
+            planned=plan_numeric_measurements(self.candidate,"result",["x","z"],"group",17,8,4,4,
+                                              acquisition="uniform",max_mean_absolute_error=mean,
+                                              max_absolute_error=maximum)
+            self.assertEqual(planned["partitions"],original["partitions"])
+            self.assertEqual(planned["reserved_split_sha256"],original["reserved_split_sha256"])
+            self.plan.write_text(json.dumps(planned))
+            checked=self.check()
+            self.assertEqual(checked["review_limits"],planned["review_limits"])
+            self.assertFalse(checked["training_started"])
+            out=root/f"test-limit-{i}"
+            r=self.train(out)
+            self.assertEqual(r["review"],baseline["review"])
+            self.assertEqual(r["validation"],baseline["validation"])
+            self.assertEqual(r["selected_model"],baseline["selected_model"])
+            self.assertEqual((out/"numeric-model.joblib").read_bytes(),baseline_bytes)
+            self.assertEqual((out/"split.npz").read_bytes(),(plain/"split.npz").read_bytes())
+            self.assertEqual(r["review_acceptance"]["all_met"],expected)
+            fresh=check_numeric_model(out,self.candidate,review)
+            self.assertFalse(fresh["review_acceptance"]["all_met"])
+            paired=compare_numeric_models(plain,out,self.candidate,self.candidate,review)
+            self.assertNotIn("review_acceptance",paired["first"])
+            self.assertEqual(paired["second"]["review_acceptance"]["checks"],fresh["review_acceptance"]["checks"])
+            self.assertEqual(paired["paired"]["equal_absolute_error"],1)
+
+    def test_bad_or_changed_measurement_limits_refuse_before_fit(self):
+        original=json.loads(self.plan.read_text())
+        old_check=self.check()
+        out=self.candidate.parent/"model"
+        with patch("agentic_automl.numeric_run.fit_menu",side_effect=AssertionError("fit")):
+            for bad in ([],{},{"mae":None},{"max_absolute_error":-1},{"rmse":3},
+                        {"mae":"2"},{"mae":True},{"mae":float("inf")},{"mae":float("nan")}):
+                self.plan.write_text(json.dumps({**original,"review_limits":bad}))
+                with self.subTest(bad=bad),self.assertRaises(ValueError):
+                    self.train(out)
+                self.assertFalse(out.exists())
+            valid=plan_numeric_measurements(self.candidate,"result",["x","z"],"group",17,8,4,4,
+                                            acquisition="uniform",max_mean_absolute_error=2.5)
+            self.plan.write_text(json.dumps(valid))
+            with self.assertRaisesRegex(ValueError,"changed"):
+                self.train(out,old_check)
+        self.assertFalse(out.exists())
+        args=("plan-numeric-measurements","--csv",self.candidate,"--target","result",
+              "--feature-column","x","--feature-column","z","--group-column","group",
+              "--fit-answers","8","--validation-answers","4","--review-answers","4",
+              "--acquisition","uniform","--max-mean-absolute-error","2.5")
+        result=cli(*args)
+        self.assertEqual(result.returncode,0,result.stderr)
+        self.assertEqual(json.loads(result.stdout),valid)
+        self.assertEqual(cli(*args,"--max-absolute-error","nan").returncode,2)
+
+    def test_saved_measurement_limits_must_match_checked_plan(self):
+        from agentic_automl.numeric_run import check_numeric_model
+        plan=plan_numeric_measurements(self.candidate,"result",["x","z"],"group",17,8,4,4,
+                                       acquisition="uniform",max_mean_absolute_error=2.5)
+        self.plan.write_text(json.dumps(plan))
+        out=self.candidate.parent/"model"
+        self.train(out)
+        review=self.candidate.parent/"new.csv"
+        self.write(review,[["80","2","9","new",""]])
+        file=out/"report.json"
+        initial=json.loads(file.read_text())
+        with patch("joblib.load",side_effect=AssertionError("load")):
+            for case in ("changed","missing"):
+                changed=json.loads(json.dumps(initial))
+                if case=="changed":
+                    changed["plan"]["review_limits"]["mae"]=100.
+                else:
+                    del changed["checked_answers"]["review_limits"]
+                file.write_text(json.dumps(changed))
+                with self.assertRaisesRegex(ValueError,"inconsistent plan or answer check"):
+                    check_numeric_model(out,self.candidate,review)

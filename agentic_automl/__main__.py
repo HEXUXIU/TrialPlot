@@ -134,6 +134,8 @@ def main():
     measurements.add_argument("--validation-answers",type=int,required=True)
     measurements.add_argument("--review-answers",type=int,required=True)
     measurements.add_argument("--acquisition",choices=("uniform","representative"),required=True)
+    measurements.add_argument("--max-mean-absolute-error",type=float,help="optional agreed mean absolute review error limit")
+    measurements.add_argument("--max-absolute-error",type=float,help="optional agreed maximum individual absolute review error limit")
     measured = sub.add_parser("check-numeric-measurement-answers", help="check a completed or partial copy against the original numerical measurement plan")
     measured.add_argument("--candidate",type=Path,required=True,help="original wholly unanswered candidate CSV")
     measured.add_argument("--answered",type=Path,required=True,help="separate copy containing only requested numerical answers")
@@ -458,7 +460,9 @@ def main():
             from .numeric_measurement_plan import plan_numeric_measurements
             result=plan_numeric_measurements(a.csv,a.target,a.feature_column,a.group_column,a.seed,
                                              a.fit_answers,a.validation_answers,a.review_answers,
-                                             acquisition=a.acquisition)
+                                             acquisition=a.acquisition,
+                                             max_mean_absolute_error=a.max_mean_absolute_error,
+                                             max_absolute_error=a.max_absolute_error)
         elif a.command == "check-numeric-measurement-answers":
             from .numeric_measurement_plan import check_measurement_answers
             result=check_measurement_answers(a.candidate,a.answered,a.plan)

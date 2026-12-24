@@ -5,7 +5,7 @@ import json
 import random
 from itertools import zip_longest
 
-from .numeric_trial import _numeric_roles, _read_numeric_table, _split_numeric_groups, _digest, _numeric_schema, _number
+from .numeric_trial import _numeric_roles, _read_numeric_table, _split_numeric_groups, _digest, _numeric_schema, _number, _review_limits
 from .csv_header import MAX_CSV_BYTES, _csv_records
 from .bounded_io import read_bounded
 from .numeric_run import _decode_json, _same_json
@@ -15,8 +15,10 @@ ROLES = ("fit", "validation", "review")
 MINIMUMS = (8, 4, 4)
 
 
-def plan_numeric_measurements(path,target,features,group,seed,fit_answers,validation_answers,review_answers,*,acquisition,snapshot=None):
+def plan_numeric_measurements(path,target,features,group,seed,fit_answers,validation_answers,review_answers,*,acquisition,snapshot=None,
+                              max_mean_absolute_error=None,max_absolute_error=None):
     """Read only a wholly unanswered local candidate table; no fitting or writes."""
+    limits=_review_limits(max_mean_absolute_error,max_absolute_error)
     features,roles=_numeric_roles(target,features,group)
     if type(seed) is not int or not 0<=seed<2**32:
         raise ValueError("seed must be between 0 and 4294967295")
@@ -62,6 +64,8 @@ def plan_numeric_measurements(path,target,features,group,seed,fit_answers,valida
                     "sample groups; keep review answers away from model selection. Locations refer to this exact "
                     "candidate CSV. A separate verified partial-answer runner is needed before training; do not "
                     "resplit only the filled rows with the ordinary complete-table workflow. No data or file changed.")}
+    if limits:
+        result["review_limits"]=limits
     if len(json.dumps(result,indent=2,ensure_ascii=False).encode("utf-8"))+1>65536:
         raise ValueError("measurement plan exceeds 64 KiB; choose shorter column names")
     return result
@@ -98,9 +102,14 @@ def checked_measurement_answers(candidate,answered,plan_path):
     if plan.get("candidate_csv_sha256")!=candidate_sha:
         raise ValueError("candidate CSV changed since the measurement plan; review a fresh plan")
     budgets=[plan["partitions"][k].get("requested_answers") for k in ROLES]
+    limits=plan.get("review_limits",{})
+    if not isinstance(limits,dict) or set(limits)-{"mae","max_absolute_error"}:
+        raise ValueError("use the measurement plan's known review error limits")
     replay=plan_numeric_measurements(candidate,plan["target_column"],plan["feature_columns"],
                                      plan["group_column"],plan.get("seed"),*budgets,
-                                     acquisition=plan.get("acquisition"),snapshot=raw)
+                                     acquisition=plan.get("acquisition"),snapshot=raw,
+                                     max_mean_absolute_error=limits.get("mae"),
+                                     max_absolute_error=limits.get("max_absolute_error"))
     if not _same_json(replay,plan):
         raise ValueError("measurement plan does not match the original local suggestions; review it again")
     requested={r["data_record"]:name for name in ROLES
@@ -145,6 +154,8 @@ def checked_measurement_answers(candidate,answered,plan_path):
                     "locations may be filled; keep the remaining cells blank. Completeness is not correctness, "
                     "independence, or permission to train. No model was fitted or file changed. "
                     "Use a separate explicit training step only after reviewing the fingerprints.")}
+    if "review_limits" in replay:
+        result["review_limits"]=replay["review_limits"]
     return result,replay,changed
 
 
@@ -155,7 +166,7 @@ def run_measurement_model(candidate, answered, plan_path, output, *,
                           confirmed_plan_sha256, confirmed_answered_sha256):
     """Fit only the named answer roles; never repartition filled records."""
     from .core import validate_new_run_path
-    from .numeric_run import fit_menu, metrics, _export_numeric
+    from .numeric_run import fit_menu, metrics, _export_numeric, _acceptance
     validate_new_run_path(output)
     checked, plan, snapshot = checked_measurement_answers(candidate, answered, plan_path)
     for supplied, field in ((confirmed_plan_sha256, "plan_sha256"),
@@ -213,6 +224,12 @@ def run_measurement_model(candidate, answered, plan_path, output, *,
                     "positions for the three answered roles, not positions in a compact training array. "
                     "Use predict-numeric for trusted local inference. For separate review and comparison, "
                     "use the full original unanswered candidate CSV as the pool.")}
+    if "review_limits" in plan:
+        report["review_acceptance"]=_acceptance(
+            review_score,plan["review_limits"],
+            "Limits agreed in the measurement plan, checked on the reserved review after selection. "
+            "Missing a limit still exports the model and report. No automatic retry, change or extra "
+            "measurement; meeting limits does not certify future quality.")
     positions={role:np.array([r["data_record"]-1 for r in plan["partitions"][role]["record_locations"]],dtype=np.int64)
                for role in ROLES}
     _export_numeric(output,selected,plan,report,acquired=positions["fit"],

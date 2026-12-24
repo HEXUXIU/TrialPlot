@@ -1,0 +1,92 @@
+{
+  "cases": {
+    "illustrative": {
+      "initial": {
+        "all_met": true,
+        "checks": {
+          "mae": {
+            "maximum": 4.0,
+            "met": true,
+            "observed": 3.5751721005262205
+          },
+          "max_absolute_error": {
+            "maximum": 10.0,
+            "met": true,
+            "observed": 6.1097556626102545
+          }
+        },
+        "note": "Limits agreed in the measurement plan, checked on the reserved review after selection. Missing a limit still exports the model and report. No automatic retry, change or extra measurement; meeting limits does not certify future quality."
+      },
+      "later": {
+        "all_met": false,
+        "checks": {
+          "mae": {
+            "maximum": 4.0,
+            "met": false,
+            "observed": 4.114594527762153
+          },
+          "max_absolute_error": {
+            "maximum": 10.0,
+            "met": false,
+            "observed": 19.548754370715898
+          }
+        },
+        "note": "Limits recorded in the original draft, checked on these supplied review records. No model change or retry; met limits do not certify future quality."
+      },
+      "later_records": 324,
+      "limits": {
+        "mae": 4.0,
+        "max_absolute_error": 10.0
+      },
+      "model_manifest_split_unchanged": true,
+      "model_sha256": "12ae3fe88298ac946bc164874383f41a5bf7a4aca8492dd0de8e2eb72518dd75",
+      "plan_sha256": "d280c819239a56acfd771b8d3fb29d55593b594888430209f6abe33b211b8e98",
+      "prediction_error_ties": 324
+    },
+    "strict": {
+      "initial": {
+        "all_met": false,
+        "checks": {
+          "mae": {
+            "maximum": 2.0,
+            "met": false,
+            "observed": 3.5751721005262205
+          },
+          "max_absolute_error": {
+            "maximum": 5.0,
+            "met": false,
+            "observed": 6.1097556626102545
+          }
+        },
+        "note": "Limits agreed in the measurement plan, checked on the reserved review after selection. Missing a limit still exports the model and report. No automatic retry, change or extra measurement; meeting limits does not certify future quality."
+      },
+      "later": {
+        "all_met": false,
+        "checks": {
+          "mae": {
+            "maximum": 2.0,
+            "met": false,
+            "observed": 4.114594527762153
+          },
+          "max_absolute_error": {
+            "maximum": 5.0,
+            "met": false,
+            "observed": 19.548754370715898
+          }
+        },
+        "note": "Limits recorded in the original draft, checked on these supplied review records. No model change or retry; met limits do not certify future quality."
+      },
+      "later_records": 324,
+      "limits": {
+        "mae": 2.0,
+        "max_absolute_error": 5.0
+      },
+      "model_manifest_split_unchanged": true,
+      "model_sha256": "12ae3fe88298ac946bc164874383f41a5bf7a4aca8492dd0de8e2eb72518dd75",
+      "plan_sha256": "09ec8f1ff1b4c99d53a18109c9e1c815a88e6e31b8850a890f6ca2724080f9c1",
+      "prediction_error_ties": 324
+    }
+  },
+  "context": "Retrospectively chosen illustrative limits on previously inspected acoustic development data; not a new experiment or evidence of prospective target achievement.",
+  "legacy_plan_and_check_unchanged": true
+}

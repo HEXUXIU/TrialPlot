@@ -726,3 +726,48 @@ tied. The representative run's largest error was slightly worse
 recount confirmed all paired counts and neither bundle changed.
 This validates the new workflow, not a new efficacy result, causal
 comparison or independent SOTA evaluation. [Receipt](results/numeric-measurement-review-development-2026-12-25.json).
+
+### Decide what an acceptable error would mean before training
+
+If the owner has agreed what differences would matter for the intended
+use, optionally include **one or both** of these flags when proposing
+numerical measurements:
+
+```sh
+python -m agentic_automl plan-numeric-measurements \
+ --csv candidate-measurements.csv --target strength \
+ --feature-column ingredient_a --feature-column curing_age \
+ --group-column mixture_id --fit-answers 12 --validation-answers 8 \
+ --review-answers 8 --acquisition representative \
+ --max-mean-absolute-error 4 --max-absolute-error 10 > measurement-plan.json
+```
+
+The numbers are examples, not recommended tolerances. The first is
+the maximum acceptable average difference; the second is the maximum
+acceptable individual difference, both in the answer's original units.
+Both must be finite and nonnegative. Leave either or both unspecified
+if that decision has not been made. The plan and the read-only
+answer check record the optional limits; the existing confirmed-plan
+fingerprint binds those exact values. A changed plan invalidates
+the old fingerprint, even if the measurement rows have not changed.
+
+These limits **do not influence acquisition, fitting or recipe
+selection**. They are checked only after the reserved review. If the
+model misses a limit, the model and measured result still belong
+on the desk; no automatic retry, new answer request, target revision
+or promotion is started. The same recorded limits are checked on later
+separate review records. In a comparison, each model may have different
+limits, so their pass/fail flags are not a common ranking. The
+average and largest observed differences are not uncertainty intervals
+or guarantees for future samples.
+
+As a mechanics check using the already-inspected development acoustic
+example, illustrative limits of 4/10 dB pass the eight-record reserved
+review (3.575/6.110) but miss both on the other 324 records (4.115/19.549).
+The stricter illustrative limits 2/5 dB miss both on both reviews.
+Model, manifest, split and predictions are identical with either choice
+and with no limits; all 324 paired absolute errors tie. The historical
+plan and answer-check output remain unchanged without optional flags.
+These limits are retrospectively chosen purely to demonstrate the
+mechanics, not a prospective research success or a SOTA result.
+[Receipt](results/numeric-measurement-limits-development-2026-12-25.json).

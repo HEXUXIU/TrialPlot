@@ -326,7 +326,9 @@ def _checked_review_source(bundle,pool,*,same_pool_source=None):
                 or not 16<=draft["total_requested_answers"]<=200
                 or any(checked.get(k)!=draft["total_requested_answers"]
                        for k in ("total_requested_answers","total_recorded_answers"))
-                or "keep_repeated_measurements" in draft or "review_limits" in draft):
+                or "keep_repeated_measurements" in draft
+                or ("review_limits" in checked)!=("review_limits" in draft)
+                or not _same_json(checked.get("review_limits"),draft.get("review_limits"))):
             raise ValueError("original measurement report has an inconsistent plan or answer check")
         original_sha=draft.get("candidate_csv_sha256")
         original_count=draft.get("candidate_records")
