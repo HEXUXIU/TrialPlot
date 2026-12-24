@@ -92,6 +92,12 @@ def main():
     image_draft.add_argument("--seed", type=int, default=17)
     image_draft.add_argument("--one-per-pixel-group", action="store_true")
     image_draft.add_argument("--exclude-cross-source-repeats", action="store_true")
+    image_run = sub.add_parser("run-image", help="train a local image classifier from a reviewed draft")
+    image_run.add_argument("--csv", type=Path, required=True)
+    image_run.add_argument("--root", type=Path, required=True)
+    image_run.add_argument("--draft", type=Path, required=True)
+    image_run.add_argument("--output", type=Path, required=True)
+    image_run.add_argument("--training-per-category", type=int, required=True)
     text_check = sub.add_parser("check-text-data", help="audit text, answers and possible source overlap without training")
     text_check.add_argument("--csv", type=Path, required=True)
     text_check.add_argument("--text-column", required=True)
@@ -294,6 +300,9 @@ def main():
                     validation_per_category=a.validation_per_category,review_per_category=a.review_per_category,
                     seed=a.seed,one_per_pixel_group=a.one_per_pixel_group,
                     exclude_cross_source_repeats=a.exclude_cross_source_repeats)
+        elif a.command == "run-image":
+            from .image_run import run_image
+            result = run_image(a.csv,a.root,a.draft,a.output,a.training_per_category)
         elif a.command == "check-text-data":
             from .text_check import check_text_data
             result = check_text_data(a.csv,a.text_column,a.target,source_column=a.source_column,
@@ -470,7 +479,7 @@ def main():
                          validation_max_flagged=a.validation_max_flagged,
                          ignored_columns=a.ignore_column)
     except KeyboardInterrupt:
-        if a.command not in ("run", "run-numeric", "run-forecast", "run-text"):
+        if a.command not in ("run", "run-numeric", "run-forecast", "run-text", "run-image"):
             raise
         p.exit(130, "Trial interrupted. Check the output folder before starting another run. "
                     "No retry was started.\n")
@@ -483,7 +492,7 @@ def main():
         if a.command == "draft-csv":
             p.exit(2, "error: Not enough memory to prepare the draft. No training was started. "
                       "Try again with more available memory.\n")
-        if a.command in ("run", "run-numeric", "run-forecast", "run-text"):
+        if a.command in ("run", "run-numeric", "run-forecast", "run-text", "run-image"):
             p.exit(2, "error: Not enough memory to finish the trial. Check the output folder before "
                       "starting another run. No retry was started.\n")
         raise

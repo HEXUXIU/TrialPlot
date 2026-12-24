@@ -1,22 +1,20 @@
 """Draft a fixed-grid image classification trial from a reviewed image audit."""
 from collections import Counter, defaultdict
 
-from .image_check import MAX_IMAGE_ROWS, prepare_image_audit
+from .image_check import MAX_IMAGE_ROWS, MAX_GRID_PIXELS, prepare_image_audit
 from .labelled_split import partition_labelled
 from .numeric_run import _read_json, _same_json
 from .numeric_trial import _digest
 
 AUDIT_FIELDS=("image_column","target_column","source_column","review_source")
-# Start with small, uniform grids. Never silently resize or discard colors.
-MAX_GRID_PIXELS=4096
 
 
-def checked_image_audit(path,root,audit):
+def checked_image_audit(path,root,audit,capture_view=None):
     if (not isinstance(audit,dict) or audit.get("state")!="image_data_checked_not_started"
             or any(k not in audit for k in AUDIT_FIELDS)):
         raise ValueError("use a saved check-image-data audit")
     report,rows=prepare_image_audit(path,root,audit["image_column"],audit["target_column"],
-                    source_column=audit["source_column"],review_source=audit["review_source"])
+                    source_column=audit["source_column"],review_source=audit["review_source"],capture_view=capture_view)
     if not _same_json(audit,report):
         raise ValueError("image table, image contents or audited choices changed; review a fresh audit")
     return report,rows
@@ -24,10 +22,10 @@ def checked_image_audit(path,root,audit):
 
 def prepare_image_trial(path,root,audit,*,image_view,validation_per_category,
                         review_per_category=None,seed=17,one_per_pixel_group=False,
-                        exclude_cross_source_repeats=False):
-    report,rows=checked_image_audit(path,root,audit)
+                        exclude_cross_source_repeats=False,capture_pixels=False):
     if image_view not in ("original-gray","original-rgb"):
         raise ValueError("explicitly choose original grayscale or original RGB image inputs")
+    report,rows=checked_image_audit(path,root,audit,image_view if capture_pixels else None)
     if report["distinct_dimensions"]!=1:
         raise ValueError("this draft needs one shared image grid; discuss an explicit resize or crop plan first")
     width,height=report["width_range"][0],report["height_range"][0]

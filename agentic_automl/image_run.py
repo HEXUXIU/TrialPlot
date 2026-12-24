@@ -1,0 +1,136 @@
+"""Train a bounded fixed-grid image classifier from a reviewed local draft."""
+from collections import defaultdict
+import hashlib
+import json
+import random
+import warnings
+
+from .forecast_run import _versions
+from .image_trial import prepare_image_trial
+from .numeric_run import MAX_MODEL_BYTES, _read_json, _same_json
+from .text_run import _metrics
+
+KIND="trialplot_image_v1"
+CHOICES=("image_view","validation_per_category","review_per_category","seed",
+         "one_per_pixel_group","exclude_cross_source_repeats")
+
+
+def image_versions():
+    import PIL
+    return {**_versions(),"Pillow":PIL.__version__}
+
+
+def _checked_draft(path,root,draft_path):
+    draft=_read_json(draft_path)
+    if (draft.get("state")!="image_draft_not_started" or not isinstance(draft.get("audit"),dict)
+            or any(k not in draft for k in CHOICES)):
+        raise ValueError("use a saved draft-image result")
+    # Keep checked pixel buffers from that exact read, rather than reopening
+    # user files after verifying the fingerprint.
+    replay,rows,parts,excluded=prepare_image_trial(path,root,draft["audit"],
+                            capture_pixels=True,**{k:draft[k] for k in CHOICES})
+    if not _same_json(draft,replay):
+        raise ValueError("image trial choices or partition counts changed; review a fresh draft")
+    return replay,rows,parts,excluded
+
+
+def _recipes(seed):
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.ensemble import ExtraTreesClassifier
+    from sklearn.svm import SVC
+    return [
+        ("pixel_logistic",LogisticRegression(C=1,max_iter=1000,random_state=seed)),
+        ("pixel_extra_trees",ExtraTreesClassifier(n_estimators=64,n_jobs=1,random_state=seed)),
+        ("pixel_rbf",SVC(C=4,gamma="scale",kernel="rbf",cache_size=128,max_iter=10000)),
+    ]
+
+
+def feature_matrix(buffers,width,height,channels):
+    import numpy as np
+    count=width*height*channels
+    if any(not isinstance(b,bytes) or len(b)!=count for b in buffers):
+        raise ValueError("image pixels do not match the agreed input view")
+    return np.frombuffer(b"".join(buffers),dtype=np.uint8).reshape(len(buffers),count).astype(np.float32)/np.float32(255)
+
+
+def run_image(path,root,draft_path,output,training_per_category):
+    from .core import validate_new_run_path,new_run
+    validate_new_run_path(output)
+    draft,rows,parts,excluded=_checked_draft(path,root,draft_path)
+    if (type(training_per_category) is not int or not
+            8<=training_per_category<=draft["partitions"]["training_pool"]["smallest_category_records"]):
+        raise ValueError("choose at least eight training images per category, within the draft's available count")
+    pools=defaultdict(list)
+    for i in parts["training_pool"]:
+        pools[rows[i][2]].append(i)
+    labels=sorted(pools)
+    if any(len(label)>256 for label in labels):
+        raise ValueError("choose answer category names of at most 256 characters")
+    rng=random.Random(draft["seed"])
+    fit=sorted(i for label in labels for i in rng.sample(pools[label],training_per_category))
+    w,h,c=(draft["width"],draft["height"],draft["channels"])
+    # Raw feature buffers are bound to the audited file bytes. Only assigned
+    # training rows are passed to fit, only validation rows choose recipe.
+    def samples(indices):
+        return feature_matrix([rows[i][4] for i in indices],w,h,c),[rows[i][2] for i in indices]
+
+    import joblib
+    import numpy as np
+    from sklearn.exceptions import ConvergenceWarning
+    from threadpoolctl import threadpool_limits
+    xf,yf=samples(fit)
+    xv,yv=samples(parts["validation"])
+    scores=[]
+    best=None
+    with threadpool_limits(limits=1):
+        for name,model in _recipes(draft["seed"]):
+            try:
+                with warnings.catch_warnings():
+                    warnings.simplefilter("error",ConvergenceWarning)
+                    model.fit(xf,yf)
+            except ConvergenceWarning:
+                scores.append({"recipe":name,"state":"skipped","reason":"fit did not converge"})
+                continue
+            score=_metrics(yv,model.predict(xv),labels,unit="image")
+            scores.append({"recipe":name,"state":"fitted",**score})
+            if best is None or score["balanced_accuracy"]>best[0]:
+                best=(score["balanced_accuracy"],name,model)
+        if best is None:
+            raise ValueError("none of the image recipes could learn; review your examples before trying again")
+        _,selected,model=best
+        xr,yr=samples(parts["review"])
+        review=_metrics(yr,model.predict(xr),labels,unit="image")
+        reference=_metrics(yr,[labels[0]]*len(yr),labels,unit="image")
+    config={"image_column":draft["audit"]["image_column"],"image_view":draft["image_view"],
+            "width":w,"height":h,"channels":c,"categories":labels}
+    report={"state":"image_model_exported","draft":draft,
+            "training_per_category":training_per_category,"training_records":len(fit),
+            "validation_records":len(yv),"review_records":len(yr),"selected_recipe":selected,
+            "validation":scores,"review":review,"constant_answer_reference_review":reference,
+            "note":"Existing labelled examples sampled per category, not label acquisition. "
+                   "Fixed original pixel grid scaled by 255, no crop, augmentation or trained external encoder. "
+                   "Validation selects from fixed recipes; ties favor first. Review only after selection. "
+                   "No refit, review-driven retry or future accuracy guarantee. Category indices follow manifest order."}
+    with new_run(output) as tmp:
+        p=tmp/"image-model.joblib"
+        joblib.dump({"kind":KIND,"model":model,"config":config},p,compress=3)
+        with p.open("rb") as f: raw=f.read(MAX_MODEL_BYTES+1)
+        if len(raw)>MAX_MODEL_BYTES:
+            raise ValueError("exported image model exceeds the local model size limit")
+        manifest={"kind":KIND,"model_file":p.name,"model_sha256":hashlib.sha256(raw).hexdigest(),
+                  "config":config,"dependencies":image_versions(),
+                  "review_origin":{"csv_sha256":draft["audit"]["csv_sha256"],
+                        "ordered_image_bytes_sha256":draft["audit"]["ordered_image_bytes_sha256"],
+                        "target_column":draft["audit"]["target_column"]},
+                  "note":"Model can retain training-image information and answer names, especially RBF support vectors. "
+                         "Keep private unless reviewed. Only load trusted local Joblib; it can execute code. "
+                         "A fingerprint is not a safety guarantee."}
+        m=json.dumps(manifest,ensure_ascii=False,indent=2)+"\n"
+        if len(m.encode())>65536:
+            raise ValueError("image manifest exceeds the local JSON size limit")
+        (tmp/"image-manifest.json").write_text(m,encoding="utf-8")
+        (tmp/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2,allow_nan=False)+"\n",encoding="utf-8")
+        np.savez_compressed(tmp/"split.npz",**parts,acquired=fit,
+                excluded_cross_source=np.asarray(excluded["cross_source"],dtype=int),
+                excluded_repeated=np.asarray(excluded["repeated"],dtype=int))
+    return report

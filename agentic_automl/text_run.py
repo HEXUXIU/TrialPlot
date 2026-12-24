@@ -47,12 +47,12 @@ def _recipes(seed):
     ]
 
 
-def _metrics(y, prediction, labels):
+def _metrics(y, prediction, labels, *, unit="text"):
     import numpy as np
     from .core import per_class_scores
     y, prediction = np.asarray(y), np.asarray(prediction)
     if y.shape != prediction.shape or not np.isin(prediction, labels).all():
-        raise ValueError("text model returned invalid answer categories")
+        raise ValueError(f"{unit} model returned invalid answer categories")
     per_class = per_class_scores(y, prediction, labels)
     return {"balanced_accuracy": sum(c["recall"] for c in per_class)/len(labels),
             "correct": int(np.count_nonzero(y == prediction)), "records": len(y),

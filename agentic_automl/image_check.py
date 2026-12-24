@@ -15,6 +15,7 @@ MAX_IMAGE_BYTES = 5_000_000
 MAX_TOTAL_BYTES = 500_000_000
 MAX_IMAGE_PIXELS = 4_000_000
 MAX_TOTAL_PIXELS = 100_000_000
+MAX_GRID_PIXELS = 4096
 
 
 def _safe_parts(value):
@@ -50,7 +51,7 @@ def _read_file(root_fd, parts):
         os.close(fd)
 
 
-def _image_key(raw, suffix, remaining_pixels):
+def _image_key(raw, suffix, remaining_pixels, capture_view=None):
     from PIL import Image, ImageFile
     expected="PNG" if suffix==".png" else "JPEG"
     try:
@@ -62,6 +63,8 @@ def _image_key(raw, suffix, remaining_pixels):
                     raise ValueError("image contents do not match the named PNG/JPEG format")
                 if w*h>MAX_IMAGE_PIXELS or w*h>remaining_pixels or min(w,h)<1:
                     raise ValueError("image dimensions exceed the local pixel limit")
+                if capture_view is not None and w*h>MAX_GRID_PIXELS:
+                    raise ValueError("fixed-grid image input exceeds 4096 pixels")
                 if getattr(image,"n_frames",1)!=1:
                     raise ValueError("use single-frame still images")
                 image.verify()
@@ -76,7 +79,12 @@ def _image_key(raw, suffix, remaining_pixels):
                 mode=image.mode
                 pixels=image.convert("RGB").tobytes()
                 key=hashlib.sha256(struct.pack(">II",w,h)+pixels).hexdigest()
-                return key,w,h,mode,bool(image.info.get("icc_profile"))
+                feature = None
+                if capture_view=="original-rgb":
+                    feature=pixels
+                elif capture_view=="original-gray" and mode=="L":
+                    feature=image.tobytes()
+                return key,w,h,mode,bool(image.info.get("icc_profile")),feature
     except (OSError,SyntaxError,Image.DecompressionBombError,Image.DecompressionBombWarning):
         raise ValueError("cannot decode a complete supported image within local limits") from None
 
@@ -103,11 +111,13 @@ def _counts(records):
             "smallest_category_records":min(answers.values(),default=0)}
 
 
-def prepare_image_audit(path,root,image_column,target,*,source_column=None,review_source=None):
+def prepare_image_audit(path,root,image_column,target,*,source_column=None,review_source=None,capture_view=None):
     try:
         from PIL import Image
     except ImportError:
         raise ValueError("install the optional local image support: pip install 'agentic-automl[images]'") from None
+    if capture_view not in (None,"original-gray","original-rgb"):
+        raise ValueError("invalid fixed-grid image view")
     roles=[image_column,target]+([source_column] if source_column is not None else [])
     if any(not isinstance(c,str) or not c.strip() for c in roles) or len(set(roles))!=len(roles):
         raise ValueError("name distinct image path, answer and optional source columns")
@@ -150,7 +160,7 @@ def prepare_image_audit(path,root,image_column,target,*,source_column=None,revie
                     if total_bytes>MAX_TOTAL_BYTES:
                         raise ValueError("image files exceed the combined 500 MB limit")
                     raw_sha=hashlib.sha256(raw).hexdigest()
-                    pixel,w,h,mode,profile=_image_key(raw,PurePosixPath(parts[-1]).suffix.lower(),MAX_TOTAL_PIXELS-total_pixels)
+                    pixel,w,h,mode,profile,feature=_image_key(raw,PurePosixPath(parts[-1]).suffix.lower(),MAX_TOTAL_PIXELS-total_pixels,capture_view)
                 except ValueError as exc:
                     raise ValueError(f"CSV record starting at line {line}: {exc}") from None
                 total_pixels+=w*h
@@ -158,7 +168,8 @@ def prepare_image_audit(path,root,image_column,target,*,source_column=None,revie
                 modes[mode]+=1
                 dimensions[w,h]+=1
                 digest.update(bytes.fromhex(raw_sha))
-                records.append((raw_sha,pixel,label,source))
+                record=(raw_sha,pixel,label,source)
+                records.append(record if capture_view is None else (*record,feature))
     finally:
         os.close(root_fd)
     if not records:

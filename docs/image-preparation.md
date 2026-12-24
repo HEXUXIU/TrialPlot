@@ -140,3 +140,59 @@ exactly one role and no identical raster crosses roles. The partition
 SHA-256 is
 `38be55ff637bac6384542319c350a643cf4e9029b920fc1947c91f6a168350db`.
 This uses labelled training examples only, not the official test.
+
+## Train the fixed-grid classifier
+
+After reviewing the draft JSON, explicitly choose a labelled training
+count per category and a new output folder:
+
+```sh
+python -m agentic_automl run-image --csv pictures.csv --root ./pictures --draft image-draft.json --training-per-category 80 --output my-image-model
+```
+
+The input shape, view, splits, original table and image bytes are
+verified again. Fit uses pixel buffers from that checked read,
+not a second unverified read of the changing files. Pixels are
+flattened in the agreed order and scaled by 255. No resizing,
+augmentation, pretrained image encoder, GPU or remote service.
+The initial fixed three-recipe menu compares raw-pixel logistic
+regression (C=1), ExtraTrees64 and RBF SVC (C=4, scale gamma).
+A nonconverged candidate is recorded as skipped; unexpected fitting
+errors stop the run. Highest validation balanced accuracy wins,
+with fixed order breaking ties. Only the winner is scored on review
+after selection; no refit or retry based on review. The user chooses
+the number of existing answers used, not a new-label acquisition
+strategy. The original draft requires at least eight examples
+per category. Review is not a guarantee of future performance.
+
+The output folder includes `image-model.joblib`, `image-manifest.json`,
+`report.json` and `split.npz`. The manifest binds original data and
+model fingerprints, grid/view, category order and dependency versions
+including Pillow. The per-category report uses indices. Never load
+untrusted Joblib files (they can execute code). In particular an RBF
+SVC can retain training images in its support vectors, not merely
+learned abstractions; model and manifest should remain private
+unless reviewed. Local model export and manual trusted reload tested;
+a simple new-image prediction command is still to be added.
+
+### Real fixed-grid training receipt
+
+Using the same 2,000-item Fashion-MNIST **training** subset draft
+(1,300/300/400 roles), select 80 labelled training pictures per
+category, total 800. Validation balanced accuracy: pixel logistic
+80.00%, ExtraTrees 80.67%, RBF 83.00%. RBF chosen, review 329/400,
+82.25%; constant answer reference 40/400, 10%. Correct counts
+in the ten 40-item categories:
+33, 35, 29, 34, 31, 36, 18, 36, 38, 39.
+The seventh category has only 45% correct; that is a reason to
+discuss whether the model meets the idea, not hide it behind the
+overall score. This holds out training-source records only, not
+an independent camera or the official test set. No SOTA claim.
+
+Two independent process runs (6.209 and 5.693 seconds including
+audit, training, scoring and exporting; second denied Python
+socket operations) yielded all four identical export files.
+603,000-byte model SHA-256
+`6ce6a808b9184328ccf33c5cc2a87406d982635deeade32793b1bd67cde65ec1`.
+Independent reloaded model scored exact original IDX arrays,
+reproducing all ten counts. No training data or model committed.

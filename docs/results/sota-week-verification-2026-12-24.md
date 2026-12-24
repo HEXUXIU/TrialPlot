@@ -671,3 +671,20 @@ Partition SHA 38be55ff637bac6384542319c350a643cf4e9029b920fc1947c91f6a168350db.
 Shared deterministic labelled partition routine (text replay
 byte-identical), 9 image + 20 text + 6 light CLI tests. No fitting
 or official test data used.
+
+### 09:00 Taipei — real fixed-grid image training and export
+
+`run-image` replays exact reviewed draft, uses pixel buffers from
+the exact checked snapshot, explicit per-category count, fixed
+pixel logistic/ExtraTrees64/RBF-SVC menu. No transfer model, GPU,
+external API or review-driven refit. With Fashion-MNIST training
+subset 800 fit/300 validation/400 review, validation 80/80.67/83%;
+RBF winner 329/400 (82.25%), constant 40/400. Per-category
+33,35,29,34,31,36,18,36,38,39 of40 (one category only45%).
+Independent raw IDX reload reproduced every count. Model603,000B
+SHA 6ce6a808b9184328ccf33c5cc2a87406d982635deeade32793b1bd67cde65ec1;
+four exported files identical on two processes 6.209/5.693s
+(second socket audit denied), prior draft bytes unchanged. 12
+image+20 text+6 lightweight CLI tests. Portable direct prediction
+CLI pending. RBF artifacts can retain training pixels; not committed.
+No independent source/official test/SOTA claim.
