@@ -158,3 +158,61 @@ class ImageRunTest(unittest.TestCase):
             model.write_bytes(model.read_bytes()+b"tampered")
             with self.assertRaisesRegex(ValueError,"fingerprint"):
                 predict_image(self.out,path,self.root)
+
+    def _fresh_labelled(self):
+        f=self.base/"fresh";f.mkdir()
+        rows=[]
+        for i,y in enumerate(("a","a","b","b")):
+            file=f"{i}.png"
+            Image.frombytes("L",(3,4),bytes([100+i,15 if y=="a" else 240]*6)).save(f/file)
+            rows.append((file,y))
+        p=self.base/"new.csv"
+        self._save_fresh_table(p,rows)
+        return f,p,rows
+
+    def _save_fresh_table(self,path,rows):
+        with path.open("w",newline="") as f:
+            csv.writer(f).writerows([("file","answer"),*rows])
+
+    def test_new_labelled_batch_all_scored_no_changes(self):
+        from agentic_automl.image_run import check_image_model
+        self.prepare();run_image(self.csv,self.root,self.draft,self.out,8)
+        fresh,p,rows=self._fresh_labelled()
+        before={f.name:f.read_bytes() for f in self.out.iterdir()}
+        # Mislabel one otherwise positive image: see error counts, not automatic fit.
+        Image.frombytes("L",(3,4),bytes([104,240]*6)).save(fresh/"error.png")
+        self._save_fresh_table(p,rows+[("error.png","a")])
+        with patch("agentic_automl.image_run._recipes",side_effect=AssertionError("fit called")):
+            r=check_image_model(self.out,self.csv,self.root,p,fresh)
+        self.assertEqual(r["review_records"],5)
+        self.assertEqual(r["review"]["correct"],4)
+        self.assertAlmostEqual(r["review"]["balanced_accuracy"],(2/3+1)/2)
+        self.assertEqual(before,{f.name:f.read_bytes() for f in self.out.iterdir()})
+        self.assertNotIn('"a"',json.dumps(r))
+
+    def test_reencoded_old_unused_pixels_and_repeats_refused_before_load(self):
+        from agentic_automl.image_run import check_image_model
+        import numpy as np
+        from PIL import PngImagePlugin
+        self.prepare();run_image(self.csv,self.root,self.draft,self.out,8)
+        fresh,p,rows=self._fresh_labelled()
+        split=np.load(self.out/"split.npz",allow_pickle=False)
+        unused=next(i for i in split["training_pool"] if i not in split["acquired"])
+        old=self.rows[unused][0]
+        meta=PngImagePlugin.PngInfo();meta.add_text("change","different bytes")
+        Image.open(self.root/old).save(fresh/"old.png",pnginfo=meta)
+        self.assertNotEqual((self.root/old).read_bytes(),(fresh/"old.png").read_bytes())
+        Image.open(fresh/"0.png").save(fresh/"repeat.png",pnginfo=meta)
+        with patch("joblib.load",side_effect=AssertionError("loaded")):
+            for bad,reason in [(rows+[("old.png","a")],"match decoded pixels"),
+                (rows+[("repeat.png","a")],"repeated decoded pixels"),
+                (rows[:-1],"at least two"),
+                ([(rows[0][0],"unknown"),*rows[1:]],"unfamiliar categories")]:
+                self._save_fresh_table(p,bad)
+                with self.assertRaisesRegex(ValueError,reason):
+                    check_image_model(self.out,self.csv,self.root,p,fresh)
+            self._save_fresh_table(p,rows)
+            # Metadata-only change to the original file still changes the bound snapshot.
+            Image.open(self.root/old).save(self.root/old,pnginfo=meta)
+            with self.assertRaisesRegex(ValueError,"saved fingerprints"):
+                check_image_model(self.out,self.csv,self.root,p,fresh)

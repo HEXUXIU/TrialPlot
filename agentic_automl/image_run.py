@@ -196,3 +196,48 @@ def predict_image(bundle,path,root):
     return {"state":"image_predictions","records":len(values),"predictions":values,
             "note":"Predictions follow CSV row order and use only the selected local image files. "
                    "No new training or file changes; answers can be wrong."}
+
+
+def check_image_model(bundle,original,original_root,path,root):
+    """Score new labelled pictures without refitting or changing the bundle."""
+    from collections import Counter
+    from .image_check import read_image_table
+    m,c,raw=read_image_bundle(bundle)
+    origin=m.get("review_origin")
+    if (not isinstance(origin,dict) or set(origin)!={"csv_sha256","ordered_image_bytes_sha256","target_column"}
+            or not isinstance(origin["target_column"],str) or not origin["target_column"].strip()
+            or any(not isinstance(origin[k],str) or len(origin[k])!=64
+                   for k in ("csv_sha256","ordered_image_bytes_sha256"))):
+        raise ValueError("image review requires the saved original table and picture fingerprints")
+    target=origin["target_column"]
+    # Full original snapshot, including rows never fitted, used only for
+    # overlap checks. No source-specific assumption or model inputs.
+    old_stats,old=read_image_table(original,original_root,c["image_column"],target)
+    if any(old_stats[k]!=origin[k] for k in ("csv_sha256","ordered_image_bytes_sha256")):
+        raise ValueError("original image table or image contents do not match the saved fingerprints")
+    stats,new,x=image_inputs(path,root,c,target)
+    old_keys={r[1] for r in old}
+    counts=Counter(r[1] for r in new)
+    overlap=sum(n for key,n in counts.items() if key in old_keys)
+    if overlap:
+        raise ValueError(f"{overlap} of {len(new)} new records match decoded pixels in the original images; no review score was computed")
+    repeated=sum(n for n in counts.values() if n>1)
+    if repeated:
+        raise ValueError(f"{repeated} of {len(new)} new records have repeated decoded pixels; clarify repeats before review")
+    labels=c["categories"]
+    answers=[row[2] for row in new]
+    categories=Counter(answers)
+    if set(categories)!=set(labels) or min(categories.values())<2:
+        raise ValueError("new review requires at least two recorded answers in each saved category and no blank or unfamiliar categories")
+    prediction=checked_image_predictions(c,raw,x)
+    return {"state":"image_model_checked_on_new_records","review_records":len(new),
+            "original_csv_sha256":old_stats["csv_sha256"],
+            "original_image_bytes_sha256":old_stats["ordered_image_bytes_sha256"],
+            "review_csv_sha256":stats["csv_sha256"],
+            "review_image_bytes_sha256":stats["ordered_image_bytes_sha256"],
+            "model_sha256":m["model_sha256"],"review":_metrics(answers,prediction,labels,unit="image"),
+            "constant_answer_reference_review":_metrics(answers,[labels[0]]*len(new),labels,unit="image"),
+            "note":"All supplied labelled images scored without changing or fitting the model. "
+                   "Exact decoded RGB pixels including dimensions are distinct within review and disjoint from all original rows. "
+                   "This does not detect crops, near-duplicates, common specimens/camera bursts or prior separate review reuse. "
+                   "Do not reuse scored examples as a fresh final test after tuning. Category indices follow the saved manifest."}

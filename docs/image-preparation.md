@@ -215,8 +215,8 @@ model are not silently converted. Model hash and exact dependency
 versions, input paths and pixel shape are checked before trusted
 Joblib deserialization. Predicted answers follow row order, including
 repeated rows; no score is implied by a predicted answer. This is a
-two-file local handoff, not a service, cross-version compatibility
-guarantee, or independent new-data evaluation workflow.
+two-file local handoff, not a service or cross-version compatibility
+guarantee. For labelled review, use the separate checked command below.
 
 Actual handoff: copy the 09:00 model and manifest unchanged. From
 the same public Fashion-MNIST training archive, take the first 20
@@ -236,3 +236,44 @@ Prediction JSON SHA
 `d6f1fe223ebe6c19caf8d2a83e66c167504479d60be388279ea9e379df35b06c`;
 path-only CSV SHA `8f29cd0856b3f409d7afba6af511a0bf47aa928ccb59324e2ce0279fa69246cc`.
 Model and manifest file fingerprints unchanged.
+
+## Review the frozen image model on different labelled pictures
+
+Retain the complete original CSV and folder unchanged, not only
+the selected training images. For a separate labelled batch:
+
+```sh
+python -m agentic_automl check-image-model --bundle my-image-model --original pictures.csv --original-root ./pictures --csv later-pictures.csv --root ./later-pictures --trust-local-model
+```
+
+Both tables need the saved image and answer columns. The original
+table and ordered image bytes must match their export fingerprints.
+Every new image must have the saved input grid and color view;
+decoded RGB pixel keys must be distinct from all original images
+(including unused, validation, previous in-table review and excluded
+records) and from one another. Re-encoding a picture with different
+metadata does not make it new. A repeat or changed original snapshot,
+unfamiliar or blank answer, or fewer than two examples in any
+saved category stops the whole review before model deserialization.
+No records silently dropped. The manifest is trusted, not signed.
+
+Scores and category denominators refer to the same frozen model.
+This check does not detect crops, similar photos, shared subjects,
+or prior review data not in the original folder. Keep a previously
+unused evaluation batch if the model is tuned after seeing these
+results; an unchanged model may replay a previous review for
+diagnosis. No training or model changes, and no independent camera
+or future guarantee.
+
+The 09:15 200-image labelled batch above was replayed with the new
+command and the unchanged 09:00 model. Recount matched previous
+predictions: 162/200, 81% balanced accuracy; reference 20/200,
+10%. Both bundle file hashes were unchanged, repeated JSON byte
+identical (including a run with Python socket audit denial). This
+is a replay of already inspected development evidence, not another
+independent score. New labelled CSV SHA
+`11318df8fa4419021ee60597ec04565b8334e65c133cd78124c583aea0d84747`;
+ordered image bytes
+`94138b579d4bb2206a79c51d148f211d319929bdeb3885de057ee127bf667919`;
+review JSON SHA
+`b29c3de6aeb96087ce0c586322089e65d93db122095864ec6a134f4002335974`.

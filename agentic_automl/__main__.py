@@ -103,6 +103,13 @@ def main():
     image_predict.add_argument("--root", type=Path, required=True)
     image_predict.add_argument("--bundle", type=Path, required=True)
     image_predict.add_argument("--trust-local-model", action="store_true", required=True)
+    image_review = sub.add_parser("check-image-model", help="check a trusted image model on new recorded answers")
+    image_review.add_argument("--bundle", type=Path, required=True)
+    image_review.add_argument("--original", type=Path, required=True)
+    image_review.add_argument("--original-root", type=Path, required=True)
+    image_review.add_argument("--csv", type=Path, required=True)
+    image_review.add_argument("--root", type=Path, required=True)
+    image_review.add_argument("--trust-local-model", action="store_true", required=True)
     text_check = sub.add_parser("check-text-data", help="audit text, answers and possible source overlap without training")
     text_check.add_argument("--csv", type=Path, required=True)
     text_check.add_argument("--text-column", required=True)
@@ -311,6 +318,9 @@ def main():
         elif a.command == "predict-image":
             from .image_run import predict_image
             result = predict_image(a.bundle,a.csv,a.root)
+        elif a.command == "check-image-model":
+            from .image_run import check_image_model
+            result = check_image_model(a.bundle,a.original,a.original_root,a.csv,a.root)
         elif a.command == "check-text-data":
             from .text_check import check_text_data
             result = check_text_data(a.csv,a.text_column,a.target,source_column=a.source_column,
@@ -492,7 +502,7 @@ def main():
         p.exit(130, "Trial interrupted. Check the output folder before starting another run. "
                     "No retry was started.\n")
     except MemoryError:
-        if a.command in ("check-review-separation", "check-numeric-model", "check-forecast-model", "check-text-model"):
+        if a.command in ("check-review-separation", "check-numeric-model", "check-forecast-model", "check-text-model", "check-image-model"):
             p.exit(2, "error: Not enough memory to check both tables. No training was started.\n")
         if a.command in ("check-csv", "check-numeric-target", "check-numeric-repeats", "check-forecast-data", "check-text-data", "draft-text", "check-image-data", "draft-image"):
             p.exit(2, "error: Not enough memory to finish checking this file. No training was started. "

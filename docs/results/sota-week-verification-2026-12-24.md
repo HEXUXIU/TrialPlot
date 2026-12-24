@@ -706,3 +706,19 @@ identical SHA d6f1fe223ebe6c19caf8d2a83e66c167504479d60be388279ea9e379df35b06c.
 Two bundle files and previous audit/draft unchanged. 14 image + 6
 light CLI tests passed, including bad shape/mode/path, tamper and
 version refusal before deserialization. Non-SOTA.
+
+### 09:30 Taipei — frozen image-model review with full snapshot check
+
+`check-image-model` binds original complete CSV and ordered file
+bytes. Exact dimension+decoded RGB overlap against every original
+row (including unused/excluded), within-review repeats, unknown/blank
+answers and inadequate category support refuse before trusted model
+loading; no silent row removal/refit. Same frozen model and already
+inspected 09:15 200-image batch replay, 162/200 (81%), 10% constant,
+all ten category counts match independent predictions, both model
+files unchanged. 3.059s source check; second Python-socket-denied
+replay same JSON SHA b29c3de6aeb96087ce0c586322089e65d93db122095864ec6a134f4002335974.
+16 image and6 light CLI tests passed; metadata re-encoding original
+unused image detected as same pixels, changed original bytes refused.
+Not new independence evidence; no prior-review history or perceptual
+duplicate proof, no SOTA.
