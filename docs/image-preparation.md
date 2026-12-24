@@ -463,3 +463,9 @@ JSON matched precisely; bundle unchanged. Model SHA-256
 report SHA-256
 `37a262d54cf03521fc96f82a84683ce1f9f3733ce49d7e4eb8a6156fc1a94eac`.
 No model or image files committed.
+
+A separate [real 500×500 leaf photograph development run](results/beans-square-development-2026-12-24.md)
+exercises the new square-fit option on substantially larger
+images, with matched preparation and later review. Neither
+small input view is strong enough to claim reliable disease
+recognition; keep the result and discuss the research goal.
