@@ -204,3 +204,159 @@ Python sockets were denied during the installed CLI walkthroughs
 (not an OS sandbox for the trusted model process). Final wheel
 SHA-256 `820787c17034648d70e5ecaeac7ccc8549093cf41f278c43b4acf8c4121b3a00`;
 receipt SHA-256 `80fda4b001cddaf970f4ab5d4e7eaf219268a7db3722f17aa4f5503eb55f2188`.
+
+## Optional semantic title index
+
+For an idea in the person's own language, a reusable local title
+index is another way to discover possible public sources. It does
+not send the idea to UCI or to a model API, and it does not replace
+the discussion about the intended input, answer and evaluation.
+An unrelated or undecided idea can still have high-scoring titles.
+These are leads, not a recommended data source.
+
+The action is separate from ordinary word search: choose a saved
+public catalog, and explicitly supply a trusted local embedding
+backend and the [official Qwen3-Embedding-0.6B Q8_0 GGUF](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF)
+(639,150,592 bytes, Apache 2.0). The tested backend is llama.cpp
+b13504 CPU. TrialPlot does not install either executable or weights
+automatically; it checks the model's reviewed SHA-256 and records
+the selected backend fingerprint. Trusted native software is not
+an OS sandbox. The tested operation is Linux; other local platforms
+may need compatible backend dependencies and have not been verified.
+
+```sh
+agentic-automl build-uci-title-index --catalog public-catalog \
+  --expected-catalog-sha256 REVIEWED_CATALOG_DIGEST \
+  --backend /path/to/trusted/llama-server --model /path/to/Q8_0.gguf \
+  --trust-local-backend --threads 2 --output title-index
+```
+
+Index creation is a deliberate preprocessing step with time and disk
+cost. It supports up to 1,000 saved titles; it refuses a larger catalog
+rather than omitting titles. Threads can be 1, 2, 4 or 8; two is the
+measured full-catalog development setting on our CPU machine, not
+a universal optimum. The operation does not open dataset records.
+It stores only normalized title vectors and a small manifest recording
+the exact catalog, model file, backend file, settings, ordered IDs
+and vector fingerprint. A different catalog or backend requires a
+new index. It never stores the person's research idea in the index.
+
+Record the returned `index_manifest_sha256` independently. The
+following check needs only the two local folders and that fingerprint;
+it does not attempt to load the model.
+
+```sh
+agentic-automl check-uci-title-index --catalog public-catalog --index title-index \
+  --expected-index-manifest-sha256 REVIEWED_INDEX_MANIFEST_DIGEST
+```
+
+Then search the same reviewed index with the same trusted files:
+```sh
+agentic-automl search-uci-title-index --catalog public-catalog --index title-index \
+  --expected-index-manifest-sha256 REVIEWED_INDEX_MANIFEST_DIGEST \
+  --backend /path/to/trusted/llama-server --model /path/to/Q8_0.gguf \
+  --trust-local-backend --goal "想识别手写数字"
+```
+
+The original idea (or an explicitly chosen excerpt no longer than
+512 UTF-8 bytes) appears unchanged in the local result, with actual
+catalog IDs, titles, fixed source links and cosine scores. The
+original idea is not replaced or approved, and the score is not a
+probability. There is no automatic metadata-detail retrieval,
+download, training, selection, or fallback. The original title-word
+search remains available. All model requests use an authenticated
+local-only connection, and the dedicated backend is closed when the
+command finishes. Model verification/startup, embedding, ranking
+and total local elapsed time are reported separately. The manifest
+fingerprint binds the reviewed vector file and catalog but cannot
+authenticate the index's creator or prove scientific suitability.
+Choose a particular source with the person and then use the existing
+metadata inspection and discussion.
+
+### 中文
+
+不用先想英文搜索词，也可以先用自己的话描述想研究的问题。
+这条可选路径只在本地建立资料名称的索引，随后列出可能相关的
+名称；不会下载研究记录或替你决定用哪份资料。即使某个名称看上去
+很相关，也需要一起确认它的测量、答案、验证范围和许可证。
+没有想清楚就继续讨论，不用急着训练。
+
+The [title retrieval experiments](../benchmarks/agentic/UCI-EMBEDDINGS-DEV.md)
+and [CPU resource comparison](../benchmarks/agentic/UCI-EMBEDDING-BATCH-DEV.md)
+explain both the 18/22 developer-authored name-lead retrieval result
+and its limitations. This remains an optional discovery aid, not a
+proof of automatic source suitability, general ML-agent performance,
+or SOTA.
+
+### Actual installed-package verification
+
+Two fresh installed-package builds of the 690-title index used
+the real pinned local model (Python 3.12 and second installed Python 3.10
+wheel), on the same CPU machine, with a Python socket audit
+allowing only loopback for local model calls and denying sockets
+for the read-only check. This audit is not an OS sandbox for the
+trusted native process. Both index builds produced **identical
+5,652,480-byte vector files** matching the earlier development
+matrix SHA-256
+`3f9be701a5c06a048cebf5e8efc81b65c1e39f5300c89c21d89dab104206e8f6`,
+and identical manifest SHA-256
+`c8fcd02af2401e5fd4065c762183d728571e24fc308cdcc9850b37328d7d0cae`.
+Two independent five-query walkthroughs (mushroom, bike demand,
+actual monetary bills, unspecified goal, mushroom again) reproduced
+all five earlier ranks and every cross-version query fingerprint.
+The model was stopped after each operation; the index did not change.
+An invalid/stale manifest fingerprint failed before trying a missing
+backend. The full 690-title preprocessing took 141.41 s total in
+Python 3.12 and 121.75 s in Python 3.10 during development workloads.
+This is not a timing comparison between Python versions.
+
+[Python 3.12 installed receipt](results/uci-semantic-installed-py312-2026-12-25.json)
+SHA-256 `12d2f658010edea835f5673a061ed8063d5f3bbee2b9467518935de329381430`.
+[Python 3.10 installed receipt](results/uci-semantic-installed-py310-2026-12-25.json)
+SHA-256 `17248e0c669434625a2b0722a756b653c1d569be1e64a690a8548bbfb92677c3`.
+Initial tested wheel SHA-256
+`c8864d1933a0a8a1c2fa1676bf55775161e45efe83f8f428b9b605b3c7b43710`;
+second installed wheel SHA-256
+`8320927ef3e0a95ecb7ee2d5c5daba498badac456d717c70d194a0ede41a6530`.
+That Python 3.12 wheel was also separately installed, verified
+the index and repeated the bike-demand query.
+
+In that installed-wheel scripted public demonstration, the bike-demand
+idea returned actual public title ID 560 first. A separately
+scripted explicit choice of that ID requested its public metadata
+only, using the exact catalog fingerprint. UCI returned its
+reported 8,760 instances, 13 features and 14 variable entries
+(metadata digest `d877a379b8d629aa8c1fc63d87da5995a0337c5f5f8d0a20de4f8d6633eadf4b`).
+This is provider-reported metadata, not an independently checked
+table or license. No actual records or model training were started,
+and no real user's consent was inferred.
+[Final query and explicit metadata receipt](results/uci-semantic-selected-metadata-2026-12-25.json)
+SHA-256 `fcde98b08ce8968cf54ce4e2932b65620561a10b290b73e3a43a24454d296a4e`.
+
+The monetary-bill and unspecified examples still return potentially
+unrelated titles. This reinforces the separation between name
+discovery and source review. The optional command does not replace
+the person's idea or begin a trial. Nine existing embedding tests
+and thirteen UCI discovery/index tests pass on both Python versions.
+A final backend error-response hardening was then packaged as wheel SHA-256
+`4d403b0079b68c13300e475c7bd36d89b08776fbb7f4639cdf6fbd0abbb7fefe`
+and the actual mushroom query fingerprint matched again on Python 3.12;
+all focused fixtures passed after that change.
+The prior remote [CI run 467](https://github.com/HEXUXIU/TrialPlot/actions/runs/51728335899)
+passed on both matrix versions before this integration.
+
+```sh
+python scripts/smoke_uci_semantic.py \
+  --catalog /path/to/saved/catalog --backend /path/to/trusted/llama-server \
+  --model /path/to/Q8_0.gguf --index /path/to/new-index \
+  --reference docs/results/uci-embedding-development-2026-12-25.json \
+  --output /tmp/installed-discovery-receipt.json
+```
+
+The complete Python 3.12 product regression initiated during this
+integration passed 476 tests (581.073 s, shared workload); the
+subsequently added wrong-model fixture and hardened response path
+were separately exercised by the six final semantic-index tests.
+The agentic suite passed 207 tests, and the final targeted UCI and
+embedding tests also passed. The next remote CI must verify the
+exact committed tree; these are local test results.

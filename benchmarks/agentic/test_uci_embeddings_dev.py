@@ -44,7 +44,7 @@ class UciEmbeddingTests(unittest.TestCase):
             self.assertLessEqual(len(items),32)
             observed.extend(items)
             return {"data":[{"index":i,"embedding":vec(int(v.split()[-1]))} for i,v in enumerate(items)]}
-        with patch("uci_embeddings_dev.request",side_effect=reply):
+        with patch("agentic_automl.semantic_backend.request",side_effect=reply):
             got=embed(12345,"local",values)
         self.assertEqual(observed,values)
         np.testing.assert_array_equal(got[:,:70],np.eye(70))

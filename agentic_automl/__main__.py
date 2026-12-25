@@ -55,6 +55,27 @@ def main():
     uci_suggest.add_argument("--trust-local-backend",action="store_true",required=True)
     uci_suggest.add_argument("--limit",type=int,default=10)
     uci_suggest.add_argument("--include-partial",action="store_true",help="separately show possible title-word overlaps; may be unrelated")
+    uci_build=sub.add_parser("build-uci-title-index",help="explicitly build an offline semantic index of already saved public dataset titles")
+    uci_build.add_argument("--catalog",type=Path,required=True)
+    uci_build.add_argument("--expected-catalog-sha256",required=True)
+    uci_build.add_argument("--output",type=Path,required=True)
+    uci_build.add_argument("--backend",type=Path,required=True)
+    uci_build.add_argument("--model",type=Path,required=True)
+    uci_build.add_argument("--trust-local-backend",action="store_true",required=True)
+    uci_build.add_argument("--threads",type=int,choices=(1,2,4,8),default=2)
+    uci_check_index=sub.add_parser("check-uci-title-index",help="verify reviewed title index and catalog without loading the model")
+    uci_check_index.add_argument("--catalog",type=Path,required=True)
+    uci_check_index.add_argument("--index",type=Path,required=True)
+    uci_check_index.add_argument("--expected-index-manifest-sha256",required=True)
+    uci_semantic=sub.add_parser("search-uci-title-index",help="find possible public dataset titles from an original idea using a trusted local model")
+    uci_semantic.add_argument("--catalog",type=Path,required=True)
+    uci_semantic.add_argument("--index",type=Path,required=True)
+    uci_semantic.add_argument("--expected-index-manifest-sha256",required=True)
+    uci_semantic.add_argument("--backend",type=Path,required=True)
+    uci_semantic.add_argument("--model",type=Path,required=True)
+    uci_semantic.add_argument("--goal",required=True)
+    uci_semantic.add_argument("--trust-local-backend",action="store_true",required=True)
+    uci_semantic.add_argument("--limit",type=int,default=5)
     uci_detail=sub.add_parser("inspect-uci-metadata",help="retrieve metadata only for one selected public dataset ID")
     uci_detail.add_argument("--catalog",type=Path,required=True)
     uci_detail.add_argument("--id",type=int,required=True)
@@ -559,6 +580,17 @@ def main():
         elif a.command == "suggest-uci-search":
             from .uci_discovery import suggest_catalog
             result=suggest_catalog(a.catalog,a.goal,a.backend,a.model,limit=a.limit,include_partial=a.include_partial)
+        elif a.command == "build-uci-title-index":
+            from .uci_semantic import build_index
+            result=build_index(a.catalog,a.output,a.backend,a.model,
+                  expected_catalog_sha256=a.expected_catalog_sha256,trust_local_backend=a.trust_local_backend,threads=a.threads)
+        elif a.command == "check-uci-title-index":
+            from .uci_semantic import check_index
+            result=check_index(a.catalog,a.index,expected_index_manifest_sha256=a.expected_index_manifest_sha256)
+        elif a.command == "search-uci-title-index":
+            from .uci_semantic import search_index
+            result=search_index(a.catalog,a.index,a.backend,a.model,a.goal,
+                   expected_index_manifest_sha256=a.expected_index_manifest_sha256,trust_local_backend=a.trust_local_backend,limit=a.limit)
         elif a.command == "inspect-uci-metadata":
             from .uci_discovery import inspect_metadata
             result=inspect_metadata(a.catalog,a.id,expected_catalog_sha256=a.expected_catalog_sha256,
@@ -908,6 +940,8 @@ def main():
                          validation_max_flagged=a.validation_max_flagged,
                          ignored_columns=a.ignore_column)
     except KeyboardInterrupt:
+        if a.command in ("build-uci-title-index", "check-uci-title-index", "search-uci-title-index"):
+            p.exit(130, "Local title discovery interrupted. No dataset was selected and no training started.\n")
         if a.command in ("export-numeric-measurement-sheet", "import-numeric-measurement-sheet", "export-numeric-supplement-sheet", "import-numeric-supplement-sheet"):
             p.exit(130, "Worksheet operation interrupted. Check the output folder before retrying. No training started.\n")
         if a.command not in ("run", "run-numeric", "run-numeric-measurements", "run-numeric-supplement", "run-forecast", "run-text", "run-image", "run-table-time", "run-audio"):
@@ -915,6 +949,8 @@ def main():
         p.exit(130, "Trial interrupted. Check the output folder before starting another run. "
                     "No retry was started.\n")
     except MemoryError:
+        if a.command in ("build-uci-title-index", "check-uci-title-index", "search-uci-title-index"):
+            p.exit(2, "error: Not enough memory for local title discovery. No source was selected or trained.\n")
         if a.command in ("export-numeric-measurement-sheet", "import-numeric-measurement-sheet", "export-numeric-supplement-sheet", "import-numeric-supplement-sheet"):
             p.exit(2, "error: Not enough memory to finish the worksheet operation. Check the output folder. No training started.\n")
         if a.command in ("check-review-separation", "check-table-time-model", "check-numeric-input-range", "check-numeric-model", "compare-numeric-models", "check-forecast-model", "check-text-model", "check-image-model", "check-audio-model"):

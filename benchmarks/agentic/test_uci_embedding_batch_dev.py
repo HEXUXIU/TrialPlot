@@ -18,12 +18,12 @@ class EmbeddingBatchTest(unittest.TestCase):
 
     def test_unmeasured_slots_fail_before_backend_start(self):
         for slots in (0,4,64,True,"8"):
-            with patch("uci_embeddings_dev.subprocess.Popen",side_effect=AssertionError("must not start")):
+            with patch("agentic_automl.semantic_backend.subprocess.Popen",side_effect=AssertionError("must not start")):
                 with self.assertRaises(ValueError):
                     with private_backend(Path("not-a-program"),Path("not-a-model"),slots=slots):
                         self.fail()
         for threads in (0,3,64,True,"8"):
-            with patch("uci_embeddings_dev.subprocess.Popen",side_effect=AssertionError("must not start")):
+            with patch("agentic_automl.semantic_backend.subprocess.Popen",side_effect=AssertionError("must not start")):
                 with self.assertRaises(ValueError):
                     with private_backend(Path("not-a-program"),Path("not-a-model"),threads=threads):
                         self.fail()

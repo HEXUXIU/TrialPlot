@@ -1,0 +1,65 @@
+{
+  "index_verified": "uci_title_index_verified_not_reviewed",
+  "metadata": {
+    "id": 560,
+    "license_verified": false,
+    "metadata_sha256": "d877a379b8d629aa8c1fc63d87da5995a0337c5f5f8d0a20de4f8d6633eadf4b",
+    "reported_features": 13,
+    "reported_instances": 8760,
+    "status": "metadata_retrieved",
+    "variable_count": 14
+  },
+  "metadata_choice": "explicit scripted public demo, not inferred approval",
+  "query": {
+    "backend_sha256": "927455836ee08f35f4394431691f9324b6c5f78a2f3f08aa6cdcf0de115dc0de",
+    "backend_stopped": true,
+    "catalog_sha256": "d9165782edd79cb090384867c9ccbc4d295057e88f007dd8813570186b2fd693",
+    "dataset_records_downloaded": false,
+    "goal": "预测共享自行车每小时的租用需求",
+    "index_manifest_sha256": "c8fcd02af2401e5fd4065c762183d728571e24fc308cdcc9850b37328d7d0cae",
+    "model_sha256": "06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439",
+    "model_startup_seconds": 6.690151777002029,
+    "note": "Possible title leads only, even for unclear ideas. Similarity is not confidence or suitability. Nothing selected, downloaded or trained. Review input, answer, evaluation and license separately.",
+    "owner_review_required": true,
+    "query_seconds": 0.7091124889993807,
+    "query_sha256": "1a208c0f7c964e1431d4bf7b808cde8c9d0bea2665f3c9a628430c32a23b3c50",
+    "ranking_seconds": 0.0018314170010853559,
+    "results": [
+      {
+        "cosine": 0.7136008547633269,
+        "id": 560,
+        "name": "Seoul Bike Sharing Demand",
+        "repository_page": "https://archive.ics.uci.edu/dataset/560"
+      },
+      {
+        "cosine": 0.5758453808936582,
+        "id": 275,
+        "name": "Bike Sharing",
+        "repository_page": "https://archive.ics.uci.edu/dataset/275"
+      },
+      {
+        "cosine": 0.5575201398087901,
+        "id": 348,
+        "name": "Indoor User Movement Prediction from RSS data",
+        "repository_page": "https://archive.ics.uci.edu/dataset/348"
+      },
+      {
+        "cosine": 0.5408137274828086,
+        "id": 608,
+        "name": "Traffic Flow Forecasting",
+        "repository_page": "https://archive.ics.uci.edu/dataset/608"
+      },
+      {
+        "cosine": 0.5408137274828086,
+        "id": 734,
+        "name": "Traffic Flow Forecasting",
+        "repository_page": "https://archive.ics.uci.edu/dataset/734"
+      }
+    ],
+    "state": "possible_public_title_leads_not_reviewed",
+    "total_seconds": 8.647479350001959,
+    "training_started": false,
+    "vector_sha256": "3f9be701a5c06a048cebf5e8efc81b65c1e39f5300c89c21d89dab104206e8f6",
+    "verification_seconds": 1.0254839140034164
+  }
+}
