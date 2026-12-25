@@ -63,10 +63,16 @@ class TextCheckTest(unittest.TestCase):
                      {"policy":"auto"}):
             with self.subTest(args=args),self.assertRaises(ValueError):
                 self.check_data(**args)
-        for text in (""," \n\t ","a\x00b","a"*(MAX_TEXT_CHARS+1)):
+        for text in (""," \n\t ","a"*(MAX_TEXT_CHARS+1)):
             self.save([[text,"a","one",""]])
             with self.assertRaises(ValueError):
                 self.check_data()
+        # Python 3.10's CSV writer can reject NUL before the product sees it.
+        # Supply the same malformed input directly, so every Python version
+        # actually exercises the reader and must reject the record.
+        self.path.write_bytes(b"body,answer,origin,extra\r\na\x00b,a,one,\r\n")
+        with self.assertRaises(ValueError):
+            self.check_data()
         self.save([["text","a","",""]])
         with self.assertRaisesRegex(ValueError,"source is blank"):
             self.check_data(source_column="origin")
