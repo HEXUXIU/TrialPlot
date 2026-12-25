@@ -50,6 +50,12 @@ def main():
     intent.add_argument("--numeric-answers",choices=NUMERIC_ANSWERS,default="unknown")
     intent.add_argument("--language",choices=("en","zh"),default="en")
     intent.add_argument("--pause",action="store_true",help="record a paused idea without asking another question")
+    discussion=sub.add_parser("discuss-local",help="optional local Qwen3 discussion suggestion; never chooses or starts a task")
+    discussion.add_argument("--intent-draft",type=Path,required=True)
+    discussion.add_argument("--backend",type=Path,required=True,help="trusted local llama-completion executable")
+    discussion.add_argument("--model",type=Path,required=True,help="local Qwen3 GGUF checkpoint")
+    discussion.add_argument("--trust-local-backend",action="store_true",required=True)
+    discussion.add_argument("--language",choices=("en","zh"),default="en")
     handoff=sub.add_parser("prepare-handoff",help="review an idea snapshot and check its intended local environment only after confirmation")
     handoff.add_argument("--intent-draft",type=Path,required=True)
     handoff.add_argument("--confirmed-intent-sha256",help="exact draft byte fingerprint after the person reviews it; not training permission")
@@ -476,6 +482,9 @@ def main():
         elif a.command == "draft-intent":
             from .intent import draft_intent
             result=draft_intent(a.goal,a.answer_kind,a.input_kind,a.forecast_horizon,a.past_observations,a.language,pause=a.pause,audio_scope=a.audio_scope,numeric_answers=a.numeric_answers)
+        elif a.command == "discuss-local":
+            from .discussion import discuss_local_from_file
+            result=discuss_local_from_file(a.intent_draft,a.backend,a.model,language=a.language)
         elif a.command == "prepare-handoff":
             from .handoff import handoff_from_file
             result=handoff_from_file(a.intent_draft,a.confirmed_intent_sha256,language=a.language)

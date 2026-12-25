@@ -25,10 +25,10 @@ runpy.run_module("agentic_automl", run_name="__main__", alter_sys=True)
 FIXTURE = Path(__file__).resolve().parents[1] / "examples" / "parcel-routing"
 
 
-def cli(cwd, *flags, expected_error=None, expected_exit=0):
+def cli(cwd, *flags, expected_error=None, expected_exit=0, timeout=40):
     env = dict(os.environ, OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1")
     proc = subprocess.run([sys.executable, "-I", "-c", OFFLINE, *flags], cwd=cwd, env=env,
-                          capture_output=True, text=True, check=False, timeout=40)
+                          capture_output=True, text=True, check=False, timeout=timeout)
     if expected_error is not None:
         require(proc.returncode == 2 and not proc.stdout and expected_error in proc.stderr,
                 f"expected a local validation error for {flags[0]}")

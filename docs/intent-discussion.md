@@ -338,3 +338,68 @@ table draft combinations byte-identical (including languages and
 pause). The two smoke replays matched byte-for-byte. These are
 deterministic bookkeeping tests, not evidence that a live agent
 interprets a human correctly. [Receipt](results/numeric-intent-handoff-development-2026-12-25.json).
+
+### Optional local discussion partner (experimental)
+
+The fixed questions above are not a language model. For a local model
+to contribute an idea or a short explanation without taking over the
+project, an experimental command can use an explicitly trusted
+`llama-completion` executable and local Qwen3 GGUF weights:
+
+```sh
+agentic-automl draft-intent --language zh --goal "我想研究纸样的晾干时间" \
+  --answer-kind number --input-kind table > idea.json
+agentic-automl discuss-local --language zh --intent-draft idea.json \
+  --backend /path/to/llama-completion --model /path/to/Qwen3-4B-Q4_K_M.gguf \
+  --trust-local-backend
+```
+
+It verifies the saved draft against the actual contract before calling
+the optional local model. The authoritative question/research state and
+draft fingerprint remain independent of the advisory model text.
+It does not infer new route dimensions, read a training dataset, change
+the draft, grant approval, start training, install models or use a remote
+provider. A paused draft never calls the model. A failed or incomplete
+reply leaves the fixed question/state unchanged. If a fixed question is
+already present, an overt additional question in the generated text
+is suppressed; this narrow punctuation guard is not a semantic safety
+check. The coordinator should review model text before displaying it
+to the person. No automatic fallback or notification.
+
+The model sees the original goal and the verified proposed discussion
+state, not a dataset path or credentials. The chosen executable is
+trusted local software, **not sandboxed** by this command; use a
+backend and model you trust. Local CPU generation is limited to 160
+tokens, 90 seconds, and one call. The temporary prompt is deleted
+after return. There is no automatic model download. This adapter is
+tested against the pinned Qwen3-4B Q4_K_M and llama.cpp b13504
+backend; other templates, platforms and model output quality are not
+validated. It is optional and is not the production discussion agent.
+
+In the December 25 installed-wheel walkthrough, six actual local model
+requests on invented Chinese ideas returned complete suggestions before
+the overt-question guard; a seventh, paused idea made no model call.
+Two suggestions supplied additional questions despite the fixed contract.
+After adding the guard, the same six requests exposed four suggestions,
+suppressed those two extra questions, and retained all seven draft
+fingerprints, states and fixed questions. The other four generated texts
+were exactly the same. The crack-localization case remained a research
+goal rather than becoming whole-image classification. All model output
+is still provisional; the examples do not establish correctness,
+naturalness or real-user usability.
+
+Reproduce from a fresh working directory using an installed wheel:
+
+```sh
+python /path/to/TrialPlot/scripts/smoke_discuss_local.py \
+  --backend /path/to/llama-completion --model /path/to/Qwen3-4B-Q4_K_M.gguf
+```
+
+[Before guard](results/local-discussion-unguarded-development-2026-12-25.json)
+and [after guard](results/local-discussion-guarded-development-2026-12-25.json)
+record the invented goals and actual model responses. The final wheel
+SHA-256 is `6e9438b4266ea2f544c56f59e41509fc3d64c2a73befc101a56865d684c354e6`;
+Qwen3-4B GGUF SHA-256 is
+`7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5`.
+The smoke harness blocks Python socket operations, not the trusted
+native executable at the operating-system level.
