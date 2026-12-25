@@ -172,3 +172,62 @@ autonomous research agent.
 
 Two independent installed-wheel walkthroughs reproduced the complete
 handoff receipt byte for byte, including the model hashes and scores.
+
+## Optional local idea-to-source suggestion
+
+A person without a dataset can ask the experimental local model to
+identify a possible match from the four registered source/answer pairs:
+
+```sh
+agentic-automl suggest-public-source \
+  --goal "Compare raisin varieties from measured size and shape" \
+  --backend /path/to/llama-completion --model /path/to/Qwen3.gguf \
+  --trust-local-backend
+```
+
+The backend receives only the idea and a bounded metadata menu. It may
+choose one option or defer. TrialPlot checks the returned single integer
+and uses the original registry entry rather than model-generated URLs,
+licenses, paths or commands. A bad or unavailable reply has no fallback.
+The selection is a **suggestion**, not a verified match: the coordinator
+and person must review the original goal, exact inputs, answer and
+limitations before choosing whether to prepare data. A similar dataset
+is not a replacement for the original research question. No sample
+records, external search, source download, or training are involved.
+The executable and checkpoint must already be trusted and local;
+this is not an operating-system sandbox. Never interpret a candidate
+fingerprint as the person's consent.
+
+### Actual local-model development check
+
+Using the installed wheel and the pinned Qwen3-4B Q4_K_M checkpoint
+(SHA-256 `7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5`)
+with llama.cpp b13504 on CPU, 14 invented English/Chinese goals were
+evaluated against explicit desired choices. The local model matched
+all 8 supported goals, but correctly deferred on only 3 of 6 unsupported
+or unresolved goals (11/14 overall). The incorrect suggestions were:
+
+- Independent orchard generalization → Raisin, which lacks orchard IDs.
+- An undecided concrete outcome → 28-day strength.
+- Seven-day strength → slump.
+
+Those are substantive failures of research-question fidelity. A valid
+integer and registry fingerprint guarantee neither semantic suitability
+nor independent evaluation. This feature therefore remains explicitly
+experimental and advisory; there is no automatic preparation or
+training. The check exercised the real local model in a fresh directory
+with Python sockets denied; the native executable is trusted, not
+network-sandboxed. No data was acquired or model fitted. Four dedicated
+unit tests and all nine existing public-data/trial tests pass.
+
+```sh
+python scripts/smoke_public_source_suggest.py \
+  --backend /path/to/llama-completion --model /path/to/Qwen3.gguf
+```
+
+[Development receipt](results/public-source-suggestion-development-2026-12-25.json):
+SHA-256 `7d76ec886e808ccee76f41bae2cd2ba3e7e9a80f4e488746539c4cec7e6f5bbe`.
+Tested wheel SHA-256
+`7c913e3639542600bb33ff62bf24e6ea15a7fae9cf7e2f1f5e9cbdd2c3745b39`.
+These are authored development contrasts, not general search performance,
+real user evaluation, or SOTA.

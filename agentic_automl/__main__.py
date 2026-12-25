@@ -40,6 +40,11 @@ def main():
     sub = p.add_subparsers(dest="command", required=True)
     sub.add_parser("catalog", help="list registered benchmark datasets")
     sub.add_parser("public-data-candidates",help="list reviewed public data sources and answer choices without downloading")
+    public_suggest=sub.add_parser("suggest-public-source",help="local model proposes one reviewed source or defers; no download or training")
+    public_suggest.add_argument("--goal",required=True)
+    public_suggest.add_argument("--backend",type=Path,required=True)
+    public_suggest.add_argument("--model",type=Path,required=True)
+    public_suggest.add_argument("--trust-local-backend",action="store_true",required=True)
     public=sub.add_parser("prepare-public-data",help="prepare one explicitly reviewed public dataset as a local CSV")
     public.add_argument("--source",required=True)
     public.add_argument("--target",required=True)
@@ -510,6 +515,9 @@ def main():
         elif a.command == "public-data-candidates":
             from .public_data import public_candidates
             result=public_candidates()
+        elif a.command == "suggest-public-source":
+            from .local_public_source import suggest_public_source
+            result=suggest_public_source(a.goal,a.backend,a.model)
         elif a.command == "prepare-public-data":
             from .public_data import prepare_public_data
             result=prepare_public_data(a.source,a.target,a.output,
