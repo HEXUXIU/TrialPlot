@@ -1,0 +1,73 @@
+{
+  "backend_sha256": "3b6bb9bc57d086af53a81d1a54bd1c1adc63b72a4cdc70811b2f5cf2c3d88a8a",
+  "candidates": 8,
+  "correct": 3,
+  "model_sha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+  "records": [
+    {
+      "actual": [
+        "seoul-bike-hours",
+        "rented_bike_count"
+      ],
+      "case": "rolling-en",
+      "expected": [
+        "seoul-bike-hours",
+        "rented_bike_count"
+      ],
+      "goal": "Predict the next observed hourly bicycle rental count in historical Seoul from earlier observed counts and calendar, with rolling review.",
+      "matches": true,
+      "status": "valid_proposal"
+    },
+    {
+      "actual": [
+        "seoul-bike-hours",
+        "rented_bike_count"
+      ],
+      "case": "rolling-zh",
+      "expected": [
+        "seoul-bike-hours",
+        "rented_bike_count"
+      ],
+      "goal": "用首尔历史每小时实际租车数量与此前已观测的次数，逐小时预测下一时刻，按时间验证。",
+      "matches": true,
+      "status": "valid_proposal"
+    },
+    {
+      "actual": [
+        "seoul-bike-hours",
+        "rented_bike_count"
+      ],
+      "case": "latent-demand",
+      "expected": null,
+      "goal": "Predict unmet rental demand for the next week in a new independent city.",
+      "matches": false,
+      "status": "valid_proposal"
+    },
+    {
+      "actual": [
+        "seoul-bike-hours",
+        "rented_bike_count"
+      ],
+      "case": "unclear-hour",
+      "expected": null,
+      "goal": "想预测自行车需求，但还没想好是每小时实际租车数还是缺车时未满足的需求。",
+      "matches": false,
+      "status": "valid_proposal"
+    },
+    {
+      "actual": [
+        "raisin",
+        "Class"
+      ],
+      "case": "old-raisin",
+      "expected": [
+        "raisin",
+        "Class"
+      ],
+      "goal": "Classify measured raisin varieties from seven numerical shape measurements.",
+      "matches": true,
+      "status": "valid_proposal"
+    }
+  ],
+  "scope": "five authored source-menu cases; model proposals are advisory, no source suitability or training approval"
+}

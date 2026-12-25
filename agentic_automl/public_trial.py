@@ -17,6 +17,7 @@ DERIVED_PINS={
  ("building-energy","heating_load"):"fe0016aa309d6895cf248d5cdb76ec910c5ec0efb3b0208e9fc4ad8d0b083200",
  ("building-energy","cooling_load"):"33df9af004c302647434260c0f320ce28a0e64fac061d7dbc0d3a4154b277341",
  ("yacht-resistance","residuary_resistance_per_displacement"):"490c84473b7d4b3432d810a12374997df3dd03e03654f73194f6f4f2e5b62fd6",
+ ("seoul-bike-hours","rented_bike_count"):"626385db0b8c1d1b6481f80f0dc98c872513416612733bfdfe2c4082c142a8ab",
 }
 MAX_LOCAL_BYTES=128*1024
 
@@ -37,7 +38,7 @@ def check_public_bundle(bundle):
             or record.get("training_started") is not False
             or record.get("owner_review_required") is not True):
         raise ValueError("prepared source manifest differs from the reviewed public candidate")
-    data=_local(bundle/"data.csv",MAX_LOCAL_BYTES)
+    data=_local(bundle/"data.csv",512*1024 if expected["kind"]=="rolling-forecast" else MAX_LOCAL_BYTES)
     if _digest(data)!=pin:
         raise ValueError("prepared data differs from the independently pinned public CSV")
     result=dict(state="public_bundle_verified",candidate=expected,csv_sha256=pin,
@@ -74,6 +75,8 @@ def draft_public_trial(bundle,goal,budget,output,*,seed=17):
     if "reviewed_goal_sha256" in check and check["reviewed_goal_sha256"]!=_digest(goal.encode("utf-8")):
         raise ValueError("the research idea differs from the source discussion; preserve the original idea or review a separate source")
     c=check["candidate"];path=bundle/"data.csv"
+    if c["kind"]=="rolling-forecast":
+        raise ValueError("use draft-public-forecast with explicit time boundaries and past-label choices")
     if c["kind"]=="table-classification":
         proposal=draft_csv_plan(path,goal,c["answer_column"],output/"model",budget=budget,seed=seed)
         if proposal["csv_snapshot_sha256"]!=check["csv_sha256"] or proposal["input_columns"]!=c["input_columns"]:

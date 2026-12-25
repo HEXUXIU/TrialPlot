@@ -18,7 +18,9 @@ public data, not a web-search engine.
 
 - [UCI Yacht Hydrodynamics](https://doi.org/10.24432/C5XG7R): 308 historical sailing-yacht measurements, six source variables, dimensionless residuary resistance as the single answer. The 22 related hull-form groups are kept whole; no full resistance, independent hull family or new sea-condition validation.
 
-All four sources are CC BY 4.0; their citations, exact download URL,
+- [UCI Seoul Bike Sharing Demand](https://doi.org/10.24432/C5F62R): 8,760 historical hourly observed rental counts over one year. The reviewed rolling-forecast table uses only local-hour labels and observed counts, not future weather, unmet demand or a new city.
+
+All five sources are CC BY 4.0; their citations, exact download URL,
 source hash, limitations and target options are in the registry.
 
 ```sh
@@ -513,3 +515,151 @@ These are authored cases, not held-out accuracy or user approval.
 [Actual proposal receipt](results/public-yacht-suggest-development-2026-12-25.json)
 SHA-256 `4a0340e342a0cdd381f41d8959316666804ac330e1fb33ca6091fbf41bcdee34`. Reproduce local proposal calls with
 `python scripts/smoke_public_yacht_suggest.py --backend /path/to/trusted/llama-completion --model /path/to/qwen3.gguf`.
+
+## Historical hourly rental counts: a separate rolling forecast
+
+[UCI Seoul Bike Sharing Demand](https://archive.ics.uci.edu/dataset/560/seoul%2Bbike%2Bsharing%2Bdemand),
+DOI [10.24432/C5F62R](https://doi.org/10.24432/C5F62R), attributed to
+Sathishkumar Veerappampalayam Easwaramoorthy (2020), CC BY 4.0.
+The fixed public archive is 604,298 bytes, SHA-256
+`139e9908f0a3544bb222386855c9ce107e96467306bb8e4ce936aab59e7baac4`.
+Its expected `SeoulBikeData.csv` member is 604,166 bytes in a
+Windows-1252 representation. Two independent archive downloads matched.
+The converter combines the original day/month/year and hour columns
+into ordered local civil minute labels; the rental-count column becomes
+`rented_bike_count`. No dates are reordered, imputed or dropped.
+The 8,760 rows form an unbroken hourly grid from 2017-12-01 00:00
+through 2018-11-30 23:00. All 295 zero records (operating-day field
+"No", count zero) remain. A separate simple conversion reproduced
+the exact 184,864-byte local CSV, SHA-256
+`626385db0b8c1d1b6481f80f0dc98c872513416612733bfdfe2c4082c142a8ab`.
+
+The person must first decide whether the intended answer is the
+**actual observed number of rentals next hour**. The recorded count is
+not how many customers would have rented if bikes were available.
+The source contains measured weather, holidays and an operating-day
+flag, all excluded from this particular model. It uses the calendar
+and explicitly chosen earlier observed counts. It cannot establish
+an independent city's demand, future weather, or a fixed forecast
+for an entire week. Earlier review counts are available as rolling
+inputs only when they have actually been observed.
+
+The normal public-source discussion and exact confirmation apply
+before preparation. After preparing the reviewed `seoul-bike-hours`
+bundle, use a separate forecast draft rather than point regression:
+
+```sh
+agentic-automl draft-public-forecast --bundle seoul-hours   --goal "Predict the next observed rented-bike count"   --validation-start 2018-08-01T00:00 --review-start 2018-10-01T00:00   --lag-step 1 --lag-step 24 --lag-step 168 --use-all-eligible-history   --output runs/seoul-study > forecast-draft.json
+```
+
+These are example choices for this historical dataset: train using
+all eligible earlier observations; use subsequent validation for
+model choice; then reserve the last two months for one-step rolling
+review. Lags mean 1, 24 and 168 exact earlier hours. The draft
+discloses counts and boundaries, and does not fit a model. Confirm
+the original research idea and the chronological audit separately:
+
+```sh
+agentic-automl run-public-forecast --bundle seoul-hours   --draft forecast-draft.json --confirmed-draft-sha256 REVIEWED_DRAFT_DIGEST
+```
+
+The exported source review, draft and receipt keep the exact original
+idea, source and audit fingerprints beside the normal portable
+forecast-model folder. The model can then be used offline for a
+single new hour given genuine earlier history, or reviewed on later
+observed records; read the existing forecast model's instructions
+before use. A different series/goal or time configuration needs its
+own explicit decision. A placeholder idea or mismatch is never
+treated as approval.
+
+中文：你可以选择研究历史上下一小时实际租出多少辆车，但这
+并不等于还有多少人想租、也不是预测下一周任意城市需求。先
+确认你的问题和资料能提供的答案，然后一起定哪些早期记录能用、
+哪段时间独立留来检查。数据准备好也不会自动训练。
+
+### Actual installed rolling-forecast results
+
+Two independent downloaded ZIP snapshots were used in two installed
+offline walkthroughs. Both rejected stale source and forecast
+confirmations, changed research goals, and the point-regression
+route for this series. No database or account was needed. The
+chronological audit of 8,760 records reserves 5,832 / 1,464 /
+1,464 ordered rows before lag eligibility, with no missing or
+out-of-order labels. Exact lags 1, 24 and 168 remove the first
+168 training rows from eligibility, leaving **5,664 / 1,464 / 1,464**.
+A 3.12 direct native run on the very same audit reproduced the
+model file, entire report, all split arrays and portable prediction.
+
+ExtraTrees32 won the validation-only menu. On the one historical
+rolling review (1,464 hours from October 1), the measured absolute
+errors in rented bikes per observed hour were:
+
+| Method | Review MAE | Maximum absolute error |
+| --- | ---: | ---: |
+| Selected ExtraTrees32 | 97.729 | 940.719 |
+| Repeat immediately preceding observed count | 200.314 | 1,196 |
+| Repeat observed count 24 hours earlier | 359.341 | 2,857 |
+| Repeat observed count 168 hours earlier | 378.691 | 3,154 |
+| Training median | 546.913 | 2,481 |
+
+This one-split same-city historical result does not demonstrate
+multi-step forecasting, present-day accuracy, independent deployment
+performance or leadership against published models. Review counts
+can be used only after they genuinely become known. The exported
+model gives 411.15625 for the next local hour (2018-12-01 00:00)
+using the provided exact previous history; that example has **no
+observed target** in the source and is not a scored success. Missing
+history is rejected before prediction. The model is not a statement
+about actual rental demand after the sample period.
+
+Both 3.12 installed receipts were byte-identical:
+[full rolling-forecast receipt](results/public-forecast-seoul-development-2026-12-25.json)
+SHA-256 `0c73e7619eade0ccbd5c1e9c18ef9ad207b71f1e51e24c207879746f99432fe5`.
+3.12 model SHA-256 `e59d860053df1f6145352880310f9cba021a8521706984b10c9f5d4e293567c0`.
+The installed Python 3.10 environment separately replayed the
+complete audit and forecast, with the same source and audit
+fingerprints, same selected learner and review MAE. Its model
+hash differs because it is a different dependency environment;
+within that environment, the direct native run matched the
+public workflow, including the saved model and portable prediction.
+[Python 3.10 receipt](results/public-forecast-seoul-py310-development-2026-12-25.json)
+SHA-256 `ad3ae78415c3f46842e77e1ebd3121b0e7bfd20b7ce3f9f6c6851a587c9243af`.
+A fresh installed Python 3.10 `--allow-public-data` preparation
+explicitly selected this real source and returned the pinned CSV
+without training. The old yacht installed receipt stayed byte-identical
+(`0216876b26b504e92acf5ddb98d1ca4a199c27c6753fb64405c27ce0358529d7`).
+
+```sh
+python scripts/smoke_public_forecast.py --source /path/to/verified/seoul.zip
+```
+
+The forecast chooses past-label use explicitly: repeated `--lag-step`
+arguments, or the separate `--calendar-only` choice for no earlier
+observed counts. Omitting that decision does not create a draft.
+
+
+The expanded eight-choice source menu was also exercised with the
+actual pinned local Qwen3-4B Q4_K_M and llama-completion b13504.
+Both English and Chinese historical one-step observed-count cases
+returned the expected source, as did the original Raisin control.
+Both unsupported/undecided cases (next-week unmet demand in a new
+city, and unclear actual count versus unmet demand) **incorrectly
+returned the historical Seoul source**. The authored result is
+3/5, not a source-suitability accuracy claim. The explicit source
+discussion refuses the mismatch and preserves the person's goal
+before preparation. Do not adopt the model's suggestion as approval.
+[Actual proposal receipt](results/public-forecast-seoul-suggest-development-2026-12-25.json)
+SHA-256 `14015be91ab4f7c139a1da034873568d3b60781baa569a64608e89c988479d43`.
+Reproduce with `python scripts/smoke_public_forecast_suggest.py
+--backend /path/to/trusted/llama-completion --model /path/to/qwen3.gguf
+--output local-suggestion-receipt.json`.
+
+The final wheel (explicit lag/calendar choice) independently replayed
+each environment's entire prior receipt byte-for-byte. Initial wheel
+SHA-256 `008b92c4ec464a937e231d47879ba7291584c839b4e7ce9d387096877b3c8558`;
+second wheel `c9b01679bc0594a7f8496d798cd4da18b5d7dd539ce85600af312c797c4b1f78`;
+final wheel `39c4adeacfde92ecaf80629cc1d889033ac9bfcfcf36c33dfbb6045c3187bca3`.
+The final 29 public-source tests, 15 forecast tests and 4 source
+review tests passed on both Python 3.10 and Python 3.12 (48 in
+each). The preceding [remote CI run 468](https://github.com/HEXUXIU/TrialPlot/actions/runs/51730129200)
+was verified passing on both versions before this new integration.

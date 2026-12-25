@@ -1,6 +1,7 @@
 """Small reviewed public-source registry. No search, upload, or model fitting."""
 import csv
 from decimal import Decimal, InvalidOperation
+from datetime import datetime,timedelta
 import hashlib
 import io
 import json
@@ -26,6 +27,13 @@ YACHT_TARGET="residuary_resistance_per_displacement"
 YACHT_GROUP="hull_form"
 YACHT_MEMBER="yacht_hydrodynamics.data"
 YACHT_MEMBER_BYTES=11487
+BIKE_TIME="time_label"
+BIKE_TARGET="rented_bike_count"
+BIKE_MEMBER="SeoulBikeData.csv"
+BIKE_MEMBER_BYTES=604166
+BIKE_RAW_COLUMNS=("Date","Rented Bike Count","Hour","Temperature(°C)","Humidity(%)","Wind speed (m/s)",
+                  "Visibility (10m)","Dew point temperature(°C)","Solar Radiation (MJ/m2)","Rainfall(mm)",
+                  "Snowfall (cm)","Seasons","Holiday","Functioning Day")
 ENERGY_RAW_COLUMNS=tuple(f"X{i}" for i in range(1,9))+("Y1","Y2")
 SOURCES={
  "raisin":dict(name="UCI Raisin",url="https://archive.ics.uci.edu/static/public/850/data.csv",
@@ -53,7 +61,13 @@ SOURCES={
                bytes=11633,rows=308,features=YACHT_FEATURES,targets={YACHT_TARGET:"dimensionless"},
                citation="Gerritsma, J., Onnink, R., & Versluis, A. (1981). Yacht Hydrodynamics [Dataset]. UCI Machine Learning Repository.",
                doi="https://doi.org/10.24432/C5XG7R",
-               limitations="Historical sailing-yacht measurements: 22 related hull forms, 14 speed settings per hull. Hold out whole hull-form groups derived from the first five geometry coefficients. No independent hull family, new sea conditions, full resistance, safety or real-world design validation.")
+               limitations="Historical sailing-yacht measurements: 22 related hull forms, 14 speed settings per hull. Hold out whole hull-form groups derived from the first five geometry coefficients. No independent hull family, new sea conditions, full resistance, safety or real-world design validation."),
+ "seoul-bike-hours":dict(name="UCI Seoul Bike Sharing Demand",url="https://archive.ics.uci.edu/static/public/560/seoul+bike+sharing+demand.zip",
+               source_sha256="139e9908f0a3544bb222386855c9ce107e96467306bb8e4ce936aab59e7baac4",
+               bytes=604298,rows=8760,features=(BIKE_TIME,),targets={BIKE_TARGET:"bikes rented per observed hour"},
+               citation="Easwaramoorthy, S. (2020). Seoul Bike Sharing Demand [Dataset]. UCI Machine Learning Repository.",
+               doi="https://doi.org/10.24432/C5F62R",
+               limitations="Historical Seoul hourly rental counts (2017-12-01 to 2018-11-30), not unmet demand or a future forecast. Local civil time labels; only calendar and explicitly agreed earlier observed counts are inputs. Other measured weather, holiday and operating-day columns are excluded; actual zero/closed-hour counts are retained. One-step rolling review requires earlier observed counts to be available, not fixed multi-hour/day forecasting or independent city validation.")
 }
 
 
@@ -67,8 +81,9 @@ def candidate(source,target):
     item=dict(source=source,name=s["name"],url=s["url"],source_sha256=s["source_sha256"],
               source_bytes=s["bytes"],rows=s["rows"],input_columns=list(s["features"]),
               answer_column=target,answer_unit=s["targets"][target],
-              kind="table-classification" if source=="raisin" else "numeric-prediction",
-              excluded_columns=([] if source in ("raisin","yacht-resistance") else
+              kind="table-classification" if source=="raisin" else "rolling-forecast" if source=="seoul-bike-hours" else "numeric-prediction",
+              excluded_columns=(list(BIKE_RAW_COLUMNS[3:]) if source=="seoul-bike-hours" else
+                                [] if source in ("raisin","yacht-resistance") else
                                 ["No",*[t for t in SLUMP_TARGETS if t!=target]] if source=="concrete-slump" else
                                 [t for t in ENERGY_TARGETS if t!=target]),
               license="CC BY 4.0",citation=s["citation"],doi=s["doi"],limitations=s["limitations"])
@@ -79,6 +94,10 @@ def candidate(source,target):
     if source=="yacht-resistance":
         item.update(group_column=YACHT_GROUP,group_count=22,
                     group_definition="Exact tuple of the first five geometry coefficients, sorted numerically; group label is not a model input.")
+    if source=="seoul-bike-hours":
+        item.update(time_column=BIKE_TIME,time_basis="local-label",step_minutes=60,
+                    source_column_map={BIKE_TIME:["Date","Hour"],BIKE_TARGET:"Rented Bike Count"},
+                    forecast_scope="Calendar and chosen exact earlier observed counts only. No other measurements or future values.")
     item["candidate_sha256"]=_digest(json.dumps(item,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode())
     return item
 
@@ -112,10 +131,48 @@ def _local(path,limit):
         raise ValueError("could not read the chosen source file") from None
 
 
+def _seoul_hours(raw,item):
+    try:
+        with ZipFile(io.BytesIO(raw)) as z:
+            info=z.getinfo(BIKE_MEMBER)
+            if info.file_size!=BIKE_MEMBER_BYTES or sum(x.filename==BIKE_MEMBER for x in z.infolist())!=1:
+                raise ValueError("unexpected source member size or identity")
+            with z.open(info) as f:
+                body=read_bounded(f,BIKE_MEMBER_BYTES,"source member exceeds its reviewed size")
+        header,*rows=csv.reader(io.StringIO(body.decode("cp1252"),newline=""),strict=True)
+    except (BadZipFile,KeyError,RuntimeError,UnicodeError,csv.Error):
+        raise ValueError("could not read the reviewed Seoul hourly table") from None
+    if header!=list(BIKE_RAW_COLUMNS) or len(rows)!=item["rows"] or any(len(r)!=len(header) for r in rows):
+        raise ValueError("reviewed Seoul hourly schema or row count differs")
+    out=io.StringIO(newline="")
+    w=csv.writer(out,lineterminator="\n");w.writerow([BIKE_TIME,BIKE_TARGET])
+    previous=None
+    for row in rows:
+        try:
+            date=datetime.strptime(row[0],"%d/%m/%Y")
+            if date.strftime("%d/%m/%Y")!=row[0] or not row[1].isascii() or not row[1].isdigit() or not row[2].isascii() or not row[2].isdigit():
+                raise ValueError("invalid date, hour or rental count")
+            hour=int(row[2]);count=int(row[1])
+            stamp=date.replace(hour=hour)
+        except (ValueError,OverflowError):
+            raise ValueError("invalid date, hour or rental count in reviewed Seoul series") from None
+        if previous is not None and stamp!=previous+timedelta(hours=1):
+            raise ValueError("reviewed Seoul hourly series has a gap, repeat or out-of-order record")
+        if previous is None and stamp!=datetime(2017,12,1):
+            raise ValueError("reviewed Seoul hourly start differs")
+        previous=stamp
+        w.writerow([stamp.isoformat(timespec="minutes"),count])
+    if previous!=datetime(2018,11,30,23):
+        raise ValueError("reviewed Seoul hourly end differs")
+    return out.getvalue().encode("utf-8")
+
+
 def _convert(source,target,raw):
     item=candidate(source,target)
     if len(raw)!=item["source_bytes"] or _digest(raw)!=item["source_sha256"]:
         raise ValueError("public source bytes differ from the reviewed snapshot")
+    if source=="seoul-bike-hours":
+        return _seoul_hours(raw,item)
     if source=="raisin":
         body=raw
         expected=[*RAISIN_FEATURES,"Class"]
@@ -214,7 +271,8 @@ def prepare_public_data(source,target,output,*,confirmed_candidate_sha256,allow_
                  acquisition="public_download" if allow_public_data else "verified_local_snapshot",
                  csv_file="data.csv",csv_sha256=_digest(table),training_started=False,
                  owner_review_required=True,
-                 note=("Listed inputs, one selected answer, and a non-predictor hull-form group are present; no model, split, or approval to train."
+                 note=("Ordered local-hour labels and observed rental counts only; no model, split, or approval to train."
+                       if source=="seoul-bike-hours" else "Listed inputs, one selected answer, and a non-predictor hull-form group are present; no model, split, or approval to train."
                        if source=="yacht-resistance" else "Listed inputs, one selected answer, and a non-predictor base-shape group are present; no model, split, or approval to train."
                        if item.get("group_column") else "Only the listed inputs and one selected answer are present; no model, split, or approval to train."))
     if review_raw is not None:

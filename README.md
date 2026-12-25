@@ -24,7 +24,7 @@ question; it does not infer or authorize the task.
 
 - **Choose among answers from a table:** the active-label workflow below, or the [explicit chronological batch workflow](docs/table-time-review.md) for later measurements.
 - **Predict a number:** [local numeric prediction](docs/numerical-prediction.md).
-- **Estimate the next observation in a regular time series:** [one-step forecast](docs/forecast-preparation.md), with the earlier measurements supplied; not unrestricted future forecasts.
+- **Estimate the next observation in a regular time series:** [one-step forecast](docs/forecast-preparation.md), with the earlier measurements supplied. Try a [reviewed public historical hourly series](docs/public-data.md#historical-hourly-rental-counts-a-separate-rolling-forecast); not unrestricted future forecasts.
 - **Assign a category to a text record:** [local text classification](docs/text-preparation.md), with a bounded vocabulary and a user-reviewed source split.
 - **Assign a category to a picture:** [local image classification](docs/image-preparation.md), optional Pillow support, explicit small image preparation and feature choices. The [500×500 leaf-photo example](docs/results/beans-square-development-2026-12-24.md) is real but not a reliable disease recognizer.
 

@@ -111,6 +111,20 @@ def main():
     access.add_argument("--source-file",type=Path)
     pub_check=sub.add_parser("check-public-bundle",help="verify fixed source candidate and exact prepared public CSV without fitting")
     pub_check.add_argument("--bundle",type=Path,required=True)
+    pub_forecast=sub.add_parser("draft-public-forecast",help="draft a reviewed rolling forecast from a verified public series")
+    pub_forecast.add_argument("--bundle",type=Path,required=True)
+    pub_forecast.add_argument("--goal",required=True)
+    pub_forecast.add_argument("--output",type=Path,required=True)
+    pub_forecast.add_argument("--validation-start",required=True)
+    pub_forecast.add_argument("--review-start",required=True)
+    pub_forecast_lags=pub_forecast.add_mutually_exclusive_group(required=True)
+    pub_forecast_lags.add_argument("--lag-step",type=int,action="append",help="exact earlier time-step count; repeat")
+    pub_forecast_lags.add_argument("--calendar-only",action="store_true",help="explicitly choose no earlier observed answers")
+    pub_forecast.add_argument("--use-all-eligible-history",action="store_true",required=True)
+    pub_forecast_run=sub.add_parser("run-public-forecast",help="run a separately confirmed reviewed public forecast")
+    pub_forecast_run.add_argument("--bundle",type=Path,required=True)
+    pub_forecast_run.add_argument("--draft",type=Path,required=True)
+    pub_forecast_run.add_argument("--confirmed-draft-sha256",required=True)
     pub_draft=sub.add_parser("draft-public-trial",help="draft a separate reviewed training plan for a verified public source")
     pub_draft.add_argument("--bundle",type=Path,required=True)
     pub_draft.add_argument("--goal",required=True)
@@ -614,6 +628,14 @@ def main():
         elif a.command == "check-public-bundle":
             from .public_trial import check_public_bundle
             result=check_public_bundle(a.bundle)
+        elif a.command == "draft-public-forecast":
+            from .public_forecast import draft_public_forecast
+            result=draft_public_forecast(a.bundle,a.goal,a.output,validation_start=a.validation_start,
+                                         review_start=a.review_start,lag_steps=a.lag_step or [],
+                                         use_all_eligible_history=a.use_all_eligible_history)
+        elif a.command == "run-public-forecast":
+            from .public_forecast import run_public_forecast
+            result=run_public_forecast(a.bundle,a.draft,confirmed_draft_sha256=a.confirmed_draft_sha256)
         elif a.command == "draft-public-trial":
             from .public_trial import draft_public_trial
             result=draft_public_trial(a.bundle,a.goal,a.budget,a.output,seed=a.seed)
@@ -940,6 +962,8 @@ def main():
                          validation_max_flagged=a.validation_max_flagged,
                          ignored_columns=a.ignore_column)
     except KeyboardInterrupt:
+        if a.command in ("draft-public-forecast","run-public-forecast"):
+            p.exit(130, "Public forecast interrupted. Check the output folder before retrying. No retry was started.\n")
         if a.command in ("build-uci-title-index", "check-uci-title-index", "search-uci-title-index"):
             p.exit(130, "Local title discovery interrupted. No dataset was selected and no training started.\n")
         if a.command in ("export-numeric-measurement-sheet", "import-numeric-measurement-sheet", "export-numeric-supplement-sheet", "import-numeric-supplement-sheet"):
@@ -949,6 +973,8 @@ def main():
         p.exit(130, "Trial interrupted. Check the output folder before starting another run. "
                     "No retry was started.\n")
     except MemoryError:
+        if a.command in ("draft-public-forecast","run-public-forecast"):
+            p.exit(2, "error: Not enough memory to finish the public forecast operation. No retry was started.\n")
         if a.command in ("build-uci-title-index", "check-uci-title-index", "search-uci-title-index"):
             p.exit(2, "error: Not enough memory for local title discovery. No source was selected or trained.\n")
         if a.command in ("export-numeric-measurement-sheet", "import-numeric-measurement-sheet", "export-numeric-supplement-sheet", "import-numeric-supplement-sheet"):
