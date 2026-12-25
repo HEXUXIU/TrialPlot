@@ -1,0 +1,58 @@
+{
+  "designs": [
+    {
+      "choice_height": 78.0,
+      "defer_height": 44,
+      "design": "semantic-discovery-desktop",
+      "height": 900.0,
+      "off_canvas_text": 0,
+      "text_objects": 52,
+      "text_overlap": 0,
+      "width": 1280.0
+    },
+    {
+      "choice_height": 54.0,
+      "defer_height": 44,
+      "design": "semantic-discovery-mobile",
+      "height": 1078.0,
+      "off_canvas_text": 0,
+      "text_objects": 40,
+      "text_overlap": 0,
+      "width": 360.0
+    },
+    {
+      "choice_height": 78.0,
+      "defer_height": 44,
+      "design": "rolling-forecast-desktop",
+      "height": 900.0,
+      "off_canvas_text": 0,
+      "text_objects": 46,
+      "text_overlap": 0,
+      "width": 1280.0
+    },
+    {
+      "choice_height": 54.0,
+      "defer_height": 44,
+      "design": "rolling-forecast-mobile",
+      "height": 1136.0,
+      "off_canvas_text": 0,
+      "text_objects": 41,
+      "text_overlap": 0,
+      "width": 360.0
+    }
+  ],
+  "duplicate_title_ids_preserved": [
+    608,
+    734
+  ],
+  "forecast_eligible_counts": {
+    "review": 1464,
+    "training_pool": 5664,
+    "validation": 1464
+  },
+  "goal_preserved_across_devices": true,
+  "historical_context_only": 168,
+  "representative_minimum_contrast": 5.996360007226868,
+  "scope": "static receipt/text/geometry checks, not interaction or human usability testing",
+  "source_names_preserved": 5
+}

@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="900" viewBox="0 0 1280 900" role="img" aria-labelledby="title desc" xml:lang="zh-Hans">
+  <title id="title">试田｜在时间里，留一段给检验</title>
+  <desc id="desc">静态桌面设计。虚构的首尔下一小时实际租车数研究，使用真实 UCI Seoul Bike Sharing Demand 8760 小时公开记录和真实的未执行示例拆分数字。用户尚未选择能否及时获得已观测的旧记录。两个等权选择只进入不同待审查草案，不训练、不替换原问题。时间线表示记录用途而不是租车数曲线。没有实际用户批准或交互实现。</desc>
+  <defs>
+    <pattern id="paper" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r=".38" fill="#9b846a" opacity=".13"/></pattern>
+    <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#e5d9c6"/><path d="M0 0V5" stroke="#bdab90" stroke-width="1.2"/></pattern>
+    <style>
+      text{font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;fill:#30291f}
+      .serif{font-family:"Noto Serif CJK SC","Songti SC",serif;fill:#263e30}
+      .muted{fill:#645447}.pine{fill:#335846}.clay{fill:#85563f}
+    </style>
+  </defs>
+  <rect width="1280" height="900" fill="#f6f0e5"/><rect width="1280" height="900" fill="url(#paper)"/>
+  <g transform="translate(46 29)" stroke="#335846" fill="none" stroke-width="1.6" stroke-linecap="round"><path d="M3 23V9L16 3l13 6v14l-13 6Z"/><path d="m3 9 13 7 13-7M16 16v13M16 3v7"/></g>
+  <text id="brand" x="89" y="51" font-size="24" font-weight="600" class="serif">试田</text>
+  <text id="wordmark" x="150" y="49" font-size="12" letter-spacing="1.5" class="muted">TRIALPLOT</text>
+  <path d="M48 76H1232" stroke="#cabcaa"/>
+  <text id="crumb" x="1232" y="49" font-size="14" text-anchor="end" class="muted">我的研究桌　/　城市出行</text>
+  <text id="eyebrow" x="48" y="112" font-size="13" letter-spacing="1.8" class="pine">研究桌　·　共同决定预测方式</text>
+  <text id="hero" x="44" y="161" font-size="40" font-weight="600" class="serif">在时间里，留一段给检验。</text>
+  <text id="intro" x="48" y="199" font-size="16" class="muted">先看看下一小时开始前，你手上会有什么记录。不急着训练。</text>
+
+  <!-- Stable board, not separate execution inboxes. -->
+  <text id="board-label" x="48" y="246" font-size="14" letter-spacing="1.25" class="pine">这张研究桌</text>
+  <text id="board-note" x="376" y="246" font-size="12" text-anchor="end" class="muted">可以随时回来</text>
+  <rect x="48" y="266" width="328" height="172" rx="16" fill="#fffaf0" stroke="#d0c1ac"/>
+  <circle cx="73" cy="294" r="9" fill="#e5ecdf" stroke="#b8c7b2"/><path d="m69 294 3 3 5-6" stroke="#335846" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+  <text id="goal-state" x="91" y="299" font-size="13" class="pine">已明确 · 原来的想法</text>
+  <text id="goal-title" x="72" y="338" font-size="22" font-weight="600" class="serif">下一小时租出多少车？</text>
+  <text id="goal-one" x="72" y="369" font-size="15">“用首尔历史每小时实际租车数，</text>
+  <text id="goal-two" x="72" y="393" font-size="15">预测下一小时的实际租车数。”</text>
+  <text id="goal-note" x="72" y="421" font-size="12" class="muted">不是未满足的需求，也不是预测一整周。</text>
+
+  <rect x="48" y="453" width="328" height="134" rx="16" fill="#fffaf0" stroke="#d0c1ac"/>
+  <text id="source-kicker" x="72" y="484" font-size="13" class="pine">示例已核对 · 公开记录</text>
+  <text id="source-title" x="72" y="521" font-size="20" class="serif">首尔共享单车</text>
+  <text id="source-count" x="72" y="551" font-size="14">8,760 小时　·　295 个零值保留</text>
+  <text id="source-cite" x="72" y="574" font-size="11" class="muted">UCI　·　2017.12—2018.11　·　CC BY 4.0</text>
+
+  <rect x="48" y="602" width="328" height="100" rx="16" fill="#e5ecdf" stroke="#9fb29b"/>
+  <circle cx="73" cy="629" r="8" fill="none" stroke="#335846" stroke-width="1.5"/><circle cx="73" cy="629" r="3" fill="#335846"/>
+  <text id="current-state" x="91" y="634" font-size="13" class="pine">讨论中 · 预测方式</text>
+  <text id="current-title" x="72" y="670" font-size="20" class="serif">先决定能用到什么</text>
+  <rect x="48" y="717" width="328" height="115" rx="16" fill="none" stroke="#cabcaa" stroke-dasharray="4 5"/>
+  <text id="later-state" x="72" y="746" font-size="13" class="muted">之后再做</text>
+  <text id="later-title" x="72" y="780" font-size="19" class="serif">训练、检查与带走模型</text>
+  <text id="later-note" x="72" y="807" font-size="13" class="muted">等你确认方案；没有后台任务在等你。</text>
+
+  <text id="desk-label" x="408" y="246" font-size="14" letter-spacing="1.25" class="pine">一起定一个方案</text>
+  <rect x="408" y="266" width="824" height="289" rx="18" fill="#fffaf0" stroke="#d0c1ac"/>
+  <text id="speaker" x="436" y="297" font-size="12" letter-spacing=".8" class="pine">讨论伙伴　·　只问这一件事</text>
+  <text id="question" x="435" y="340" font-size="28" font-weight="600" class="serif">到了下一小时，旧的记录已经拿得到了吗？</text>
+  <text id="explain1" x="436" y="369" font-size="14" class="muted">比如预估 10 点，9 点真正租出多少车，能及时知道吗？</text>
+  <text id="explain2" x="436" y="391" font-size="14" class="muted">两种方式都能先研究，取决于你的记录什么时候到。</text>
+  <rect id="history-button" x="436" y="414" width="376" height="78" rx="12" fill="#f6f0e5" stroke="#b8ab97"/>
+  <circle cx="457" cy="441" r="7" fill="none" stroke="#335846" stroke-width="1.6"/>
+  <text id="yes-choice" x="475" y="445" font-size="15" font-weight="600">能及时拿到此前的实际记录</text>
+  <text id="yes-note" x="475" y="469" font-size="12" class="muted">用时间，也用已观测的过去数量。</text>
+  <rect id="calendar-button" x="828" y="414" width="376" height="78" rx="12" fill="#f6f0e5" stroke="#b8ab97"/>
+  <circle cx="849" cy="441" r="7" fill="none" stroke="#335846" stroke-width="1.6"/>
+  <text id="no-choice" x="867" y="445" font-size="15" font-weight="600">暂时拿不到，只知道时间</text>
+  <text id="no-note" x="867" y="469" font-size="12" class="muted">另起只用日历的待确认方案。</text>
+  <rect id="defer-button" x="436" y="503" width="165" height="44" rx="10" fill="none" stroke="#cabcaa"/>
+  <text id="defer" x="518" y="530" font-size="13" text-anchor="middle" class="muted">先留在桌上</text>
+  <text id="notrun" x="1204" y="531" font-size="12" text-anchor="end" class="muted">两项都只是商量，还没开始训练。</text>
+
+  <!-- Timeline: actual source counts, conditional example, not a measured chart. -->
+  <rect x="408" y="572" width="824" height="260" rx="18" fill="#fffaf0" stroke="#d0c1ac"/>
+  <text id="plan-label" x="436" y="602" font-size="12" letter-spacing=".8" class="pine">负责伙伴　·　如果可以及时获得历史记录</text>
+  <text id="plan-title" x="435" y="638" font-size="24" font-weight="600" class="serif">把过去分成三段，只向前看。</text>
+  <text id="plan-note" x="436" y="663" font-size="13" class="muted">待确认示例：用前 1、24、168 小时已经观察到的数量。</text>
+  <rect x="436" y="680" width="768" height="30" rx="7" fill="#ede3d2"/>
+  <path d="M443 680H451V710H443Q436 710 436 703V687Q436 680 443 680Z" fill="url(#hatch)"/>
+  <rect x="451" y="680" width="496" height="30" fill="#a9c0a7"/>
+  <rect x="947" y="680" width="128" height="30" fill="#d3b88f"/>
+  <path d="M1075 680H1197Q1204 680 1204 687V703Q1204 710 1197 710H1075Z" fill="#a5b9c0"/>
+  <path d="M451 680V710M947 680V710M1075 680V710" stroke="#fffaf0" stroke-width="1.5"/>
+  <text id="train-count" x="451" y="738" font-size="20" font-weight="600" class="serif">5,664</text>
+  <text id="val-count" x="947" y="738" font-size="20" font-weight="600" class="serif">1,464</text>
+  <text id="test-count" x="1075" y="738" font-size="20" font-weight="600" class="serif">1,464</text>
+  <text id="train-meaning" x="451" y="758" font-size="13">学习 · 12 月—7 月</text>
+  <text id="val-meaning" x="947" y="758" font-size="12">8—9 月选模型</text>
+  <text id="test-meaning" x="1075" y="758" font-size="12">10—11 月检验</text>
+  <rect x="436" y="778" width="13" height="13" fill="url(#hatch)" stroke="#bdab90"/>
+  <text id="history-note" x="458" y="789" font-size="12" class="muted">另有最早 168 小时作为历史，尚不足以形成自己的预测。</text>
+  <text id="rolling-note" x="436" y="813" font-size="12" class="muted">检查时每小时只看此前真正已知的数值；这不是整段未来的预测。时间条不是租车数量曲线。</text>
+
+  <path d="M48 850H1232" stroke="#cabcaa"/>
+  <text id="footer" x="48" y="875" font-size="11" class="muted">静态设计示例 · 资料与拆分数字来自真实公开记录；人物与决策为虚构，尚未启动训练。</text>
+  <text id="footer-right" x="1232" y="875" text-anchor="end" font-size="11" class="muted">一位负责人整理进度 · 不催促</text>
+</svg>

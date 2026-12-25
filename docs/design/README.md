@@ -1462,3 +1462,85 @@ Acceptance must include a coordinator seeing an incorrect model
 suggestion, rather than assuming a model's source metadata proves
 semantic fit. Use the [first-look interview prompts](first-look-zh.md)
 with real target users before implementing or publishing interactive UI.
+
+## From possible public titles to a rolling forecast (Chinese design)
+
+![A quiet desktop forecasting table](rolling-forecast-desktop-zh.svg)
+
+[Desktop name-discovery draft](semantic-discovery-desktop-zh.svg) ·
+[Mobile name-discovery draft](semantic-discovery-mobile-zh.svg) ·
+[Mobile forecast draft](rolling-forecast-mobile-zh.svg).
+
+Four stills use the actual [installed local title-discovery receipt](../results/uci-semantic-selected-metadata-2026-12-25.json)
+and [historical Seoul rolling audit](../results/public-forecast-seoul-development-2026-12-25.json).
+Both name-discovery screens preserve exactly the authored model query
+「预测共享自行车每小时的租用需求」 and its five genuine
+retrieved titles in returned order, with their numeric public IDs.
+Two distinct datasets happen to share the exact name Traffic Flow
+Forecasting; both IDs remain visible. Nothing in the image says those
+titles are appropriate, verified, or selected. No raw data or license
+is inferred. The first discussion question distinguishes actual
+rentals from unsuccessful attempts to rent; the example of an empty
+station explains why these are different quantities without requiring
+the person to know model jargon.
+
+The forecasting screens depict a **later fictional state**, only after
+the person explicitly confirms a clarified original idea, selects
+a specific source and separately reviews its inputs, answer,
+limitations and data preparation. This is not an automatic transition
+or an assumption of consent. The quoted clarified idea is the same
+on desktop and phone, and intentionally concerns observed counts.
+The historical UCI source really has 8,760 hours and 295 zeros.
+The time segments are from the real conditional audit: 168 earliest
+hours provide context but are not eligible forecast targets for
+lags 1/24/168, 5,664 eligible training hours, 1,464 validation hours
+and 1,464 review hours. They sum to 8,760. The bar is proportional
+to record counts, not a chart of the rental values, and not a
+progress meter. The conditional numbers do not claim training
+already happened. The actual experiment's MAE is deliberately absent
+from this pre-confirmation stage.
+
+### Desired handoff contract (design only)
+
+| Person's choice | Discussion and board | Responsible partner / executor |
+|---|---|---|
+| Actual rentals | Record that intended answer in a new, unconfirmed clarification; keep the original exact idea and prior revision | No automatic public source selection, metadata request or training |
+| Unmet rental demand | Preserve that distinct research goal; leave unrelated title leads visible but unapproved | Continue discussing the needed records; no substitution of observed counts |
+| Choose a numbered public title after discussion | Show provider metadata for exactly that explicitly selected ID; clearly separate contents/license/suitability | At most an explicit metadata-only request; neither retrieval nor a title score approves data acquisition |
+| Confirm a particular source and its limitations | Record reviewed inputs, exact answer and evaluation; explicit preparation is separate | May prepare only the separately confirmed source; no fit |
+| Can obtain earlier actual observations | Keep the conditional past-label example tentative; discuss specific lags and chronological boundaries | Recompute eligibility for the chosen plan; no fit without separate exact draft confirmation |
+| Only know time | Create a separate calendar-only forecast draft, with no past-label input; show its own counts | Recompute the audit, do not silently reuse the conditional lag example or its old confirmation |
+| Defer at any step | Keep one current card on the existing project; either decision remains unselected | No new task, duplicate card, reminder, countdown or demand to answer execution agents |
+| Change the idea, source, lag or boundaries | Preserve revision history and invalidate the superseded draft | Only a new exact audited confirmation can start the executor |
+
+If earlier count records will not truly arrive before prediction,
+a rolling lag plan is not appropriate. A later fixed-week request
+cannot be rewritten as repeated one-hour forecasts; further
+discussion is necessary. The existing executor refuses missing
+exact prior-label history when a forecast requires it.
+
+All four are static SVG designs, not a new application. At
+1280×900 and 360×1078 the discovery screens contain 52 and 40 text
+objects; at 1280×900 and 360×1136 the forecast screens contain 46
+and 41. Inkscape measured no overlapping or off-canvas text bounds. Desktop decision cards are equal 376×78 px; both phone
+decision cards are 298×54 logical px; all quieter defer controls
+are 44 px high. Representative foreground/background pairs on the
+ivory and green paper have minimum contrast 5.996:1. Both color
+and text distinguish the timeline segments; the original idea is
+not indicated only by color. The stills were rendered and visually
+inspected. For later implementation, use real radio semantics,
+visible keyboard focus, logical reading order, and IDs in accessible
+names for duplicate titles; keep the question and its choices
+together. These are acceptance intentions, not interactive
+accessibility tests, user-study results or deployment approval.
+
+
+The audit script `python scripts/check_rolling_design.py` checks
+the exact five returned titles and IDs, duplicate-ID preservation,
+the unchanged original query across devices, the chronological
+counts against the actual receipt, choice geometry, contrast and
+rendered text bounds. [Static design audit](../results/rolling-design-audit-2026-12-25.json)
+SHA-256 `2fe08d05a14fcc2f1fe644d2de7d855676e7afb09eb76402ed8e90f2e6f2e632`. It also rejects embedded script, links or
+foreign HTML; these are not implemented interfaces. The preceding
+[remote CI 469](https://github.com/HEXUXIU/TrialPlot/actions/runs/51731617966)
+passed both Python versions before this design-only change.

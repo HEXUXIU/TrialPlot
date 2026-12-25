@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="1078" viewBox="0 0 360 1078" role="img" aria-labelledby="title desc" xml:lang="zh-Hans">
+  <title id="title">试田｜先找到几份可能有关的资料</title>
+  <desc id="desc">静态手机设计稿。使用实际本地名称检索的五项结果，原始想法“预测共享自行车每小时的租用需求”保持不变。名称相似不等于内容适用。先共同区分实际租车记录与未满足需求；未选择数据、不读取说明、不下载记录、不训练。选择只进入新的讨论稿。编号来自真实公开目录，角色和选择是虚构的。</desc>
+  <defs>
+    <pattern id="paper" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r=".38" fill="#9b846a" opacity=".13"/></pattern>
+    <style>text{font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;fill:#30291f}.serif{font-family:"Noto Serif CJK SC","Songti SC",serif;fill:#263e30}.muted{fill:#645447}.pine{fill:#335846}</style>
+  </defs>
+  <rect width="360" height="1078" fill="#f6f0e5"/><rect width="360" height="1078" fill="url(#paper)"/>
+  <g transform="translate(17 18) scale(.75)" stroke="#335846" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M3 23V9L16 3l13 6v14l-13 6Z"/><path d="m3 9 13 7 13-7M16 16v13M16 3v7"/></g>
+  <text id="brand" x="46" y="39" font-size="20" font-weight="600" class="serif">试田</text>
+  <text id="back" x="343" y="36" font-size="12" text-anchor="end" class="muted">我的研究桌　/　城市出行</text>
+  <path d="M17 56H343" stroke="#cabcaa"/>
+  <text id="eyebrow" x="17" y="81" font-size="11" letter-spacing=".9" class="pine">讨论中　·　寻找公开资料</text>
+  <text id="hero1" x="16" y="119" font-size="27" font-weight="600" class="serif">找到几份资料，</text>
+  <text id="hero2" x="16" y="153" font-size="27" font-weight="600" class="serif">一起看看。</text>
+  <text id="intro" x="17" y="180" font-size="13" class="muted">你的想法仍在原来的地方。</text>
+
+  <rect x="17" y="197" width="326" height="95" rx="15" fill="#fffaf0" stroke="#d0c1ac"/>
+  <text id="goal-state" x="32" y="221" font-size="12" class="pine">原来的想法 · 未改变</text>
+  <text id="goal" x="32" y="248" font-size="16" font-weight="600" class="serif">“预测共享自行车每小时的租用需求”</text>
+  <text id="goal-note" x="32" y="274" font-size="12" class="muted">先聊清楚想预测的是什么。</text>
+
+  <rect x="17" y="306" width="326" height="327" rx="16" fill="#fffaf0" stroke="#d0c1ac"/>
+  <text id="speaker" x="32" y="331" font-size="11" letter-spacing=".4" class="pine">讨论伙伴　·　只问这一件事</text>
+  <text id="question1" x="31" y="364" font-size="20" font-weight="600" class="serif">你说的「租用需求」，</text>
+  <text id="question2" x="31" y="392" font-size="20" font-weight="600" class="serif">更想知道哪一种？</text>
+  <text id="explain1" x="32" y="418" font-size="13" class="muted">比如一个车站的车全租完了。</text>
+  <text id="explain2" x="32" y="437" font-size="13" class="muted">后来想租的人，可能不在租车记录里。</text>
+
+  <rect id="observed-button" x="31" y="451" width="298" height="54" rx="10" fill="#f6f0e5" stroke="#b8ab97"/>
+  <circle cx="47" cy="469" r="6" fill="none" stroke="#335846" stroke-width="1.5"/>
+  <text id="observed" x="61" y="473" font-size="14" font-weight="600">实际租出了多少辆车</text>
+  <text id="observed-note" x="61" y="493" font-size="11" class="muted">有多少租车记录发生。</text>
+  <rect id="latent-button" x="31" y="514" width="298" height="54" rx="10" fill="#f6f0e5" stroke="#b8ab97"/>
+  <circle cx="47" cy="532" r="6" fill="none" stroke="#335846" stroke-width="1.5"/>
+  <text id="latent" x="61" y="536" font-size="14" font-weight="600">有多少人想租车，没租到</text>
+  <text id="latent-note" x="61" y="556" font-size="11" class="muted">也许需要另一类记录。</text>
+  <rect id="defer-button" x="31" y="577" width="128" height="44" rx="9" fill="none" stroke="#cabcaa"/>
+  <text id="defer" x="95" y="605" font-size="12" text-anchor="middle" class="muted">先留在桌上</text>
+  <text id="calm" x="329" y="604" font-size="11" text-anchor="end" class="muted">没选资料，也没训练。</text>
+
+  <g transform="translate(0 8)">
+  <rect x="17" y="642" width="326" height="352" rx="16" fill="#fffaf0" stroke="#d0c1ac"/>
+  <text id="lead-kicker" x="32" y="667" font-size="11" class="pine">负责伙伴 · 找到 5 个可能有关的名称</text>
+  <text id="lead-title" x="31" y="695" font-size="20" font-weight="600" class="serif">先留在桌上的资料线索</text>
+  <text id="lead-note" x="32" y="719" font-size="11" class="muted">名称相似，不代表能回答你的问题。</text>
+  <path d="M32 731H328" stroke="#ded1bf"/>
+  <text id="candidate1" x="32" y="753" font-size="13" font-weight="600">Seoul Bike Sharing Demand</text>
+  <text id="id1" x="328" y="753" font-size="11" text-anchor="end" class="muted">560</text>
+  <text id="cn1" x="32" y="771" font-size="11" class="muted">首尔共享单车需求（名称）</text>
+  <path d="M32 780H328" stroke="#ded1bf"/>
+  <text id="candidate2" x="32" y="802" font-size="13" font-weight="600">Bike Sharing</text>
+  <text id="id2" x="328" y="802" font-size="11" text-anchor="end" class="muted">275</text>
+  <text id="cn2" x="32" y="820" font-size="11" class="muted">共享单车（名称）</text>
+  <path d="M32 829H328" stroke="#ded1bf"/>
+  <text id="candidate3a" x="32" y="850" font-size="12" font-weight="600">Indoor User Movement Prediction</text>
+  <text id="id3" x="328" y="850" font-size="11" text-anchor="end" class="muted">348</text>
+  <text id="candidate3b" x="32" y="867" font-size="12" font-weight="600">from RSS data</text>
+  <path d="M32 877H328" stroke="#ded1bf"/>
+  <text id="candidate4" x="32" y="899" font-size="13" font-weight="600">Traffic Flow Forecasting</text>
+  <text id="id4" x="328" y="899" font-size="11" text-anchor="end" class="muted">608</text>
+  <path d="M32 910H328" stroke="#ded1bf"/>
+  <text id="candidate5" x="32" y="932" font-size="13" font-weight="600">Traffic Flow Forecasting</text>
+  <text id="id5" x="328" y="932" font-size="11" text-anchor="end" class="muted">734</text>
+  <text id="duplicate-note" x="32" y="958" font-size="11" class="muted">同名的两份资料仍保留各自编号。</text>
+  <text id="acquisition-note" x="32" y="978" font-size="11" class="muted">仅本地查名称；还没核对资料说明或许可。</text>
+
+  <path d="M17 1010H343" stroke="#cabcaa"/>
+  <text id="footer1" x="17" y="1034" font-size="10" class="muted">静态设计 · 真实名称检索结果，尚未选择来源。</text>
+  <text id="footer2" x="17" y="1052" font-size="10" class="muted">不用回复其他执行伙伴，可以随时回来。</text>
+  </g>
+</svg>
