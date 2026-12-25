@@ -496,6 +496,7 @@ print(json.dumps(photos))`],{encoding:"utf8"}));
    const forecastRequests=[];page.on("request",r=>{if(r.url().endsWith("/api/private-forecast-predict"))forecastRequests.push(r.postData())});
    const oldFitCount=tableFits.length;
    await page.getByRole("button",{name:"看看下一次预测需要什么"}).click();
+   await page.getByRole("heading",{name:"这一步需要的真实观测"}).waitFor();
    const at=page.getByLabel("想预测的下一次观测时间");await at.waitFor();assert.equal(await at.inputValue(),stamp(120));
    const singleForecast=page.getByRole("button",{name:"只预测下一次观测"});
    await singleForecast.click();assert.deepEqual(forecastRequests,[]);

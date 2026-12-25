@@ -512,7 +512,7 @@ function tablePredictor(plan){
   const actions=el("div","actions");actions.append(more,remove,go);pane.append(fields,unitLabel,actions,out);return pane
 }
 function forecastPredictor(plan){
-  const pane=el("section","source-detail"),form=el("section","choices"),history=el("div","note"),out=el("div","note");
+  const pane=el("section","source-detail"),form=el("section","source-detail"),history=el("div","note"),out=el("div","note");
   form.hidden=true;history.hidden=true;out.hidden=true;out.setAttribute("aria-live","polite");
   const timeLabel=el("label","label","想预测的下一次观测时间"),time=el("input","file-input");time.type="text";time.maxLength=20;timeLabel.append(time);
   function selection(){
