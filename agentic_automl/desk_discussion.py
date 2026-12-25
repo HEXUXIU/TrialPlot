@@ -1,25 +1,66 @@
-"""A local, explicitly requested advisory note bound to the exact saved idea."""
+"""Local advisory discussion bound to the exact saved idea; never a route decision."""
 from contextlib import closing
-import hashlib
 import threading
 from functools import partial
 from pathlib import Path
 
-from .discussion import discuss_local, _local_reply, MAX_REPLY_BYTES
+from .discussion import discuss_local, _local_reply, _prompt, MAX_REPLY_BYTES
 from .idea_revision import _open, _current, _desk_raw
 from .handoff import _verified_intent
 
+MAX_TURNS=3
+MAX_USER_BYTES=1024
 SCHEMA="""CREATE TABLE IF NOT EXISTS trialplot_discussion_v1 (
     revision TEXT PRIMARY KEY, idea_sha256 TEXT NOT NULL,
     status TEXT NOT NULL CHECK(status IN ('submitted','complete','unavailable')),
     suggestion TEXT, outcome TEXT
 )"""
-OUTCOMES={"suggestion_ready","model_unavailable","reply_incomplete","reply_unusable","extra_question_not_shown","context_unavailable"}
+TURN_SCHEMA="""CREATE TABLE IF NOT EXISTS trialplot_discussion_turn_v1 (
+    revision TEXT NOT NULL, turn INTEGER NOT NULL CHECK(turn BETWEEN 1 AND 3),
+    idea_sha256 TEXT NOT NULL, user_text TEXT NOT NULL,
+    status TEXT NOT NULL CHECK(status IN ('submitted','complete','unavailable')),
+    suggestion TEXT, outcome TEXT, PRIMARY KEY(revision,turn)
+)"""
+OUTCOMES={"suggestion_ready","model_unavailable","reply_incomplete","reply_unusable","extra_question_not_shown","context_unavailable","model_timed_out","backend_failed"}
+
+
+def _exists(db,name):
+    return db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",(name,)).fetchone()
 
 
 def _record(db,revision):
-    if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='trialplot_discussion_v1'").fetchone():return None
+    if not _exists(db,"trialplot_discussion_v1"):return None
     return db.execute("SELECT idea_sha256,status,suggestion,outcome FROM trialplot_discussion_v1 WHERE revision=?",(revision,)).fetchone()
+
+
+def _valid(row,sha):
+    if row[0]!=sha or row[1] not in ("submitted","complete","unavailable"):
+        raise ValueError("invalid advisory record")
+    if (row[1]=="complete" and (row[3]!="suggestion_ready" or not isinstance(row[2],str)
+            or not 1<=len(row[2].encode("utf-8"))<=MAX_REPLY_BYTES)):
+        raise ValueError("invalid advisory text")
+    if row[1]!="complete" and row[2] is not None:raise ValueError("invalid advisory status")
+
+
+def _user_text(text):
+    if (not isinstance(text,str) or not text.strip() or len(text.encode("utf-8"))>MAX_USER_BYTES
+            or any(ord(c)<32 and c not in "\n\t" for c in text)):
+        raise ValueError("write a short clarification in your own words")
+    return text
+
+
+def _turns(db,revision,sha):
+    if not _exists(db,"trialplot_discussion_turn_v1"):return []
+    rows=db.execute("SELECT turn,user_text,idea_sha256,status,suggestion,outcome FROM trialplot_discussion_turn_v1 WHERE revision=? ORDER BY turn LIMIT ?",
+                    (revision,MAX_TURNS+1)).fetchall()
+    if len(rows)>MAX_TURNS:raise ValueError("too many saved turns")
+    out=[]
+    for i,row in enumerate(rows,1):
+        if row[0]!=i:raise ValueError("discussion history is inconsistent")
+        _valid(row[2:],sha)
+        if row[3]=="submitted" and i!=len(rows):raise ValueError("discussion sequence is inconsistent")
+        out.append(dict(turn=i,user_text=_user_text(row[1]),state=row[3],suggestion=row[4],outcome=row[5]))
+    return out
 
 
 def get_discussion(path,revision,configured):
@@ -28,20 +69,39 @@ def get_discussion(path,revision,configured):
         rev,sha=_current(db)
         if rev!=revision:raise ValueError("current idea changed")
         row=_record(db,revision)
-        if row is None:return dict(configured=configured,state="not_requested")
-        if row[0]!=sha or row[1] not in ("submitted","complete","unavailable"):
-            raise ValueError("invalid advisory record")
-        if (row[1]=="complete" and (row[3]!="suggestion_ready" or not isinstance(row[2],str)
-                or not 1<=len(row[2].encode("utf-8"))<=MAX_REPLY_BYTES)):
-            raise ValueError("invalid advisory text")
-        if row[1]!="complete" and row[2] is not None:raise ValueError("invalid advisory status")
-        return dict(configured=configured,state=row[1],suggestion=row[2],outcome=row[3])
+        if row is None:return dict(configured=configured,state="not_requested",turns=[],max_turns=MAX_TURNS)
+        _valid(row,sha)
+        turns=_turns(db,revision,sha)
+        if row[1]=="submitted" and turns:raise ValueError("discussion sequence is inconsistent")
+        return dict(configured=configured,state=turns[-1]["state"] if turns else row[1],
+                    base_state=row[1],suggestion=row[2],outcome=row[3],turns=turns,max_turns=MAX_TURNS)
+
+
+def _run(path,revision,sha,raw,backend,model,threads,finish,turns=None):
+    def work():
+        try:
+            # Do not start a known obsolete request. If the idea changes
+            # during execution, the old result remains tied to its old revision.
+            with closing(_open(path,write=False)) as db:
+                if _current(db)!=(revision,sha):
+                    finish("unavailable",None,"context_unavailable");return
+            # A follow-up gets a smaller output budget, and a bounded longer
+            # deadline for slow CPU prefill. No automatic retries.
+            opts={"max_tokens":96,"timeout":150} if turns else {}
+            out=discuss_local(raw,backend,model,language="zh",turns=turns,reply=partial(_local_reply,threads=threads,**opts))
+            text,status=out["suggestion"],out["suggestion_status"]
+            if (out["intent_sha256"]!=sha or status not in OUTCOMES or
+                    out["training_permission"] or out["training_started"]):
+                raise ValueError("invalid advisory result")
+            finish("complete" if status=="suggestion_ready" and text else "unavailable",text if status=="suggestion_ready" else None,status)
+        except (ValueError,OSError,TypeError,KeyError):
+            finish("unavailable",None,"context_unavailable")
+    try:threading.Thread(target=work,name="trialplot-local-discussion",daemon=True).start()
+    except RuntimeError:finish("unavailable",None,"model_unavailable")
 
 
 def submit_discussion(path, revision, backend, model, threads=2):
     if backend is None or model is None:raise ValueError("local discussion is not configured")
-    # The only accepted inputs are startup-local trusted paths; a browser cannot
-    # choose an executable, supply a prompt, or grant any training authority.
     with closing(_open(path,write=True)) as db,db:
         db.execute("BEGIN IMMEDIATE")
         rev,sha=_current(db)
@@ -56,24 +116,46 @@ def submit_discussion(path, revision, backend, model, threads=2):
         with closing(_open(path,write=True)) as db,db:
             db.execute("UPDATE trialplot_discussion_v1 SET status=?,suggestion=?,outcome=? WHERE revision=? AND idea_sha256=? AND status='submitted'",
                        (status,suggestion,outcome,revision,sha))
+    _run(path,revision,sha,raw,backend,model,threads,finish)
 
-    def work():
-        try:
-            # Do not even start a known obsolete request. A changed idea
-            # while the child is running can never display that old note.
-            with closing(_open(path,write=False)) as db:
-                if _current(db)!=(revision,sha):
-                    finish("unavailable",None,"context_unavailable");return
-            out=discuss_local(raw,backend,model,language="zh",reply=partial(_local_reply,threads=threads))
-            text,status=out["suggestion"],out["suggestion_status"]
-            if (out["intent_sha256"]!=sha or status not in OUTCOMES or
-                    out["training_permission"] or out["training_started"]):
-                raise ValueError("invalid advisory result")
-            finish("complete" if status=="suggestion_ready" and text else "unavailable",text if status=="suggestion_ready" else None,status)
-        except (ValueError,OSError,TypeError,KeyError):
-            finish("unavailable",None,"context_unavailable")
-    try:threading.Thread(target=work,name="trialplot-local-discussion",daemon=True).start()
-    except RuntimeError:finish("unavailable",None,"model_unavailable")
+
+def submit_discussion_reply(path,revision,expected_turn,text,backend,model,threads=2):
+    if backend is None or model is None:raise ValueError("local discussion is not configured")
+    text=_user_text(text)
+    if type(expected_turn) is not int or not 0<=expected_turn<MAX_TURNS:raise ValueError("review the current discussion")
+    with closing(_open(path,write=True)) as db,db:
+        db.execute("BEGIN IMMEDIATE")
+        rev,sha=_current(db)
+        if rev!=revision:raise ValueError("current idea changed")
+        raw=_desk_raw(db,sha);idea=_verified_intent(raw,"zh")
+        if idea["state"]=="intent_paused":raise ValueError("resume the idea first")
+        initial=_record(db,rev);prior=_turns(db,rev,sha)
+        if initial:
+            _valid(initial,sha)
+            if initial[1]=="submitted":raise ValueError("previous note is still running")
+        elif prior:raise ValueError("discussion history is inconsistent")
+        if len(prior)!=expected_turn or (prior and prior[-1]["state"]=="submitted"):
+            raise ValueError("discussion changed or previous note is still running")
+        context=[]
+        if initial and initial[2]:context.append({"advisory_note":initial[2]})
+        for r in prior:
+            context.append({"owner_text":r["user_text"],"advisory_note":r["suggestion"]})
+        context.append({"owner_text":text})
+        # Check bounded prompt before accepting the note, never silently remove
+        # the person's words or earlier context to squeeze it into a window.
+        _prompt(idea,"zh",turns=context)
+        if initial is None:
+            db.execute(SCHEMA)
+            db.execute("INSERT INTO trialplot_discussion_v1 VALUES(?,?,'unavailable',NULL,'owner_started_dialogue')",(rev,sha))
+        turn=expected_turn+1
+        db.execute(TURN_SCHEMA)
+        db.execute("INSERT INTO trialplot_discussion_turn_v1 VALUES(?,?,?,?,'submitted',NULL,NULL)",(rev,turn,sha,text))
+
+    def finish(status,suggestion,outcome):
+        with closing(_open(path,write=True)) as db,db:
+            db.execute("UPDATE trialplot_discussion_turn_v1 SET status=?,suggestion=?,outcome=? WHERE revision=? AND turn=? AND idea_sha256=? AND status='submitted'",
+                       (status,suggestion,outcome,revision,turn,sha))
+    _run(path,revision,sha,raw,backend,model,threads,finish,context)
 
 
 def configured_paths(backend,model,trust,threads):

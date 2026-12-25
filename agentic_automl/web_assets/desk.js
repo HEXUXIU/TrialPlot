@@ -371,14 +371,38 @@ function discussionCard(){
   if(!d||(!d.configured&&d.state==="not_requested")||!["discussion_open","idea_review_needed","research_open"].includes(state.state))return null;
   const note=el("aside","discussion-note");note.id="discussion-note";
   note.append(el("span","eyebrow","本地讨论 · 可选"));
+  const turns=d.turns||[];
+  if(d.suggestion)note.append(el("p","discussion-text",d.suggestion));
+  else if(d.base_state==="unavailable"&&d.outcome!=="owner_started_dialogue"){
+    note.append(el("p","small","这次没有留下可核对的建议。原想法不变。"));
+  }
+  for(const turn of turns){
+    const pair=el("div","discussion-turn");
+    pair.append(el("span","small","你的补充"),el("p","discussion-text owner-text",turn.user_text));
+    if(turn.suggestion)pair.append(el("span","small","本地模型的思考"),el("p","discussion-text",turn.suggestion));
+    else if(turn.state==="unavailable")pair.append(el("p","small","这次没有可核对的模型回复，你的补充仍留在这里。"));
+    note.append(pair)
+  }
+  if(d.suggestion||turns.some(t=>t.suggestion))
+    note.append(el("p","small","模型生成的文字可能不准确，只是讨论建议。它不会改动原话、代替你的选择或开始训练。"));
   if(d.state==="submitted"){
-    note.append(el("p","small","这份想法的讨论已留给本地模型。你可以继续自己的选择，不必在这里等。"),button("重新查看讨论","quiet",load));
-  }else if(d.state==="complete"){
-    note.append(el("p","discussion-text",d.suggestion),el("p","small","这段话由本地模型生成，可能不准确。它不会改动原话、代替你的选择或开始训练。"));
-  }else if(d.state==="unavailable"){
-    note.append(el("p","small","这次没有留下可核对的讨论建议。原想法不变，仍可以继续讨论或先放在这里。"));
-  }else{
-    note.append(el("p","small","如果想先聊一聊原始想法，可以请已配置的本机模型提供一个简短的思考。不会传出资料或开始训练。"),button("一起想想","choice",()=>act("discuss")));
+    note.append(el("p","small","这段讨论已留给本机模型。你可以继续自己的选择，不必在这里等。"),button("重新查看讨论","quiet",load));
+    return note
+  }
+  if(d.state==="not_requested"&&d.configured){
+    note.append(el("p","small","可以用自己的话补充，也可以请本机模型先说说它的思考。不会传出资料或开始训练。"),button("一起想想","choice",()=>act("discuss")));
+  }
+  if(d.configured&&turns.length<(d.max_turns||3)){
+    const form=el("form","discussion-form");form.id="discussion-reply-form";
+    const label=el("label","label","用自己的话补充（可选）");label.htmlFor="discussion-reply";
+    const input=el("textarea","discussion-input");input.id="discussion-reply";input.required=true;input.maxLength=512;
+    input.placeholder="比如：我更在意的是…… 或者，我还有一个问题。";
+    const actions=el("div","actions"),submit=el("button","choice","把这句话留在讨论里");submit.type="submit";actions.append(submit);
+    form.append(label,input,el("p","small","这段讨论只对应当前问题；选项仍由你决定，不用急着回答。"),actions);
+    form.addEventListener("submit",e=>{e.preventDefault();if(input.value.trim())act("discuss-reply",{expected_turn:turns.length,text:input.value})});
+    note.append(form)
+  }else if(d.configured&&turns.length>=(d.max_turns||3)){
+    note.append(el("p","small","这几轮想法已经留在当前问题下。你可以回看，继续选择，或修改原想法。"));
   }
   return note
 }

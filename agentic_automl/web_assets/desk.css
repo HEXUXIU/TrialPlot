@@ -29,3 +29,8 @@ textarea{width:100%;min-height:132px;resize:vertical;background:#faf6ed;border:1
 .discussion-note .discussion-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;margin:.65rem 0;color:var(--ink,#38332c)}
 .discussion-note .small{margin:.5rem 0 0}
 .discussion-note button{margin-top:.6rem}
+
+.discussion-turn{border-top:1px solid var(--border);margin-top:.8rem;padding-top:.8rem}
+.discussion-turn .owner-text{font-weight:550}
+.discussion-form{margin-top:1rem;border-top:1px solid var(--border);padding-top:.9rem}
+.discussion-input{min-height:88px;font-size:15px}

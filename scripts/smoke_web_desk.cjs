@@ -47,6 +47,26 @@ async function main(){
    await page.reload();await page.getByText('这是固定的界面测试建议。<img src="https://invalid.example/never">',{exact:true}).waitFor();
    await page.getByRole("heading",{name:"你希望模型最后给出什么样的答案？"}).waitFor();
    if(screenshots)await page.screenshot({path:path.join(screenshots,"desktop-discussion-fixture.png"),animations:"disabled"});
+   const replyOld=await context.newPage();await replyOld.goto(origin);
+   await replyOld.getByLabel("用自己的话补充（可选）").fill("旧标签里的补充");
+   const ownerNote='我更关心分错的情况。<img src="https://invalid.example/owner">';
+   await page.getByLabel("用自己的话补充（可选）").fill(ownerNote);
+   await page.getByRole("button",{name:"把这句话留在讨论里"}).click();
+   await page.locator(".discussion-turn").getByText(ownerNote,{exact:true}).waitFor();
+   await page.locator(".discussion-turn").getByText('这是固定的界面测试建议。<img src="https://invalid.example/never">',{exact:true}).waitFor({timeout:30000});
+   assert.equal(await page.locator("#discussion-note img").count(),0);
+   await replyOld.getByRole("button",{name:"把这句话留在讨论里"}).click();
+   await replyOld.getByRole("button",{name:"重新查看研究桌"}).waitFor();
+   await replyOld.close();
+   await page.reload();await page.locator(".discussion-turn").getByText(ownerNote,{exact:true}).waitFor();
+   assert.equal(await page.locator(".discussion-turn").count(),1);
+   await page.getByRole("heading",{name:"你希望模型最后给出什么样的答案？"}).waitFor();
+   if(screenshots)await page.screenshot({path:path.join(screenshots,"desktop-discussion-reply-fixture.png"),fullPage:true,animations:"disabled"});
+   await page.setViewportSize({width:360,height:800});
+   const dialogueMobile=await page.evaluate(()=>({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
+   assert.equal(dialogueMobile.client,dialogueMobile.scroll);
+   if(screenshots)await page.screenshot({path:path.join(screenshots,"mobile-discussion-reply-fixture.png"),fullPage:true,animations:"disabled"});
+   await page.setViewportSize({width:1280,height:900});
    await page.getByRole("button",{name:"判断属于哪一类"}).click();
    await wait("模型给出答案时，手里有什么信息？");
    await page.getByRole("button",{name:"表格里的测量值"}).click();
@@ -233,7 +253,7 @@ async function main(){
    }
    console.log(JSON.stringify({browser:browser.version(),desktop:{width:1280,height:900},mobile:dimensions,keyboard_first_focus:"goal-input",
      steps:["first idea","category","table","review","pause","reload","resume","stale other tab refused","reopen","resume","confirmed environment","source picker","source inputs","source answer declined","reload declined","reset review","three approvals","reload source ready"],
-     reduced_motion:true,minimum_button_height:Math.min(...buttons),page_errors:errors.length,external_requests:external.length,only_local_state:remaining,training_started:!!sourceFile,actual_source_prepared:!!sourceFile,actual_plan_saved:!!sourceFile,actual_model_downloaded:!!sourceFile,own_csv_roles_saved:true,own_csv_stale_refused:true,own_csv_checked_and_planned:true,own_csv_trained:true,own_csv_model_downloaded:true,discussion_ui_fixture_only:true,discussion_text_inert:true},null,2));
+     reduced_motion:true,minimum_button_height:Math.min(...buttons),page_errors:errors.length,external_requests:external.length,only_local_state:remaining,training_started:!!sourceFile,actual_source_prepared:!!sourceFile,actual_plan_saved:!!sourceFile,actual_model_downloaded:!!sourceFile,own_csv_roles_saved:true,own_csv_stale_refused:true,own_csv_checked_and_planned:true,own_csv_trained:true,own_csv_model_downloaded:true,discussion_ui_fixture_only:true,discussion_text_inert:true,discussion_owner_reply_saved:true,discussion_stale_reply_refused:true},null,2));
  }finally{
    if(browser)await browser.close();
    server.kill();await new Promise(r=>{if(server.exitCode!==null)r();else {server.once("exit",r);setTimeout(r,2000)}});

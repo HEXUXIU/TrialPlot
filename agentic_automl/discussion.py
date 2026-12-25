@@ -15,7 +15,7 @@ TIMEOUT_SECONDS = 90
 PREFIX = "<think>\n\n</think>\n\n"
 
 
-def _prompt(draft, language):
+def _prompt(draft, language, *, turns=None):
     # Avoid interpreting special role markers supplied by a user as chat syntax.
     # JSON encoding also preserves quotation, newline and backslash boundaries.
     context = {"idea":draft["goal"],"state":draft["state"]}
@@ -26,6 +26,10 @@ def _prompt(draft, language):
     else:
         context["scope"] = draft.get("scope_note", "Review the proposed choices with the person first.")
         context["proposed_choices"] = draft["proposed"]
+    if turns:
+        # Keep explicit human text and earlier advisory notes in JSON, never
+        # interpolate them as privileged chat roles or executable instructions.
+        context["discussion_turns"]=turns
     data = json.dumps(context, ensure_ascii=False, separators=(",",":")).replace("<","\\u003c").replace(">","\\u003e")
     if len(data.encode("utf-8")) > MAX_CONTEXT_BYTES:
         raise ValueError("local discussion context is too long; keep the idea draft and discuss a shorter excerpt separately")
@@ -37,13 +41,19 @@ def _prompt(draft, language):
               "not a substitute. Otherwise reflect the proposed choices as tentative and suggest one "
               "useful consideration. Speak naturally, no technical jargon, no urgency, at most three sentences. "
               "Reply in " + ("Simplified Chinese." if language=="zh" else "English."))
+    if turns:
+        system += (" The person may have clarified or asked something in the latest discussion turn. "
+                   "Respond to that clarification in plain language, using the earlier notes only as tentative context. "
+                   "Do not change the recorded idea or claim a choice was confirmed. "
+                   "Use at most two short sentences, around 60 Chinese characters or 35 English words. Do not repeat the whole question.")
     return f"<|im_start|>system\n{system}<|im_end|>\n<|im_start|>user\n{data}<|im_end|>\n<|im_start|>assistant\n"+PREFIX
 
 
-def _local_reply(backend, model, prompt, *, grammar=None,threads=4):
+def _local_reply(backend, model, prompt, *, grammar=None,threads=4,max_tokens=MAX_TOKENS,timeout=TIMEOUT_SECONDS):
     # Explicit trusted local paths only; no shell, tools, downloads or remote API.
     # The installed backend is trusted software, not an OS sandbox.
     if type(threads) is not int or not 1<=threads<=4:raise ValueError("choose 1–4 local discussion threads")
+    if type(max_tokens) is not int or not 1<=max_tokens<=MAX_TOKENS or type(timeout) is not int or not 1<=timeout<=150:raise ValueError("invalid discussion budget")
     exe, weights = Path(backend).resolve(), Path(model).resolve()
     if not exe.is_file() or not weights.is_file():
         raise ValueError("choose an existing trusted llama-completion executable and Qwen3 GGUF model")
@@ -53,7 +63,7 @@ def _local_reply(backend, model, prompt, *, grammar=None,threads=4):
         env={"PATH":os.defpath,"HOME":tmp,"LD_LIBRARY_PATH":str(exe.parent),"LC_ALL":"C.UTF-8"}
         # The prompt is not put into the process arguments or printed as a diagnostic.
         args=[str(exe),"--model",str(weights),"--threads",str(threads),"--threads-batch",str(threads),
-              "--ctx-size","2048","--seed","43","--temp","0","--n-predict",str(MAX_TOKENS),
+              "--ctx-size","2048","--seed","43","--temp","0","--n-predict",str(max_tokens),
               "--no-conversation","--no-display-prompt","--simple-io","--no-escape","--file",str(path)]
         if grammar is not None:
             # Grammar is supplied by the caller's trusted, fixed contract,
@@ -63,11 +73,13 @@ def _local_reply(backend, model, prompt, *, grammar=None,threads=4):
             args.extend(["--grammar-file",str(grammar_path)])
         try:
             p=subprocess.run(args,stdin=subprocess.DEVNULL,capture_output=True,cwd=tmp,env=env,
-                             timeout=TIMEOUT_SECONDS,check=False)
-        except (OSError,subprocess.TimeoutExpired):
+                             timeout=timeout,check=False)
+        except subprocess.TimeoutExpired:
+            return None,"model_timed_out"
+        except OSError:
             return None,"model_unavailable"
         if p.returncode:
-            return None,"model_unavailable"
+            return None,"backend_failed"
         try:
             response=p.stdout.decode("utf-8").strip()
         except UnicodeError:
@@ -84,7 +96,7 @@ def _local_reply(backend, model, prompt, *, grammar=None,threads=4):
         return response,"suggestion_ready"
 
 
-def discuss_local(raw,backend,model,*,language="en",reply=_local_reply):
+def discuss_local(raw,backend,model,*,language="en",reply=_local_reply,turns=None):
     draft=_verified_intent(raw,language)
     if language not in ("en","zh"):
         raise ValueError("choose en or zh")
@@ -94,7 +106,7 @@ def discuss_local(raw,backend,model,*,language="en",reply=_local_reply):
              suggestion=None,suggestion_status="paused")
     if draft["state"]=="intent_paused":
         return out
-    prompt=_prompt(draft,language)
+    prompt=_prompt(draft,language,turns=turns) if turns else _prompt(draft,language)
     text,status=reply(backend,model,prompt)
     # The fixed contract already supplies the one required question. Suppress
     # an overt second question rather than make the person answer both.

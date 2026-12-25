@@ -83,6 +83,17 @@ class DiscussionTest(unittest.TestCase):
                     self.assertEqual(_local_reply(exe,weights,"Private prompt"),(None,outcome))
 
 
+    def test_process_timeout_and_nonzero_exit_are_distinct(self):
+        import subprocess
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp);exe=root/"backend";weights=root/"weights.gguf"
+            exe.touch();weights.touch()
+            with patch("agentic_automl.discussion.subprocess.run",side_effect=subprocess.TimeoutExpired(["local"],150)) as call:
+                self.assertEqual(_local_reply(exe,weights,"prompt",threads=2,max_tokens=96,timeout=150),(None,"model_timed_out"))
+                self.assertEqual(call.call_args.kwargs["timeout"],150)
+            with patch("agentic_automl.discussion.subprocess.run",return_value=SimpleNamespace(returncode=2,stdout=b"error")):
+                self.assertEqual(_local_reply(exe,weights,"prompt"),(None,"backend_failed"))
+
     def test_fixed_grammar_is_optional_and_temporary(self):
         with tempfile.TemporaryDirectory() as temp:
             root=Path(temp);exe=root/"backend";weights=root/"weights.gguf"

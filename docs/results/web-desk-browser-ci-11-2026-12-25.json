@@ -1,0 +1,68 @@
+{
+  "commit": "b5ba140fc6b030b4e001c2779453b0aec40dc927",
+  "run_id": 51765989968,
+  "cpu_run_id": 51765989906,
+  "conclusions": {
+    "browser": "success",
+    "cpu": "success"
+  },
+  "artifact_id": 17841131848,
+  "artifact_sha256": "2238fc03c15549662d06dcf9af891fc92df064bf2ca60ad1d797ce6528d2ed79",
+  "screenshots_visually_reviewed": {
+    "desktop-discussion-fixture.png": "62c7072178a9596e599c3c6b578e949806fc5fcbb05c3922720270e9fd7e67c1",
+    "desktop-private-result.png": "169308d73af03149cd859b6bace4236c36579d46d6cee08e99045d733f7d42cc",
+    "mobile-private-result.png": "8f4925952c83578f1460354091891077135b7b23ce0b2c11b1f1cfe64fa7d08e"
+  },
+  "scope": "Real Chromium UI with deterministic discussion test double (not language-model inference), verified literal markup, real owner-fictional and public CSV fits and model downloads. No external requests or page errors. Actual Qwen HTTP receipt separately uploaded in prior commit.",
+  "browser": {
+    "browser": "151.0.7922.34",
+    "desktop": {
+      "width": 1280,
+      "height": 900
+    },
+    "mobile": {
+      "client": 360,
+      "scroll": 360
+    },
+    "keyboard_first_focus": "goal-input",
+    "steps": [
+      "first idea",
+      "category",
+      "table",
+      "review",
+      "pause",
+      "reload",
+      "resume",
+      "stale other tab refused",
+      "reopen",
+      "resume",
+      "confirmed environment",
+      "source picker",
+      "source inputs",
+      "source answer declined",
+      "reload declined",
+      "reset review",
+      "three approvals",
+      "reload source ready"
+    ],
+    "reduced_motion": true,
+    "minimum_button_height": 46.390625,
+    "page_errors": 0,
+    "external_requests": 0,
+    "only_local_state": [
+      "desk.sqlite",
+      "desk.sqlite.trialplot"
+    ],
+    "training_started": true,
+    "actual_source_prepared": true,
+    "actual_plan_saved": true,
+    "actual_model_downloaded": true,
+    "own_csv_roles_saved": true,
+    "own_csv_stale_refused": true,
+    "own_csv_checked_and_planned": true,
+    "own_csv_trained": true,
+    "own_csv_model_downloaded": true,
+    "discussion_ui_fixture_only": true,
+    "discussion_text_inert": true
+  }
+}

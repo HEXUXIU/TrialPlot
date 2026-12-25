@@ -23,7 +23,7 @@ from .private_csv import MAX_PRIVATE_CSV,store_private_csv,save_private_roles
 from .private_checks import save_private_audit,save_private_plan,PrivateAuditError
 
 from .private_execute import submit_private_run,current_execution
-from .desk_discussion import get_discussion,submit_discussion,configured_paths
+from .desk_discussion import get_discussion,submit_discussion,submit_discussion_reply,configured_paths
 
 MAX_BODY=64*1024
 MAX_SOURCE_BODY=1024*1024
@@ -224,6 +224,11 @@ class Desk:
                 raise ValueError("local advisory discussion is not available in this state")
             submit_discussion(self.path,revision,*self.discussion)
             return self.read()
+        if action=="discuss-reply" and set(data)=={"revision","expected_turn","text"}:
+            if self.discussion is None or current["state"] not in ("discussion_open","idea_review_needed","research_open"):
+                raise ValueError("local advisory discussion is not available in this state")
+            submit_discussion_reply(self.path,revision,data["expected_turn"],data["text"],*self.discussion)
+            return self.read()
         if action=="source-prepare":
             return self.prepare(current,data)
         if action=="trial-plan":
@@ -383,7 +388,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self.api(write=True):
             self.json(403,{"error":"请从本机研究桌重新打开页面。"});return
         if self.path not in ("/api/idea","/api/answer","/api/pause","/api/resume","/api/confirm",
-                             "/api/source-select","/api/source-answer","/api/source-reset","/api/source-prepare","/api/trial-plan","/api/trial-run","/api/model-download","/api/private-import","/api/private-roles","/api/private-audit","/api/private-plan","/api/private-run","/api/discuss"):
+                             "/api/source-select","/api/source-answer","/api/source-reset","/api/source-prepare","/api/trial-plan","/api/trial-run","/api/model-download","/api/private-import","/api/private-roles","/api/private-audit","/api/private-plan","/api/private-run","/api/discuss","/api/discuss-reply"):
             self.json(404,{"error":"这里没有这个操作。"});return
         try:
             length=int(self.headers.get("Content-Length","-1"))
@@ -410,6 +415,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.json(409,{"error":"这次资料准备没有完成。请核对当前选择、原档或网络，再重新查看；不会自动重试或训练。"})
             elif self.path in ("/api/private-import","/api/private-roles","/api/private-audit","/api/private-plan"):
                 self.json(409,{"error":"未保存这次选择。请核对当前版本、UTF-8 CSV表头和列用途；不会训练或传到外部。"})
+            elif self.path=="/api/discuss-reply":
+                self.json(409,{"error":"这句话还没有保存。请核对当前问题，或者把补充写得短一点；不会自动重试。"})
             elif self.path=="/api/model-download":
                 self.json(409,{"error":"没有生成下载。请核对当前试验或模型文件，不会重新训练或覆盖原文件。"})
             elif self.path in ("/api/trial-run","/api/private-run"):

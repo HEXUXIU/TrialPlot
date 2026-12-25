@@ -494,3 +494,54 @@ the same Qwen3-4B note was produced in two installed Python environments
 without waiting. The original question/goal are identical; duplicate and stale
 requests refused; restart preserves the note. This is one invented idea, not a
 user study or model quality benchmark.
+
+### Continue in your own words
+
+The optional discussion panel now supports three explicit free-text turns for
+the current saved question. You may start with your own words rather than first
+requesting an advisory note. Previous text and replies are passed as bounded
+JSON data to the same trusted local model, not as executable instructions.
+Each owner message is committed verbatim before the asynchronous reply, and
+each turn is bound to the exact revision and prior turn count. Two old browser
+tabs cannot overwrite or silently append the same turn; reload restores the
+current discussion. If a model reply is interrupted, the owner's text remains.
+A new idea/choice opens a new current question; notes for the prior revision
+are retained locally but not presented as current. No notes are automatically
+carried across revisions or interpreted as approval. The fixed choices and
+training authorization remain separate.
+
+The limit is explicit (three turns, at most 1,024 UTF-8 bytes per owner message,
+bounded whole discussion prompt). A too-large prompt is refused before saving
+rather than cutting out the person's words. A follow-up now uses a short
+96-token response cap, distinguishes a process timeout from an unavailable
+backend and a non-zero backend exit, and allows up to 150 seconds for slow
+local CPU prefill. This is not a latency claim: the prior 160-token, 90-second
+run returned two unavailable outcomes in 182 seconds under concurrent research
+workloads, consistent with two deadlines; its old status did not distinguish
+the cause. The user can keep
+working instead of waiting; nothing retries automatically.
+
+[Previous actual Chromium acceptance](results/web-desk-browser-ci-11-2026-12-25.json):
+the fixture-generated advisory markup was shown literally, no browser requests
+to it, no page errors, and both actual model training and portable-download
+routes still passed. The next CI also tests the free-text turn, old tab,
+literal owner markup, restored discussion and 360px layout using the same
+explicitly fictional model fixture. Real local model inference is measured
+separately from the browser fixture.
+
+The discussion model still belongs to the owner's explicit local configuration.
+A smaller alternative can be evaluated separately; it is not silently selected
+or presented as an accuracy-equivalent optimization. Real model attempts under
+concurrent CPU load retain their unavailable outcomes rather than being
+discarded as if they succeeded.
+
+[Measured free-text-turn evidence](results/web-desk-discussion-turns-http-2026-12-25.json):
+with the 4B model, both bounded follow-up requests timed out under concurrent CPU
+load (303.7 seconds combined), after the earlier two unavailable outcomes.
+The owner messages, exact question, and original idea survived each case.
+An explicitly selected, official Qwen3-0.6B Q8_0 checkpoint produced both
+notes in 54.1 and 69.4 seconds in two installed environments; the texts were
+identical. Its second note largely repeated the first and failed to concretely
+address missing records; this does **not** establish equivalent quality.
+The product has not silently changed its model selection. Improving relevance
+and latency remains work, not a claim that discussion is finished.
