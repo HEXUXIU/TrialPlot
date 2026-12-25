@@ -5,6 +5,7 @@ The trusted backend is a normal executable: an authenticated loopback-only socke
 offline flags are not a replacement for an OS sandbox.
 """
 import argparse
+from contextlib import contextmanager
 import hashlib
 import http.client
 import json
@@ -93,6 +94,49 @@ def top(matrix,query,rows,limit=5):
     return [dict(id=rows[i]["id"],name=rows[i]["name"],cosine=float(scores[i])) for i in order]
 
 
+@contextmanager
+def private_backend(backend,model,*,slots=8,threads=8):
+    if type(slots) is not int or slots not in (8,32):
+        raise ValueError("choose measured local embedding slot count")
+    if type(threads) is not int or threads not in (1,2,4,8):
+        raise ValueError("choose tested local CPU thread count")
+    with tempfile.TemporaryDirectory(prefix="tp-uci-embed-") as td:
+        root=Path(td)
+        key=secrets.token_urlsafe(32)
+        keyfile=root/"local-key.txt"
+        keyfile.write_text(key+"\n")
+        keyfile.chmod(0o600)
+        with socket.socket(socket.AF_INET,socket.SOCK_STREAM) as reserve:
+            reserve.bind(("127.0.0.1",0))
+            port=reserve.getsockname()[1]
+        env={"PATH":os.defpath,"HOME":td,"LD_LIBRARY_PATH":str(backend.parent),"LC_ALL":"C.UTF-8"}
+        args=[str(backend),"--model",str(model),"--offline","--embeddings","--pooling","last",
+              "--host","127.0.0.1","--port",str(port),"--api-key-file",str(keyfile),
+              "--cors-origins","localhost","--no-cors-credentials","--no-webui","--no-ui-mcp-proxy",
+              "--threads",str(threads),"--threads-batch",str(threads),"--ctx-size",str(1024*slots),"--parallel",str(slots),
+              "--batch-size","1024","--ubatch-size","1024"]
+        with (root/"backend.log").open("wb") as log:
+            started=time.monotonic()
+            proc=subprocess.Popen(args,env=env,cwd=td,stdin=subprocess.DEVNULL,stdout=log,stderr=log)
+            try:
+                deadline=time.monotonic()+60
+                while True:
+                    if proc.poll() is not None or time.monotonic()>deadline:
+                        raise RuntimeError("private local embedding backend did not start; inspect local backend compatibility")
+                    try:
+                        if request(port,key,"/health").get("status")=="ok":
+                            break
+                    except (OSError,ValueError):
+                        pass
+                    time.sleep(.2)
+                yield port,key,proc,time.monotonic()-started
+            finally:
+                proc.terminate()
+                try:proc.wait(timeout=10)
+                except subprocess.TimeoutExpired:
+                    proc.kill();proc.wait()
+
+
 def experiment(catalog,backend,model,cases_file,previous_file):
     rows,manifest=read_catalog(catalog)
     if manifest["catalog_sha256"]!=CATALOG_SHA or len(rows)!=690:
@@ -107,71 +151,39 @@ def experiment(catalog,backend,model,cases_file,previous_file):
     all_ids={r["id"] for r in rows}
     if not all(set(r["known_title_leads"])<=all_ids for r in cases):
         raise ValueError("case lead is not present in the frozen catalog")
-    with tempfile.TemporaryDirectory(prefix="tp-uci-embed-") as td:
-        root=Path(td)
-        key=secrets.token_urlsafe(32)
-        keyfile=root/"local-key.txt"
-        keyfile.write_text(key+"\n")
-        keyfile.chmod(0o600)
-        with socket.socket(socket.AF_INET,socket.SOCK_STREAM) as reserve:
-            reserve.bind(("127.0.0.1",0))
-            port=reserve.getsockname()[1]
-        env={"PATH":os.defpath,"HOME":td,"LD_LIBRARY_PATH":str(backend.parent),"LC_ALL":"C.UTF-8"}
-        args=[str(backend),"--model",str(model),"--offline","--embeddings","--pooling","last",
-              "--host","127.0.0.1","--port",str(port),"--api-key-file",str(keyfile),
-              "--cors-origins","localhost","--no-cors-credentials","--no-webui","--no-ui-mcp-proxy",
-              "--threads","8","--threads-batch","8","--ctx-size","8192","--parallel","8",
-              "--batch-size","1024","--ubatch-size","1024"]
-        with (root/"backend.log").open("wb") as log:
-            proc=subprocess.Popen(args,env=env,cwd=td,stdin=subprocess.DEVNULL,stdout=log,stderr=log)
-            try:
-                deadline=time.monotonic()+60
-                while True:
-                    if proc.poll() is not None or time.monotonic()>deadline:
-                        raise RuntimeError("private local embedding backend did not start; inspect local backend compatibility")
-                    try:
-                        if request(port,key,"/health").get("status")=="ok":
-                            break
-                    except (OSError,ValueError):
-                        pass
-                    time.sleep(.2)
-                start=time.monotonic()
-                matrix=embed(port,key,[r["name"] for r in rows])
-                catalog_seconds=time.monotonic()-start
-                start=time.monotonic()
-                inputs=[INSTRUCTION+c["goal"] for c in cases]
-                queries=embed(port,key,inputs)
-                query_seconds=time.monotonic()-start
-                start=time.monotonic()
-                repeated=embed(port,key,inputs)
-                repeat_seconds=time.monotonic()-start
-                records=[]
-                for c,q,again in zip(cases,queries,repeated):
-                    lead=c["known_title_leads"]
-                    a=top(matrix,q,rows);b=top(matrix,again,rows)
-                    if [v["id"] for v in a]!=[v["id"] for v in b]:
-                        raise ValueError("repeated query ranking differs")
-                    # Literal whole-goal title-word baseline on the same frozen catalog.
-                    simple=[x[3]["id"] for x in _rank(rows,_tokens(c["goal"]))[:5]]
-                    ids=[v["id"] for v in a]
-                    records.append(dict(case=c["case"],cohort=c["cohort"],goal=c["goal"],known_title_leads=lead,
-                        literal_ids=simple,previous_partial_ids=c.get("partial_ids"),embedding_results=a,
-                        literal_hit=bool(set(lead)&set(simple)) if lead else None,
-                        previous_partial_hit=c.get("partial_hit"),embedding_hit=bool(set(lead)&set(ids)) if lead else None))
-                matrix_sha=hashlib.sha256(matrix.astype("<f8",copy=False).tobytes()).hexdigest()
-                result=dict(scope="title-only author-designed development retrieval; similarity is not source suitability",
-                            model_sha256=MODEL_SHA,backend_sha256=BACKEND_SHA,catalog_sha256=CATALOG_SHA,
-                            cases_sha256=CASES_SHA,previous_receipt_sha256=digest(previous_file),
-                            title_count=len(rows),dimension=DIM,matrix_sha256=matrix_sha,
-                            catalog_seconds=catalog_seconds,query_seconds=query_seconds,repeat_seconds=repeat_seconds,
-                            max_abs_repeated_query_difference=float(np.max(np.abs(queries-repeated))),
-                            records=records,queries_repeat_same_top5=True,authenticated_loopback_only=True,
-                            datasets_downloaded=False,training_started=False)
-            finally:
-                proc.terminate()
-                try:proc.wait(timeout=10)
-                except subprocess.TimeoutExpired:
-                    proc.kill();proc.wait()
+    with private_backend(backend,model) as (port,key,proc,_):
+        start=time.monotonic()
+        matrix=embed(port,key,[r["name"] for r in rows])
+        catalog_seconds=time.monotonic()-start
+        start=time.monotonic()
+        inputs=[INSTRUCTION+c["goal"] for c in cases]
+        queries=embed(port,key,inputs)
+        query_seconds=time.monotonic()-start
+        start=time.monotonic()
+        repeated=embed(port,key,inputs)
+        repeat_seconds=time.monotonic()-start
+        records=[]
+        for c,q,again in zip(cases,queries,repeated):
+            lead=c["known_title_leads"]
+            a=top(matrix,q,rows);b=top(matrix,again,rows)
+            if [v["id"] for v in a]!=[v["id"] for v in b]:
+                raise ValueError("repeated query ranking differs")
+            # Literal whole-goal title-word baseline on the same frozen catalog.
+            simple=[x[3]["id"] for x in _rank(rows,_tokens(c["goal"]))[:5]]
+            ids=[v["id"] for v in a]
+            records.append(dict(case=c["case"],cohort=c["cohort"],goal=c["goal"],known_title_leads=lead,
+                literal_ids=simple,previous_partial_ids=c.get("partial_ids"),embedding_results=a,
+                literal_hit=bool(set(lead)&set(simple)) if lead else None,
+                previous_partial_hit=c.get("partial_hit"),embedding_hit=bool(set(lead)&set(ids)) if lead else None))
+        matrix_sha=hashlib.sha256(matrix.astype("<f8",copy=False).tobytes()).hexdigest()
+        result=dict(scope="title-only author-designed development retrieval; similarity is not source suitability",
+                    model_sha256=MODEL_SHA,backend_sha256=BACKEND_SHA,catalog_sha256=CATALOG_SHA,
+                    cases_sha256=CASES_SHA,previous_receipt_sha256=digest(previous_file),
+                    title_count=len(rows),dimension=DIM,matrix_sha256=matrix_sha,
+                    catalog_seconds=catalog_seconds,query_seconds=query_seconds,repeat_seconds=repeat_seconds,
+                    max_abs_repeated_query_difference=float(np.max(np.abs(queries-repeated))),
+                    records=records,queries_repeat_same_top5=True,authenticated_loopback_only=True,
+                    datasets_downloaded=False,training_started=False)
     result["backend_stopped"]=proc.poll() is not None
     for cohort in ("previous","new"):
         selected=[r for r in result["records"] if r["cohort"]==cohort and r["known_title_leads"]]

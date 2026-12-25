@@ -1,0 +1,569 @@
+{
+  "backend_stopped": true,
+  "dataset_records_downloaded": false,
+  "dimension": 1024,
+  "exact_previous_matrix_bytes": true,
+  "index_bytes": 5652480,
+  "index_exact_roundtrip": true,
+  "index_sha256": "3f9be701a5c06a048cebf5e8efc81b65c1e39f5300c89c21d89dab104206e8f6",
+  "owner_review_required": true,
+  "peak_child_rss_kib": 1654864,
+  "previous_matrix_sha256": "3f9be701a5c06a048cebf5e8efc81b65c1e39f5300c89c21d89dab104206e8f6",
+  "prior_title_seconds": 468.92683312400186,
+  "query_count": 26,
+  "query_seconds": 12.236068666999927,
+  "rank_equal": 26,
+  "records": [
+    {
+      "case": "raisin-shape",
+      "known_title_leads": [
+        850
+      ],
+      "new_hit": false,
+      "new_top5": [
+        966,
+        545,
+        241,
+        913,
+        596
+      ],
+      "previous_top5": [
+        966,
+        545,
+        241,
+        913,
+        596
+      ]
+    },
+    {
+      "case": "building-simulation",
+      "known_title_leads": [
+        242
+      ],
+      "new_hit": false,
+      "new_top5": [
+        374,
+        551,
+        321,
+        471,
+        1158
+      ],
+      "previous_top5": [
+        374,
+        551,
+        321,
+        471,
+        1158
+      ]
+    },
+    {
+      "case": "electricity-usage",
+      "known_title_leads": [
+        321,
+        290
+      ],
+      "new_hit": true,
+      "new_top5": [
+        321,
+        235,
+        1158,
+        374,
+        126
+      ],
+      "previous_top5": [
+        321,
+        235,
+        1158,
+        374,
+        126
+      ]
+    },
+    {
+      "case": "handwriting",
+      "known_title_leads": [
+        80,
+        81,
+        178,
+        683
+      ],
+      "new_hit": true,
+      "new_top5": [
+        81,
+        80,
+        683,
+        389,
+        178
+      ],
+      "previous_top5": [
+        81,
+        80,
+        683,
+        389,
+        178
+      ]
+    },
+    {
+      "case": "mushroom",
+      "known_title_leads": [
+        73,
+        848
+      ],
+      "new_hit": true,
+      "new_top5": [
+        73,
+        241,
+        966,
+        855,
+        848
+      ],
+      "previous_top5": [
+        73,
+        241,
+        966,
+        855,
+        848
+      ]
+    },
+    {
+      "case": "concrete",
+      "known_title_leads": [
+        165
+      ],
+      "new_hit": true,
+      "new_top5": [
+        165,
+        182,
+        557,
+        752,
+        411
+      ],
+      "previous_top5": [
+        165,
+        182,
+        557,
+        752,
+        411
+      ]
+    },
+    {
+      "case": "airfoil",
+      "known_title_leads": [
+        291
+      ],
+      "new_hit": true,
+      "new_top5": [
+        291,
+        551,
+        309,
+        224,
+        752
+      ],
+      "previous_top5": [
+        291,
+        551,
+        309,
+        224,
+        752
+      ]
+    },
+    {
+      "case": "wine",
+      "known_title_leads": [
+        186
+      ],
+      "new_hit": true,
+      "new_top5": [
+        186,
+        109,
+        496,
+        515,
+        966
+      ],
+      "previous_top5": [
+        186,
+        109,
+        496,
+        515,
+        966
+      ]
+    },
+    {
+      "case": "dry-bean",
+      "known_title_leads": [
+        602
+      ],
+      "new_hit": true,
+      "new_top5": [
+        913,
+        602,
+        91,
+        241,
+        90
+      ],
+      "previous_top5": [
+        913,
+        602,
+        91,
+        241,
+        90
+      ]
+    },
+    {
+      "case": "appliance",
+      "known_title_leads": [
+        374
+      ],
+      "new_hit": true,
+      "new_top5": [
+        374,
+        235,
+        321,
+        1158,
+        471
+      ],
+      "previous_top5": [
+        374,
+        235,
+        321,
+        1158,
+        471
+      ]
+    },
+    {
+      "case": "actual-bills",
+      "known_title_leads": [],
+      "new_hit": null,
+      "new_top5": [
+        374,
+        321,
+        235,
+        1158,
+        471
+      ],
+      "previous_top5": [
+        374,
+        321,
+        235,
+        1158,
+        471
+      ]
+    },
+    {
+      "case": "unspecified",
+      "known_title_leads": [],
+      "new_hit": null,
+      "new_top5": [
+        425,
+        349,
+        540,
+        411,
+        376
+      ],
+      "previous_top5": [
+        425,
+        349,
+        540,
+        411,
+        376
+      ]
+    },
+    {
+      "case": "bike-zh",
+      "known_title_leads": [
+        560
+      ],
+      "new_hit": true,
+      "new_top5": [
+        560,
+        275,
+        348,
+        608,
+        734
+      ],
+      "previous_top5": [
+        560,
+        275,
+        348,
+        608,
+        734
+      ]
+    },
+    {
+      "case": "office-occupancy-zh",
+      "known_title_leads": [
+        357,
+        864
+      ],
+      "new_hit": true,
+      "new_top5": [
+        864,
+        357,
+        506,
+        348,
+        362
+      ],
+      "previous_top5": [
+        864,
+        357,
+        506,
+        348,
+        362
+      ]
+    },
+    {
+      "case": "steel-zh",
+      "known_title_leads": [
+        198
+      ],
+      "new_hit": true,
+      "new_top5": [
+        198,
+        752,
+        456,
+        42,
+        78
+      ],
+      "previous_top5": [
+        198,
+        752,
+        456,
+        42,
+        78
+      ]
+    },
+    {
+      "case": "banknote-zh",
+      "known_title_leads": [
+        267
+      ],
+      "new_hit": true,
+      "new_top5": [
+        267,
+        520,
+        80,
+        81,
+        306
+      ],
+      "previous_top5": [
+        267,
+        520,
+        80,
+        81,
+        306
+      ]
+    },
+    {
+      "case": "traffic-en",
+      "known_title_leads": [
+        492
+      ],
+      "new_hit": true,
+      "new_top5": [
+        492,
+        608,
+        734,
+        483,
+        550
+      ],
+      "previous_top5": [
+        492,
+        608,
+        734,
+        483,
+        550
+      ]
+    },
+    {
+      "case": "rice-zh",
+      "known_title_leads": [
+        545
+      ],
+      "new_hit": true,
+      "new_top5": [
+        545,
+        913,
+        596,
+        525,
+        439
+      ],
+      "previous_top5": [
+        545,
+        913,
+        596,
+        525,
+        439
+      ]
+    },
+    {
+      "case": "abalone-zh",
+      "known_title_leads": [
+        1
+      ],
+      "new_hit": false,
+      "new_top5": [
+        887,
+        544,
+        936,
+        203,
+        529
+      ],
+      "previous_top5": [
+        887,
+        544,
+        936,
+        203,
+        529
+      ]
+    },
+    {
+      "case": "english-letter-zh",
+      "known_title_leads": [
+        59
+      ],
+      "new_hit": true,
+      "new_top5": [
+        389,
+        80,
+        306,
+        81,
+        59
+      ],
+      "previous_top5": [
+        389,
+        80,
+        306,
+        81,
+        59
+      ]
+    },
+    {
+      "case": "sentiment-en",
+      "known_title_leads": [
+        331
+      ],
+      "new_hit": true,
+      "new_top5": [
+        331,
+        854,
+        600,
+        499,
+        259
+      ],
+      "previous_top5": [
+        331,
+        854,
+        600,
+        499,
+        259
+      ]
+    },
+    {
+      "case": "leaf-zh",
+      "known_title_leads": [
+        288
+      ],
+      "new_hit": false,
+      "new_top5": [
+        241,
+        966,
+        80,
+        306,
+        333
+      ],
+      "previous_top5": [
+        241,
+        966,
+        80,
+        306,
+        333
+      ]
+    },
+    {
+      "case": "fire-en",
+      "known_title_leads": [
+        162,
+        547
+      ],
+      "new_hit": true,
+      "new_top5": [
+        162,
+        333,
+        146,
+        547,
+        770
+      ],
+      "previous_top5": [
+        162,
+        333,
+        146,
+        547,
+        770
+      ]
+    },
+    {
+      "case": "sailing-zh",
+      "known_title_leads": [
+        243
+      ],
+      "new_hit": true,
+      "new_top5": [
+        243,
+        149,
+        291,
+        446,
+        316
+      ],
+      "previous_top5": [
+        243,
+        149,
+        291,
+        446,
+        316
+      ]
+    },
+    {
+      "case": "unknown",
+      "known_title_leads": [],
+      "new_hit": null,
+      "new_top5": [
+        425,
+        349,
+        540,
+        376,
+        411
+      ],
+      "previous_top5": [
+        425,
+        349,
+        540,
+        376,
+        411
+      ]
+    },
+    {
+      "case": "real-bill-new",
+      "known_title_leads": [],
+      "new_hit": null,
+      "new_top5": [
+        235,
+        321,
+        374,
+        290,
+        1158
+      ],
+      "previous_top5": [
+        235,
+        321,
+        374,
+        290,
+        1158
+      ]
+    }
+  ],
+  "slots": 8,
+  "startup_seconds": 4.2716147619939875,
+  "threads": 2,
+  "title_count": 690,
+  "title_seconds": 107.52793573700183,
+  "training_started": false
+}

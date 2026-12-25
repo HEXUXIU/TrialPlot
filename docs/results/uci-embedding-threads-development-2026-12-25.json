@@ -1,0 +1,205 @@
+{
+  "order": [
+    8,
+    2,
+    2,
+    8
+  ],
+  "records": [
+    {
+      "backend_stopped": true,
+      "matrix_sha256": "f9867464f7d39b7610438127b8a8c4cf65044d531f78e19b0fa6932aca481edc",
+      "max_abs_query_difference": 0.0,
+      "max_abs_title_difference": 0.0,
+      "peak_child_rss_kib": 1624256,
+      "query_seconds": 6.110080184000253,
+      "query_sha256": "10a28813eb59eafeac0a8e3958c6305aab4b7a204b5d69ddbef88f50e4daa103",
+      "sample_top5": [
+        [
+          913,
+          431,
+          487,
+          335,
+          693
+        ],
+        [
+          487,
+          474,
+          335,
+          314,
+          431
+        ],
+        [
+          335,
+          419,
+          431,
+          597,
+          399
+        ],
+        [
+          693,
+          431,
+          335,
+          419,
+          314
+        ]
+      ],
+      "sample_top5_equal": 4,
+      "startup_seconds": 6.22480180200364,
+      "subset_index_roundtrip": true,
+      "threads": 8,
+      "title_seconds": 13.673892227998294
+    },
+    {
+      "backend_stopped": true,
+      "matrix_sha256": "f9867464f7d39b7610438127b8a8c4cf65044d531f78e19b0fa6932aca481edc",
+      "max_abs_query_difference": 0.0,
+      "max_abs_title_difference": 0.0,
+      "peak_child_rss_kib": 1624464,
+      "query_seconds": 1.0900610720054829,
+      "query_sha256": "10a28813eb59eafeac0a8e3958c6305aab4b7a204b5d69ddbef88f50e4daa103",
+      "sample_top5": [
+        [
+          913,
+          431,
+          487,
+          335,
+          693
+        ],
+        [
+          487,
+          474,
+          335,
+          314,
+          431
+        ],
+        [
+          335,
+          419,
+          431,
+          597,
+          399
+        ],
+        [
+          693,
+          431,
+          335,
+          419,
+          314
+        ]
+      ],
+      "sample_top5_equal": 4,
+      "startup_seconds": 3.9206448319964693,
+      "subset_index_roundtrip": true,
+      "threads": 2,
+      "title_seconds": 1.8270650710037444
+    },
+    {
+      "backend_stopped": true,
+      "matrix_sha256": "f9867464f7d39b7610438127b8a8c4cf65044d531f78e19b0fa6932aca481edc",
+      "max_abs_query_difference": 0.0,
+      "max_abs_title_difference": 0.0,
+      "peak_child_rss_kib": 1624088,
+      "query_seconds": 1.6649206139991293,
+      "query_sha256": "10a28813eb59eafeac0a8e3958c6305aab4b7a204b5d69ddbef88f50e4daa103",
+      "sample_top5": [
+        [
+          913,
+          431,
+          487,
+          335,
+          693
+        ],
+        [
+          487,
+          474,
+          335,
+          314,
+          431
+        ],
+        [
+          335,
+          419,
+          431,
+          597,
+          399
+        ],
+        [
+          693,
+          431,
+          335,
+          419,
+          314
+        ]
+      ],
+      "sample_top5_equal": 4,
+      "startup_seconds": 2.235936163000588,
+      "subset_index_roundtrip": true,
+      "threads": 2,
+      "title_seconds": 2.888698165996175
+    },
+    {
+      "backend_stopped": true,
+      "matrix_sha256": "f9867464f7d39b7610438127b8a8c4cf65044d531f78e19b0fa6932aca481edc",
+      "max_abs_query_difference": 0.0,
+      "max_abs_title_difference": 0.0,
+      "peak_child_rss_kib": 1624300,
+      "query_seconds": 4.625936062999244,
+      "query_sha256": "10a28813eb59eafeac0a8e3958c6305aab4b7a204b5d69ddbef88f50e4daa103",
+      "sample_top5": [
+        [
+          913,
+          431,
+          487,
+          335,
+          693
+        ],
+        [
+          487,
+          474,
+          335,
+          314,
+          431
+        ],
+        [
+          335,
+          419,
+          431,
+          597,
+          399
+        ],
+        [
+          693,
+          431,
+          335,
+          419,
+          314
+        ]
+      ],
+      "sample_top5_equal": 4,
+      "startup_seconds": 3.490207498995005,
+      "subset_index_roundtrip": true,
+      "threads": 8,
+      "title_seconds": 16.59205465699779
+    }
+  ],
+  "sample_ids": [
+    314,
+    474,
+    597,
+    693,
+    512,
+    248,
+    517,
+    355,
+    419,
+    860,
+    431,
+    335,
+    487,
+    913,
+    31,
+    399
+  ],
+  "scope": "fresh-process thread probe, fixed 16 titles/four goals, eight slots; not full catalog"
+}

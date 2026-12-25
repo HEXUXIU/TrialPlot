@@ -1,0 +1,232 @@
+[
+  {
+    "backend_sha256": "927455836ee08f35f4394431691f9324b6c5f78a2f3f08aa6cdcf0de115dc0de",
+    "backend_stopped": true,
+    "case": "mushroom",
+    "catalog_sha256": "d9165782edd79cb090384867c9ccbc4d295057e88f007dd8813570186b2fd693",
+    "dataset_records_downloaded": false,
+    "goal": "Identify edible and inedible mushrooms",
+    "index_sha256": "3f9be701a5c06a048cebf5e8efc81b65c1e39f5300c89c21d89dab104206e8f6",
+    "model_sha256": "06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439",
+    "model_startup_seconds": 5.468440814998758,
+    "note": "These are nearest title vectors. Even an unrelated or undecided idea may have matches. No source is selected, no license or suitability is verified.",
+    "owner_review_required": true,
+    "peak_child_rss_kib": 1622264,
+    "query_seconds": 0.3633944440007326,
+    "query_sha256": "6188930a03851f65c8eeaae67afbb3d7f9471b7749f6436b1b4306a06dc5174d",
+    "ranking_seconds": 0.006881601999339182,
+    "results": [
+      {
+        "cosine": 0.5377173735486765,
+        "id": 73,
+        "name": "Mushroom"
+      },
+      {
+        "cosine": 0.5212226128107549,
+        "id": 241,
+        "name": "One-hundred plant species leaves data set"
+      },
+      {
+        "cosine": 0.5196184599844839,
+        "id": 966,
+        "name": "An eye on the vine - a dataset for fungi segmentation in microscopic vine wood images"
+      },
+      {
+        "cosine": 0.45969993883351584,
+        "id": 855,
+        "name": "TUANDROMD (Tezpur University Android Malware Dataset)"
+      },
+      {
+        "cosine": 0.4594870135823954,
+        "id": 848,
+        "name": "Secondary Mushroom"
+      }
+    ],
+    "state": "possible_title_leads_not_reviewed",
+    "training_started": false
+  },
+  {
+    "backend_sha256": "927455836ee08f35f4394431691f9324b6c5f78a2f3f08aa6cdcf0de115dc0de",
+    "backend_stopped": true,
+    "case": "bike-zh",
+    "catalog_sha256": "d9165782edd79cb090384867c9ccbc4d295057e88f007dd8813570186b2fd693",
+    "dataset_records_downloaded": false,
+    "goal": "预测共享自行车每小时的租用需求",
+    "index_sha256": "3f9be701a5c06a048cebf5e8efc81b65c1e39f5300c89c21d89dab104206e8f6",
+    "model_sha256": "06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439",
+    "model_startup_seconds": 2.4690432069983217,
+    "note": "These are nearest title vectors. Even an unrelated or undecided idea may have matches. No source is selected, no license or suitability is verified.",
+    "owner_review_required": true,
+    "peak_child_rss_kib": 1622708,
+    "query_seconds": 0.31854381100129103,
+    "query_sha256": "1a208c0f7c964e1431d4bf7b808cde8c9d0bea2665f3c9a628430c32a23b3c50",
+    "ranking_seconds": 0.002804968004056718,
+    "results": [
+      {
+        "cosine": 0.7136008547633269,
+        "id": 560,
+        "name": "Seoul Bike Sharing Demand"
+      },
+      {
+        "cosine": 0.5758453808936582,
+        "id": 275,
+        "name": "Bike Sharing"
+      },
+      {
+        "cosine": 0.5575201398087901,
+        "id": 348,
+        "name": "Indoor User Movement Prediction from RSS data"
+      },
+      {
+        "cosine": 0.5408137274828086,
+        "id": 608,
+        "name": "Traffic Flow Forecasting"
+      },
+      {
+        "cosine": 0.5408137274828086,
+        "id": 734,
+        "name": "Traffic Flow Forecasting"
+      }
+    ],
+    "state": "possible_title_leads_not_reviewed",
+    "training_started": false
+  },
+  {
+    "backend_sha256": "927455836ee08f35f4394431691f9324b6c5f78a2f3f08aa6cdcf0de115dc0de",
+    "backend_stopped": true,
+    "case": "actual-bills",
+    "catalog_sha256": "d9165782edd79cb090384867c9ccbc4d295057e88f007dd8813570186b2fd693",
+    "dataset_records_downloaded": false,
+    "goal": "预测建筑真实电费账单金额",
+    "index_sha256": "3f9be701a5c06a048cebf5e8efc81b65c1e39f5300c89c21d89dab104206e8f6",
+    "model_sha256": "06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439",
+    "model_startup_seconds": 3.4865165869996417,
+    "note": "These are nearest title vectors. Even an unrelated or undecided idea may have matches. No source is selected, no license or suitability is verified.",
+    "owner_review_required": true,
+    "peak_child_rss_kib": 1622680,
+    "query_seconds": 0.407370772001741,
+    "query_sha256": "0dcf335fbb5d4414f51f661508b7f2ce5fbbfd456611fc4a144affa55edec9b5",
+    "ranking_seconds": 0.0032912799943005666,
+    "results": [
+      {
+        "cosine": 0.6605235385127544,
+        "id": 374,
+        "name": "Appliances Energy Prediction"
+      },
+      {
+        "cosine": 0.637400996105828,
+        "id": 321,
+        "name": "ElectricityLoadDiagrams20112014"
+      },
+      {
+        "cosine": 0.6272948628814446,
+        "id": 235,
+        "name": "Individual Household Electric Power Consumption"
+      },
+      {
+        "cosine": 0.5941572835143905,
+        "id": 1158,
+        "name": "High-Resolution Load Dataset from Smart Meters Across Various Cities in Morocco"
+      },
+      {
+        "cosine": 0.5779026119227132,
+        "id": 471,
+        "name": "Electrical Grid Stability Simulated Data "
+      }
+    ],
+    "state": "possible_title_leads_not_reviewed",
+    "training_started": false
+  },
+  {
+    "backend_sha256": "927455836ee08f35f4394431691f9324b6c5f78a2f3f08aa6cdcf0de115dc0de",
+    "backend_stopped": true,
+    "case": "unspecified",
+    "catalog_sha256": "d9165782edd79cb090384867c9ccbc4d295057e88f007dd8813570186b2fd693",
+    "dataset_records_downloaded": false,
+    "goal": "我还没有决定要研究什么",
+    "index_sha256": "3f9be701a5c06a048cebf5e8efc81b65c1e39f5300c89c21d89dab104206e8f6",
+    "model_sha256": "06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439",
+    "model_startup_seconds": 2.8429540359938983,
+    "note": "These are nearest title vectors. Even an unrelated or undecided idea may have matches. No source is selected, no license or suitability is verified.",
+    "owner_review_required": true,
+    "peak_child_rss_kib": 1622012,
+    "query_seconds": 0.5578391009985353,
+    "query_sha256": "92ce065c6bacecf7ddd9af47cd88a412b93158dd913ea7729b5578effda37bc4",
+    "ranking_seconds": 0.0022120909998193383,
+    "results": [
+      {
+        "cosine": 0.606622611022744,
+        "id": 425,
+        "name": "University of Tehran Question Dataset 2016 (UTQD.2016)"
+      },
+      {
+        "cosine": 0.5646528674590205,
+        "id": 349,
+        "name": "Open University Learning Analytics dataset"
+      },
+      {
+        "cosine": 0.5557918012182983,
+        "id": 540,
+        "name": "3W dataset"
+      },
+      {
+        "cosine": 0.5460696312028449,
+        "id": 411,
+        "name": "extention of Z-Alizadeh sani dataset"
+      },
+      {
+        "cosine": 0.5455621052360495,
+        "id": 376,
+        "name": "KDC-4007 dataset Collection"
+      }
+    ],
+    "state": "possible_title_leads_not_reviewed",
+    "training_started": false
+  },
+  {
+    "backend_sha256": "927455836ee08f35f4394431691f9324b6c5f78a2f3f08aa6cdcf0de115dc0de",
+    "backend_stopped": true,
+    "case": "mushroom",
+    "catalog_sha256": "d9165782edd79cb090384867c9ccbc4d295057e88f007dd8813570186b2fd693",
+    "dataset_records_downloaded": false,
+    "goal": "Identify edible and inedible mushrooms",
+    "index_sha256": "3f9be701a5c06a048cebf5e8efc81b65c1e39f5300c89c21d89dab104206e8f6",
+    "model_sha256": "06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439",
+    "model_startup_seconds": 2.6557068779948168,
+    "note": "These are nearest title vectors. Even an unrelated or undecided idea may have matches. No source is selected, no license or suitability is verified.",
+    "owner_review_required": true,
+    "peak_child_rss_kib": 1622640,
+    "query_seconds": 0.5353721260034945,
+    "query_sha256": "6188930a03851f65c8eeaae67afbb3d7f9471b7749f6436b1b4306a06dc5174d",
+    "ranking_seconds": 0.0013105350008117966,
+    "results": [
+      {
+        "cosine": 0.5377173735486765,
+        "id": 73,
+        "name": "Mushroom"
+      },
+      {
+        "cosine": 0.5212226128107549,
+        "id": 241,
+        "name": "One-hundred plant species leaves data set"
+      },
+      {
+        "cosine": 0.5196184599844839,
+        "id": 966,
+        "name": "An eye on the vine - a dataset for fungi segmentation in microscopic vine wood images"
+      },
+      {
+        "cosine": 0.45969993883351584,
+        "id": 855,
+        "name": "TUANDROMD (Tezpur University Android Malware Dataset)"
+      },
+      {
+        "cosine": 0.4594870135823954,
+        "id": 848,
+        "name": "Secondary Mushroom"
+      }
+    ],
+    "state": "possible_title_leads_not_reviewed",
+    "training_started": false
+  }
+]
