@@ -453,3 +453,61 @@ the experiment. A separate evaluation should compare the model-native
 non-thinking template, grammar and unconstrained structured output,
 including simple positive controls, before using it for discussion.
 No default routing change, generalization, autonomy or SOTA claim.
+
+### Qwen3-specific template diagnosis
+
+The 4B checkpoint's poor frozen-interface result prompted a paired
+development diagnostic, not a new independent benchmark. The official
+[Qwen3-4B tokenizer template](https://huggingface.co/Qwen/Qwen3-4B/blob/main/tokenizer_config.json)
+appends an empty thinking section when non-thinking mode is selected.
+We verified the downloaded tokenizer configuration (SHA-256
+`d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101`)
+and reproduced only its generation suffix, literally
+`<think>\n\n</think>\n\n`, keeping all other frozen prompt bytes
+and settings identical. The comparison isolates this prefix, not
+general performance with vendor-recommended sampling.
+
+Run all 25 previously inspected forward-menu cases with the native
+non-thinking suffix and the original semantic grammar. On a subset
+defined by the first case of each of the seven reference routes,
+compare three new conditions (native+grammar, raw+free, native+free)
+to the already pinned raw+grammar record. Rotate the order of new
+conditions; free output must be exactly a route name, with no
+extraction or repair. Two bilingual arithmetic requests without a
+grammar check ordinary output; both returned the numeral 4. The
+free-output logs retain only a hash and character count, not model
+commentary. Forty-one new model requests total.
+
+```sh
+PYTHONPATH=. python benchmarks/agentic/qwen3_template_probe.py \
+  --cli llama-b13504/llama-completion --model Qwen3-4B-Q4_K_M.gguf \
+  --archive llama-b13504-bin-ubuntu-x64.tar.gz \
+  --prior benchmarks/agentic/modal-intent-4b-forward.json
+```
+
+| Condition | 7-case balanced subset correct | Full 25-case correct |
+| --- | ---: | ---: |
+| Raw + grammar (prior) | 1 | 3 |
+| Raw + free | 0 (7 invalid) | not run |
+| Native non-thinking + grammar | 7 | 20 |
+| Native non-thinking + free | 7 | not run |
+
+The full native-grammar condition had 25 legal answers, five
+wrong supported route proposals, one missed ambiguity, and three
+missed unsupported goals. It no longer collapses onto numerical
+prediction. The seven-case free-output check suggests that the
+suffix matters even absent constrained decoding, but the subset is
+small and the full free and reverse-menu conditions were not run.
+
+This is evidence that a mismatched generation interface was a major
+bottleneck for this checkpoint, not that Qwen3-4B has solved intent
+routing. The prior keyword control still scored 23/25 on these
+authored cases. Goal negotiation, free-form discussion, model
+choice, agent execution and user experience remain untested by
+this diagnostic. Never turn a proposed route into an action without
+the owner's reviewed goal and separate training confirmation.
+
+[Full paired record](qwen3-template-probe.json), SHA-256
+`286cae484416770aff11a2116836b2bc2d93d6e8c90914d751c39b795d5849e2`.
+194 agentic regression tests passed; earlier harness calls retain
+their original default suffix and behavior. No product default change.
