@@ -28,6 +28,7 @@ on:
       - 'agentic_automl/__main__.py'
       - 'scripts/smoke_web_desk.cjs'
       - 'scripts/smoke_starter_data.py'
+      - 'scripts/smoke_collection.py'
       - '.github/workflows/desk-browser.yml'
       - 'pyproject.toml'
   pull_request:
@@ -58,6 +59,7 @@ on:
       - 'agentic_automl/__main__.py'
       - 'scripts/smoke_web_desk.cjs'
       - 'scripts/smoke_starter_data.py'
+      - 'scripts/smoke_collection.py'
       - '.github/workflows/desk-browser.yml'
       - 'pyproject.toml'
 permissions:
@@ -88,6 +90,7 @@ jobs:
           curl --fail --silent --show-error --location --max-time 60 "https://archive.ics.uci.edu/static/public/331/sentiment%2Blabelled%2Bsentences.zip" -o "$RUNNER_TEMP/sentiment.zip"
           echo "afc26626d710899948693e1a61405dce197f57ffa719fa1130d346b4cc095343  $RUNNER_TEMP/sentiment.zip" | sha256sum -c -
       - run: python scripts/smoke_starter_data.py "$RUNNER_TEMP/sentiment.zip"
+      - run: python scripts/smoke_collection.py "$RUNNER_TEMP/raisin.csv"
       - run: mkdir -p "$RUNNER_TEMP/desk-screens" && node scripts/smoke_web_desk.cjs "$(which python)" "$RUNNER_TEMP/desk-screens" "$RUNNER_TEMP/raisin.csv" "$RUNNER_TEMP/sentiment.zip"
       # Only these scripted fictional screens, not any actual user files.
       - uses: actions/upload-artifact@v4

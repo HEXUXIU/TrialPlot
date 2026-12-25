@@ -86,6 +86,7 @@ function targetName(c){return targetNames[c.answer_column]||c.answer_column}
 function sourceSelect(){
   const card=el("section","card");card.append(el("div","eyebrow","一起找资料 · 待选择"),el("h2",null,"有没有合适的资料？"),el("p","small",state.idea?.route==="text-classification"?"可以先核对自己的文字样本；如果现在没有，也可以看看有明确来源的练习资料。你确认方案后才会在本机训练。":"下面是试田已核验的公开来源，并不表示与你的想法匹配。只选你想看看的一份，不会下载。"));
   card.append(privatePicker());
+  if(!state.private_source&&!state.current_source)card.append(collectionCard());
   if(state.idea?.route==="text-classification"&&!state.private_source&&!state.current_source)card.append(textStarter());
   const list=el("div","source-list");
   for(const c of state.source_choices||[]){
@@ -97,6 +98,53 @@ function sourceSelect(){
   const a=el("div","actions");
   if(state.current_source||state.private_source)a.append(button("返回当前资料","quiet",()=>{choosingSource=false;render()}));
   a.append(button("暂时没有合适的","quiet",()=>{sourceLater=true;choosingSource=false;render()}));card.append(a);return card
+}
+function collectionCard(){
+  const route=state.idea?.route,table=route==="table-classification"||route==="numeric-prediction";
+  const fold=el("details","source-detail");
+  if(!table&&!["text-classification","one-step-forecast"].includes(route))return fold;
+  fold.append(el("summary",null,"还没有合适的样本？先设计自己的记录表"),
+    el("p","small","先想清楚每条记录代表什么，以及模型实际能获得哪些信息。你可以下载只有表头的 CSV，拿去记录真正的样本。不会替你编造答案。"));
+  const advice={"table-classification":"比如同一件材料的多次测量，要记录相同的样本分组；答案来自独立核对，不用模型猜。",
+    "numeric-prediction":"直接记录测量的真实数值，列名注明单位。若同一对象被反复测量，可记录相同分组。这里用于补充已明确的数值预测方向。",
+    "text-classification":"一行是一段真实文字及已核对类别。可记录来源批次，以便以后用没见过的来源复核。",
+    "one-step-forecast":"用固定时间间隔记录实际观测，时间格式 YYYY-MM-DDTHH:MM，单位保持一致，不要用估算值填缺失观测。"};
+  fold.append(el("p","small",advice[route]));
+  const form=el("form","plan-form"),fields=el("div","answers"),rows=[];
+  let roles=table?[["number","数字输入"],...(route==="table-classification"?[["category","类别输入"]]:[]),["group","同一来源的分组"]]:route==="text-classification"?[["text","原始文字"],["source","收集批次或来源"]]:[["time","观测时间"]];
+  roles=[...roles,["answer","要预测的真实答案"]];
+  function add(role){
+    const row=el("div","source-detail"),n=rows.length+1,label=el("label","label","第 "+n+" 列的名称"),name=el("input","plan-input");
+    name.required=true;name.maxLength=256;label.append(name);
+    const purpose=el("label","label","第 "+n+" 列的用途"),select=el("select","plan-input");
+    for(const [v,t] of roles){const o=el("option",null,t);o.value=v;select.append(o)}
+    select.value=role;purpose.append(select);
+    const remove=button("移除第 "+n+" 列","quiet",()=>{rows.splice(rows.findIndex(x=>x.name===name),1);row.remove();renumber()});
+    row.append(label,purpose,remove);fields.append(row);rows.push({name,select,label,purpose,remove});
+  }
+  function renumber(){
+    rows.forEach((r,i)=>{r.label.firstChild.textContent="第 "+(i+1)+" 列的名称";r.purpose.firstChild.textContent="第 "+(i+1)+" 列的用途";r.remove.textContent="移除第 "+(i+1)+" 列";r.remove.hidden=rows.length<=2});
+    more.hidden=rows.length>=64
+  }
+  const more=button("再加一列","quiet",()=>{if(rows.length<64)add(roles[0][0]);renumber()});
+  add(roles[0][0]);add("answer");renumber();
+  const confirm=el("label","plan-check"),check=el("input");check.type="checkbox";check.required=true;
+  confirm.append(check,el("span",null,"这些列是我能实际记录的信息；真实答案由我自己的测量或核对获得。"));
+  const submit=el("button","primary","下载我确认的空白记录表");submit.type="submit";
+  form.append(fields,more,confirm,submit);
+  form.addEventListener("submit",async e=>{
+    e.preventDefault();if(busy||!check.checked)return;
+    const revision=state.revision,items=rows.map(r=>({name:r.name.value,role:r.select.value}));
+    lock(true);form.querySelectorAll("input,select").forEach(x=>x.disabled=true);message("");
+    try{
+      const body=await request("/api/collection-template",{revision,fields:items,confirmed:true}),r=body.collection_template;
+      if(body.revision!==revision||r.records!==0||r.training_started!==false)throw new Error("这张表不是已确认的空白表。");
+      const bytes=bytesFrom64(r.data_base64),url=URL.createObjectURL(new Blob([bytes],{type:"text/csv;charset=utf-8"}));
+      const link=el("a");link.href=url;link.download="trialplot-collection.csv";document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+      message("空白表已准备好。填写真正的样本后，可以从上面的「使用自己的表格」重新选择文件；不会自动训练。")
+    }catch(e){message(e.message)}finally{lock(false);form.querySelectorAll("input,select").forEach(x=>x.disabled=false)}
+  });
+  fold.append(form);return fold
 }
 async function fileBase64(file){
   const bytes=new Uint8Array(await file.arrayBuffer()),parts=[];

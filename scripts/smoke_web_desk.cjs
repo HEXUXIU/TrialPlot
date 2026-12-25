@@ -117,7 +117,33 @@ async function main(){
    await page.getByRole("button",{name:"确认想法"}).click();
    await wait("有没有合适的资料？");
    if(screenshots)await page.screenshot({path:path.join(screenshots,"desktop-source-picker.png"),animations:"disabled"});
-   await page.getByLabel("选择自己的 CSV 文件").setInputFiles({name:"example.csv",mimeType:"text/csv",buffer:Buffer.from("长度,宽度,答案,来源\n"+Array.from({length:100},(_,i)=>[i,i+1,"TEST_PRIVATE_ROW_"+(i%2),Math.floor(i/10)].join(",")).join("\n")+"\n")});
+   const collectionWrites=[];page.on("request",r=>{if(r.url().endsWith("/api/collection-template"))collectionWrites.push(r.postData())});
+   await page.getByText("还没有合适的样本？先设计自己的记录表",{exact:true}).click();
+   await page.setViewportSize({width:360,height:800});
+   await page.getByLabel("第 1 列的名称").fill("长度");
+   await page.getByLabel("第 2 列的名称").fill("宽度");
+   await page.getByLabel("第 2 列的用途").selectOption("number");
+   await page.getByRole("button",{name:"再加一列"}).click();
+   await page.getByLabel("第 3 列的名称").fill("答案");
+   await page.getByLabel("第 3 列的用途").selectOption("answer");
+   await page.getByRole("button",{name:"再加一列"}).click();
+   await page.getByLabel("第 4 列的名称").fill("来源");
+   await page.getByLabel("第 4 列的用途").selectOption("group");
+   await page.getByRole("button",{name:"下载我确认的空白记录表"}).click();
+   assert.deepEqual(collectionWrites,[]);
+   await page.getByText("这些列是我能实际记录的信息；真实答案由我自己的测量或核对获得。",{exact:true}).click();
+   if(screenshots)await page.screenshot({path:path.join(screenshots,"mobile-collection-template.png"),fullPage:true,animations:"disabled"});
+   assert.equal(await page.evaluate(()=>document.documentElement.clientWidth===document.documentElement.scrollWidth),true);
+   const collecting=page.waitForEvent("download");
+   await page.getByRole("button",{name:"下载我确认的空白记录表"}).click();
+   const collectionFile=await collecting;
+   assert.equal(collectionFile.suggestedFilename(),"trialplot-collection.csv");
+   const emptyCsv=fs.readFileSync(await collectionFile.path());
+   assert.equal(emptyCsv.toString("utf8"),"\ufeff长度,宽度,答案,来源\r\n");
+   assert.equal(collectionWrites.length,1);
+   assert.equal(fs.existsSync(path.join(root,"desk.sqlite.trialplot")),false);
+   await page.setViewportSize({width:1280,height:900});
+   await page.getByLabel("选择自己的 CSV 文件").setInputFiles({name:"example.csv",mimeType:"text/csv",buffer:Buffer.concat([emptyCsv,Buffer.from(Array.from({length:100},(_,i)=>[i,i+1,"TEST_PRIVATE_ROW_"+(i%2),Math.floor(i/10)].join(",")).join("\n")+"\n")])});
    await page.getByRole("button",{name:"将这份表格留在本机"}).click();
    await wait("这张表格里有什么？");
    assert(!((await page.locator("#workspace").textContent()).includes("TEST_PRIVATE_ROW")));
@@ -604,7 +630,7 @@ print(json.dumps(photos))`],{encoding:"utf8"}));
    }
    console.log(JSON.stringify({browser:browser.version(),desktop:{width:1280,height:900},mobile:dimensions,keyboard_first_focus:"goal-input",onboarding_readiness_explicit_get_only:true,onboarding_no_database_or_training:true,
      steps:["first idea","category","table","review","pause","reload","resume","stale other tab refused","reopen","resume","confirmed environment","source picker","source inputs","source answer declined","reload declined","reset review","three approvals","reload source ready"],
-     reduced_motion:true,minimum_button_height:Math.min(...buttons),page_errors:errors.length,external_requests:external.length,only_local_state:remaining,training_started:!!sourceFile,actual_source_prepared:!!sourceFile,actual_plan_saved:!!sourceFile,actual_model_downloaded:!!sourceFile,own_csv_roles_saved:true,own_csv_stale_refused:true,own_csv_checked_and_planned:true,own_csv_trained:true,own_csv_model_downloaded:true,table_prediction_units_required:true,table_prediction_native_equal_no_retrain:true,table_prediction_refresh_clears:true,numeric_prediction_native_equal:true,forecast_native_rolling_actuals:true,forecast_offgrid_and_missing_actuals_refused:true,forecast_delayed_real_preview_hidden:true,forecast_error_hides_old_result:true,forecast_preview_keyboard_focus:true,discussion_ui_fixture_only:true,discussion_text_inert:true,discussion_owner_reply_saved:true,discussion_stale_reply_refused:true,earlier_owner_note_restored:true,private_text_audited_and_planned_without_auto_training:true,private_text_trained_and_downloaded:true,text_prediction_native_match_and_no_retrain:true,text_prediction_cleared_on_refresh:true,text_decision_geometry:layout,text_evidence_free_of_writes:true,image_preflight_one_explicit_request:true,image_starter_verified_and_explicitly_audited:true,text_starter_verified_if_fixture:!!textStarterFile,image_report_cleared_on_refresh:true,image_plan_required_explicit_conflict_exclusion:true,image_plan_per_class_counts:true,image_fit_one_explicit_request:true,image_verified_zip:true,image_prediction_explicit_and_no_retrain:true,image_prediction_reused_image_refused:true},null,2));
+     reduced_motion:true,minimum_button_height:Math.min(...buttons),page_errors:errors.length,external_requests:external.length,only_local_state:remaining,training_started:!!sourceFile,actual_source_prepared:!!sourceFile,actual_plan_saved:!!sourceFile,actual_model_downloaded:!!sourceFile,owner_empty_template_download_and_reimport:true,own_csv_roles_saved:true,own_csv_stale_refused:true,own_csv_checked_and_planned:true,own_csv_trained:true,own_csv_model_downloaded:true,table_prediction_units_required:true,table_prediction_native_equal_no_retrain:true,table_prediction_refresh_clears:true,numeric_prediction_native_equal:true,forecast_native_rolling_actuals:true,forecast_offgrid_and_missing_actuals_refused:true,forecast_delayed_real_preview_hidden:true,forecast_error_hides_old_result:true,forecast_preview_keyboard_focus:true,discussion_ui_fixture_only:true,discussion_text_inert:true,discussion_owner_reply_saved:true,discussion_stale_reply_refused:true,earlier_owner_note_restored:true,private_text_audited_and_planned_without_auto_training:true,private_text_trained_and_downloaded:true,text_prediction_native_match_and_no_retrain:true,text_prediction_cleared_on_refresh:true,text_decision_geometry:layout,text_evidence_free_of_writes:true,image_preflight_one_explicit_request:true,image_starter_verified_and_explicitly_audited:true,text_starter_verified_if_fixture:!!textStarterFile,image_report_cleared_on_refresh:true,image_plan_required_explicit_conflict_exclusion:true,image_plan_per_class_counts:true,image_fit_one_explicit_request:true,image_verified_zip:true,image_prediction_explicit_and_no_retrain:true,image_prediction_reused_image_refused:true},null,2));
  }finally{
    if(browser)await browser.close();
    server.kill();await new Promise(r=>{if(server.exitCode!==null)r();else {server.once("exit",r);setTimeout(r,2000)}});

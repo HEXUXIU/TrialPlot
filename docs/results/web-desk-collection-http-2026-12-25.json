@@ -1,0 +1,11 @@
+{
+  "scope": "installed Python 3.12 loopback HTTP, no training or network transfer",
+  "header_columns": 8,
+  "header_rows": 0,
+  "filled_actual_records": 900,
+  "source_sha256": "175ecbc52d351e0e0d9aa00605de09425b3a4826c5db294fabcbc24bcba955ab",
+  "template_sha256": "0df229b63d0fc96f02758a544a38acbefb15f1fdf44a10fe788dce75cda42ac3",
+  "explicit_consent_and_stale_rejected": true,
+  "template_not_saved_or_trained": true,
+  "limitations": "Raisin data used only to check export/fill/import/audit compatibility, not evidence of performance or successful data collection. Template supports current table-classification, numeric-prediction, text-classification and rolling forecast routes; numeric blank-answer measurement route and image/audio collection need separate workflows."
+}
