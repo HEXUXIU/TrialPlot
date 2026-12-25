@@ -706,13 +706,43 @@ with zipfile.ZipFile(sys.argv[1]) as z:
    await page.getByRole("button",{name:"只核对已测量的答案"}).click();assert.equal(measurementRequests.length,beforeCheck);
    await page.getByLabel("这些是我实际测量得到的答案，使用和原计划相同的单位，不是猜测或模型估计。").check();
    await page.getByRole("button",{name:"只核对已测量的答案"}).click();await page.getByText("已核对 3 / 16 个真实答案记录。",{exact:true}).waitFor();
+   assert.equal(await page.getByRole("button",{name:"确认全部真实答案，开始本地训练"}).count(),0);
    await measurementFile.setInputFiles({name:"measurements.csv",mimeType:"text/csv",buffer:Buffer.from(filled.full)});
    assert.equal(await page.getByText("已核对 3 / 16 个真实答案记录。",{exact:true}).isVisible(),false);
    await page.getByLabel("这些是我实际测量得到的答案，使用和原计划相同的单位，不是猜测或模型估计。").check();
    await page.getByRole("button",{name:"只核对已测量的答案"}).click();await page.getByText("已核对 16 / 16 个真实答案记录。",{exact:true}).waitFor();
    assert.equal(await page.locator("#mobile-stage").textContent(),"02 · 答案已填齐 · 尚未训练");
    assert.equal(tableFits.length,fitCountBeforeMeasurement);
+   assert.equal(measurementRequests.filter(x=>x.endsWith("/api/measurement-run")).length,0);
    if(screenshots)await page.screenshot({path:path.join(screenshots,"mobile-measurement-checked.png"),fullPage:true,animations:"disabled"});
+   await page.getByRole("button",{name:"确认全部真实答案，开始本地训练"}).click();
+   await wait("测量试验有了结果。");
+   assert.equal(await page.locator("#mobile-stage").textContent(),"04 · 实测结果与临时模型");
+   await page.getByText("用了 8 个答案学习，4 个选择方案，4 个只留到最后核对。没有重新划分记录。",{exact:true}).waitFor();
+   assert.equal(measurementRequests.filter(x=>x.endsWith("/api/measurement-run")).length,1);
+   assert.equal(await page.getByRole("button",{name:"确认全部真实答案，开始本地训练"}).isVisible(),false);
+   const getMeasuredModel=page.waitForEvent("download");
+   await page.getByRole("button",{name:"下载我的测量模型（ZIP）"}).click();
+   const measuredModel=await getMeasuredModel;
+   assert.equal(measuredModel.suggestedFilename(),"trialplot-measurement-model.zip");
+   const modelTrial=JSON.parse(execFileSync(python,["-I","-c",`
+import json,sys,zipfile,hashlib,tempfile,subprocess,pathlib,math
+with zipfile.ZipFile(sys.argv[1]) as z:
+  assert z.testzip() is None
+  assert sorted(z.namelist())==["README.md","input-template.csv","numeric-manifest.json","numeric-model.joblib"]
+  manifest=json.loads(z.read("numeric-manifest.json"))
+  assert hashlib.sha256(z.read("numeric-model.joblib")).hexdigest()==manifest["model_sha256"]
+  with tempfile.TemporaryDirectory() as d:
+    z.extractall(d)
+    p=pathlib.Path(d)/"new.csv"
+    p.write_text("温度"+chr(10)+"90"+chr(10))
+    result=json.loads(subprocess.check_output([sys.executable,"-I","-m","agentic_automl","predict-numeric","--bundle",d,"--csv",str(p),"--trust-local-model"],cwd=d))
+    assert len(result["predictions"])==1 and math.isfinite(result["predictions"][0])
+    print(json.dumps(result))
+`,await measuredModel.path()],{encoding:"utf8"}));
+   assert(Number.isFinite(modelTrial.predictions[0]));
+   assert.equal(tableFits.length,fitCountBeforeMeasurement);
+   if(screenshots)await page.screenshot({path:path.join(screenshots,"mobile-measurement-model-result.png"),fullPage:true,animations:"disabled"});
    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
    assert(fs.existsSync(path.join(root,"desk.sqlite")));
    const remaining=fs.readdirSync(root).sort();assert.deepEqual(remaining,["desk.sqlite","desk.sqlite.trialplot"]);
@@ -732,7 +762,7 @@ with zipfile.ZipFile(sys.argv[1]) as z:
    }
    console.log(JSON.stringify({browser:browser.version(),desktop:{width:1280,height:900},mobile:dimensions,keyboard_first_focus:"goal-input",onboarding_readiness_explicit_get_only:true,onboarding_no_database_or_training:true,
      steps:["first idea","category","table","review","pause","reload","resume","stale other tab refused","reopen","resume","confirmed environment","source picker","source inputs","source answer declined","reload declined","reset review","three approvals","reload source ready"],
-     reduced_motion:true,minimum_button_height:Math.min(...buttons),page_errors:errors.length,external_requests:external.length,only_local_state:remaining,training_started:!!sourceFile,actual_source_prepared:!!sourceFile,actual_plan_saved:!!sourceFile,actual_model_downloaded:!!sourceFile,owner_empty_template_download_and_reimport:true,owner_success_condition_durable_frozen_and_heldout_comparison:true,measurement_worksheet_download_partial_and_complete_recheck_no_fit:true,own_csv_roles_saved:true,own_csv_stale_refused:true,own_csv_checked_and_planned:true,own_csv_trained:true,own_csv_model_downloaded:true,table_prediction_units_required:true,table_prediction_native_equal_no_retrain:true,table_prediction_refresh_clears:true,numeric_prediction_native_equal:true,forecast_native_rolling_actuals:true,forecast_offgrid_and_missing_actuals_refused:true,forecast_delayed_real_preview_hidden:true,forecast_error_hides_old_result:true,forecast_preview_keyboard_focus:true,discussion_ui_fixture_only:true,discussion_text_inert:true,discussion_owner_reply_saved:true,discussion_stale_reply_refused:true,earlier_owner_note_restored:true,private_text_audited_and_planned_without_auto_training:true,private_text_trained_and_downloaded:true,text_prediction_native_match_and_no_retrain:true,text_prediction_cleared_on_refresh:true,text_decision_geometry:layout,text_evidence_free_of_writes:true,image_preflight_one_explicit_request:true,image_starter_verified_and_explicitly_audited:true,text_starter_verified_if_fixture:!!textStarterFile,image_report_cleared_on_refresh:true,image_plan_required_explicit_conflict_exclusion:true,image_plan_per_class_counts:true,image_fit_one_explicit_request:true,image_verified_zip:true,image_named_groups_export_and_inference:true,image_prediction_explicit_and_no_retrain:true,image_prediction_reused_image_refused:true},null,2));
+     reduced_motion:true,minimum_button_height:Math.min(...buttons),page_errors:errors.length,external_requests:external.length,only_local_state:remaining,training_started:!!sourceFile,actual_source_prepared:!!sourceFile,actual_plan_saved:!!sourceFile,actual_model_downloaded:!!sourceFile,owner_empty_template_download_and_reimport:true,owner_success_condition_durable_frozen_and_heldout_comparison:true,measurement_worksheet_download_partial_and_complete_recheck_no_fit:true,measurement_separate_confirmed_fit_native_bundle:true,own_csv_roles_saved:true,own_csv_stale_refused:true,own_csv_checked_and_planned:true,own_csv_trained:true,own_csv_model_downloaded:true,table_prediction_units_required:true,table_prediction_native_equal_no_retrain:true,table_prediction_refresh_clears:true,numeric_prediction_native_equal:true,forecast_native_rolling_actuals:true,forecast_offgrid_and_missing_actuals_refused:true,forecast_delayed_real_preview_hidden:true,forecast_error_hides_old_result:true,forecast_preview_keyboard_focus:true,discussion_ui_fixture_only:true,discussion_text_inert:true,discussion_owner_reply_saved:true,discussion_stale_reply_refused:true,earlier_owner_note_restored:true,private_text_audited_and_planned_without_auto_training:true,private_text_trained_and_downloaded:true,text_prediction_native_match_and_no_retrain:true,text_prediction_cleared_on_refresh:true,text_decision_geometry:layout,text_evidence_free_of_writes:true,image_preflight_one_explicit_request:true,image_starter_verified_and_explicitly_audited:true,text_starter_verified_if_fixture:!!textStarterFile,image_report_cleared_on_refresh:true,image_plan_required_explicit_conflict_exclusion:true,image_plan_per_class_counts:true,image_fit_one_explicit_request:true,image_verified_zip:true,image_named_groups_export_and_inference:true,image_prediction_explicit_and_no_retrain:true,image_prediction_reused_image_refused:true},null,2));
  }finally{
    if(browser)await browser.close();
    server.kill();await new Promise(r=>{if(server.exitCode!==null)r();else {server.once("exit",r);setTimeout(r,2000)}});

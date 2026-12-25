@@ -39,8 +39,10 @@ function drawBoard(){
     if(imageStage===4){statuses[3]="实测结果与临时模型";index=3}
   }
   if(st==="sample_review_needed"&&["numeric-measurements","numeric-measurement-resume"].includes(state.idea?.route)&&measurementStage){
-    statuses[1]=["","原表列名已核对","已安排待测记录","已有部分真实答案","答案已填齐 · 尚未训练"][measurementStage];index=1;
+    statuses[1]=["","原表列名已核对","已安排待测记录","已有部分真实答案","答案已填齐 · 尚未训练","真实答案已核对","真实答案已核对"][measurementStage];index=1;
     statuses[2]="尚未训练";
+    if(measurementStage===5){statuses[2]="正在依据原方案训练";index=2}
+    if(measurementStage===6){statuses[2]="已训练";statuses[3]="实测结果与临时模型";index=3}
   }
   document.querySelector("#mobile-stage").textContent=String(index+1).padStart(2,"0")+" · "+statuses[index];
   board.replaceChildren(...names.map((name,i)=>{const li=el("li",i===index?"current":"");li.append(el("span","step-no",String(i+1).padStart(2,"0")));const d=el("div");d.append(el("span","step-name",name),el("span","step-state",statuses[i]));li.append(d);return li}))
@@ -345,13 +347,48 @@ function measurementCard(){
         const x=r.partitions[key];checked.append(el("p",null,caption+"："+x.recorded_answers+" / "+x.requested_answers+" 个；还缺 "+x.missing_record_numbers.length+" 个。"));
         if(x.missing_record_numbers.length){const missing=el("details","source-detail");missing.append(el("summary",null,"查看尚未测量的原始记录编号"),el("p","small",x.missing_record_numbers.join("、")));checked.append(missing)}
       }
-      checked.append(el("p","small",r.total_missing_answers?"缺的答案可以留空，下一次再来核对。":"已填齐计划要求的答案。这里只核对数量和记录一致性，不能证明测量正确；后续训练需要单独确认，目前这张桌子尚未接入这个训练步骤。"));
-      checked.hidden=false;mark(r.total_missing_answers?3:4)
+      checked.append(el("p","small",r.total_missing_answers?"缺的答案可以留空，下一次再来核对。":"已填齐计划要求的答案。这里只证明记录一致性，不证明测量正确；训练仍需要你单独确认。"));
+      checked.hidden=false;mark(r.total_missing_answers?3:4);
+      function showModel(run){
+        const report=el("section","source-detail");
+        report.append(el("h3",null,"测量试验有了结果。"),
+          el("p",null,"用了 "+run.training_labels+" 个答案学习，"+run.validation_labels+" 个选择方案，"+run.review_labels+" 个只留到最后核对。没有重新划分记录。"),
+          el("p",null,"最后检查的平均偏差："+run.review.mae.toLocaleString("zh-CN",{maximumFractionDigits:4})+"；总猜训练答案中位数的参照："+run.median_reference_review.mae.toLocaleString("zh-CN",{maximumFractionDigits:4})+"（单位与真实答案相同）。"),
+          el("p","small","最后核对没有参与选择，不代表未来一定准确。模型可能保留训练派生的信息；ZIP 不包含原表、回答表或复核记录。只加载自己生成且信任的模型。"),
+          button("下载我的测量模型（ZIP）","primary",()=>downloadMeasurementModel(run,revision)),
+          el("p","small","模型暂存在本机程序内存。下载后可用对应 Python 环境的 predict-numeric 命令；如果关闭本机程序，未下载的模型会丢失。"));
+        checked.append(report);mark(6)
+      }
+      if(r.completed_run)showModel(r.completed_run);
+      else if(r.already_trained)checked.append(el("p","small","本次已训练，但原会话模型不再可下载；请使用之前下载的模型。不会重复提交。"));
+      else if(r.total_missing_answers===0){
+        const fit=button("确认全部真实答案，开始本地训练","primary",async()=>{
+          if(busy||candidate.files[0]!==orig||archive.files[0]!==zip||sheet.files[0]!==filled||!actual.checked)return;
+          setBusy(true);mark(5);message("");
+          try{
+            const run=(await request("/api/measurement-run",{revision,content_base64:await fileBase64(orig),archive_base64:await fileBase64(zip),sheet_base64:await fileBase64(filled),
+              actual_measurements:true,check_token:r.check_token,check_sha256:r.check_sha256,plan_sha256:r.plan_sha256,answered_csv_sha256:r.answered_csv_sha256,confirmed_training:true})).measurement_run;
+            if(run.check_sha256!==r.check_sha256||run.training_started!==true)throw new Error("没有核对到当前训练结果。");
+            fit.hidden=true;showModel(run)
+          }catch(e){mark(4);message(e.message)}finally{setBusy(false)}
+        });
+        checked.append(el("p","small","本次只使用原计划指定的三批真实答案。若你关闭页面，计算可能继续，但结果仅保存在本机程序内存。"),fit)
+      }
     }catch(e){message(e.message)}finally{setBusy(false)}
   });
   checked.setAttribute("aria-live","polite");resume.append(archiveLabel,sheetLabel,label,verify,checked);if(route==="numeric-measurement-resume")resume.open=true;
   for(const inp of [candidate,archive,sheet,actual])inp.addEventListener("change",()=>{checked.hidden=true;mark(0);if(inp!==actual)actual.checked=false;if(inp===candidate){draft.hidden=true;draft.replaceChildren()}});
   card.append(resume);return card
+}
+async function downloadMeasurementModel(run,revision){
+  if(busy)return;lock(true);message("");
+  try{
+    const response=await fetch("/api/model-download",{method:"POST",headers:{"X-Desk-Token":token,"Content-Type":"application/json"},
+      body:JSON.stringify({revision,measurement_check_sha256:run.check_sha256,bundle_sha256:run.bundle_sha256})});
+    if(!response.ok||response.headers.get("Content-Type")!=="application/zip")throw new Error("当前测量模型无法下载，请回看核对结果。");
+    const blob=await response.blob();if(blob.size!==run.bundle_bytes)throw new Error("模型文件不完整。");
+    const url=URL.createObjectURL(blob),link=el("a");link.href=url;link.download="trialplot-measurement-model.zip";document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)
+  }catch(e){message(e.message)}finally{lock(false)}
 }
 function markImage(stage){imageStage=stage;drawBoard()}
 function imageReview(){

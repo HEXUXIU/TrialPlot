@@ -67,6 +67,9 @@ class Desk:
         self.measurement_revision=None
         self.measurement_preview=None
         self.measurement_plan=None
+        self.measurement_check=None
+        self.measurement_finished=None
+        self.measurement_runs=set()
         self.measurement_lock=threading.Lock()
         self.image_review_ticket=None
         self.image_plan_ticket=None
@@ -220,7 +223,21 @@ class Desk:
                 yield archive,len(finished[3])
         finally:self.image_lock.release()
 
+    @contextmanager
+    def measurement_download(self,data):
+        if not self.measurement_lock.acquire(blocking=False):raise ValueError("measurement operation busy")
+        try:
+            current=self.read();finished=self.measurement_finished
+            if (not finished or current["revision"]!=data["revision"]
+                    or finished[:3]!=(data["revision"],data["measurement_check_sha256"],data["bundle_sha256"])
+                    or hashlib.sha256(finished[3]).hexdigest()!=data["bundle_sha256"]):
+                raise ValueError("only the current verified measurement model can be downloaded")
+            with io.BytesIO(finished[3]) as archive:yield archive,len(finished[3])
+        finally:self.measurement_lock.release()
+
     def export(self,data):
+        if isinstance(data,dict) and set(data)=={"revision","measurement_check_sha256","bundle_sha256"}:
+            return self.measurement_download(data)
         if isinstance(data,dict) and set(data)=={"revision","image_plan_sha256","bundle_sha256"}:
             return self.image_download(data)
         current=self.read()
@@ -258,11 +275,11 @@ class Desk:
             draft=draft_intent(data["goal"],language="zh")
             record_revision(self.path,_raw(draft),create=idea is None,
                             expected_revision=revision,save_draft=True)
-            self.image_review_revision=None;self.image_review_ticket=None;self.image_plan_ticket=None;self.image_finished=None;self.starter_revision=None;self.collection_revision=None;self.measurement_revision=None;self.measurement_preview=None;self.measurement_plan=None
+            self.image_review_revision=None;self.image_review_ticket=None;self.image_plan_ticket=None;self.image_finished=None;self.starter_revision=None;self.collection_revision=None;self.measurement_revision=None;self.measurement_preview=None;self.measurement_plan=None;self.measurement_check=None;self.measurement_finished=None;self.measurement_runs=set()
             return self.read()
         if idea is None:
             raise ValueError("先把你的想法留在研究桌上。")
-        if action in ("measurement-header","measurement-plan","measurement-export","measurement-check"):
+        if action in ("measurement-header","measurement-plan","measurement-export","measurement-check","measurement-run"):
             if not self.measurement_lock.acquire(blocking=False):
                 raise ValueError("another measurement operation is running")
             try:
@@ -284,17 +301,45 @@ class Desk:
                         raise ValueError("review the exact proposed measurement plan")
                     report=inspect(data["content_base64"],data["candidate_sha256"],data["choices"],goal_sha,
                                    export_sha=data.get("plan_sha256"))
-                elif action=="measurement-check" and set(data)==base|{"archive_base64","sheet_base64","actual_measurements"}:
-                    if data["actual_measurements"] is not True:raise ValueError("confirm actual measurements")
-                    report=check(data["content_base64"],data["archive_base64"],data["sheet_base64"],goal_sha)
+                elif action in ("measurement-check","measurement-run"):
+                    keys=base|{"archive_base64","sheet_base64","actual_measurements"}
+                    running=action=="measurement-run"
+                    if running:keys|={"check_token","check_sha256","plan_sha256","answered_csv_sha256","confirmed_training"}
+                    if set(data)!=keys or data["actual_measurements"] is not True:
+                        raise ValueError("confirm actual measurements")
+                    if running:
+                        accepted=self.measurement_check
+                        if (data["confirmed_training"] is not True or accepted!=(revision,data["check_token"],data["check_sha256"],
+                                data["plan_sha256"],data["answered_csv_sha256"],True) or data["check_sha256"] in self.measurement_runs):
+                            raise ValueError("confirm one current complete measurement check")
+                        training={k:data[k] for k in ("check_sha256","plan_sha256","answered_csv_sha256")}
+                        report,packed=check(data["content_base64"],data["archive_base64"],data["sheet_base64"],goal_sha,training=training)
+                    else:report=check(data["content_base64"],data["archive_base64"],data["sheet_base64"],goal_sha)
                 else:raise ValueError("choose the exact measurement operation")
                 after=self.read()
                 if after["revision"]!=revision or self.measurement_revision!=revision:
                     raise ValueError("idea changed during measurement review")
                 if action=="measurement-header":
+                    if self.measurement_preview!=(revision,report["candidate_sha256"]):
+                        self.measurement_check=None;self.measurement_finished=None
                     self.measurement_preview=(revision,report["candidate_sha256"]);self.measurement_plan=None
                 elif action=="measurement-plan":
+                    if self.measurement_plan!=(revision,report["candidate_sha256"],report["plan_sha256"]):
+                        self.measurement_check=None;self.measurement_finished=None
                     self.measurement_plan=(revision,report["candidate_sha256"],report["plan_sha256"])
+                elif action=="measurement-check":
+                    check_token=secrets.token_hex(32)
+                    self.measurement_check=(revision,check_token,report["check_sha256"],report["plan_sha256"],
+                                            report["answered_csv_sha256"],report["total_missing_answers"]==0)
+                    if self.measurement_finished and self.measurement_finished[:2]!=(revision,report["check_sha256"]):
+                        self.measurement_finished=None
+                    report["check_token"]=check_token
+                    report["already_trained"]=report["check_sha256"] in self.measurement_runs
+                    if self.measurement_finished:report["completed_run"]=self.measurement_finished[4]
+                elif action=="measurement-run":
+                    if self.measurement_check!=accepted:raise ValueError("measurement check changed during fitting")
+                    self.measurement_runs.add(report["check_sha256"])
+                    self.measurement_finished=(revision,report["check_sha256"],report["bundle_sha256"],packed,report)
                 return {"revision":revision,action.replace("-","_"):report}
             finally:self.measurement_lock.release()
         if action=="success-conditions":
@@ -427,7 +472,9 @@ class Desk:
             reviewed=self.decorate(open_desk(self.path,revision,language="zh"))
             if reviewed["state"]=="sample_review_needed":
                 if idea["route"] in ("numeric-measurements","numeric-measurement-resume"):
-                    self.measurement_revision=revision;self.measurement_preview=None;self.measurement_plan=None
+                    if self.measurement_revision!=revision:
+                        self.measurement_finished=None;self.measurement_runs=set()
+                    self.measurement_revision=revision;self.measurement_preview=None;self.measurement_plan=None;self.measurement_check=None
                 from .private_csv import KINDS
                 if idea["route"] in KINDS:self.collection_revision=revision
             if reviewed["state"]=="sample_review_needed" and idea["route"] in ("text-classification","image-classification"):
@@ -527,7 +574,7 @@ class Desk:
             raise ValueError("这个选择与当前研究桌不符。")
         draft=draft_intent(idea["goal"],language="zh",pause=pause,**choices)
         record_revision(self.path,_raw(draft),expected_revision=revision,save_draft=True)
-        self.image_review_revision=None;self.image_review_ticket=None;self.image_plan_ticket=None;self.image_finished=None;self.starter_revision=None;self.collection_revision=None;self.measurement_revision=None;self.measurement_preview=None;self.measurement_plan=None
+        self.image_review_revision=None;self.image_review_ticket=None;self.image_plan_ticket=None;self.image_finished=None;self.starter_revision=None;self.collection_revision=None;self.measurement_revision=None;self.measurement_preview=None;self.measurement_plan=None;self.measurement_check=None;self.measurement_finished=None;self.measurement_runs=set()
         return self.read()
 
 
@@ -619,12 +666,12 @@ class Handler(BaseHTTPRequestHandler):
         if not self.api(write=True):
             self.json(403,{"error":"请从本机研究桌重新打开页面。"});return
         if self.path not in ("/api/idea","/api/answer","/api/pause","/api/resume","/api/confirm",
-                             "/api/source-select","/api/source-answer","/api/source-reset","/api/source-prepare","/api/trial-plan","/api/trial-run","/api/model-download","/api/private-import","/api/private-roles","/api/private-audit","/api/private-plan","/api/private-run","/api/private-image-check","/api/private-image-plan","/api/private-image-run","/api/private-image-predict","/api/private-text-predict","/api/private-table-predict","/api/private-forecast-preview","/api/private-forecast-predict","/api/starter-prepare","/api/collection-template","/api/success-conditions","/api/measurement-header","/api/measurement-plan","/api/measurement-export","/api/measurement-check","/api/discuss","/api/discuss-reply"):
+                             "/api/source-select","/api/source-answer","/api/source-reset","/api/source-prepare","/api/trial-plan","/api/trial-run","/api/model-download","/api/private-import","/api/private-roles","/api/private-audit","/api/private-plan","/api/private-run","/api/private-image-check","/api/private-image-plan","/api/private-image-run","/api/private-image-predict","/api/private-text-predict","/api/private-table-predict","/api/private-forecast-preview","/api/private-forecast-predict","/api/starter-prepare","/api/collection-template","/api/success-conditions","/api/measurement-header","/api/measurement-plan","/api/measurement-export","/api/measurement-check","/api/measurement-run","/api/discuss","/api/discuss-reply"):
             self.json(404,{"error":"这里没有这个操作。"});return
         try:
             length=int(self.headers.get("Content-Length","-1"))
             limit=MAX_PRIVATE_BODY if self.path in ("/api/private-import","/api/starter-prepare") else MAX_SOURCE_BODY if self.path=="/api/source-prepare" else MAX_BODY
-            if self.path in ("/api/measurement-header","/api/measurement-plan","/api/measurement-export","/api/measurement-check"):
+            if self.path in ("/api/measurement-header","/api/measurement-plan","/api/measurement-export","/api/measurement-check","/api/measurement-run"):
                 from .web_measurement import BODY_LIMIT
                 limit=BODY_LIMIT
             if self.path in ("/api/private-image-check","/api/private-image-plan","/api/private-image-run","/api/private-image-predict"):
@@ -652,6 +699,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.json(409,{"error":"这次资料准备没有完成。请核对当前选择、原档或网络，再重新查看；不会自动重试或训练。"})
             elif self.path in ("/api/private-import","/api/private-roles","/api/private-audit","/api/private-plan"):
                 self.json(409,{"error":"未保存这次选择。请核对当前版本、UTF-8 CSV表头和列用途；不会训练或传到外部。"})
+            elif self.path=="/api/measurement-run":
+                self.json(409,{"error":"没有交付测量模型。请核对原表、原 ZIP、全部真实答案和当前已核对的方案；本次不会自动重试或覆盖原文件。"})
             elif self.path in ("/api/measurement-header","/api/measurement-plan","/api/measurement-export","/api/measurement-check"):
                 self.json(409,{"error":"未完成测量核对。请确认当前想法、未填答案的原表、列用途和三批数量，或原 ZIP 与只填写答案的记录表。不得改动原值、行号或列名。没有训练或覆盖文件。"})
             elif self.path=="/api/success-conditions":

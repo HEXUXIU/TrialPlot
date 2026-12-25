@@ -1,12 +1,14 @@
 """Local, ephemeral numerical measurement collection with native verification.
 
 Original candidates remain with their owner. Only a selected worksheet and its
-proof leave the local program on an explicit download; no model is fitted.
+proof leave the local program on an explicit download. A separately approved
+complete worksheet may be fitted using exactly its reserved native roles.
 """
 import base64
 import hashlib
 import io
 import json
+import unicodedata
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile,ZipInfo,ZIP_STORED,BadZipFile
@@ -17,6 +19,7 @@ from .numeric_measurement_plan import (ROLES,plan_numeric_measurements,export_me
                                        import_measurement_sheet)
 
 ZIP_LIMIT=3*1024**2
+MODEL_ZIP_LIMIT=32*1024**2
 BODY_LIMIT=10*1024**2
 ARCHIVE_FILES={"plan.json":65536,"measurements.csv":MAX_PRIVATE_CSV,
                "sheet-manifest.json":8192,"desk-receipt.json":8192,"README.md":8192}
@@ -108,7 +111,7 @@ def _archive(raw):
     except (BadZipFile,RuntimeError,OSError):raise ValueError("worksheet ZIP cannot be read") from None
 
 
-def check(content,archive_content,sheet_content,goal_sha):
+def check(content,archive_content,sheet_content,goal_sha,*,training=None):
     raw=_decode(content,MAX_PRIVATE_CSV);packed=_decode(archive_content,ZIP_LIMIT);filled=_decode(sheet_content,MAX_PRIVATE_CSV)
     contents=_archive(packed)
     receipt=_decode_json(contents["desk-receipt.json"],max_bytes=8192)
@@ -129,5 +132,53 @@ def check(content,archive_content,sheet_content,goal_sha):
             raise ValueError("original worksheet proof does not match native replay")
         report=import_measurement_sheet(candidate,plan,sheet,root/"checked",confirmed_plan_sha256=expected["plan_sha256"])
         checked=report["checked_answers"]
-        return {k:checked[k] for k in ("state","candidate_csv_sha256","plan_sha256","answered_csv_sha256",
+        proof={"goal_sha256":goal_sha,"candidate_sha256":_sha(raw),"archive_sha256":_sha(packed),
+               "filled_sheet_sha256":_sha(filled),"plan_sha256":checked["plan_sha256"],
+               "answered_csv_sha256":checked["answered_csv_sha256"]}
+        check_sha=_sha(_json(proof))
+        public={k:checked[k] for k in ("state","candidate_csv_sha256","plan_sha256","answered_csv_sha256",
                 "total_requested_answers","total_recorded_answers","total_missing_answers","partitions","training_started")}
+        public["check_sha256"]=check_sha
+        if training is None:return public
+        if (not isinstance(training,dict) or set(training)!={"check_sha256","plan_sha256","answered_csv_sha256"}
+                or training!={"check_sha256":check_sha,"plan_sha256":checked["plan_sha256"],
+                   "answered_csv_sha256":checked["answered_csv_sha256"]}
+                or checked["total_missing_answers"]):
+            raise ValueError("confirm the exact complete measured answers before fitting")
+        return _fit(root,candidate,plan,root/"checked"/"answered.csv",checked,check_sha)
+
+def _fit(root,candidate,plan,answered,checked,check_sha):
+    from .numeric_measurement_plan import run_measurement_model
+    from .numeric_run import _checked_model_snapshot
+    from .web_export import _guide
+    output=root/"model"
+    result=run_measurement_model(candidate,answered,plan,output,confirmed_plan_sha256=checked["plan_sha256"],
+                                 confirmed_answered_sha256=checked["answered_csv_sha256"])
+    manifest,model_raw=_checked_model_snapshot(output)
+    manifest_raw=(output/"numeric-manifest.json").read_bytes()
+    if _decode_json(manifest_raw)!=manifest or len(model_raw)>MODEL_ZIP_LIMIT:
+        raise ValueError("measurement model failed verification or exceeds portable limit")
+    extra=_guide("numeric-prediction",manifest,"numeric-model.joblib",manifest["model_sha256"],None)
+    # Native input CSV requires exact column names. Do not create a file that
+    # opens dangerous header prefixes as formulas in spreadsheets.
+    def safe_header(c):
+        n=unicodedata.normalize("NFKC",c).lstrip()
+        return bool(n) and n[0].isalnum() and not any(unicodedata.category(x).startswith("C") for x in c)
+    if not all(safe_header(c) for c in manifest["feature_columns"]):
+        extra["input-template.csv.txt"]=extra.pop("input-template.csv")
+        extra["README.md"]+=("\n注意：部分原字段名可能被电子表格当作公式。请只用文本编辑器填写 input-template.csv.txt，"
+                             "保存为 input-template.csv；不要在电子表格程序中打开。\n").encode()
+    buffer=io.BytesIO()
+    with ZipFile(buffer,"w",compression=ZIP_STORED) as z:
+        z.writestr(ZipInfo("numeric-manifest.json"),manifest_raw)
+        z.writestr(ZipInfo("numeric-model.joblib"),model_raw)
+        for name,value in extra.items():z.writestr(ZipInfo(name),value)
+    packed=buffer.getvalue()
+    if len(packed)>MODEL_ZIP_LIMIT:raise ValueError("portable measurement model exceeds local limit")
+    # No candidate, worksheet, split arrays or report leave the program.
+    report={k:result[k] for k in ("training_labels","validation_labels","review_labels","selected_model")}
+    report.update(review={k:result["review"][k] for k in ("mae","rmse")},
+                  median_reference_review={k:result["median_reference_review"][k] for k in ("mae","rmse")},
+                  check_sha256=check_sha,plan_sha256=checked["plan_sha256"],answered_csv_sha256=checked["answered_csv_sha256"],
+                  model_sha256=manifest["model_sha256"],bundle_sha256=_sha(packed),bundle_bytes=len(packed),training_started=True)
+    return report,packed

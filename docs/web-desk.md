@@ -694,8 +694,23 @@ filled worksheet. Confirm that the answers are actual measurements in the
 same units. Native replay checks the candidate fingerprint, split, exact
 worksheet rows, unchanged inputs and finite supplied answers; partial fills are
 allowed. It shows recorded/missing counts and missing record numbers without
-answer values. The local desk does not persist the raw files or fit a model in
-this workflow; refreshing requires reselecting the files. Even all answers
-being present does not establish their correctness or permission to train.
-The separate web training step is not yet available; do not use an ordinary
-complete-table fit to resplit only the filled measurements.
+answer values. The local desk does not persist raw files; refreshing requires reselecting the files.
+Even all answers being present does not establish their correctness or authorize training.
+
+Only after all requested answers are verified does **确认全部真实答案，开始本地训练**
+appear. This separate action replays the original candidate, unchanged ZIP and
+filled worksheet and requires the exact current check, plan and answer fingerprints.
+It fits only the reserved learning answers, selects using the reserved comparison
+answers, and reports mean error on the reserved final review alongside the median
+training-answer reference. No new measurements or reshuffling occur. A partial,
+changed or stale setup is refused; the same verified snapshot cannot be submitted
+twice in one idea session.
+
+The owner can download the verified numerical model and matching manifest,
+prediction input template and guidance. The ZIP contains no original table,
+worksheet, split arrays or report; model weights can still retain training-derived
+information and field names. Only load trusted locally generated Joblib files.
+Use the native `predict-numeric` command in a matching environment. The model is
+held only in local server memory: download before changing the idea or stopping
+the program. The final review is not a guarantee of new data accuracy or a reason
+to automatically retrain.

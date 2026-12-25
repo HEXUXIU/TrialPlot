@@ -1,0 +1,30 @@
+{
+  "source_sha256": "db44dbe453acd464b5cf65be2fb01a28aa9c5b2630300e65fbe28cde35f5d96f",
+  "candidate_records": 768,
+  "selected_measurements": 48,
+  "native_plan_equal": true,
+  "disjoint_shape_groups": true,
+  "partial_verified": 7,
+  "complete_verified": 48,
+  "original_and_desk_unchanged_before_new_idea": true,
+  "unconfirmed_changed_input_stale_refused": true,
+  "trained_roles": [
+    32,
+    8,
+    8
+  ],
+  "reserved_review": {
+    "mae": 5.01914188544774,
+    "rmse": 5.3000628740641895
+  },
+  "median_reference_review": {
+    "mae": 13.024999999999999,
+    "rmse": 13.591717146850872
+  },
+  "native_metric_and_24_new_predictions_equal": true,
+  "model_sha256": "77bbc4dcfc956a3556f0ee934aa248e8e9f394a694155802d61ded72ccf801f6",
+  "bundle_sha256": "6d4cb070251f50594d5e56459d8565f82710209a4ae1f55b1b7590f5c1bd3a03",
+  "duplicate_fit_refused": true,
+  "model_not_persisted": true,
+  "scope": "Existing public simulation answers withheld and restored for verification, not fresh physical measurements or general accuracy evidence."
+}

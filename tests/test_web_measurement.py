@@ -90,3 +90,66 @@ class WebMeasurement(unittest.TestCase):
             with self.assertRaises(ValueError):same.act("measurement-check",{**check,"actual_measurements":False})
             same.act("idea",{"revision":rev,"goal":"换一个研究想法"})
             with self.assertRaises(ValueError):same.act("measurement-check",check)
+
+    def test_complete_measurement_fit_requires_exact_check_and_downloads_only_verified_model(self):
+        with tempfile.TemporaryDirectory() as td:
+            path=Path(td)/"desk.sqlite";desk=Desk(path)
+            r=desk.act("idea",{"revision":None,"goal":"测量材料耗能"})
+            for f,v in [("answer_kind","number"),("input_kind","table"),("numeric_answers","blank")]:
+                r=desk.act("answer",{"revision":r["revision"],"field":f,"value":v})
+            rev=r["revision"];desk.act("confirm",{"revision":rev});before=path.read_bytes()
+            h={"revision":rev,"content_base64":self.content};desk.act("measurement-header",h)
+            q={**h,"candidate_sha256":self.sha,"choices":self.choices}
+            p=desk.act("measurement-plan",q)["measurement_plan"]
+            a=desk.act("measurement-export",{**q,"plan_sha256":p["plan_sha256"]})["measurement_export"]
+            def checked(n):
+                req={**h,"archive_base64":a["archive_base64"],"sheet_base64":self.fill(a,n),"actual_measurements":True}
+                r=desk.act("measurement-check",req)["measurement_check"]
+                return {**req,**{k:r[k] for k in ("check_token","check_sha256","plan_sha256","answered_csv_sha256")},"confirmed_training":True}
+            partial=checked(4)
+            with patch("agentic_automl.numeric_measurement_plan.run_measurement_model") as fit:
+                with self.assertRaises(ValueError):desk.act("measurement-run",partial)
+                fit.assert_not_called()
+            full=checked(16)
+            with patch("agentic_automl.numeric_measurement_plan.run_measurement_model") as fit:
+                for bad in ({"confirmed_training":False},{"check_token":"0"*64},{"check_sha256":"0"*64},{"plan_sha256":"0"*64},
+                            {"answered_csv_sha256":"0"*64},{"sheet_base64":self.fill(a,15)}):
+                    with self.assertRaises(ValueError):desk.act("measurement-run",{**full,**bad})
+                fit.assert_not_called()
+            result=desk.act("measurement-run",full)["measurement_run"]
+            self.assertEqual((result["training_labels"],result["validation_labels"],result["review_labels"]),(8,4,4))
+            self.assertTrue(result["training_started"])
+            req={"revision":rev,"measurement_check_sha256":result["check_sha256"],"bundle_sha256":result["bundle_sha256"]}
+            with desk.export(req) as (stream,length):
+                packed=stream.read();self.assertEqual(length,len(packed))
+            self.assertEqual(hashlib.sha256(packed).hexdigest(),result["bundle_sha256"])
+            with ZipFile(io.BytesIO(packed)) as z:
+                self.assertEqual(sorted(z.namelist()),["README.md","input-template.csv","numeric-manifest.json","numeric-model.joblib"])
+                model=json.loads(z.read("numeric-manifest.json"))
+                self.assertEqual(hashlib.sha256(z.read("numeric-model.joblib")).hexdigest(),model["model_sha256"])
+                self.assertNotIn(b"SECRET_NOTE",z.read("README.md"))
+            with self.assertRaises(ValueError):desk.act("measurement-run",full)
+            # Reconfirming the same idea and checking the same files keeps the
+            # current completed model without a second fit.
+            desk.act("confirm",{"revision":rev})
+            rechecked=checked(16)
+            with self.assertRaises(ValueError):desk.act("measurement-run",rechecked)
+            with desk.export(req) as (stream,length):self.assertEqual(stream.read(),packed)
+            self.assertEqual(path.read_bytes(),before);self.assertFalse(desk.work.exists())
+            checked(4)
+            with self.assertRaises(ValueError):
+                with desk.export(req):pass
+
+    def test_unsafe_prediction_header_is_text_editor_template_not_spreadsheet(self):
+        raw=self.raw.replace(b"x,z,answer",b"=formula,z,answer",1);content=b(raw);sha=hashlib.sha256(raw).hexdigest()
+        choices={**self.choices,"roles":{"=formula":"number","z":"number","answer":"answer","group":"group","note":"ignore"}}
+        p=web.inspect(content,sha,choices,self.goal)
+        a=web.inspect(content,sha,choices,self.goal,export_sha=p["plan_sha256"])
+        filled=self.fill(a,16)
+        c=web.check(content,a["archive_base64"],filled,self.goal)
+        trained,packed=web.check(content,a["archive_base64"],filled,self.goal,
+                 training={k:c[k] for k in ("check_sha256","plan_sha256","answered_csv_sha256")})
+        with ZipFile(io.BytesIO(packed)) as z:
+            self.assertNotIn("input-template.csv",z.namelist())
+            self.assertEqual(z.read("input-template.csv.txt"),b"=formula,z\n")
+            self.assertIn("文本编辑器".encode(),z.read("README.md"))
