@@ -81,3 +81,26 @@ class AuditBounds(unittest.TestCase):
               "fit_square":None,"one_per_pixel_group":True,"exclude_conflicts":True}
         with self.assertRaisesRegex(ValueError,"entire category"):
             web_image.audit(groups,plan)
+
+    @unittest.skipUnless(Image and os.open in os.supports_dir_fd,"native image extras required")
+    def test_run_refuses_changed_fingerprint_before_native_fit_and_cleans_temp_after_fit_failure(self):
+        def png(level):
+            f=io.BytesIO()
+            Image.new("L",(1,1),level).save(f,"PNG")
+            return base64.b64encode(f.getvalue()).decode()
+        groups=[[png(i) for i in range(14)],[png(i+14) for i in range(14)]]
+        plan={"audit_sha256":web_image.audit(groups)["audit_sha256"],"validation_per_category":2,"review_per_category":2,
+              "image_view":"original-gray","fit_square":None,"one_per_pixel_group":False,"exclude_conflicts":False}
+        proposal=web_image.audit(groups,plan)
+        with patch.object(web_image,"_train") as fit:
+            with self.assertRaisesRegex(ValueError,"reconfirm"):
+                web_image.audit(groups,plan,{"plan_sha256":"0"*64,"training_per_category":8})
+            fit.assert_not_called()
+        seen=[]
+        def fail(sheet,root,*args):
+            seen.append(root)
+            raise ValueError("simulated native failure")
+        with patch.object(web_image,"_train",side_effect=fail):
+            with self.assertRaisesRegex(ValueError,"simulated native failure"):
+                web_image.audit(groups,plan,{"plan_sha256":proposal["plan_sha256"],"training_per_category":8})
+        self.assertTrue(seen and all(not d.exists() for d in seen))

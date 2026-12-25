@@ -189,4 +189,13 @@ unless the owner explicitly excludes the entire conflicting pixel group; origina
 photos remain untouched. The snapshot receipt binds the selected bytes and their
 class/order. A changed selection must be audited again. The desk reports per-class
 training-pool, validation and final-review counts, but still does not fit/export
-an image model or persist an image snapshot. No guarantee of source independence.
+an image model or persist an image snapshot at the drafting step. No guarantee of source independence.
+
+A separate **确认这个方案，开始本地训练** action now fits the native fixed-grid
+recipes on a chosen equal per-class budget. The exact plan and snapshot must match;
+validation selects the recipe, final review is kept out of selection. The returned
+ZIP includes the verified model, native manifest, empty prediction CSV template
+and guidance. The ZIP is temporarily in local program memory, not a public service;
+download before refreshing or changing the selection. Training photos are staged
+temporarily and removed, but the fitted model may retain training-derived image
+information. Keep it private unless reviewed; only load trusted Joblib files.

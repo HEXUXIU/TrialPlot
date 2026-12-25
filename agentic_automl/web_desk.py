@@ -1,6 +1,9 @@
 """Local browser research desk. Fixed loopback origin, no remote service."""
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import base64
+from contextlib import contextmanager
+import io
+import hashlib
 import binascii
 import tempfile
 import threading
@@ -56,6 +59,9 @@ class Desk:
         self.work=self.path.parent/(self.path.name+".trialplot")
         self.prepare_lock=threading.Lock()
         self.image_review_ticket=None
+        self.image_plan_ticket=None
+        self.image_finished=None
+        self.image_lock=threading.Lock()
         self.image_review_revision=None  # Session-only consent; never stores pictures or the report.
 
     def bundle_path(self,revision,source_revision):
@@ -178,7 +184,23 @@ class Desk:
                    current["revision"],active["source_revision"],data["plan_sha256"])
         return self.read()
 
+    @contextmanager
+    def image_download(self,data):
+        if not self.image_lock.acquire(blocking=False):
+            raise ValueError("image review busy")
+        try:
+            current=self.read();finished=self.image_finished
+            if (not finished or current["revision"]!=data["revision"]
+                    or finished[:3]!=(data["revision"],data["image_plan_sha256"],data["bundle_sha256"])
+                    or hashlib.sha256(finished[3]).hexdigest()!=data["bundle_sha256"]):
+                raise ValueError("only the current verified image bundle can be downloaded")
+            with io.BytesIO(finished[3]) as archive:
+                yield archive,len(finished[3])
+        finally:self.image_lock.release()
+
     def export(self,data):
+        if isinstance(data,dict) and set(data)=={"revision","image_plan_sha256","bundle_sha256"}:
+            return self.image_download(data)
         current=self.read()
         if isinstance(data,dict) and set(data)=={"revision","private_revision","plan_revision","plan_sha256"}:
             private=current.get("private_source");trial=private.get("trial") if private else None
@@ -214,36 +236,59 @@ class Desk:
             draft=draft_intent(data["goal"],language="zh")
             record_revision(self.path,_raw(draft),create=idea is None,
                             expected_revision=revision,save_draft=True)
+            self.image_review_revision=None;self.image_review_ticket=None;self.image_plan_ticket=None;self.image_finished=None
             return self.read()
         if idea is None:
             raise ValueError("先把你的想法留在研究桌上。")
-        if action in ("private-image-check","private-image-plan"):
-            is_plan=action=="private-image-plan"
-            if (set(data)!=( {"groups","revision","plan"} if is_plan else {"groups","revision"})
-                    or self.image_review_revision!=revision or current["state"]!="idea_review_needed" or idea["route"]!="image-classification"):
-                raise ValueError("confirm an image classification idea first")
-            from .web_image import audit
-            plan=data["plan"] if is_plan else None
-            ticket=self.image_review_ticket
-            if is_plan and (not isinstance(plan,dict) or ticket!=(revision,plan.get("audit_sha256"))):
-                raise ValueError("review the current image snapshot first")
-            report = audit(data["groups"], plan) if is_plan else audit(data["groups"])
-            after = self.read()
-            if (after["revision"],after["state"])!=(revision,current["state"]):
-                raise ValueError("idea changed during review")
-            if is_plan:
-                if ticket!=self.image_review_ticket:
-                    raise ValueError("image audit changed during drafting")
-                return {"revision":revision,"image_plan":report}
-            self.image_review_ticket=(revision,report["audit_sha256"])
-            return {"revision":revision,"image_audit":report}
+        if action in ("private-image-check","private-image-plan","private-image-run"):
+            if not self.image_lock.acquire(blocking=False):
+                raise ValueError("image review busy")
+            try:
+                latest=self.read()
+                if latest["revision"]!=revision or latest["state"]!=current["state"]:
+                    raise ValueError("image idea changed before review")
+                is_plan=action=="private-image-plan";is_run=action=="private-image-run"
+                keys={"groups","revision"}
+                if is_plan or is_run:keys.add("plan")
+                if is_run:keys.update(("plan_sha256","training_per_category"))
+                if (set(data)!=keys or self.image_review_revision!=revision or current["state"]!="idea_review_needed"
+                        or idea["route"]!="image-classification"):
+                    raise ValueError("confirm an image classification idea first")
+                from .web_image import audit
+                plan=data.get("plan")
+                ticket=self.image_review_ticket
+                if (is_plan or is_run) and (not isinstance(plan,dict) or ticket!=(revision,plan.get("audit_sha256"))):
+                    raise ValueError("review the current image snapshot first")
+                if is_run:
+                    if self.image_plan_ticket!=(revision,data["plan_sha256"]) or self.image_finished is not None:
+                        raise ValueError("confirm the current unexecuted image plan")
+                    training={k:data[k] for k in ("plan_sha256","training_per_category")}
+                    report,packed=audit(data["groups"],plan,training)
+                else:
+                    report=audit(data["groups"],plan) if is_plan else audit(data["groups"])
+                after=self.read()
+                if (after["revision"],after["state"])!=(revision,current["state"]) or self.image_review_revision!=revision:
+                    raise ValueError("idea changed during review")
+                if is_run:
+                    # Publish one immutable, verified archive only after the native fit has completed.
+                    if self.image_plan_ticket!=(revision,data["plan_sha256"]) or self.image_review_ticket!=ticket:
+                        raise ValueError("image plan changed during training")
+                    self.image_finished=(revision,data["plan_sha256"],report["bundle_sha256"],packed)
+                    return {"revision":revision,"image_run":report}
+                self.image_finished=None
+                if is_plan:
+                    self.image_plan_ticket=(revision,report["plan_sha256"])
+                    return {"revision":revision,"image_plan":report}
+                self.image_review_ticket=(revision,report["audit_sha256"]);self.image_plan_ticket=None
+                return {"revision":revision,"image_audit":report}
+            finally:self.image_lock.release()
         if action=="confirm" and set(data)=={"revision"}:
             if current["state"]!="idea_review_needed":
                 raise ValueError("先完成当前想法的讨论。")
             reviewed=self.decorate(open_desk(self.path,revision,language="zh"))
             if reviewed["state"]=="sample_review_needed" and idea["route"]=="image-classification":
                 self.image_review_revision=revision
-                self.image_review_ticket=None
+                self.image_review_ticket=None;self.image_plan_ticket=None;self.image_finished=None
             return reviewed
         if action=="discuss" and set(data)=={"revision"}:
             if self.discussion is None or current["state"] not in ("discussion_open","idea_review_needed","research_open"):
@@ -336,6 +381,7 @@ class Desk:
             raise ValueError("这个选择与当前研究桌不符。")
         draft=draft_intent(idea["goal"],language="zh",pause=pause,**choices)
         record_revision(self.path,_raw(draft),expected_revision=revision,save_draft=True)
+        self.image_review_revision=None;self.image_review_ticket=None;self.image_plan_ticket=None;self.image_finished=None
         return self.read()
 
 
@@ -414,12 +460,12 @@ class Handler(BaseHTTPRequestHandler):
         if not self.api(write=True):
             self.json(403,{"error":"请从本机研究桌重新打开页面。"});return
         if self.path not in ("/api/idea","/api/answer","/api/pause","/api/resume","/api/confirm",
-                             "/api/source-select","/api/source-answer","/api/source-reset","/api/source-prepare","/api/trial-plan","/api/trial-run","/api/model-download","/api/private-import","/api/private-roles","/api/private-audit","/api/private-plan","/api/private-run","/api/private-image-check","/api/private-image-plan","/api/discuss","/api/discuss-reply"):
+                             "/api/source-select","/api/source-answer","/api/source-reset","/api/source-prepare","/api/trial-plan","/api/trial-run","/api/model-download","/api/private-import","/api/private-roles","/api/private-audit","/api/private-plan","/api/private-run","/api/private-image-check","/api/private-image-plan","/api/private-image-run","/api/discuss","/api/discuss-reply"):
             self.json(404,{"error":"这里没有这个操作。"});return
         try:
             length=int(self.headers.get("Content-Length","-1"))
             limit=MAX_PRIVATE_BODY if self.path=="/api/private-import" else MAX_SOURCE_BODY if self.path=="/api/source-prepare" else MAX_BODY
-            if self.path in ("/api/private-image-check","/api/private-image-plan"):
+            if self.path in ("/api/private-image-check","/api/private-image-plan","/api/private-image-run"):
                 from .web_image import BODY_LIMIT
                 limit=BODY_LIMIT
             if not 1<=length<=limit or self.headers.get("Transfer-Encoding") or self.headers.get_content_type()!="application/json":
@@ -444,6 +490,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.json(409,{"error":"这次资料准备没有完成。请核对当前选择、原档或网络，再重新查看；不会自动重试或训练。"})
             elif self.path in ("/api/private-import","/api/private-roles","/api/private-audit","/api/private-plan"):
                 self.json(409,{"error":"未保存这次选择。请核对当前版本、UTF-8 CSV表头和列用途；不会训练或传到外部。"})
+            elif self.path=="/api/private-image-run":
+                self.json(409,{"error":"这次训练未能交付结果。请核对图片、方案和每类训练数量；不会自动重试。现有文件不会被覆盖。"})
             elif self.path=="/api/private-image-plan":
                 self.json(409,{"error":"未生成方案。请核对是否还是同一批图片、重复和冲突的处理方式、每类可用图片数、输入尺寸及颜色。训练至少需要每类 8 张，另留验证和复核各至少 2 张。没有训练。"})
             elif self.path=="/api/private-image-check":

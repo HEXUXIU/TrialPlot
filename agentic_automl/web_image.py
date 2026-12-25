@@ -3,6 +3,8 @@ import base64
 import csv
 from collections import defaultdict
 import hashlib
+import io
+from zipfile import ZipFile, ZipInfo, ZIP_STORED
 import json
 import threading
 from pathlib import Path
@@ -17,7 +19,7 @@ BODY_LIMIT = 4 * ((TOTAL + 2) // 3) + 4096
 _SLOT = threading.BoundedSemaphore(1)
 
 
-def audit(groups, plan=None):
+def audit(groups, plan=None, training=None):
     if not isinstance(groups, list) or not 2 <= len(groups) <= 8:
         raise ValueError("expected two to eight known classes")
     if any(not isinstance(g, list) or not g for g in groups) or sum(map(len, groups)) > 64:
@@ -25,12 +27,12 @@ def audit(groups, plan=None):
     if not _SLOT.acquire(blocking=False):
         raise ValueError("another image audit is in progress")
     try:
-        return _inspect(groups, plan)
+        return _inspect(groups, plan, training)
     finally:
         _SLOT.release()
 
 
-def _inspect(groups, plan=None):
+def _inspect(groups, plan=None, training=None):
     with TemporaryDirectory(prefix="trialplot-image-review-") as tmp:
         root = Path(tmp)
         total = index = 0
@@ -61,7 +63,7 @@ def _inspect(groups, plan=None):
         report, rows = prepare_image_audit(sheet, root, "image", "class")
         receipt = _digest(report)
         if plan is not None:
-            return _plan(sheet, root, entries, rows, report, receipt, plan)
+            return _plan(sheet, root, entries, rows, report, receipt, plan, training)
 
         return {"audit_sha256":receipt, **{k: report[k] for k in ("records", "answer_categories", "smallest_category_records",
                 "distinct_dimensions", "width_range", "height_range", "image_modes", "exact_file",
@@ -71,7 +73,7 @@ def _digest(value):
     return hashlib.sha256(json.dumps(value,sort_keys=True,separators=(",",":")).encode()).hexdigest()
 
 
-def _plan(sheet,root,entries,rows,report,receipt,plan):
+def _plan(sheet,root,entries,rows,report,receipt,plan,training=None):
     if not isinstance(plan,dict) or set(plan)!={"audit_sha256","validation_per_category","review_per_category",
               "image_view","fit_square","one_per_pixel_group","exclude_conflicts"}:
         raise ValueError("choose the exact image audit and trial options")
@@ -101,5 +103,49 @@ def _plan(sheet,root,entries,rows,report,receipt,plan):
         groups.append({"category":int(index)+1,**{k:sum(retained_rows[i][2]==index for i in values) for k,values in parts.items()}})
     public={k:draft[k] for k in ("width","height","channels","partitions","partition_sha256",
                                  "excluded_repeat_records","retained_records","training_started")}
-    return {**public,"audit_sha256":receipt,"plan_sha256":_digest({"receipt":receipt,"draft":draft,"choices":plan}),
+    proposal = {**public,"audit_sha256":receipt,"plan_sha256":_digest({"receipt":receipt,"draft":draft,"choices":plan}),
             "excluded_conflicting_records":len(conflicts),"categories":groups,"fit_square":plan["fit_square"]}
+
+    if training is None:
+        return proposal
+    if (not isinstance(training,dict) or set(training)!={"plan_sha256","training_per_category"}
+            or training["plan_sha256"]!=proposal["plan_sha256"]):
+        raise ValueError("reconfirm the exact image proposal")
+    return _train(sheet,root,draft,proposal,training["training_per_category"])
+
+
+def _train(sheet,root,draft,proposal,budget):
+    from .image_run import run_image, read_image_bundle
+    draft_path=root/"draft.json"
+    draft_path.write_text(json.dumps(draft),encoding="utf-8")
+    output=root/"trained"
+    result=run_image(sheet,root,draft_path,output,budget)
+    manifest,config,raw=read_image_bundle(output)
+    # Only the trusted native model and its exact verified manifest are carried forward.
+    # The training corpus, report, and split map are deliberately not packaged.
+    manifest_raw=(output/"image-manifest.json").read_bytes()
+    if json.loads(manifest_raw)!=manifest:
+        raise ValueError("image model manifest changed")
+    guide=("# TrialPlot image model\n\n"
+           "Keep this model private unless you have reviewed sharing rights. It may retain training-image "
+           "information (especially support vectors). Only load a trusted Joblib model: it can execute code.\n\n"
+           "Use matching package versions (see image-manifest.json). Fill the image column in input-template.csv "
+           "with relative PNG/JPEG paths to new pictures, not original training data. Respect the saved input view and size.\n\n"
+           "```sh\npython -m agentic_automl predict-image --bundle . --csv input-template.csv --root /path/to/new/images --trust-local-model\n```\n\n"
+           "Category codes are zero-based: 0 means the first image group, 1 the second, and so on. "
+           "Predictions follow CSV row order. Holdout performance does not establish new-source accuracy.\n")
+    data=io.BytesIO()
+    with ZipFile(data,"w",compression=ZIP_STORED) as z:
+        z.writestr(ZipInfo("image-manifest.json"),manifest_raw)
+        z.writestr(ZipInfo("image-model.joblib"),raw)
+        z.writestr(ZipInfo("input-template.csv"),"image\n")
+        z.writestr(ZipInfo("README.md"),guide)
+    packed=data.getvalue()
+    if len(packed)>32*1024**2:
+        raise ValueError("portable image bundle exceeds the local size bound")
+    digest=hashlib.sha256(packed).hexdigest()
+    public={k:result[k] for k in ("training_per_category","training_records","validation_records","review_records",
+              "selected_recipe","review","constant_answer_reference_review")}
+    public.update(training_started=True,plan_sha256=proposal["plan_sha256"],bundle_sha256=digest,
+                  model_sha256=manifest["model_sha256"],bundle_bytes=len(packed))
+    return public,packed

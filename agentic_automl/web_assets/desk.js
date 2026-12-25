@@ -1,7 +1,7 @@
 "use strict";
 const token=document.querySelector('meta[name="desk-token"]').content;
 const area=document.querySelector("#workspace"), status=document.querySelector("#status"), board=document.querySelector("#board-list");
-let state=null,busy=false,choosingSource=false,sourceLater=false,editingPlan=false,editingPrivate=false,editingAudit=false,editingPrivatePlan=false;
+let state=null,busy=false,choosingSource=false,sourceLater=false,editingPlan=false,editingPrivate=false,editingAudit=false,editingPrivatePlan=false,imageStage=0;
 const labels={answer_kind:"想要的答案",input_kind:"模型能看到的信息",forecast_horizon:"预测范围",past_observations:"之前的观测",audio_scope:"录音任务",numeric_answers:"测量答案"};
 const values={category:"判断属于哪一类",number:"数值",forecast:"未来观测",table:"表格",text:"文字",image:"图片",audio:"录音","time-series":"历史观测",next:"下一次观测",multiple:"未来一整段",available:"能及时取得",unavailable:"拿不到","whole-clip-category":"整段声音的类别",recorded:"已有数值答案",blank:"尚未测量",planned:"已有测量方案",mixed:"部分已测量",supplement:"补充测量","supplement-planned":"已有补测方案",other:"别的想法",unknown:"还没想定"};
 function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
@@ -32,8 +32,14 @@ function drawBoard(){
   if(privateChecked){statuses[1]="实际记录已检查";statuses[2]=pt.plan?"方案已保存 · 未训练":pt.audit.audit_only?"待商定文字方案":"待商定试验方案"}
   if(prepared||pt?.execution)statuses[2]=ps==="run_complete"?"已训练":ps==="run_submitted"?"已确认 · 等待结果":ps==="run_not_verified"?"结果还未核实":ps==="plan_ready_not_started"?"方案已留存 · 未训练":ps?"方案需要核对":"等待试验方案";
   if(ps==="run_complete")statuses[3]="实测结果与本地模型";
-  document.querySelector("#mobile-stage").textContent=ps==="run_complete"?"04 · "+statuses[3]:(prepared||privateChecked)?"03 · "+statuses[2]:confirmed?"02 · "+sourceStatus:"01 · "+statuses[0];
-  board.replaceChildren(...names.map((name,i)=>{const li=el("li",i===(ps==="run_complete"?3:(prepared||privateChecked)?2:confirmed?1:0)?"current":"");li.append(el("span","step-no",String(i+1).padStart(2,"0")));const d=el("div");d.append(el("span","step-name",name),el("span","step-state",statuses[i]));li.append(d);return li}))
+  let index=ps==="run_complete"?3:(prepared||privateChecked)?2:confirmed?1:0;
+  if(st==="sample_review_needed"&&state.idea?.route==="image-classification"&&imageStage>0){
+    statuses[1]="实际图片已核对";index=2;
+    statuses[2]=imageStage===1?"等待试验方案":imageStage===2?"方案已核对 · 未训练":imageStage===3?"正在本机训练":"已训练";
+    if(imageStage===4){statuses[3]="实测结果与临时模型";index=3}
+  }
+  document.querySelector("#mobile-stage").textContent=String(index+1).padStart(2,"0")+" · "+statuses[index];
+  board.replaceChildren(...names.map((name,i)=>{const li=el("li",i===index?"current":"");li.append(el("span","step-no",String(i+1).padStart(2,"0")));const d=el("div");d.append(el("span","step-name",name),el("span","step-state",statuses[i]));li.append(d);return li}))
 }
 function editor(cancel){
   const card=el("form","card");const label=el("label","label","用你自己的话写下想法");label.htmlFor="goal-input";
@@ -69,6 +75,7 @@ async function fileBase64(file){
   for(let i=0;i<bytes.length;i+=8192)parts.push(String.fromCharCode(...bytes.subarray(i,i+8192)));
   return btoa(parts.join(""))
 }
+function markImage(stage){imageStage=stage;drawBoard()}
 function imageReview(){
   const card=el("section","card"),fields=el("div","choices"),out=el("div","note"),inputs=[];
   const draftArea=el("section","source-detail");draftArea.hidden=true;
@@ -79,18 +86,18 @@ function imageReview(){
     inputs.push(input);label.append(input);fields.append(label)
   }
   add();add();
-  const more=button("再加一类","quiet",()=>{if(inputs.length<8){add();out.hidden=true;draftArea.hidden=true}more.hidden=inputs.length>=8});
+  const more=button("再加一类","quiet",()=>{if(inputs.length<8){add();out.hidden=true;draftArea.hidden=true;markImage(0)}more.hidden=inputs.length>=8});
   const check=button("只核对这些图片","primary",async()=>{
     if(busy)return;
     const groups=inputs.map(i=>Array.from(i.files)),all=groups.flat();
     if(groups.some(g=>!g.length)||all.length>64||all.some(f=>f.size>2*1024**2)||all.reduce((n,f)=>n+f.size,0)>6*1024**2){message("每类至少选一张；最多 64 张，每张不超过 2 MiB，总共不超过 6 MiB。");return}
-    lock(true);inputs.forEach(i=>i.disabled=true);out.hidden=true;draftArea.hidden=true;message("");
+    lock(true);inputs.forEach(i=>i.disabled=true);out.hidden=true;draftArea.hidden=true;markImage(0);message("");
     try{
       const encoded=[];for(const g of groups){const part=[];for(const f of g)part.push(await fileBase64(f));encoded.push(part)}
       const body=await request("/api/private-image-check",{revision:state.revision,groups:encoded}),r=body.image_audit;
       out.replaceChildren(el("b",null,"读到了 "+r.records+" 张，分属 "+r.answer_categories+" 类。"),
         el("p",null,"有 "+r.exact_decoded_rgb.repeated_groups+" 组图片像素完全一样，其中 "+r.exact_decoded_rgb.groups_with_conflicting_known_answers+" 组被放进了不同类别。"),
-        el("p","small","最小一类有 "+r.smallest_category_records+" 张。这个核对找不出相似照片，也不能判断换个来源后是否还准。没有训练模型。"));out.hidden=false;
+        el("p","small","最小一类有 "+r.smallest_category_records+" 张。这个核对找不出相似照片，也不能判断换个来源后是否还准。没有训练模型。"));out.hidden=false;markImage(1);
       const currentReceipt=r.audit_sha256;
       const setup=el("div","choices"),result=el("div","note");result.hidden=true;
       function option(name,choices){
@@ -110,22 +117,53 @@ function imageReview(){
       const draftButton=button("只拟定试验方案","primary",async()=>{
         if(busy)return;
         if(!view.value||!size.value||!validation.checkValidity()||!review.checkValidity()||!validation.value||!review.value){message("请选择图片看法、尺寸和每类留出的数量。");return}
-        lock(true);inputs.forEach(i=>i.disabled=true);setup.querySelectorAll("input,select").forEach(i=>i.disabled=true);result.hidden=true;message("");
+        lock(true);inputs.forEach(i=>i.disabled=true);setup.querySelectorAll("input,select").forEach(i=>i.disabled=true);result.hidden=true;markImage(1);message("");
         try{
           const fresh=[];for(const inp of inputs){const part=[];for(const f of inp.files)part.push(await fileBase64(f));fresh.push(part)}
-          const body=await request("/api/private-image-plan",{revision:state.revision,groups:fresh,plan:{audit_sha256:currentReceipt,image_view:view.value,fit_square:size.value==="original"?null:Number(size.value),validation_per_category:Number(validation.value),review_per_category:Number(review.value),one_per_pixel_group:repeat.checked,exclude_conflicts:conflict.checked}}),p=body.image_plan;
+          const plan={audit_sha256:currentReceipt,image_view:view.value,fit_square:size.value==="original"?null:Number(size.value),validation_per_category:Number(validation.value),review_per_category:Number(review.value),one_per_pixel_group:repeat.checked,exclude_conflicts:conflict.checked};
+          const body=await request("/api/private-image-plan",{revision:state.revision,groups:fresh,plan}),p=body.image_plan;
           result.replaceChildren(el("b",null,"方案已经核对；没有训练。"),el("p",null,"冲突图片不参与："+p.excluded_conflicting_records+" 张；同类重复少用："+p.excluded_repeat_records+" 张。"),el("p","small","最终输入："+p.width+"×"+p.height+"，"+p.channels+" 个颜色通道。"));
           for(const g of p.categories)result.append(el("p",null,"第 "+g.category+" 类：训练池 "+g.training_pool+" 张 · 选模型 "+g.validation+" 张 · 最后复核 "+g.review+" 张"));
-          result.append(el("p","small","最后复核不用来选择模型。这里随机拆分，不能证明不同来源的照片也准；还不能在研究桌训练或导出图片模型。"));result.hidden=false
+          result.append(el("p","small","最后复核不用来选择模型。这里随机拆分，不能证明不同来源的照片也准。"));
+          const budget=el("input","file-input"),budgetLabel=el("label","label","每类实际用多少张来训练？");
+          budget.type="number";budget.min="8";budget.max=String(p.partitions.training_pool.smallest_category_records);budget.step="1";budget.value=budget.max;budgetLabel.append(budget);
+          const fitArea=el("section","source-detail"),fitResult=el("div","note");fitResult.hidden=true;let complete=false;
+          const fit=button("确认这个方案，开始本地训练","primary",async()=>{
+            if(busy||complete)return;
+            if(!budget.value||!budget.checkValidity()){message("请选择每类训练图片数量：8 至 "+budget.max+" 张。");return}
+            lock(true);inputs.forEach(i=>i.disabled=true);setup.querySelectorAll("input,select").forEach(i=>i.disabled=true);budget.disabled=true;message("");fitResult.hidden=true;markImage(3);
+            try{
+              const selected=[];for(const inp of inputs){const part=[];for(const f of inp.files)part.push(await fileBase64(f));selected.push(part)}
+              const body=await request("/api/private-image-run",{revision:state.revision,groups:selected,plan,plan_sha256:p.plan_sha256,training_per_category:Number(budget.value)}),r=body.image_run;
+              complete=true;markImage(4);
+              fitResult.replaceChildren(el("h3",null,"图片试验有了结果。"),el("p",null,"用了 "+r.training_records+" 张训练图片，最后复核答对 "+r.review.correct+" / "+r.review.records+" 张。"),
+                el("p","small","总猜第一类的参照：答对 "+r.constant_answer_reference_review.correct+" / "+r.constant_answer_reference_review.records+" 张。复核数据未用于选模型，样本很少时不要把分数当成实际准确率。"),
+                el("p","small","模型可能保留从训练图片中记住的信息。只下载到本机；只有你信任的 Joblib 模型才能加载。下载之前请不要更换想法或重新核对图片。"),
+                button("下载我的图片模型（ZIP）","primary",()=>downloadImageModel(r)));
+              fitResult.hidden=false;fit.hidden=true
+            }catch(e){markImage(2);message(e.message)}finally{lock(false);inputs.forEach(i=>i.disabled=false);setup.querySelectorAll("input,select").forEach(i=>i.disabled=false);budget.disabled=complete}
+          });
+          fitArea.append(budgetLabel,el("p","small","训练会再次核对原图和已同意的方案。模型 ZIP 暂存于本机程序内存，照片临时读取后删除；刷新前请下载，程序退出会丢失未下载的模型。"),fit,fitResult);result.append(fitArea);result.hidden=false;markImage(2)
         }catch(e){message(e.message)}finally{lock(false);inputs.forEach(i=>i.disabled=false);setup.querySelectorAll("input,select").forEach(i=>i.disabled=false)}
       });
-      setup.addEventListener("change",()=>result.hidden=true);
+      setup.addEventListener("change",()=>{result.hidden=true;markImage(1)});
       draftArea.replaceChildren(el("h3",null,"想试验的话，先商量怎么分图片"),el("p","small","按同一批图片重新核对，只生成方案，不保存照片或模型。至少每类要留下 8 张不同图片用于训练。"),setup,draftButton,result);draftArea.hidden=false
     }catch(e){message(e.message)}finally{lock(false);inputs.forEach(i=>i.disabled=false)}
   });
   out.hidden=true;out.setAttribute("aria-live","polite");
-  for(const type of ["change","input"])fields.addEventListener(type,()=>{out.hidden=true;draftArea.hidden=true});
+  for(const type of ["change","input"])fields.addEventListener(type,()=>{out.hidden=true;draftArea.hidden=true;markImage(0)});
   const actions=el("div","actions");actions.append(more,check);card.append(actions,out,draftArea,el("p","small","最多 8 类、64 张，单张 2 MiB，合计 6 MiB。仅限单帧不透明的 PNG 或 JPEG。文件临时读取后删除，刷新页面不会保留核对结果。"));return card
+}
+async function downloadImageModel(r){
+  if(busy)return;
+  lock(true);message("");
+  try{
+    const response=await fetch("/api/model-download",{method:"POST",headers:{"X-Desk-Token":token,"Content-Type":"application/json"},body:JSON.stringify({revision:state.revision,image_plan_sha256:r.plan_sha256,bundle_sha256:r.bundle_sha256})});
+    if(!response.ok)throw new Error((await response.json()).error);
+    if(response.headers.get("Content-Type")!=="application/zip")throw new Error("模型文件格式不对。");
+    const blob=await response.blob();if(blob.size!==r.bundle_bytes)throw new Error("模型文件不完整。");
+    const url=URL.createObjectURL(blob),link=el("a");link.href=url;link.download="trialplot-image-model.zip";document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }catch(e){message(e.message)}finally{lock(false)}
 }
 function privatePicker(){
   const pane=el("div","private-picker");
@@ -544,7 +582,7 @@ function earlierOwnerNotes(){
   return fold
 }
 function render(){
-  area.replaceChildren();area.setAttribute("aria-busy","false");drawBoard();
+  area.replaceChildren();area.setAttribute("aria-busy","false");imageStage=0;drawBoard();
   const idea=state.idea,st=state.state;
   document.querySelector("#desk-heading").textContent=idea?"慢慢把想法变成试验。":"今天，想研究些什么？";
   document.querySelector("#intro").textContent=idea?"你决定方向，我帮你把每个决定留在这里。":"从一个还不成形的想法开始，也很好。";

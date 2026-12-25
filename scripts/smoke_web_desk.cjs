@@ -345,7 +345,7 @@ print(json.dumps(g))`],{encoding:"utf8"}));
    assert.equal(await page.getByRole("button",{name:"只拟定试验方案"}).isVisible(),false);
    await page.getByRole("button",{name:"只核对这些图片"}).click();
    await page.getByText("读到了 41 张，分属 2 类。",{exact:true}).waitFor();
-   const planWrites=[];page.on("request",r=>{if(r.url().endsWith("/api/private-image-plan"))planWrites.push(r.postData())});
+   const planWrites=[],imageRuns=[];page.on("request",r=>{if(r.url().endsWith("/api/private-image-plan"))planWrites.push(r.postData());if(r.url().endsWith("/api/private-image-run"))imageRuns.push(r.postData())});
    await page.getByLabel("模型看什么？").selectOption("original-gray");
    await page.getByLabel("图片尺寸怎么处理？").selectOption("original");
    assert.deepEqual(planWrites,[]);
@@ -357,6 +357,21 @@ print(json.dumps(g))`],{encoding:"utf8"}));
    await page.getByText("第 2 类：训练池 16 张 · 选模型 2 张 · 最后复核 2 张",{exact:true}).waitFor();
    assert.equal(planWrites.length,2);assert(!planWrites[1].includes("PRIVATE_"));
    if(screenshots)await page.screenshot({path:path.join(screenshots,"mobile-private-image-plan.png"),fullPage:true,animations:"disabled"});
+   assert.deepEqual(imageRuns,[]);
+   await page.getByLabel("每类实际用多少张来训练？").fill("15");
+   await page.getByRole("button",{name:"确认这个方案，开始本地训练"}).click();
+   await wait("图片试验有了结果。");
+   await page.getByText(/用了 30 张训练图片，最后复核答对/).waitFor();
+   assert.equal(await page.locator("#mobile-stage").textContent(),"04 · 实测结果与临时模型");
+   assert.equal(imageRuns.length,1);assert(!imageRuns[0].includes("PRIVATE_"));
+   const gettingImage=page.waitForEvent("download");
+   await page.getByRole("button",{name:"下载我的图片模型（ZIP）"}).click();
+   const imageDownload=await gettingImage;
+   const imageArchive=JSON.parse(execFileSync(python,["-I","-c",
+      "import json,sys,zipfile,hashlib;z=zipfile.ZipFile(sys.argv[1]);m=json.loads(z.read('image-manifest.json'));assert z.testzip() is None;assert hashlib.sha256(z.read('image-model.joblib')).hexdigest()==m['model_sha256'];print(json.dumps({'names':sorted(z.namelist()),'template':z.read('input-template.csv').decode()}))",await imageDownload.path()],{encoding:"utf8"}));
+   assert.deepEqual(imageArchive.names,["README.md","image-manifest.json","image-model.joblib","input-template.csv"]);
+   assert.equal(imageArchive.template,"image\n");assert.equal(imageRuns.length,1);
+   if(screenshots)await page.screenshot({path:path.join(screenshots,"mobile-private-image-result.png"),fullPage:true,animations:"disabled"});
    await page.reload();await wait("我们先核对这个想法");
    assert.equal(await page.getByText("读到了 2 张，分属 2 类。",{exact:true}).count(),0);
    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
@@ -378,7 +393,7 @@ print(json.dumps(g))`],{encoding:"utf8"}));
    }
    console.log(JSON.stringify({browser:browser.version(),desktop:{width:1280,height:900},mobile:dimensions,keyboard_first_focus:"goal-input",
      steps:["first idea","category","table","review","pause","reload","resume","stale other tab refused","reopen","resume","confirmed environment","source picker","source inputs","source answer declined","reload declined","reset review","three approvals","reload source ready"],
-     reduced_motion:true,minimum_button_height:Math.min(...buttons),page_errors:errors.length,external_requests:external.length,only_local_state:remaining,training_started:!!sourceFile,actual_source_prepared:!!sourceFile,actual_plan_saved:!!sourceFile,actual_model_downloaded:!!sourceFile,own_csv_roles_saved:true,own_csv_stale_refused:true,own_csv_checked_and_planned:true,own_csv_trained:true,own_csv_model_downloaded:true,discussion_ui_fixture_only:true,discussion_text_inert:true,discussion_owner_reply_saved:true,discussion_stale_reply_refused:true,earlier_owner_note_restored:true,private_text_audited_and_planned_without_auto_training:true,private_text_trained_and_downloaded:true,text_decision_geometry:layout,text_evidence_free_of_writes:true,image_preflight_one_explicit_request:true,image_report_cleared_on_refresh:true,image_plan_required_explicit_conflict_exclusion:true,image_plan_per_class_counts:true},null,2));
+     reduced_motion:true,minimum_button_height:Math.min(...buttons),page_errors:errors.length,external_requests:external.length,only_local_state:remaining,training_started:!!sourceFile,actual_source_prepared:!!sourceFile,actual_plan_saved:!!sourceFile,actual_model_downloaded:!!sourceFile,own_csv_roles_saved:true,own_csv_stale_refused:true,own_csv_checked_and_planned:true,own_csv_trained:true,own_csv_model_downloaded:true,discussion_ui_fixture_only:true,discussion_text_inert:true,discussion_owner_reply_saved:true,discussion_stale_reply_refused:true,earlier_owner_note_restored:true,private_text_audited_and_planned_without_auto_training:true,private_text_trained_and_downloaded:true,text_decision_geometry:layout,text_evidence_free_of_writes:true,image_preflight_one_explicit_request:true,image_report_cleared_on_refresh:true,image_plan_required_explicit_conflict_exclusion:true,image_plan_per_class_counts:true,image_fit_one_explicit_request:true,image_verified_zip:true},null,2));
  }finally{
    if(browser)await browser.close();
    server.kill();await new Promise(r=>{if(server.exitCode!==null)r();else {server.once("exit",r);setTimeout(r,2000)}});

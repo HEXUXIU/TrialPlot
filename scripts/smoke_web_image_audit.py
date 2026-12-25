@@ -3,6 +3,8 @@ import base64
 import csv
 import io
 import json
+import hashlib
+import zipfile
 from pathlib import Path
 import sys
 import tempfile
@@ -90,9 +92,55 @@ def run(python):
             assert planned["partitions"]==native_plan["partitions"]
             assert not planned["training_started"] and desk.request("GET","/api/desk")==before
             assert not (root/"desk.sqlite.trialplot").exists()
+            spec={"revision":state["revision"],"groups":data,"plan":plan,"plan_sha256":planned["plan_sha256"],"training_per_category":15}
+            def run(body,status=200):
+                return desk.request("POST","/api/private-image-run",body,status)
+            dl={"revision":state["revision"],"image_plan_sha256":planned["plan_sha256"],"bundle_sha256":"0"*64}
+            desk.request("POST","/api/model-download",dl,409)
+            run({**spec,"plan_sha256":"0"*64},409)
+            run({**spec,"groups":changed},409)
+            run({**spec,"training_per_category":16},409)
+            trained=run(spec)["image_run"]
+            assert trained["training_records"]==30 and trained["validation_records"]==4 and trained["review_records"]==4
+            assert trained["training_started"] is True
+            run(spec,409)  # one publication per confirmed draft
+            dl["bundle_sha256"]=trained["bundle_sha256"]
+            packed=desk.request("POST","/api/model-download",dl)
+            assert hashlib.sha256(packed).hexdigest()==trained["bundle_sha256"] and len(packed)==trained["bundle_bytes"]
+            assert packed==desk.request("POST","/api/model-download",dl)
+            model=root/"portable";model.mkdir()
+            with zipfile.ZipFile(io.BytesIO(packed)) as z:
+                assert sorted(z.namelist())==["README.md","image-manifest.json","image-model.joblib","input-template.csv"]
+                assert z.testzip() is None and z.read("input-template.csv")==b"image\n"
+                for name in z.namelist():(model/name).write_bytes(z.read(name))
+            assert hashlib.sha256((model/"image-model.joblib").read_bytes()).hexdigest()==trained["model_sha256"]
+            (root/"draft.json").write_text(json.dumps(native_plan))
+            native_run=predict(python,root,["run-image","--csv","filtered.csv","--root","imgs","--draft","draft.json","--output","native-fit","--training-per-category","15"])
+            assert all(trained[k]==native_run[k] for k in ("selected_recipe","review","constant_answer_reference_review"))
+            new=root/"fresh";new.mkdir();labels=[]
+            original_pixels={Image.open(io.BytesIO(b)).tobytes() for g in groups for b in g}
+            fresh_pixels=set()
+            with (root/"fresh.csv").open("w",newline="") as f:
+                writer=csv.writer(f);writer.writerow(["image","file"])
+                for group in (0,1):
+                    for idx in (digits.target==group).nonzero()[0][20:30]:
+                        im=Image.fromarray((digits.images[idx]*(255/16)).round().astype("uint8"))
+                        assert im.tobytes() not in original_pixels and im.tobytes() not in fresh_pixels
+                        fresh_pixels.add(im.tobytes())
+                        name=str(idx)+".png";im.save(new/name);labels.append(str(group));writer.writerow([name,name])
+            def predictions(bundle):
+                return predict(python,root,["predict-image","--bundle",bundle,"--csv","fresh.csv","--root","fresh","--trust-local-model"])["predictions"]
+            answers=predictions("portable")
+            assert answers==predictions("native-fit") and len(answers)==20
+            assert not (root/"desk.sqlite.trialplot").exists()
+            assert desk.request("GET","/api/desk")==before
+            desk.request("POST","/api/idea",{"revision":state["revision"],"goal":"另一个研究问题"})
+            desk.request("POST","/api/model-download",dl,409)
             return {"source":"sklearn.datasets.load_digits; first 20 examples each of digits 0 and 1; quantized to grayscale PNG; one added cross-label re-encoding",
                     "native_cli_equals_http_all_returned_fields":True,"reread_idea_unchanged":True,"results":report,
-                    "plan":planned,"native_cli_partition_match":True,"changed_order_refused":True,
+                    "plan":planned,"native_cli_partition_match":True,"trained":trained,"native_cli_review_and_predictions_match":True,
+                    "portable_new_examples_pixel_disjoint":True,"portable_new_examples":len(labels),"portable_new_examples_correct":sum(a==b for a,b in zip(answers,labels)),
+                    "duplicate_run_refused":True,"stale_download_refused":True,"changed_order_refused":True,
                     "conflict_refused_without_explicit_exclusion":True,"insufficient_training_refused":True,"replay_identical":True}
 
         finally:
