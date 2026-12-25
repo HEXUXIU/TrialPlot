@@ -182,6 +182,8 @@ def save_private_audit(path,*,revision,private_revision,previous_audit,previous_
         if (latest!=card or current_raw!=raw or (now["audit_revision"] if now else None)!=previous_audit
                 or (now["plan_revision"] if now else None)!=previous_plan):
             raise ValueError("source or check changed during inspection")
+        from .private_execute import _execution
+        if _execution(db,previous_plan) is not None:raise ValueError("proposal already submitted")
         db.execute(SCHEMA)
         db.execute("INSERT OR REPLACE INTO trialplot_private_check_v1 VALUES(1,?,?,?,?,?,NULL,NULL,NULL)",
                    (rev,private_revision,secrets.token_hex(32),_digest(encoded),encoded))
@@ -194,6 +196,8 @@ def save_private_plan(path,*,revision,private_revision,audit_revision,previous_p
         saved=_row(db,rev,card)
         if not saved or saved["audit_revision"]!=audit_revision or saved["plan_revision"]!=previous_plan:
             raise ValueError("the local check or proposal changed")
+        from .private_execute import _execution
+        if _execution(db,previous_plan) is not None:raise ValueError("proposal already submitted")
         a=_summary(saved["audit"])
         if card["kind"]=="rolling-forecast":
             if not isinstance(choices,dict) or set(choices)!={"use_all_eligible_history"} or choices["use_all_eligible_history"] is not True:

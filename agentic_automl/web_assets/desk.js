@@ -28,9 +28,9 @@ function drawBoard(){
   const sourceStatus=state?.private_source?(state.private_source.roles?"列用途已确认 · 待检查":"自己的表头 · 待核对"):prepared?"资料已准备":state?.data_preparing?"正在准备资料":source?(source.state==="source_review_ready"?"资料已核对":source.state==="source_does_not_match"?"可以看别的资料":"一起核对资料"):confirmed?"等待样本核对":"等想法清楚";
   const statuses=[st==="empty_desk"?"还没记录":st==="paused"?"已留在这里":confirmed?"已确认":st==="research_open"?"继续探索":"正在讨论",sourceStatus,"尚未开始","尚未开始"];
   const pt=state?.private_source?.trial, privateChecked=!!pt?.audit;
-  const ps=state?.trial_plan?.state;
+  const ps=pt?.execution?.state||state?.trial_plan?.state;
   if(privateChecked){statuses[1]="实际记录已检查";statuses[2]=pt.plan?"方案已保存 · 未训练":"待商定试验方案"}
-  if(prepared)statuses[2]=ps==="run_complete"?"已训练":ps==="run_submitted"?"已确认 · 等待结果":ps==="run_not_verified"?"结果还未核实":ps==="plan_ready_not_started"?"方案已留存 · 未训练":ps?"方案需要核对":"等待试验方案";
+  if(prepared||pt?.execution)statuses[2]=ps==="run_complete"?"已训练":ps==="run_submitted"?"已确认 · 等待结果":ps==="run_not_verified"?"结果还未核实":ps==="plan_ready_not_started"?"方案已留存 · 未训练":ps?"方案需要核对":"等待试验方案";
   if(ps==="run_complete")statuses[3]="实测结果与本地模型";
   document.querySelector("#mobile-stage").textContent=ps==="run_complete"?"04 · "+statuses[3]:(prepared||privateChecked)?"03 · "+statuses[2]:confirmed?"02 · "+sourceStatus:"01 · "+statuses[0];
   board.replaceChildren(...names.map((name,i)=>{const li=el("li",i===(ps==="run_complete"?3:(prepared||privateChecked)?2:confirmed?1:0)?"current":"");li.append(el("span","step-no",String(i+1).padStart(2,"0")));const d=el("div");d.append(el("span","step-name",name),el("span","step-state",statuses[i]));li.append(d);return li}))
@@ -94,6 +94,13 @@ function privateAuditCard(p){
   if(t?.state==="audit_needs_review"){
     card.append(el("h2",null,"原检查需要重新核对。"),el("p","note","旧记录不自动覆盖。你可以重新确认列用途，再检查表格。"),button("重新确认列用途","quiet",()=>{editingPrivate=true;render()}));return card
   }
+  if(t?.execution){
+    const e=t.execution;
+    if(e.state==="run_complete")return resultCard(card,{kind:p.kind,result:e.result},true);
+    card.append(el("h2",null,e.state==="run_submitted"?"训练方案已确认。":"这次结果尚未核实。"),
+      el("p","note",e.state==="run_submitted"?"本机已记录训练。可以稍后回来查看，不会重复提交；修改资料后旧试验不会是当前结果。":"没有可核验的完整结果。保留记录，不会自动重跑。"),
+      button("重新查看进度","quiet",load));return card
+  }
   const token={private_revision:p.private_revision,previous_audit:t?.audit_revision||null,previous_plan:t?.plan_revision||null};
   if(!a||editingAudit){
     card.append(el("h2",null,"检查实际记录"),el("p","small",forecast?"先商定时间间隔、什么时候开始比较和最后检查，以及预测时知道哪些过去观测。":"先核对数据格式、可用样本和划分。分类会检查重复输入，数值预测会按所选分组分开记录。这里不会拟合任何模型。"));
@@ -143,7 +150,7 @@ function privateAuditCard(p){
   }
   if(plan&&!editingPrivatePlan){
     card.append(el("p","note","已保存明确的训练预算和最后检查范围。还没有开始训练，也不会自动拟合。"));
-    const r=el("div","actions");r.append(button(forecast?"修改试验方案":"修改学习数量","quiet",()=>{editingPrivatePlan=true;render()}));if(forecast)r.append(button("修改时间范围","quiet",()=>{editingAudit=true;render()}));card.append(r);return card
+    const r=el("div","actions");r.append(button(forecast?"修改试验方案":"修改学习数量","quiet",()=>{editingPrivatePlan=true;render()}));if(forecast)r.append(button("修改时间范围","quiet",()=>{editingAudit=true;render()}));r.append(button("确认自己的方案，开始本地训练","primary",()=>act("private-run",{private_revision:p.private_revision,audit_revision:t.audit_revision,plan_revision:t.plan_revision,plan_sha256:t.plan_sha256})));card.append(r);return card
   }
   const form=el("form","plan-form");form.id="private-plan-form";
   let budget,historyConsent,warnConsent;
@@ -164,7 +171,7 @@ function privateAuditCard(p){
 function privateCard(){
   const p=state.private_source,card=el("section","card"),head=el("div","goal-meta");
   head.append(el("span","eyebrow","自己的资料 · 本机"),button("换一份资料","quiet",()=>{choosingSource=true;render()}));
-  card.append(head,el("h2",null,"这张表格里有什么？"),el("p","small","已保存 "+p.columns.length+" 个列名，文件原始字节 "+p.bytes.toLocaleString("zh-CN")+(p.trial?.audit?"。当前记录已检查，没有开始训练。":"。还没核对每行，也没有开始训练。")));
+  card.append(head,el("h2",null,"这张表格里有什么？"),el("p","small","已保存 "+p.columns.length+" 个列名，文件原始字节 "+p.bytes.toLocaleString("zh-CN")+(p.trial?.execution?"。当前试验已确认，进度见下方。":p.trial?.audit?"。当前记录已检查，没有开始训练。":"。还没核对每行，也没有开始训练。")));
   const detail=el("details","source-detail");detail.append(el("summary",null,"查看本地副本的指纹"),el("p","small fingerprint",p.csv_sha256));card.append(detail);
   if(p.roles&&!editingPrivate){
     card.append(el("h3",null,"列的用途已经留存。"));
@@ -240,6 +247,28 @@ async function downloadModel(plan){
     message((err.message||"没有完成下载")+" 原模型不会被覆盖。");
   }finally{lock(false)}
 }
+function resultCard(card,plan,privateSource=false){
+    const r=plan.result,m=r.metrics;
+    card.append(el("h2",null,"第一次试验有了结果。"),el("p","small","预留到最后的 "+r.review_records.toLocaleString("zh-CN")+" 条记录上的结果，不代表未来一定准确。"));
+    const counts=el("div","answers");
+    const pct=n=>(n*100).toFixed(1)+"%";
+    const num=n=>n.toLocaleString("zh-CN",{maximumFractionDigits:4});
+    const values=plan.kind==="table-classification"?[["正确判断比例",pct(m.accuracy)],["各类平均正确率",pct(m.balanced_accuracy)],["简单参照 · 各类平均正确率",pct(m.reference_balanced_accuracy)]]:
+      [["平均偏差大小",num(m.mae)],["大偏差更敏感的误差",num(m.rmse)],["总猜典型值的平均偏差",num(m.reference_mae)]];
+    for(const [lag,v] of Object.entries(m.past_observation_mae||{}))values.push([lag+" 步前观测作预测 · 平均偏差",num(v)]);
+    for(const [label,value] of values){
+      const row=el("div","answer-row");row.append(el("span","small",label),el("b",null,value));counts.append(row)
+    }
+    const beats=plan.kind==="table-classification"?m.balanced_accuracy>m.reference_balanced_accuracy:m.mae<Math.min(m.reference_mae,...Object.values(m.past_observation_mae||{}));
+    card.append(counts,el("p","note",beats?"这次比展示的所有简单参照好，但还需要用新资料检查。":"这次没有优于表现最好的简单参照。它仍是一个值得保留的试验结果，不会自动重训。"),
+      el("h3",null,"模型已经保存在本机"),el("p","small","文件指纹和试验报告已核对。只加载你自己生成、信任的模型文件。"),
+      el("p","small",r.model_file+" · "+r.model_bytes.toLocaleString("zh-CN")+" 字节"));
+    if(!privateSource){
+      const a=el("div","actions");a.append(button("下载我的模型（ZIP）","primary",()=>downloadModel(plan)));card.append(a);
+      card.append(el("p","small","包含模型、清单和使用说明，不含原始资料或试验报告。模型可能保留训练派生的信息，分享前请核对。"));
+    }else card.append(el("p","small","这份自己的模型目前保存在本机文件夹；便携下载尚未接入。模型可能保留训练派生的信息。"));
+    const details=el("details","source-detail");details.append(el("summary",null,"查看本机位置和文件指纹"),el("p","small fingerprint",r.model_folder),el("p","small fingerprint",r.model_sha256));card.append(details);return card
+  }
 function planCard(){
   const card=el("section","card"),plan=state.trial_plan,c=state.current_source.review.source_candidate;
   card.append(el("div","eyebrow",plan?.state==="run_complete"?"结果与复核 · 可以带走":plan?.state==="run_submitted"?"试验与训练 · 已确认":"试验与训练 · 先商量"));
@@ -252,26 +281,7 @@ function planCard(){
       el("p","note",plan.state==="run_submitted"?"本机已记录这次训练确认。你可以关掉这个页面，稍后回来查看。如果本机程序退出，试验可能中断，不会自动重跑。修改当前想法或资料后，这次结果不会再作为当前试验出现，已开始的计算可能继续。":"没有可核验的完整结果。保留原方案与记录，不会自动重跑。"),
       button("重新查看进度","quiet",load));return card
   }
-  if(plan?.state==="run_complete"){
-    const r=plan.result,m=r.metrics;
-    card.append(el("h2",null,"第一次试验有了结果。"),el("p","small","预留到最后的 "+r.review_records.toLocaleString("zh-CN")+" 条记录上的结果，不代表未来一定准确。"));
-    const counts=el("div","answers");
-    const pct=n=>(n*100).toFixed(1)+"%";
-    const num=n=>n.toLocaleString("zh-CN",{maximumFractionDigits:4});
-    const values=plan.kind==="table-classification"?[["正确判断比例",pct(m.accuracy)],["各类平均正确率",pct(m.balanced_accuracy)],["简单参照 · 各类平均正确率",pct(m.reference_balanced_accuracy)]]:
-      [["平均偏差大小",num(m.mae)],["大偏差更敏感的误差",num(m.rmse)],["总猜典型值的平均偏差",num(m.reference_mae)]];
-    for(const [lag,v] of Object.entries(m.past_observation_mae||{}))values.push([lag+" 小时前观测作预测 · 平均偏差",num(v)]);
-    for(const [label,value] of values){
-      const row=el("div","answer-row");row.append(el("span","small",label),el("b",null,value));counts.append(row)
-    }
-    const beats=plan.kind==="table-classification"?m.balanced_accuracy>m.reference_balanced_accuracy:m.mae<Math.min(m.reference_mae,...Object.values(m.past_observation_mae||{}));
-    card.append(counts,el("p","note",beats?"这次比展示的所有简单参照好，但还需要用新资料检查。":"这次没有优于表现最好的简单参照。它仍是一个值得保留的试验结果，不会自动重训。"),
-      el("h3",null,"模型已经保存在本机"),el("p","small","文件指纹和试验报告已核对。只加载你自己生成、信任的模型文件。"),
-      el("p","small",r.model_file+" · "+r.model_bytes.toLocaleString("zh-CN")+" 字节"));
-    const a=el("div","actions");a.append(button("下载我的模型（ZIP）","primary",()=>downloadModel(plan)));card.append(a);
-    card.append(el("p","small","包含模型、清单和使用说明，不含原始资料或试验报告。模型可能保留训练派生的信息，分享前请核对。"));
-    const details=el("details","source-detail");details.append(el("summary",null,"查看本机位置和文件指纹"),el("p","small fingerprint",r.model_folder),el("p","small fingerprint",r.model_sha256));card.append(details);return card
-  }
+  if(plan?.state==="run_complete")return resultCard(card,plan);
   if(plan&&!editingPlan){
     card.append(el("h2",null,"试验方案已经留在这里。"),el("p","small","这只是待核对的方案，还没有训练。你可以随时回来。"));
     const counts=el("div","answers");
@@ -400,12 +410,14 @@ function render(){
 }
 load();
 setInterval(async()=>{
-  if(busy||document.hidden||choosingSource||sourceLater||editingPlan||area.querySelector("#goal-input")||state?.trial_plan?.state!=="run_submitted")return;
+  const activeRun=s=>s?.private_source?.trial?.execution?.state||s?.trial_plan?.state;
+  const runToken=s=>s?.private_source?.trial?.plan_revision||s?.trial_plan?.sha256;
+  if(busy||document.hidden||choosingSource||sourceLater||editingPlan||editingPrivate||editingAudit||editingPrivatePlan||area.querySelector("#goal-input")||activeRun(state)!=="run_submitted")return;
   const old=state;
   try{
     const next=await request("/api/desk");
-    if(state!==old||busy||choosingSource||sourceLater||editingPlan||area.querySelector("#goal-input"))return;
-    if(next.revision!==old.revision||next.trial_plan?.sha256!==old.trial_plan.sha256
-       ||next.trial_plan?.state!=="run_submitted"){state=next;render()}
+    if(state!==old||busy||choosingSource||sourceLater||editingPlan||editingPrivate||editingAudit||editingPrivatePlan||area.querySelector("#goal-input"))return;
+    if(next.revision!==old.revision||runToken(next)!==runToken(old)
+       ||activeRun(next)!=="run_submitted"){state=next;render()}
   }catch(e){/* No retry of the operation; opening the board later reads its durable status. */}
 },4000);

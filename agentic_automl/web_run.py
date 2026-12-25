@@ -86,12 +86,20 @@ def _inspect(raw, draft):
     model=out/"model";report_raw,report=_json(model/"report.json",2*1024*1024)
     if _digest(report_raw)!=receipt["model_report_sha256"]:
         raise ValueError("model report differs")
+    proof,result=_verified_model(model,kind,_counts(draft))
+    if proof["report_sha256"]!=receipt["model_report_sha256"]:
+        raise ValueError("model report differs")
+    return dict(receipt_sha256=_digest(receipt_raw),**proof),result
+
+
+def _verified_model(model,kind,counts):
+    if model.is_symlink() or not model.is_dir():raise ValueError("missing local model")
+    report_raw,report=_json(model/"report.json",2*1024*1024)
     manifest_name,model_name=FILES[kind]
     manifest_raw,manifest=_json(model/manifest_name)
     sha,size=_model_hash(model/model_name)
     if manifest.get("model" if kind=="table-classification" else "model_file")!=model_name or manifest.get("model_sha256")!=sha:
         raise ValueError("model fingerprint differs")
-    counts=_counts(draft)
     if kind=="table-classification":
         scores,base=report["test"],report["held_out_baseline"]
         used=report["existing_answer_use"]
@@ -112,7 +120,7 @@ def _inspect(raw, draft):
     values+=list(metrics.get("past_observation_mae",{}).values())
     if any(type(v) not in (float,int) or not math.isfinite(v) or v<0 for v in values):
         raise ValueError("invalid result metric")
-    proof=dict(receipt_sha256=_digest(receipt_raw),report_sha256=_digest(report_raw),
+    proof=dict(report_sha256=_digest(report_raw),
                manifest_sha256=_digest(manifest_raw),model_sha256=sha,model_bytes=size)
     return proof,dict(metrics=metrics,model_sha256=sha,model_bytes=size,model_folder=str(model),
                       model_file=model_name,manifest_file=manifest_name,review_records=counts["review"])

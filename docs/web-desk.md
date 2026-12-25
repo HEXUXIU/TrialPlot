@@ -405,3 +405,26 @@ with budget80, Energy512/128/128 with budget80, Seoul5664/1464/1464 with history
 on all recorded non-version fields. Restart and stale plan/source refusal
 proved; no model artifact created. New actual Chromium audit/plan flow pending.
 These checks do not establish accuracy, generalization, or a SOTA claim. Five private-check, five private-source and eight web-desk targeted tests passed per Python. [Actual local HTTP evidence](results/web-desk-own-csv-check-http-2026-12-25.json).
+
+## Train the exact reviewed private CSV locally
+
+After checking the source and independently saving the learning budget, the
+owner can explicitly select **确认自己的方案，开始本地训练**. The SQLite
+acceptance transaction binds that exact idea, source, audit and plan, and only
+one execution is accepted even by two desk instances. The worker replays the
+native check, uses the existing classification, numeric or rolling forecast
+recipe, and verifies the final report, manifest and model hash before the
+guarded local publication. A stale source or plan cannot publish a current
+result; an already running calculation may continue. No automatic retry or
+fit on opening the desk. A process exit can leave the accepted record pending.
+The current result is checked again on opening; model tampering is not treated
+as success. The local model folder and fingerprint are visible; private ZIP
+download is not yet implemented.
+
+The [installed HTTP proof](results/web-desk-private-train-http-2026-12-25.json)
+uses actual pinned public datasets transformed into fictional owner CSVs with
+renamed fields and an ignored note. It runs all three actual fit routes on
+Python 3.10 and 3.12. Same reviewed splits, counts and metrics in both;
+not evidence of performance on unseen domains or SOTA. The final check is not
+a source of model-selection feedback. Local manifests can include training
+derived information; do not load untrusted pickles or share them blindly.

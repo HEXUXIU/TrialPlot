@@ -22,6 +22,8 @@ from .web_export import portable_model
 from .private_csv import MAX_PRIVATE_CSV,store_private_csv,save_private_roles
 from .private_checks import save_private_audit,save_private_plan,PrivateAuditError
 
+from .private_execute import submit_private_run,current_execution
+
 MAX_BODY=64*1024
 MAX_SOURCE_BODY=1024*1024
 MAX_PRIVATE_BODY=3*1024*1024
@@ -85,6 +87,16 @@ class Desk:
                         report["training_started"]=True
                     elif plan_state in ("run_submitted","run_not_verified","plan_needs_review"):
                         report["training_started"]=None  # do not claim fit/no fit without verified evidence
+        private=report.get("private_source")
+        trial=private.get("trial") if private else None
+        if trial and trial.get("plan_revision"):
+            try:
+                trial["execution"]=current_execution(self.path,report["revision"],private["private_revision"],
+                                  trial["plan_revision"],trial["plan_sha256"])
+            except (ValueError,OSError,TypeError,KeyError):
+                trial["execution"]={"state":"run_not_verified"}
+            status=(trial["execution"] or {}).get("state")
+            if status:report["training_started"]=True if status=="run_complete" else None
         return report
 
     def prepare(self,current,data):
@@ -215,6 +227,12 @@ class Desk:
             if set(data)!={"revision","private_revision","previous_audit","previous_plan","choices"}:raise ValueError("review the current check")
             save_private_audit(self.path,revision=revision,private_revision=data["private_revision"],
                                previous_audit=data["previous_audit"],previous_plan=data["previous_plan"],choices=data["choices"])
+            return self.read()
+        if action=="private-run":
+            if set(data)!={"revision","private_revision","audit_revision","plan_revision","plan_sha256"}:
+                raise ValueError("review the exact current proposal")
+            submit_private_run(self.path,revision,data["private_revision"],data["audit_revision"],
+                               data["plan_revision"],data["plan_sha256"])
             return self.read()
         if action=="private-plan":
             if set(data)!={"revision","private_revision","audit_revision","previous_plan","choices"}:raise ValueError("review the current proposal")
@@ -347,7 +365,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self.api(write=True):
             self.json(403,{"error":"请从本机研究桌重新打开页面。"});return
         if self.path not in ("/api/idea","/api/answer","/api/pause","/api/resume","/api/confirm",
-                             "/api/source-select","/api/source-answer","/api/source-reset","/api/source-prepare","/api/trial-plan","/api/trial-run","/api/model-download","/api/private-import","/api/private-roles","/api/private-audit","/api/private-plan"):
+                             "/api/source-select","/api/source-answer","/api/source-reset","/api/source-prepare","/api/trial-plan","/api/trial-run","/api/model-download","/api/private-import","/api/private-roles","/api/private-audit","/api/private-plan","/api/private-run"):
             self.json(404,{"error":"这里没有这个操作。"});return
         try:
             length=int(self.headers.get("Content-Length","-1"))
@@ -376,7 +394,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.json(409,{"error":"未保存这次选择。请核对当前版本、UTF-8 CSV表头和列用途；不会训练或传到外部。"})
             elif self.path=="/api/model-download":
                 self.json(409,{"error":"没有生成下载。请核对当前试验或模型文件，不会重新训练或覆盖原文件。"})
-            elif self.path=="/api/trial-run":
+            elif self.path in ("/api/trial-run","/api/private-run"):
                 self.json(409,{"error":"这次训练确认没有完成或已被记录。请重新查看研究桌；不会自动重复提交。"})
             elif self.path=="/api/trial-plan":
                 self.json(409,{"error":"方案尚未保存。请核对样本数量、时间范围或当前版本，再重新查看。不会开始训练。"})

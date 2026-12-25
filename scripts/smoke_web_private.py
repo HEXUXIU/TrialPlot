@@ -2,7 +2,7 @@
 
 Use actual pinned public data as reproducible examples of user-edited local
 tables. The CSV names and notes are intentionally fictional and independent of
-the public-source registry. No row parsing in the desk preview and no fit.
+the public-source registry. Header preview does not parse rows; --train performs real native fits.
 """
 import argparse
 import base64
@@ -15,6 +15,7 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
+import time
 
 from agentic_automl.public_data import _convert,candidate
 from smoke_desk_trial import CASES
@@ -41,7 +42,8 @@ def fixture(source,case):
     return out.getvalue().encode("utf-8-sig"),newcols,roles,len(records)
 
 
-def smoke(python,sources,audit=False):
+def smoke(python,sources,audit=False,train=False):
+    audit=audit or train
     receipts=[]
     for case,source in zip(CASES,sources):
         name,target,goal,answer,inp,opts,_,pin=case
@@ -116,6 +118,26 @@ def smoke(python,sources,audit=False):
                     checked=dict(counts=dict(zip(("training_pool","validation","review"),expect)),training_budget=plan["training"],
                                  split_sha256=pinned,native_split_equal=True)
                 assert not list(root.rglob("*.joblib"))
+                if train:
+                    t=second["trial"]
+                    run_req=dict(revision=rev,private_revision=second["private_revision"],audit_revision=t["audit_revision"],
+                                 plan_revision=t["plan_revision"],plan_sha256=t["plan_sha256"])
+                    desk.request("POST","/api/private-run",{**run_req,"plan_sha256":"0"*64},status=409)
+                    state=desk.request("POST","/api/private-run",run_req)
+                    desk.request("POST","/api/private-run",run_req,status=409)
+                    desk.request("POST","/api/private-plan",{**req_plan,"previous_plan":t["plan_revision"]},status=409)
+                    for _ in range(180):
+                        state=desk.request("GET","/api/desk")
+                        e=state["private_source"]["trial"]["execution"]
+                        if e["state"]!="run_submitted":break
+                        time.sleep(.5)
+                    assert e["state"]=="run_complete",e
+                    assert state["training_started"] is True and NOTE not in json.dumps(state)
+                    second=state["private_source"];result=e["result"];path=Path(result["model_folder"])/result["model_file"]
+                    assert hashlib.sha256(path.read_bytes()).hexdigest()==result["model_sha256"]
+                    checked["result"]=result["metrics"];checked["model_sha256"]=result["model_sha256"]
+                    checked["model_bytes"]=result["model_bytes"]
+
             finally:desk.close()
             desk=LocalDesk(python,root)
             try:
@@ -129,7 +151,7 @@ def smoke(python,sources,audit=False):
                     assert db.execute("SELECT snapshot,active FROM trialplot_private_csv_v1").fetchone()==(raw,0)
                 receipts.append(dict(source=name,rows_in_fixture=n,columns=cols,roles=roles,csv_sha256=first["csv_sha256"],
                     bytes=len(raw),exact_private_snapshot=True,role_explicit=True,restored_on_restart=True,
-                    stale_private_refused=True,row_values_not_returned=True,training_started=False,actual_native_check=checked))
+                    stale_private_refused=True,row_values_not_returned=True,training_started=train,actual_native_check=checked))
             finally:desk.close()
     return dict(python=subprocess.check_output([python,"-I","-c","import sys;print(sys.version.split()[0])"],text=True).strip(),cases=receipts)
 
@@ -137,4 +159,4 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     for v in ("raisin","energy","seoul"):p.add_argument(v,type=Path)
     p.add_argument("--python",default=sys.executable);p.add_argument("--audit",action="store_true")
-    a=p.parse_args();print(json.dumps(smoke(a.python,(a.raisin,a.energy,a.seoul),a.audit),indent=2,ensure_ascii=False))
+    p.add_argument("--train",action="store_true");a=p.parse_args();print(json.dumps(smoke(a.python,(a.raisin,a.energy,a.seoul),a.audit,a.train),indent=2,ensure_ascii=False))

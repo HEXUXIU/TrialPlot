@@ -82,6 +82,35 @@ class PrivateChecksTest(unittest.TestCase):
         self.assertEqual(Desk(self.db).read()["private_source"]["trial"],p)
         self.assertFalse(list(Path(self.tmp.name).rglob("*.joblib")))
 
+    def test_submit_once_and_verify_tamper(self):
+        import time
+        from hashlib import sha256
+        raw=b"x,answer\n"+b"".join(f"{i},{i%2}\n".encode() for i in range(100))
+        self.setup_table(raw,{"x":"number","answer":"answer"})
+        t=self.audit();p=self.plan(t,{"budget":20})
+        req=dict(revision=self.rev,private_revision=self.source,audit_revision=p["audit_revision"],
+                 plan_revision=p["plan_revision"],plan_sha256=p["plan_sha256"])
+        with self.assertRaises(ValueError):self.desk.act("private-run",{**req,"plan_sha256":"0"*64})
+        barrier=threading.Barrier(2)
+        def send(_):
+            barrier.wait(timeout=5)
+            try:Desk(self.db).act("private-run",req);return True
+            except ValueError:return False
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            self.assertEqual(sum(pool.map(send,range(2))),1)
+        with self.assertRaises(ValueError):self.plan(t,{"budget":30},previous_plan=p["plan_revision"])
+        with self.assertRaises(ValueError):self.audit(previous_audit=t["audit_revision"],previous_plan=p["plan_revision"])
+        for _ in range(200):
+            v=Desk(self.db).read()["private_source"]["trial"]["execution"]
+            if v["state"]!="run_submitted":break
+            time.sleep(.1)
+        self.assertEqual(v["state"],"run_complete")
+        result=v["result"];model=Path(result["model_folder"])/result["model_file"]
+        self.assertEqual(sha256(model.read_bytes()).hexdigest(),result["model_sha256"])
+        model.write_bytes(model.read_bytes()+b"changed")
+        self.assertEqual(Desk(self.db).read()["private_source"]["trial"]["execution"]["state"],"run_not_verified")
+        self.assertIsNone(Desk(self.db).read()["training_started"])
+
     def test_warning_requires_explicit_followup(self):
         raw=b"x,coded,answer\n"+b"".join(f"{i},{i%2},{i%2}\n".encode() for i in range(100))
         self.setup_table(raw,{"x":"number","coded":"number","answer":"answer"})

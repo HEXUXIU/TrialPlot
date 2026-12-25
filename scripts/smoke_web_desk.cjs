@@ -97,6 +97,16 @@ async function main(){
    assert.equal(plannedMobile.client,plannedMobile.scroll);
    if(screenshots)await page.screenshot({path:path.join(screenshots,"mobile-private-plan.png"),fullPage:true,animations:"disabled"});
    await page.setViewportSize({width:1280,height:900});
+   await page.getByRole("button",{name:"确认自己的方案，开始本地训练"}).click();
+   await page.getByRole("heading",{name:"第一次试验有了结果。"}).waitFor({timeout:60000});
+   await page.reload();await page.getByRole("heading",{name:"第一次试验有了结果。"}).waitFor();
+   assert(!((await page.locator("#workspace").textContent()).includes("TEST_PRIVATE_ROW")));
+   if(screenshots)await page.screenshot({path:path.join(screenshots,"desktop-private-result.png"),fullPage:true,animations:"disabled"});
+   await page.setViewportSize({width:360,height:800});
+   const fittedMobile=await page.evaluate(()=>({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
+   assert.equal(fittedMobile.client,fittedMobile.scroll);
+   if(screenshots)await page.screenshot({path:path.join(screenshots,"mobile-private-result.png"),fullPage:true,animations:"disabled"});
+   await page.setViewportSize({width:1280,height:900});
    await page.getByRole("button",{name:"换一份资料"}).click();
    await page.getByRole("button",{name:/葡萄干形状与品种/}).click();
    await wait("葡萄干形状与品种");
