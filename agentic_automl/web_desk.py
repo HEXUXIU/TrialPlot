@@ -18,7 +18,7 @@ from .desk_prepare import prepare_desk_public_data
 from .public_trial import check_public_bundle
 from .web_plan import current_plan,save_plan
 from .web_run import submit_run
-from .web_export import portable_model
+from .web_export import portable_model,portable_private_model
 from .private_csv import MAX_PRIVATE_CSV,store_private_csv,save_private_roles
 from .private_checks import save_private_audit,save_private_plan,PrivateAuditError
 
@@ -172,6 +172,13 @@ class Desk:
 
     def export(self,data):
         current=self.read()
+        if isinstance(data,dict) and set(data)=={"revision","private_revision","plan_revision","plan_sha256"}:
+            private=current.get("private_source");trial=private.get("trial") if private else None
+            if (not trial or (trial.get("execution") or {}).get("state")!="run_complete"
+                    or data["revision"]!=current["revision"] or data["private_revision"]!=private["private_revision"]
+                    or data["plan_revision"]!=trial["plan_revision"] or data["plan_sha256"]!=trial["plan_sha256"]):
+                raise ValueError("review the exact finished private trial")
+            return portable_private_model(self.path,data["revision"],data["private_revision"],data["plan_revision"],data["plan_sha256"])
         active=current.get("current_source")
         plan=current.get("trial_plan")
         if (not isinstance(data,dict) or set(data)!={"revision","source_revision","plan_sha256"}

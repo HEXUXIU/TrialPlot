@@ -96,7 +96,7 @@ function privateAuditCard(p){
   }
   if(t?.execution){
     const e=t.execution;
-    if(e.state==="run_complete")return resultCard(card,{kind:p.kind,result:e.result},true);
+    if(e.state==="run_complete")return resultCard(card,{kind:p.kind,result:e.result,sha256:t.plan_sha256,plan_revision:t.plan_revision},true);
     card.append(el("h2",null,e.state==="run_submitted"?"训练方案已确认。":"这次结果尚未核实。"),
       el("p","note",e.state==="run_submitted"?"本机已记录训练。可以稍后回来查看，不会重复提交；修改资料后旧试验不会是当前结果。":"没有可核验的完整结果。保留记录，不会自动重跑。"),
       button("重新查看进度","quiet",load));return card
@@ -231,12 +231,15 @@ function preparationPane(c){
   const row=el("div","actions");row.append(button("使用这个本地原档","primary",()=>prepareLocal(input.files?.[0],c)),button("下载并准备公开原档","choice",()=>act("source-prepare",{source_revision:sourceToken(),mode:"download"})));
   pane.append(row);return pane
 }
-async function downloadModel(plan){
-  if(busy||state?.trial_plan?.sha256!==plan.sha256)return;
+async function downloadModel(plan,privateSource=false){
+  const p=state?.private_source, t=p?.trial;
+  if(busy||(privateSource?(t?.plan_sha256!==plan.sha256||t?.plan_revision!==plan.plan_revision):state?.trial_plan?.sha256!==plan.sha256))return;
+  const selection=privateSource?{revision:state.revision,private_revision:p.private_revision,plan_revision:plan.plan_revision,plan_sha256:plan.sha256}
+                               :{revision:state.revision,source_revision:sourceToken(),plan_sha256:plan.sha256};
   lock(true);message("正在核对并准备模型文件。不会重新训练。");
   try{
     const response=await fetch("/api/model-download",{method:"POST",headers:{"X-Desk-Token":token,"Content-Type":"application/json"},
-      body:JSON.stringify({revision:state.revision,source_revision:sourceToken(),plan_sha256:plan.sha256})});
+      body:JSON.stringify(selection)});
     if(!response.ok){const body=await response.json();throw new Error(body.error||"没有准备好下载。")}
     if(response.headers.get("Content-Type")!=="application/zip")throw new Error("下载的文件格式不对。");
     const blob=await response.blob(),url=URL.createObjectURL(blob),link=el("a");
@@ -263,10 +266,8 @@ function resultCard(card,plan,privateSource=false){
     card.append(counts,el("p","note",beats?"这次比展示的所有简单参照好，但还需要用新资料检查。":"这次没有优于表现最好的简单参照。它仍是一个值得保留的试验结果，不会自动重训。"),
       el("h3",null,"模型已经保存在本机"),el("p","small","文件指纹和试验报告已核对。只加载你自己生成、信任的模型文件。"),
       el("p","small",r.model_file+" · "+r.model_bytes.toLocaleString("zh-CN")+" 字节"));
-    if(!privateSource){
-      const a=el("div","actions");a.append(button("下载我的模型（ZIP）","primary",()=>downloadModel(plan)));card.append(a);
-      card.append(el("p","small","包含模型、清单和使用说明，不含原始资料或试验报告。模型可能保留训练派生的信息，分享前请核对。"));
-    }else card.append(el("p","small","这份自己的模型目前保存在本机文件夹；便携下载尚未接入。模型可能保留训练派生的信息。"));
+    const a=el("div","actions");a.append(button("下载我的模型（ZIP）","primary",()=>downloadModel(plan,privateSource)));card.append(a);
+    card.append(el("p","small","包含模型、清单和使用说明，不含原始资料或试验报告。模型可能保留训练派生的信息，分享前请核对。"));
     const details=el("details","source-detail");details.append(el("summary",null,"查看本机位置和文件指纹"),el("p","small fingerprint",r.model_folder),el("p","small fingerprint",r.model_sha256));card.append(details);return card
   }
 function planCard(){

@@ -1,0 +1,386 @@
+{
+  "wheel_sha256": "6e69c18090e0f5618a5471965fd9c299e904d236b773735c3f5ec906ea1892c6",
+  "private_downloads_by_python": {
+    "310": {
+      "python": "3.10.22",
+      "cases": [
+        {
+          "source": "raisin",
+          "rows_in_fixture": 900,
+          "columns": [
+            "我的字段 1",
+            "我的字段 2",
+            "我的字段 3",
+            "我的字段 4",
+            "我的字段 5",
+            "我的字段 6",
+            "我的字段 7",
+            "我的字段 8",
+            "本机备注"
+          ],
+          "roles": {
+            "我的字段 1": "number",
+            "我的字段 2": "number",
+            "我的字段 3": "number",
+            "我的字段 4": "number",
+            "我的字段 5": "number",
+            "我的字段 6": "number",
+            "我的字段 7": "number",
+            "我的字段 8": "answer",
+            "本机备注": "ignore"
+          },
+          "csv_sha256": "255a4da3d1fd30a4956ab0dfa0ba10d2678db9d2bbf0b1f93d2aeb1e2ab7e48c",
+          "bytes": 105169,
+          "exact_private_snapshot": true,
+          "role_explicit": true,
+          "restored_on_restart": true,
+          "stale_private_refused": true,
+          "row_values_not_returned": true,
+          "training_started": true,
+          "actual_native_check": {
+            "counts": {
+              "training_pool": 540,
+              "validation": 180,
+              "review": 180
+            },
+            "training_budget": 80,
+            "split_sha256": "a7788592aeab368fce6e0e56ba592cd3cc5721ab3101bb7d85ed994aeec860a7",
+            "native_split_equal": true,
+            "result": {
+              "accuracy": 0.85,
+              "balanced_accuracy": 0.85,
+              "reference_balanced_accuracy": 0.5
+            },
+            "model_sha256": "0ff0a950fcff56fb9109205ab0b958df126fb04852da048f40865e73f48033f0",
+            "model_bytes": 5976,
+            "download": {
+              "portable_predictions_equal": true,
+              "downloaded_files": [
+                "README.md",
+                "input-template.csv",
+                "model-manifest.json",
+                "model.joblib"
+              ],
+              "zip_bytes": 9532
+            }
+          }
+        },
+        {
+          "source": "building-energy",
+          "rows_in_fixture": 768,
+          "columns": [
+            "我的字段 1",
+            "我的字段 2",
+            "我的字段 3",
+            "我的字段 4",
+            "我的字段 5",
+            "我的字段 6",
+            "我的字段 7",
+            "我的字段 8",
+            "我的字段 9",
+            "我的字段 10",
+            "本机备注"
+          ],
+          "roles": {
+            "我的字段 1": "number",
+            "我的字段 2": "number",
+            "我的字段 3": "number",
+            "我的字段 4": "number",
+            "我的字段 5": "number",
+            "我的字段 6": "number",
+            "我的字段 7": "number",
+            "我的字段 8": "number",
+            "我的字段 9": "answer",
+            "我的字段 10": "group",
+            "本机备注": "ignore"
+          },
+          "csv_sha256": "35d849fefa28ff67bdad9e3229441ca492ec43d63ec35b3efa9f4cacee8dcdcc",
+          "bytes": 73876,
+          "exact_private_snapshot": true,
+          "role_explicit": true,
+          "restored_on_restart": true,
+          "stale_private_refused": true,
+          "row_values_not_returned": true,
+          "training_started": true,
+          "actual_native_check": {
+            "counts": {
+              "training_pool": 512,
+              "validation": 128,
+              "review": 128
+            },
+            "training_budget": 80,
+            "split_sha256": "e6109d51542b993ae1545a2cfe2641e5190167f690e3c673b1f38bc6f99094a7",
+            "native_split_equal": true,
+            "result": {
+              "mae": 4.317389968787005,
+              "rmse": 4.842904686892434,
+              "reference_mae": 14.034453124999999
+            },
+            "model_sha256": "8654017b66748cbd73ff6c67532fa95b6d62c85ad201adc2f7430fbfa13fedd4",
+            "model_bytes": 1017,
+            "download": {
+              "portable_predictions_equal": true,
+              "downloaded_files": [
+                "README.md",
+                "input-template.csv",
+                "numeric-manifest.json",
+                "numeric-model.joblib"
+              ],
+              "zip_bytes": 3669
+            }
+          }
+        },
+        {
+          "source": "seoul-bike-hours",
+          "rows_in_fixture": 8760,
+          "columns": [
+            "我的字段 1",
+            "我的字段 2",
+            "本机备注"
+          ],
+          "roles": {
+            "我的字段 1": "time",
+            "我的字段 2": "answer",
+            "本机备注": "ignore"
+          },
+          "csv_sha256": "330692b9b73bd653ab6fb8715d922b6779cd7cb71161ac207a57cf06b5e29699",
+          "bytes": 544042,
+          "exact_private_snapshot": true,
+          "role_explicit": true,
+          "restored_on_restart": true,
+          "stale_private_refused": true,
+          "row_values_not_returned": true,
+          "training_started": true,
+          "actual_native_check": {
+            "counts": {
+              "training_pool": 5664,
+              "validation": 1464,
+              "review": 1464
+            },
+            "training_budget": 5664,
+            "split_sha256": "943ea155dc8c74616cdd53578b88f77110f3f534edcdd0587e0d5390596926ab",
+            "native_split_equal": true,
+            "result": {
+              "mae": 97.72867571721312,
+              "rmse": 155.28495810892883,
+              "reference_mae": 546.9125683060109,
+              "past_observation_mae": {
+                "1": 200.31420765027323,
+                "24": 359.3408469945355,
+                "168": 378.6912568306011
+              }
+            },
+            "model_sha256": "1c08337b41f07a44341c3316a3855766c0260d65466b1de3d2850520dd09ba8d",
+            "model_bytes": 5086912,
+            "download": {
+              "portable_predictions_equal": true,
+              "downloaded_files": [
+                "README.md",
+                "forecast-manifest.json",
+                "forecast-model.joblib",
+                "history-template.csv"
+              ],
+              "zip_bytes": 5089880
+            }
+          }
+        }
+      ]
+    },
+    "312": {
+      "python": "3.12.16",
+      "cases": [
+        {
+          "source": "raisin",
+          "rows_in_fixture": 900,
+          "columns": [
+            "我的字段 1",
+            "我的字段 2",
+            "我的字段 3",
+            "我的字段 4",
+            "我的字段 5",
+            "我的字段 6",
+            "我的字段 7",
+            "我的字段 8",
+            "本机备注"
+          ],
+          "roles": {
+            "我的字段 1": "number",
+            "我的字段 2": "number",
+            "我的字段 3": "number",
+            "我的字段 4": "number",
+            "我的字段 5": "number",
+            "我的字段 6": "number",
+            "我的字段 7": "number",
+            "我的字段 8": "answer",
+            "本机备注": "ignore"
+          },
+          "csv_sha256": "255a4da3d1fd30a4956ab0dfa0ba10d2678db9d2bbf0b1f93d2aeb1e2ab7e48c",
+          "bytes": 105169,
+          "exact_private_snapshot": true,
+          "role_explicit": true,
+          "restored_on_restart": true,
+          "stale_private_refused": true,
+          "row_values_not_returned": true,
+          "training_started": true,
+          "actual_native_check": {
+            "counts": {
+              "training_pool": 540,
+              "validation": 180,
+              "review": 180
+            },
+            "training_budget": 80,
+            "split_sha256": "a7788592aeab368fce6e0e56ba592cd3cc5721ab3101bb7d85ed994aeec860a7",
+            "native_split_equal": true,
+            "result": {
+              "accuracy": 0.85,
+              "balanced_accuracy": 0.85,
+              "reference_balanced_accuracy": 0.5
+            },
+            "model_sha256": "b22fd3dee3af334d21eddc40eed64a1a6c0ac86f04fccecfd3ab6971641c547b",
+            "model_bytes": 5944,
+            "download": {
+              "portable_predictions_equal": true,
+              "downloaded_files": [
+                "README.md",
+                "input-template.csv",
+                "model-manifest.json",
+                "model.joblib"
+              ],
+              "zip_bytes": 9500
+            }
+          }
+        },
+        {
+          "source": "building-energy",
+          "rows_in_fixture": 768,
+          "columns": [
+            "我的字段 1",
+            "我的字段 2",
+            "我的字段 3",
+            "我的字段 4",
+            "我的字段 5",
+            "我的字段 6",
+            "我的字段 7",
+            "我的字段 8",
+            "我的字段 9",
+            "我的字段 10",
+            "本机备注"
+          ],
+          "roles": {
+            "我的字段 1": "number",
+            "我的字段 2": "number",
+            "我的字段 3": "number",
+            "我的字段 4": "number",
+            "我的字段 5": "number",
+            "我的字段 6": "number",
+            "我的字段 7": "number",
+            "我的字段 8": "number",
+            "我的字段 9": "answer",
+            "我的字段 10": "group",
+            "本机备注": "ignore"
+          },
+          "csv_sha256": "35d849fefa28ff67bdad9e3229441ca492ec43d63ec35b3efa9f4cacee8dcdcc",
+          "bytes": 73876,
+          "exact_private_snapshot": true,
+          "role_explicit": true,
+          "restored_on_restart": true,
+          "stale_private_refused": true,
+          "row_values_not_returned": true,
+          "training_started": true,
+          "actual_native_check": {
+            "counts": {
+              "training_pool": 512,
+              "validation": 128,
+              "review": 128
+            },
+            "training_budget": 80,
+            "split_sha256": "e6109d51542b993ae1545a2cfe2641e5190167f690e3c673b1f38bc6f99094a7",
+            "native_split_equal": true,
+            "result": {
+              "mae": 4.317389968787005,
+              "rmse": 4.842904686892434,
+              "reference_mae": 14.034453124999999
+            },
+            "model_sha256": "96d9e72e08a6126b75b60daac0b83b684089789f3f35c9efe230138b5b47a2c4",
+            "model_bytes": 1010,
+            "download": {
+              "portable_predictions_equal": true,
+              "downloaded_files": [
+                "README.md",
+                "input-template.csv",
+                "numeric-manifest.json",
+                "numeric-model.joblib"
+              ],
+              "zip_bytes": 3662
+            }
+          }
+        },
+        {
+          "source": "seoul-bike-hours",
+          "rows_in_fixture": 8760,
+          "columns": [
+            "我的字段 1",
+            "我的字段 2",
+            "本机备注"
+          ],
+          "roles": {
+            "我的字段 1": "time",
+            "我的字段 2": "answer",
+            "本机备注": "ignore"
+          },
+          "csv_sha256": "330692b9b73bd653ab6fb8715d922b6779cd7cb71161ac207a57cf06b5e29699",
+          "bytes": 544042,
+          "exact_private_snapshot": true,
+          "role_explicit": true,
+          "restored_on_restart": true,
+          "stale_private_refused": true,
+          "row_values_not_returned": true,
+          "training_started": true,
+          "actual_native_check": {
+            "counts": {
+              "training_pool": 5664,
+              "validation": 1464,
+              "review": 1464
+            },
+            "training_budget": 5664,
+            "split_sha256": "943ea155dc8c74616cdd53578b88f77110f3f534edcdd0587e0d5390596926ab",
+            "native_split_equal": true,
+            "result": {
+              "mae": 97.72867571721312,
+              "rmse": 155.28495810892883,
+              "reference_mae": 546.9125683060109,
+              "past_observation_mae": {
+                "1": 200.31420765027323,
+                "24": 359.3408469945355,
+                "168": 378.6912568306011
+              }
+            },
+            "model_sha256": "7c52140b1880855fbf3d76ffca7852b1de63750f3c2598070c01c1399f3de5e3",
+            "model_bytes": 5086912,
+            "download": {
+              "portable_predictions_equal": true,
+              "downloaded_files": [
+                "README.md",
+                "forecast-manifest.json",
+                "forecast-model.joblib",
+                "history-template.csv"
+              ],
+              "zip_bytes": 5089880
+            }
+          }
+        }
+      ]
+    }
+  },
+  "cross_version_metrics_equal": true,
+  "repeat_archive_bytes_equal": true,
+  "stale_and_tampered_refused": true,
+  "scope": "Public-data-derived fictional private tables; verified native outputs and independent portable prediction; no SOTA.",
+  "prior_browser_ci": {
+    "run_id": 51761963373,
+    "conclusion": "failure",
+    "reason": "Reached final filesystem assertion; expected one model, actual two after adding private fit.",
+    "cpu_ci_run_id": 51761963368,
+    "cpu_conclusion": "success"
+  }
+}

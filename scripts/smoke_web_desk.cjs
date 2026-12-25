@@ -101,6 +101,18 @@ async function main(){
    await page.getByRole("heading",{name:"第一次试验有了结果。"}).waitFor({timeout:60000});
    await page.reload();await page.getByRole("heading",{name:"第一次试验有了结果。"}).waitFor();
    assert(!((await page.locator("#workspace").textContent()).includes("TEST_PRIVATE_ROW")));
+   const privateDownload=page.waitForEvent("download");
+   await page.getByRole("button",{name:"下载我的模型（ZIP）"}).click();
+   const privateFile=await privateDownload;
+   assert.equal(privateFile.suggestedFilename(),"trialplot-model.zip");
+   const privateArchive=JSON.parse(execFileSync(python,["-I","-c",
+     "import json,sys,zipfile,hashlib;z=zipfile.ZipFile(sys.argv[1]);assert z.testzip() is None;print(json.dumps({'names':sorted(z.namelist()),'sha':hashlib.sha256(z.read('model.joblib')).hexdigest(),'guide':z.read('README.md').decode(),'template':z.read('input-template.csv').decode()}))",await privateFile.path()],{encoding:"utf8"}));
+   assert.deepEqual(privateArchive.names,["README.md","input-template.csv","model-manifest.json","model.joblib"]);
+   assert(privateArchive.guide.includes("自己选择的本地表格"));
+   assert.equal(privateArchive.template,"长度,宽度\n");
+   await page.getByText("查看本机位置和文件指纹").click();
+   await page.getByText(privateArchive.sha,{exact:true}).waitFor();
+   await page.getByText("查看本机位置和文件指纹").click();
    if(screenshots)await page.screenshot({path:path.join(screenshots,"desktop-private-result.png"),fullPage:true,animations:"disabled"});
    await page.setViewportSize({width:360,height:800});
    const fittedMobile=await page.evaluate(()=>({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
@@ -191,18 +203,22 @@ async function main(){
    if(screenshots)await page.screenshot({path:path.join(screenshots,"mobile-confirmed.png"),fullPage:true,animations:"disabled"});
    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
    assert(fs.existsSync(path.join(root,"desk.sqlite")));
-   const remaining=fs.readdirSync(root).sort();assert.deepEqual(remaining,sourceFile?["desk.sqlite","desk.sqlite.trialplot"]:["desk.sqlite"]);
+   const remaining=fs.readdirSync(root).sort();assert.deepEqual(remaining,["desk.sqlite","desk.sqlite.trialplot"]);
    if(sourceFile){
      const walk=(p)=>fs.readdirSync(p,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(p,e.name)):[path.join(p,e.name)]);
      const prepared=walk(path.join(root,"desk.sqlite.trialplot"));
      const models=prepared.filter(p=>p.endsWith(".joblib"));
-     assert.equal(models.length,1);
+     assert.equal(models.length,2);
+     const privateModels=models.filter(p=>p.includes("private-trial-"));
+     assert.equal(privateModels.length,1);
+     assert.equal(execFileSync(python,["-I","-c","import hashlib,sys;print(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest())",privateModels[0]],{encoding:"utf8"}).trim(),privateArchive.sha);
+     assert(prepared.some(p=>p.includes("private-trial-")&&p.endsWith("audit.json")));
      assert(prepared.some(p=>p.endsWith("desk-trial-receipt.json")));
      assert(prepared.some(p=>p.endsWith(".execution.json")));
    }
    console.log(JSON.stringify({browser:browser.version(),desktop:{width:1280,height:900},mobile:dimensions,keyboard_first_focus:"goal-input",
      steps:["first idea","category","table","review","pause","reload","resume","stale other tab refused","reopen","resume","confirmed environment","source picker","source inputs","source answer declined","reload declined","reset review","three approvals","reload source ready"],
-     reduced_motion:true,minimum_button_height:Math.min(...buttons),page_errors:errors.length,external_requests:external.length,only_local_state:remaining,training_started:!!sourceFile,actual_source_prepared:!!sourceFile,actual_plan_saved:!!sourceFile,actual_model_downloaded:!!sourceFile,own_csv_roles_saved:true,own_csv_stale_refused:true,own_csv_checked_and_planned:true},null,2));
+     reduced_motion:true,minimum_button_height:Math.min(...buttons),page_errors:errors.length,external_requests:external.length,only_local_state:remaining,training_started:!!sourceFile,actual_source_prepared:!!sourceFile,actual_plan_saved:!!sourceFile,actual_model_downloaded:!!sourceFile,own_csv_roles_saved:true,own_csv_stale_refused:true,own_csv_checked_and_planned:true,own_csv_trained:true,own_csv_model_downloaded:true},null,2));
  }finally{
    if(browser)await browser.close();
    server.kill();await new Promise(r=>{if(server.exitCode!==null)r();else {server.once("exit",r);setTimeout(r,2000)}});

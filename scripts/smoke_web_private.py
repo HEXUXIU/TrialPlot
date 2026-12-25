@@ -19,7 +19,7 @@ import time
 
 from agentic_automl.public_data import _convert,candidate
 from smoke_desk_trial import CASES
-from smoke_web_plan_routes import LocalDesk
+from smoke_web_plan_routes import LocalDesk,handoff
 
 NOTE="FICTIONAL_PRIVATE_VALUE_NOT_FOR_DISPLAY"
 
@@ -42,7 +42,8 @@ def fixture(source,case):
     return out.getvalue().encode("utf-8-sig"),newcols,roles,len(records)
 
 
-def smoke(python,sources,audit=False,train=False):
+def smoke(python,sources,audit=False,train=False,download=False):
+    train=train or download
     audit=audit or train
     receipts=[]
     for case,source in zip(CASES,sources):
@@ -122,6 +123,8 @@ def smoke(python,sources,audit=False,train=False):
                     t=second["trial"]
                     run_req=dict(revision=rev,private_revision=second["private_revision"],audit_revision=t["audit_revision"],
                                  plan_revision=t["plan_revision"],plan_sha256=t["plan_sha256"])
+                    export_req={k:v for k,v in run_req.items() if k!="audit_revision"}
+                    if download:desk.request("POST","/api/model-download",export_req,status=409)
                     desk.request("POST","/api/private-run",{**run_req,"plan_sha256":"0"*64},status=409)
                     state=desk.request("POST","/api/private-run",run_req)
                     desk.request("POST","/api/private-run",run_req,status=409)
@@ -137,6 +140,22 @@ def smoke(python,sources,audit=False,train=False):
                     assert hashlib.sha256(path.read_bytes()).hexdigest()==result["model_sha256"]
                     checked["result"]=result["metrics"];checked["model_sha256"]=result["model_sha256"]
                     checked["model_bytes"]=result["model_bytes"]
+                    if download:
+                        desk.request("POST","/api/model-download",{**export_req,"plan_sha256":"0"*64},status=409)
+                        desk.request("POST","/api/model-download",{**export_req,"folder":"/tmp"},status=409)
+                        body=desk.request("POST","/api/model-download",export_req)
+                        assert body==desk.request("POST","/api/model-download",export_req)
+                        with tempfile.TemporaryDirectory(prefix="trialplot-private-prediction-") as td3:
+                            source_csv=Path(td3)/"owner.csv";source_csv.write_bytes(raw)
+                            checked["download"]=handoff(python,body,path,result,source_csv,second["kind"],private=True)
+                        import zipfile
+                        with zipfile.ZipFile(io.BytesIO(body)) as z:
+                            assert all(NOTE.encode() not in z.read(name) for name in z.namelist())
+                        original=path.read_bytes()
+                        path.write_bytes(original+b"changed")
+                        desk.request("POST","/api/model-download",export_req,status=409)
+                        path.write_bytes(original)
+
 
             finally:desk.close()
             desk=LocalDesk(python,root)
@@ -146,6 +165,7 @@ def smoke(python,sources,audit=False,train=False):
                 desk.request("POST","/api/source-select",{"revision":rev,"source_revision":None,"source":name,"target":target},status=409)
                 act("source-select",source_revision=None,private_revision=second["private_revision"],source=name,target=target)
                 assert state["private_source"] is None and state["current_source"]["review"]["question"]["field"]=="inputs"
+                if download:desk.request("POST","/api/model-download",export_req,status=409)
                 desk.request("POST","/api/private-roles",{**req,"private_revision":second["private_revision"]},status=409)
                 with sqlite3.connect(root/"desk.sqlite") as db:
                     assert db.execute("SELECT snapshot,active FROM trialplot_private_csv_v1").fetchone()==(raw,0)
@@ -159,4 +179,4 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     for v in ("raisin","energy","seoul"):p.add_argument(v,type=Path)
     p.add_argument("--python",default=sys.executable);p.add_argument("--audit",action="store_true")
-    p.add_argument("--train",action="store_true");a=p.parse_args();print(json.dumps(smoke(a.python,(a.raisin,a.energy,a.seoul),a.audit,a.train),indent=2,ensure_ascii=False))
+    p.add_argument("--train",action="store_true");p.add_argument("--download",action="store_true");a=p.parse_args();print(json.dumps(smoke(a.python,(a.raisin,a.energy,a.seoul),a.audit,a.train,a.download),indent=2,ensure_ascii=False))

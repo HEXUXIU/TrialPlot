@@ -60,6 +60,8 @@ def _guide(kind,manifest,model_name,sha,candidate):
                 *[[_clock(at-lag*step,c["time_basis"]),""] for lag in sorted(c["lag_steps"],reverse=True)]])
         command+=" --trust-local-model"
         env=manifest["dependencies"]
+    source=(f'所用公开资料（经试田选择字段、按已审查方案划分或提取）：\n- {candidate["citation"]}\n- {candidate["doi"]} · {candidate["license"]}\n- 来源限制：{candidate["limitations"]}'
+            if candidate is not None else "资料来源：你自己选择的本地表格。没有自动公开来源，也未核验你分享资料或模型的权利。")
     versions="\n".join(f"- {k}: {v}" for k,v in sorted(env.items()))
     files["README.md"]=(f"""# 试田 · 我的模型
 
@@ -85,10 +87,7 @@ Joblib 可以执行代码，只加载你自己生成且信任的模型；文件�
 训练时记录的版本（仅供匹配，不保证跨系统、跨版本兼容）：
 {versions}
 
-所用公开资料（经试田选择字段、按已审查方案划分或提取）：
-- {candidate["citation"]}
-- {candidate["doi"]} · {candidate["license"]}
-- 来源限制：{candidate["limitations"]}
+{source}
 
 模型文件：`{model_name}`
 SHA-256：`{sha}`
@@ -110,11 +109,28 @@ def portable_model(desk,bundle,revision,source_revision,sha):
     if record.get("proof")!=proof:
         raise ValueError("saved output changed")
     folder=Path(draft["native_draft"]["output"])/"model"
-    manifest_name,model_name=FILES[draft["kind"]]
+    def guard():
+        with closing(_open(desk,write=True)) as db:
+            db.execute("BEGIN IMMEDIATE")
+            try:
+                latest,_=_ready(db,revision,source_revision)
+                current,_=_read(plan,bundle)
+                current_marker,_=_json(marker_path(draft),8192)
+                if (_digest(latest)!=draft["native_draft"]["source_check"]["source_review_sha256"]
+                        or current!=raw or current_marker!=mr):
+                    raise ValueError("the desk changed while preparing the download")
+            finally:db.rollback()
+    with _archive(folder,draft["kind"],proof,draft["native_draft"]["source_check"]["candidate"],guard) as packed:
+        yield packed
+
+
+@contextmanager
+def _archive(folder,kind,proof,candidate,guard):
+    manifest_name,model_name=FILES[kind]
     manifest_raw,manifest=_json(folder/manifest_name)
     if _digest(manifest_raw)!=proof["manifest_sha256"]:
         raise ValueError("manifest changed during export")
-    extras=_guide(draft["kind"],manifest,model_name,proof["model_sha256"],draft["native_draft"]["source_check"]["candidate"])
+    extras=_guide(kind,manifest,model_name,proof["model_sha256"],candidate)
     with tempfile.SpooledTemporaryFile(max_size=4*1024*1024,mode="w+b") as archive:
         # Joblib already has its own encoding; don't spend CPU on recompression.
         # Hash the exact bytes written, not merely the source file read earlier.
@@ -135,16 +151,38 @@ def portable_model(desk,bundle,revision,source_revision,sha):
                 raise ValueError("model changed during download preparation")
         length=archive.tell()
         archive.seek(0)
-        # Source/idea revisions and the exact accepted run still have to match
-        # at publication. Do not hold a writer lock while sending ZIP bytes.
+        # The exact accepted run must remain current just before delivery.
+        guard()
+        yield archive,length
+
+
+@contextmanager
+def portable_private_model(desk,revision,private_revision,plan_revision,sha):
+    from .private_checks import _current, _row, _checked_json
+    from .private_execute import _execution, _out, _inspect as inspect_private
+
+    def checked(db):
+        rev,card,_=_current(db,revision,private_revision)
+        saved=_row(db,rev,card)
+        if (not saved or saved["plan_revision"]!=plan_revision or saved["plan_sha256"]!=sha):
+            raise ValueError("confirm the exact current private proposal")
+        row=_execution(db,plan_revision)
+        if row is None or row[:2]!=(sha,"complete"):
+            raise ValueError("only a verified finished private run may be downloaded")
+        return saved,row
+
+    with closing(_open(desk,write=False)) as db:
+        db.execute("BEGIN")
+        saved,row=checked(db)
+    out=_out(desk,revision,private_revision,plan_revision)
+    proof,_=inspect_private(out,saved)
+    if proof!=_checked_json(row[2],row[3]):raise ValueError("private output changed")
+
+    def guard():
         with closing(_open(desk,write=True)) as db:
             db.execute("BEGIN IMMEDIATE")
             try:
-                latest,_=_ready(db,revision,source_revision)
-                current,_=_read(plan,bundle)
-                current_marker,_=_json(marker_path(draft),8192)
-                if (_digest(latest)!=draft["native_draft"]["source_check"]["source_review_sha256"]
-                        or current!=raw or current_marker!=mr):
-                    raise ValueError("the desk changed while preparing the download")
+                if checked(db)!=(saved,row):raise ValueError("private selection changed while preparing download")
             finally:db.rollback()
-        yield archive,length
+    with _archive(out/"model",saved["plan"]["kind"],proof,None,guard) as packed:
+        yield packed

@@ -60,7 +60,7 @@ def predict(python,root,args):
     return json.loads(p.stdout)
 
 
-def handoff(python,body,model,result,source_csv,kind):
+def handoff(python,body,model,result,source_csv,kind,private=False):
     with tempfile.TemporaryDirectory(prefix="trialplot-portable-model-") as temporary:
         out=Path(temporary)
         with zipfile.ZipFile(io.BytesIO(body)) as z:
@@ -71,8 +71,11 @@ def handoff(python,body,model,result,source_csv,kind):
             assert z.read(result["model_file"])==model.read_bytes()
             assert z.read(result["manifest_file"])==(model.parent/result["manifest_file"]).read_bytes()
             for name in sorted(expected):(out/name).write_bytes(z.read(name))
-        assert "CC BY 4.0" in (out/"README.md").read_text()
-        with source_csv.open(newline="") as f:src=list(csv.DictReader(f))
+        guide=(out/"README.md").read_text()
+        if private:
+            assert "自己选择的本地表格" in guide and "CC BY 4.0" not in guide
+        else:assert "CC BY 4.0" in guide
+        with source_csv.open(newline="",encoding="utf-8-sig") as f:src=list(csv.DictReader(f))
         with (out/template).open(newline="") as f:rows=list(csv.reader(f))
         cols=rows[0]
         if kind=="rolling-forecast":

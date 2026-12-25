@@ -16,6 +16,12 @@ class ExportGuideTest(unittest.TestCase):
         self.assertIn("check-bundle",result["README.md"].decode())
         self.assertIn("--trust-local-model",result["README.md"].decode())
 
+    def test_private_guide_has_no_fabricated_source(self):
+        result=_guide("table-classification",{"input_columns":["我的列"],"environment":{"python":"3.12"}},"model.joblib","abc",None)
+        self.assertEqual(result["input-template.csv"],"我的列\n".encode())
+        self.assertIn("自己选择的本地表格",result["README.md"].decode())
+        self.assertNotIn("CC BY 4.0",result["README.md"].decode())
+
     def test_rolling_template_has_only_earlier_labels_and_blank_answers(self):
         c=candidate("seoul-bike-hours","rented_bike_count")
         last=_minute_label("2018-11-30T23:00","local-label")

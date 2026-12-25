@@ -428,3 +428,26 @@ Python 3.10 and 3.12. Same reviewed splits, counts and metrics in both;
 not evidence of performance on unseen domains or SOTA. The final check is not
 a source of model-selection feedback. Local manifests can include training
 derived information; do not load untrusted pickles or share them blindly.
+
+## Take home a model from your own table
+
+For a verified finished private trial, the same local **下载我的模型（ZIP）**
+button now exports the exact saved model, original manifest, usage instructions
+and blank input or historical-time template. It uses the same checked ZIP
+writer as the public-data route, but explicitly states that the source is the
+owner's local table rather than inventing public dataset attribution. There
+are no training tables, report, audit, plan, split arrays or desk records in
+the archive. The model itself and manifest can retain training-derived
+information, including class names and feature names.
+
+The request binds the current idea, private source, exact plan revision and
+fingerprint. It rejects unfinished, stale, changed, malformed or arbitrary-path
+requests; the final current-selection check is performed after packaging.
+The [installed HTTP evidence](results/web-desk-private-download-http-2026-12-25.json)
+uses three public-data-derived fictional owner tables and two Python versions;
+six ZIPs are reopened independently, predictions agree exactly with the native
+local model, repeated downloads are byte-identical, and modified model files and
+old selections are rejected. The original files remain untouched by download.
+The prior browser CI reached both actual fits but retained the obsolete
+one-model file count assertion; the new acceptance script expects and checks
+one private and one public model rather than suppressing that check.
