@@ -1384,3 +1384,28 @@ Rendered 1,120×820 in Inkscape using Noto CJK and visually inspected:
 against the historical receipt. At mobile widths, stack the saved
 source, proposed budget, unassigned records and coordinator; preserve
 the distinct labels and numbers without a progress ring or tabs.
+
+## A public source before downloading · research table
+
+![A quiet research table showing a confirmed idea, a real public-data candidate, a future evaluation question and two equal actions to download or discuss](public-source-research-table-zh.svg)
+
+This full desktop composition uses a fictional raisin-variety idea and
+the real [UCI Raisin source](https://doi.org/10.24432/C5660T) from the
+[reviewed public-data workflow](../public-data.md). It distinguishes
+900 already recorded examples, seven measured shape inputs and two
+variety answers from photos (not in the source). The project board
+keeps the agreed question on the left; a single coordinator owns the
+candidate and any future work. The two equally styled choices do not
+select anything by default. Download consent only retrieves the
+reviewed source; fitting is a later separate choice. Source order,
+absence of independently identified origins/cameras and local-only
+handling are visible before any decision. Leaving it untouched is a
+valid option, without a nudge.
+
+At 1280×900, all 45 text bounds are inside the canvas and disjoint;
+both decision targets are 48px high. Representative text contrast
+is 5.94:1 or higher for the shown semantic text/background
+combinations. The warm illustration is explicitly a drawing, not
+a sourced or generated specimen photo. Rendered and visually
+inspected; still a design proposal, no interactive UI or human
+usability measurement.

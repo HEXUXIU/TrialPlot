@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="900" viewBox="0 0 1280 900" role="img" aria-labelledby="title desc" xml:lang="zh-Hans">
+  <title id="title">试田｜一份可以先看看的公开资料</title>
+  <desc id="desc">静态研究桌设计，虚构的葡萄干品种研究想法，资料是真实的 UCI Raisin 公开来源，900颗样本、7项形状测量、2个品种答案，不含原始照片。当前只展示候选资料，未下载、未训练；不传送用户文件。用户可以同意只下载这份资料、继续讨论其他来源或离开；选择与训练确认分开。看板显示已确认研究问题、讨论中的资料和以后可能的模型检验。单一负责伙伴协调执行。</desc>
+  <defs>
+    <pattern id="paper" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r=".38" fill="#9b846a" opacity=".13"/></pattern>
+    <linearGradient id="warm" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#f4ead8"/><stop offset="1" stop-color="#e8ddc7"/></linearGradient>
+    <style>
+      text{font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;fill:#30291f}
+      .serif{font-family:"Noto Serif CJK SC","Songti SC",serif;fill:#263e30}
+      .muted{fill:#645447}.pine{fill:#335846}.clay{fill:#85563f}
+    </style>
+  </defs>
+  <rect width="1280" height="900" fill="#f6f0e5"/>
+  <rect width="1280" height="900" fill="url(#paper)"/>
+  <!-- Calm app chrome; no attention badges or urgent colors. -->
+  <g transform="translate(46 29)" stroke="#335846" fill="none" stroke-width="1.6" stroke-linecap="round">
+    <path d="M3 23V9L16 3l13 6v14l-13 6Z"/><path d="m3 9 13 7 13-7M16 16v13M16 3v7"/>
+  </g>
+  <text id="brand" x="89" y="51" font-size="24" font-weight="600" class="serif">试田</text>
+  <text id="wordmark" x="150" y="49" font-size="12" letter-spacing="1.5" class="muted">TRIALPLOT</text>
+  <path d="M48 76H1232" stroke="#cabcaa"/>
+  <text id="breadcrumb" x="1232" y="49" text-anchor="end" font-size="14" class="muted">我的研究桌　/　葡萄干品种小研究</text>
+
+  <text id="eyebrow" x="48" y="114" font-size="13" letter-spacing="1.8" class="pine">从一个想法开始　·　研究桌</text>
+  <text id="hero" x="44" y="168" font-size="42" font-weight="600" class="serif">先找一份能回答问题的资料。</text>
+  <text id="intro" x="48" y="204" font-size="16" class="muted">没有自己的数据也不妨碍讨论。资料不合适，我们就继续找，原来的问题不变。</text>
+
+  <!-- Left board: a single coordinator, explicit project state, no tabs. -->
+  <text id="board-label" x="48" y="252" font-size="14" letter-spacing="1.25" class="pine">这张研究桌</text>
+  <text id="board-note" x="366" y="252" font-size="12" text-anchor="end" class="muted">随时可以回来</text>
+  <rect x="48" y="270" width="328" height="176" rx="16" fill="#fffaf0" stroke="#d0c1ac"/>
+  <circle cx="73" cy="298" r="9" fill="#e5ecdf" stroke="#b8c7b2"/>
+  <path d="m69 298 3 3 5-6" stroke="#335846" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+  <text id="goal-status" x="91" y="303" font-size="13" class="pine">已商量 · 想研究的答案</text>
+  <text id="goal-title" x="72" y="346" font-size="22" class="serif" font-weight="600">看形状，辨别品种</text>
+  <text id="goal-line1" x="72" y="380" font-size="14">“根据测得的形状，判断每颗</text>
+  <text id="goal-line2" x="72" y="404" font-size="14">葡萄干属于哪一种。”</text>
+  <text id="goal-lock" x="72" y="428" font-size="12" class="muted">这是想研究的答案，不是训练许可。</text>
+
+  <rect x="48" y="462" width="328" height="153" rx="16" fill="#e5ecdf" stroke="#9fb29b"/>
+  <circle cx="73" cy="492" r="8" fill="none" stroke="#557361" stroke-width="1.5"/>
+  <circle cx="73" cy="492" r="3" fill="#557361"/>
+  <text id="source-status" x="91" y="497" font-size="13" class="pine">桌上有一份资料可先看看</text>
+  <text id="source-title" x="72" y="537" font-size="22" class="serif">已有公开记录</text>
+  <text id="source-note" x="72" y="568" font-size="14" class="muted">还没下载，也没开始模型实验。</text>
+  <text id="source-calm" x="72" y="592" font-size="12" class="muted">这不是必须立即处理的任务。</text>
+
+  <rect x="48" y="631" width="328" height="154" rx="16" fill="none" stroke="#cabcaa" stroke-dasharray="4 5"/>
+  <text id="later-title" x="72" y="663" font-size="13" class="muted">以后再决定</text>
+  <text id="later-heading" x="72" y="704" font-size="21" class="serif">什么样的结果才够用？</text>
+  <text id="later-note" x="72" y="736" font-size="14" class="muted">先看看资料，再和负责伙伴</text>
+  <text id="later-note2" x="72" y="758" font-size="14" class="muted">一起决定如何验证。</text>
+
+  <!-- Right: one useful candidate and the exact boundaries. -->
+  <text id="content-label" x="408" y="252" font-size="14" letter-spacing="1.25" class="pine">一起看的资料</text>
+  <rect x="408" y="270" width="824" height="365" rx="18" fill="#fffaf0" stroke="#d0c1ac"/>
+  <text id="source-kicker" x="436" y="303" font-size="12" letter-spacing=".8" class="pine">公开研究记录　·　候选，未下载</text>
+  <text id="candidate-name" x="436" y="347" font-size="30" font-weight="600" class="serif">葡萄干的形状测量</text>
+  <text id="source-caption" x="436" y="374" font-size="13" class="muted">UCI Raisin　·　Çinar 等，2020　·　CC BY 4.0</text>
+
+  <!-- Decorative editorial illustration, not a data visualization or photo. -->
+  <rect x="958" y="291" width="246" height="91" rx="13" fill="url(#warm)"/>
+  <g transform="translate(969 296)" fill="none" stroke="#85563f" stroke-width="1.4">
+    <path d="M33 53c-13-14-8-33 8-39s26 2 32 16-3 27-17 32-16 1-23-9z" fill="#b18b78"/>
+    <path d="M38 47c-4-9 0-19 7-23m-3 23c8 9 19 8 24-1m-9-25c7 4 10 12 6 18" stroke="#85563f"/>
+    <path d="M86 53c-6-13 2-28 16-31 12-3 26 8 25 22s-13 24-27 20c-6-2-11-5-14-11z" fill="#b9a17d"/>
+    <path d="M91 49c2-10 8-19 14-18m-5 26c10 4 17-2 18-8m-5-18c5 5 5 13 1 18" stroke="#85563f"/>
+    <path d="M148 38c3-16 17-25 31-20s22 19 14 33c-6 11-23 17-36 10-9-5-11-14-9-23z" fill="#a8846e"/>
+    <path d="M158 35c4-8 11-13 17-10m-19 24c7 8 18 8 27-2m-1-12c4 2 5 8 2 14" stroke="#85563f"/>
+  </g>
+  <text id="illustration-note" x="1081" y="373" text-anchor="middle" font-size="11" class="muted">示意插画，不是原始照片</text>
+
+  <path d="M436 396H1204" stroke="#ded1bf"/>
+  <text id="stat900" x="436" y="448" font-size="44" font-weight="600" class="serif">900</text>
+  <text id="stat900-label" x="436" y="477" font-size="14" class="muted">颗已有品种记录的样本</text>
+  <path d="M686 415V480" stroke="#ded1bf"/>
+  <text id="stat7" x="714" y="448" font-size="44" class="serif" font-weight="600">7</text>
+  <text id="stat7-label" x="714" y="477" font-size="14" class="muted">项可用的形状测量</text>
+  <path d="M938 415V480" stroke="#ded1bf"/>
+  <text id="stat2" x="966" y="448" font-size="44" class="serif" font-weight="600">2</text>
+  <text id="stat2-label" x="966" y="477" font-size="14" class="muted">个已有答案的品种</text>
+  <path d="M436 498H1204" stroke="#ded1bf"/>
+
+  <circle cx="445" cy="525" r="5" fill="#557361"/>
+  <text id="use" x="460" y="530" font-size="15" class="pine" font-weight="500">能用来练习</text>
+  <text id="use-text" x="575" y="530" font-size="14">从已测得的面积、长短轴等数值判断品种。</text>
+  <circle cx="445" cy="560" r="5" fill="#b0977c"/>
+  <text id="limit" x="460" y="565" font-size="15" class="clay" font-weight="500">需要留心</text>
+  <text id="limit-text" x="575" y="565" font-size="14">不是照片资料，也没有不同产地或拍摄设备的独立检验。</text>
+  <text id="order-limit" x="575" y="589" font-size="14">原表按品种排列，记录的顺序不作为模型输入。</text>
+  <text id="privacy" x="436" y="615" font-size="13" class="muted">只从原公开来源下载并核对文件；不上传你的资料，不会自动拟合模型。</text>
+
+  <!-- An explicit owner decision, not a notification. -->
+  <rect x="408" y="653" width="824" height="132" rx="16" fill="#e5ecdf" stroke="#b8c7b2"/>
+  <circle cx="449" cy="684" r="13" fill="#335846"/>
+  <text id="coord-mark" x="449" y="689" text-anchor="middle" font-size="13" style="fill:#fffaf0">田</text>
+  <text id="coordinator" x="470" y="689" font-size="14" font-weight="500" class="pine">负责伙伴</text>
+  <text id="coord-say" x="576" y="689" font-size="15">如果这份资料符合你的想法，我可以先把它准备好。</text>
+  <rect id="download-button" x="436" y="713" width="363" height="48" rx="10" fill="#fffaf0" stroke="#9fb29b"/>
+  <text id="download-label" x="617.5" y="743" text-anchor="middle" font-size="15" font-weight="500" class="pine">同意，只下载这份公开资料</text>
+  <rect id="explore-button" x="815" y="713" width="389" height="48" rx="10" fill="#fffaf0" stroke="#9fb29b"/>
+  <text id="explore-label" x="1009.5" y="743" text-anchor="middle" font-size="15" font-weight="500" class="pine">再聊聊其他资料</text>
+
+  <path d="M48 821H1232" stroke="#cabcaa"/>
+  <text id="footer" x="48" y="851" font-size="13" class="muted">试田 · 静态设计稿 / 虚构研究想法，真实公开来源。按钮尚不可操作。</text>
+  <text id="footer-state" x="1232" y="851" font-size="13" text-anchor="end" class="pine">资料确认与训练确认分开。</text>
+</svg>
