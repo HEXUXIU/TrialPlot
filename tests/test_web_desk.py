@@ -1,11 +1,18 @@
+import base64
+import csv
+import hashlib
+import io
 import json
 from pathlib import Path
 import tempfile
 import threading
 import unittest
+from unittest.mock import patch
 from http.client import HTTPConnection
 
 from agentic_automl.web_desk import Desk,DeskServer
+from agentic_automl.public_data import SOURCES,RAISIN_FEATURES
+from agentic_automl.public_trial import DERIVED_PINS
 
 
 class DeskTest(unittest.TestCase):
@@ -63,6 +70,39 @@ class DeskTest(unittest.TestCase):
         self.assertEqual(g["current_source"]["review"]["question"]["field"],"inputs")
         self.assertEqual(g["idea"]["goal"],"分辨葡萄干品种")
         self.assertFalse(g["training_started"])
+
+    def test_local_source_preparation_is_real_verified_and_not_overwritten(self):
+        a=self.desk.act("idea",{"revision":None,"goal":"分辨葡萄干品种"})
+        b=self.desk.act("answer",{"revision":a["revision"],"field":"answer_kind","value":"category"})
+        c=self.desk.act("answer",{"revision":b["revision"],"field":"input_kind","value":"table"})
+        rev=c["revision"]
+        stream=io.StringIO(newline="")
+        w=csv.writer(stream,lineterminator="\n");w.writerow([*RAISIN_FEATURES,"Class"])
+        for i in range(80):w.writerow([i+j for j in range(7)]+["Kecimen" if i%2 else "Besni"])
+        raw=stream.getvalue().encode();digest=hashlib.sha256(raw).hexdigest()
+        spec=dict(SOURCES["raisin"],rows=80,bytes=len(raw),source_sha256=digest)
+        with patch.dict(SOURCES,{"raisin":spec}),patch.dict(DERIVED_PINS,{("raisin","Class"):digest}):
+            d=self.desk.act("source-select",{"revision":rev,"source_revision":None,"source":"raisin","target":"Class"})
+            with self.assertRaises(ValueError):
+                self.desk.act("source-prepare",{"revision":rev,"source_revision":d["current_source"]["source_revision"],"mode":"download"})
+            for field in ("inputs","answer","evaluation"):
+                d=self.desk.act("source-answer",{"revision":rev,"source_revision":d["current_source"]["source_revision"],"field":field,"value":"yes"})
+            token=d["current_source"]["source_revision"]
+            opts={"revision":rev,"source_revision":token,"mode":"file","content_base64":base64.b64encode(raw).decode()}
+            with self.assertRaises(ValueError):
+                self.desk.act("source-prepare",{**opts,"content_base64":"AA=="})
+            self.assertFalse(self.desk.bundle_path(rev,token).exists())
+            ready=self.desk.act("source-prepare",opts)
+            self.assertEqual(ready["prepared_data"]["state"],"prepared_and_verified")
+            self.assertEqual(ready["prepared_data"]["csv_sha256"],digest)
+            self.assertEqual((self.desk.bundle_path(rev,token)/"data.csv").read_bytes(),raw)
+            self.assertEqual(Desk(self.path).read()["prepared_data"],ready["prepared_data"])
+            with self.assertRaises(ValueError):
+                self.desk.act("source-prepare",opts)
+            self.assertFalse(ready["training_started"])
+            self.desk.act("source-reset",{"revision":rev,"source_revision":token})
+            self.assertIsNone(self.desk.read()["prepared_data"])
+            self.assertTrue(self.desk.bundle_path(rev,token).exists())
 
     def test_forecast_unsupported_keeps_original_goal(self):
         r=self.desk.act("idea",{"revision":None,"goal":"预测未来整整一个月"})

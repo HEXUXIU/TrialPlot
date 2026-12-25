@@ -7,7 +7,7 @@ const path=require("node:path");
 const assert=require("node:assert/strict");
 
 async function main(){
- const python=process.argv[2]||"python", screenshots=process.argv[3];
+ const python=process.argv[2]||"python", screenshots=process.argv[3], sourceFile=process.argv[4];
  const root=fs.mkdtempSync(path.join(os.tmpdir(),"trialplot-web-"));
  const server=spawn(python,["-I","-m","agentic_automl","desk","--state-file",path.join(root,"desk.sqlite")],{cwd:root,stdio:["ignore","pipe","pipe"]});
  let stderr="",browser;
@@ -81,6 +81,15 @@ async function main(){
    await page.getByRole("heading",{name:"这份资料已经核对。"}).waitFor();
    assert.equal(await page.locator(".goal").textContent(),goal);
    if(screenshots)await page.screenshot({path:path.join(screenshots,"desktop-source-ready.png"),animations:"disabled"});
+   if(sourceFile){
+     await page.getByLabel("已下载的原档").setInputFiles(sourceFile);
+     await page.getByRole("button",{name:"使用这个本地原档"}).click();
+     await page.getByRole("heading",{name:"资料已经准备好了。"}).waitFor();
+     await page.reload();
+     await page.getByRole("heading",{name:"资料已经准备好了。"}).waitFor();
+     await page.getByText("900 条记录 · 原始资料指纹已核对。下一步商定试验方案，不会自动训练。").waitFor();
+     if(screenshots)await page.screenshot({path:path.join(screenshots,"desktop-data-prepared.png"),animations:"disabled"});
+   }
    await page.setViewportSize({width:360,height:800});
    await page.emulateMedia({reducedMotion:"reduce"});
    assert.equal(await page.locator(".card").first().evaluate(e=>getComputedStyle(e).animationName),"none");
@@ -91,10 +100,16 @@ async function main(){
    if(screenshots)await page.screenshot({path:path.join(screenshots,"mobile-confirmed.png"),fullPage:true,animations:"disabled"});
    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
    assert(fs.existsSync(path.join(root,"desk.sqlite")));
-   const remaining=fs.readdirSync(root);assert.deepEqual(remaining,["desk.sqlite"]);
+   const remaining=fs.readdirSync(root).sort();assert.deepEqual(remaining,sourceFile?["desk.sqlite","desk.sqlite.trialplot"]:["desk.sqlite"]);
+   if(sourceFile){
+     const walk=(p)=>fs.readdirSync(p,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(p,e.name)):[path.join(p,e.name)]);
+     const prepared=walk(path.join(root,"desk.sqlite.trialplot"));
+     assert.equal(prepared.length,3);
+     assert(!prepared.some(p=>p.endsWith(".joblib")));
+   }
    console.log(JSON.stringify({browser:browser.version(),desktop:{width:1280,height:900},mobile:dimensions,keyboard_first_focus:"goal-input",
      steps:["first idea","category","table","review","pause","reload","resume","stale other tab refused","reopen","resume","confirmed environment","source picker","source inputs","source answer declined","reload declined","reset review","three approvals","reload source ready"],
-     reduced_motion:true,minimum_button_height:Math.min(...buttons),page_errors:errors.length,external_requests:external.length,only_local_state:remaining,training_started:false},null,2));
+     reduced_motion:true,minimum_button_height:Math.min(...buttons),page_errors:errors.length,external_requests:external.length,only_local_state:remaining,training_started:false,actual_source_prepared:!!sourceFile},null,2));
  }finally{
    if(browser)await browser.close();
    server.kill();await new Promise(r=>{if(server.exitCode!==null)r();else {server.once("exit",r);setTimeout(r,2000)}});

@@ -1,0 +1,147 @@
+{
+  "all_nonversion_results_equal": true,
+  "browser_test": "extended, awaiting this revision's CI",
+  "runs": [
+    {
+      "assets": {
+        "desk.css": "b69fa712e3eb8be58b391f1ff3d26d8f15dacdacc5375060b68d2cd5459ff18a",
+        "desk.js": "dbbe9a9bb5e60eff8af07fa7b12f28e8eb959e1d176c8bf4f3bcc03b31635f0f"
+      },
+      "only_state_file": false,
+      "prepared_data": {
+        "answer_column": "Class",
+        "csv_sha256": "47d7b6ae8b3b89d2349f3794a446e0196b3f9f140917920280273ded3f44dc83",
+        "rows": 900,
+        "source": "raisin",
+        "state": "prepared_and_verified"
+      },
+      "python": "3.12.16",
+      "source_review_state": "source_review_ready",
+      "source_rows": 900,
+      "source_states": [
+        [
+          "source_discussion_open",
+          "inputs"
+        ],
+        [
+          "source_discussion_open",
+          "answer"
+        ],
+        [
+          "source_does_not_match",
+          null
+        ],
+        [
+          "source_discussion_open",
+          "inputs"
+        ],
+        [
+          "source_discussion_open",
+          "answer"
+        ],
+        [
+          "source_discussion_open",
+          "evaluation"
+        ],
+        [
+          "source_review_ready",
+          null
+        ],
+        [
+          "source_review_ready",
+          null
+        ]
+      ],
+      "stale_refused": true,
+      "states": [
+        "empty_desk",
+        "discussion_open",
+        "discussion_open",
+        "idea_review_needed",
+        "paused",
+        "idea_review_needed",
+        "sample_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed"
+      ],
+      "training_started": false
+    },
+    {
+      "assets": {
+        "desk.css": "b69fa712e3eb8be58b391f1ff3d26d8f15dacdacc5375060b68d2cd5459ff18a",
+        "desk.js": "dbbe9a9bb5e60eff8af07fa7b12f28e8eb959e1d176c8bf4f3bcc03b31635f0f"
+      },
+      "only_state_file": false,
+      "prepared_data": {
+        "answer_column": "Class",
+        "csv_sha256": "47d7b6ae8b3b89d2349f3794a446e0196b3f9f140917920280273ded3f44dc83",
+        "rows": 900,
+        "source": "raisin",
+        "state": "prepared_and_verified"
+      },
+      "python": "3.10.22",
+      "source_review_state": "source_review_ready",
+      "source_rows": 900,
+      "source_states": [
+        [
+          "source_discussion_open",
+          "inputs"
+        ],
+        [
+          "source_discussion_open",
+          "answer"
+        ],
+        [
+          "source_does_not_match",
+          null
+        ],
+        [
+          "source_discussion_open",
+          "inputs"
+        ],
+        [
+          "source_discussion_open",
+          "answer"
+        ],
+        [
+          "source_discussion_open",
+          "evaluation"
+        ],
+        [
+          "source_review_ready",
+          null
+        ],
+        [
+          "source_review_ready",
+          null
+        ]
+      ],
+      "stale_refused": true,
+      "states": [
+        "empty_desk",
+        "discussion_open",
+        "discussion_open",
+        "idea_review_needed",
+        "paused",
+        "idea_review_needed",
+        "sample_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed"
+      ],
+      "training_started": false
+    }
+  ],
+  "wheel_sha256": "13a4d4ae85f95b8a316a71143dc912a8e5098568e10aac21e6a648eedc2abe0e"
+}

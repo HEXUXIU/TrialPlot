@@ -1,5 +1,6 @@
 """Installed local HTTP flow, distinct from the full Chromium UI smoke."""
 import argparse
+import base64
 import hashlib
 from http.client import HTTPConnection
 import json
@@ -10,7 +11,7 @@ import sys
 import tempfile
 
 
-def smoke(python):
+def smoke(python,source_file=None):
     with tempfile.TemporaryDirectory(prefix="trialplot-web-http-") as td:
         root=Path(td)
         db=root/"desk.sqlite"
@@ -74,10 +75,25 @@ def smoke(python):
             state=json.loads(req("GET","/api/desk"))
             assert state["current_source"]["review"]["state"]=="source_review_ready"
             assert state["current_source"]["review"]["source_candidate"]["rows"]==900
-            assert list(root.iterdir())==[db]
+            prepared=False
+            if source_file is not None:
+                raw=source_file.read_bytes()
+                opts={"revision":state["revision"],"source_revision":state["current_source"]["source_revision"],"mode":"file"}
+                req("POST","/api/source-prepare",json.dumps({**opts,"content_base64":"AA=="}),status=409)
+                act("source-prepare",source_revision=opts["source_revision"],mode="file",content_base64=base64.b64encode(raw).decode())
+                state=json.loads(req("GET","/api/desk"))
+                assert state["prepared_data"]["state"]=="prepared_and_verified"
+                assert state["prepared_data"]["rows"]==900
+                assert state["prepared_data"]["csv_sha256"]=="47d7b6ae8b3b89d2349f3794a446e0196b3f9f140917920280273ded3f44dc83"
+                req("POST","/api/source-prepare",json.dumps({**opts,"content_base64":base64.b64encode(raw).decode()}),status=409)
+                prepared=True
+                assert list(root.glob("desk.sqlite.trialplot/*/*/data/data.csv"))
+                assert not list(root.rglob("*.joblib"))
+            else:
+                assert list(root.iterdir())==[db]
             version=subprocess.check_output([python,"-I","-c","import sys; print(sys.version.split()[0])"],text=True).strip()
             return {"python":version,"states":states,"assets":assets,"stale_refused":True,
-                    "only_state_file":True,"training_started":False,"source_states":source_states,"source_review_state":state["current_source"]["review"]["state"],"source_rows":state["current_source"]["review"]["source_candidate"]["rows"]}
+                    "only_state_file":not prepared,"prepared_data":state.get("prepared_data"),"training_started":False,"source_states":source_states,"source_review_state":state["current_source"]["review"]["state"],"source_rows":state["current_source"]["review"]["source_candidate"]["rows"]}
         finally:
             proc.terminate()
             try:proc.wait(5)
@@ -87,5 +103,6 @@ def smoke(python):
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--python",default=sys.executable)
+    p.add_argument("--source-file",type=Path)
     a=p.parse_args()
-    print(json.dumps(smoke(a.python),ensure_ascii=False,sort_keys=True,indent=2))
+    print(json.dumps(smoke(a.python,a.source_file),ensure_ascii=False,sort_keys=True,indent=2))

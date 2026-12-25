@@ -19,8 +19,8 @@ question at a time using the existing explicitly chosen intent
 contract, and supports pause, reload, resume, and review. Confirming
 a complete proposal runs the existing read-only environment check,
 not training. Unsupported goals stay open for exploration. The current browser also supports a review of the explicitly selected
-known public-source metadata (described below). Actual data preparation,
-proposal execution, prediction and model export still use the local CLI. The fixed explanatory
+known public-source metadata (described below). Actual preparation of reviewed public data is also connected below.
+Trial proposal execution, prediction and model export still use the local CLI. The fixed explanatory
 questions are not a live language-model conversation.
 
 ## Design direction
@@ -90,7 +90,7 @@ new decision. The source card is saved in the same private local desk;
 reload returns the current question or complete review. Leaving a
 source discussion temporarily quiet does not rewrite its revision.
 The actual source preparation and model training do **not** start on
-these operations.
+these operations. Preparation is a separate explicit choice below.
 
 Both installed Python versions completed the actual HTTP flow using
 the real reviewed 900-record Raisin metadata (not downloaded records):
@@ -101,3 +101,55 @@ source card tests pass on both versions.
 [Source HTTP receipt](results/web-desk-source-http-2026-12-25.json).
 The expanded browser test will separately verify this new slice;
 no new visual result is claimed until that run finishes.
+
+**Real browser evidence for source discussion.** The extended
+[Chromium CI run 2](https://github.com/HEXUXIU/TrialPlot/actions/runs/51748437916)
+succeeded. Actual interactions included source selection, explicit
+refusal, reload of that refusal, reset, all three approvals and reload
+of the ready state. 360px mobile still had no horizontal overflow,
+keyboard first focus and reduced-motion check passed, minimum mobile
+button height 46.39px, no JS errors or external browser requests.
+Actual screenshots were downloaded and hash checked; source selection,
+ready state and mobile were visually inspected. The mobile card is
+long, so the next design collapses the three already confirmed answers
+under an explicit disclosure, keeping the current action in view.
+[Browser evidence](results/web-desk-browser-ci-2-2026-12-25.json).
+
+## Prepare the actual reviewed data on this desk
+
+The current ready source now offers two explicit actions. Use the
+original already-downloaded public file selected with your browser's
+file picker, or choose to download the exact registered public original.
+No download begins on opening the page or completing source discussion.
+The selected file is read by this local browser and sent only to the
+loopback application, never to a remote provider. Bounded input sizes
+and the fixed candidate's source size/checksum are checked by the
+existing preparation routine. A corrupt/different source is rejected;
+arbitrary remote URLs and arbitrary local server paths are not accepted.
+
+The server chooses a local sibling working folder keyed to the current
+idea and source revision (not a path entered by the browser). The
+existing desk preparation guard prevents an outdated idea or source
+from publishing a new bundle even if data transfer has occurred.
+Concurrent preparing actions in this local server are refused, and
+existing output is not overwritten. Reopening the desk verifies the
+exact prepared bundle before it displays its row count and data hash.
+If verification fails, it reports that the saved bundle needs review;
+it does not silently retry. Changing the source selection makes the
+old bundle inactive but does not delete it.
+
+**Installed evidence.** Both Python 3.10 and 3.12 installed wheels used
+real HTTP requests to send an actual pinned 69,117-byte UCI Raisin
+public-source snapshot from the local file. A wrong-size file refused
+preparation, then the original produced the native 900-record table
+whose SHA-256 is
+`47d7b6ae8b3b89d2349f3794a446e0196b3f9f140917920280273ded3f44dc83`.
+A second prepare was refused; reopening verified the same table.
+No model file was created. Both versions agreed on all non-version
+receipt fields. Seven web tests and seven desk preparation tests passed
+per Python. [HTTP preparation evidence](results/web-desk-prepare-http-2026-12-25.json).
+The next CI extends the actual browser test with an independently
+checksum-verified public fixture and explicit local file selection;
+the new browser result is pending. This is still a controlled reviewed
+public-source path, not arbitrary user uploads, automatic acquisition,
+or an implemented browser training/export experience.

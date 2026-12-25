@@ -1,0 +1,66 @@
+{
+  "artifact": 17834036511,
+  "artifact_sha256": "f7b1111f2d3d23cb61441d94a6bbd244b2827d4b90d1407ab36897eadbf094a3",
+  "browser": "151.0.7922.34",
+  "desktop": {
+    "height": 900,
+    "width": 1280
+  },
+  "external_requests": 0,
+  "head": "6b530a914842a54fbfa462cb78ac9e428b208a96",
+  "job": 159975484235,
+  "keyboard_first_focus": "goal-input",
+  "minimum_button_height": 46.390625,
+  "mobile": {
+    "client": 360,
+    "scroll": 360
+  },
+  "page_errors": 0,
+  "reduced_motion": true,
+  "screens": {
+    "desktop-empty.png": {
+      "sha256": "4cfb6dcbc85619659da20d10efd4ec57189b60428ccee7cab8b6963b3d9e979f",
+      "size": [
+        1280,
+        900
+      ]
+    },
+    "desktop-review.png": {
+      "sha256": "d757f75f7ed1a783812ce47ff9f3fab00c829f89d2f25e7a98ea286bc1ca6b15",
+      "size": [
+        1280,
+        900
+      ]
+    },
+    "desktop-source-picker.png": {
+      "sha256": "678351cd80c101192d1cc7ec3cfd8a4ec83278e262b3a5301a3d88da911ec736",
+      "size": [
+        1280,
+        900
+      ]
+    },
+    "desktop-source-ready.png": {
+      "sha256": "c57e26375955c9904cfd44ffefdb7d40c200beb6acf3ebc04eed51979e5830e3",
+      "size": [
+        1280,
+        900
+      ]
+    },
+    "mobile-confirmed.png": {
+      "sha256": "41e9fe5fc4574a3ab000ec6526ee23f7e3f73f2279f90eeb565eaee16b6bd667",
+      "size": [
+        360,
+        1943
+      ]
+    }
+  },
+  "source_picker_decline_reset_three_approvals_reload": true,
+  "stale_other_tab_refused": true,
+  "training_started": false,
+  "visual_inspected": [
+    "desktop-source-picker.png",
+    "desktop-source-ready.png",
+    "mobile-confirmed.png"
+  ],
+  "workflow_run": 51748437916
+}

@@ -17,18 +17,19 @@ async function request(path,payload){
 async function load(){try{state=await request("/api/desk");message("");render()}catch(e){message("暂时无法打开研究桌。请确认本机程序仍在运行，再刷新。");area.replaceChildren(button("重新连接","primary",load));area.setAttribute("aria-busy","false")}}
 async function act(action,extra={}){
   if(busy||!state)return;
-  lock(true);message("");
-  try{state=await request("/api/"+action,{revision:state.revision,...extra});choosingSource=false;sourceLater=false;render();const next=area.querySelector("h2,textarea");if(next){if(next.tagName==="H2")next.tabIndex=-1;next.focus({preventScroll:true})}}
+  lock(true);message(action==="source-prepare"?"正在准备这份资料。可以稍后重新查看；不会自动训练。":"");
+  try{state=await request("/api/"+action,{revision:state.revision,...extra});choosingSource=false;sourceLater=false;message("");render();const next=area.querySelector("h2,textarea");if(next){if(next.tagName==="H2")next.tabIndex=-1;next.focus({preventScroll:true})}}
   catch(e){message((e.message||"操作未完成")+" 不会自动重试。");lock(false);if(!area.querySelector("#refresh")){const b=button("重新查看研究桌","quiet",load);b.id="refresh";area.append(b)}}
   finally{lock(false)}
 }
 function drawBoard(){
-  const st=state?.state||"empty_desk",source=state?.current_source?.review,confirmed=st==="sample_review_needed"||!!source;
+  const st=state?.state||"empty_desk",source=state?.current_source?.review,confirmed=st==="sample_review_needed"||!!source,prepared=state?.prepared_data?.state==="prepared_and_verified";
   const names=["想法","资料与样本","试验与训练","结果与复核"];
-  const sourceStatus=source?(source.state==="source_review_ready"?"资料已核对":source.state==="source_does_not_match"?"可以看别的资料":"一起核对资料"):confirmed?"等待样本核对":"等想法清楚";
+  const sourceStatus=prepared?"资料已准备":state?.data_preparing?"正在准备资料":source?(source.state==="source_review_ready"?"资料已核对":source.state==="source_does_not_match"?"可以看别的资料":"一起核对资料"):confirmed?"等待样本核对":"等想法清楚";
   const statuses=[st==="empty_desk"?"还没记录":st==="paused"?"已留在这里":confirmed?"已确认":st==="research_open"?"继续探索":"正在讨论",sourceStatus,"尚未开始","尚未开始"];
-  document.querySelector("#mobile-stage").textContent=confirmed?"02 · "+sourceStatus:"01 · "+statuses[0];
-  board.replaceChildren(...names.map((name,i)=>{const li=el("li",i===(confirmed?1:0)?"current":"");li.append(el("span","step-no",String(i+1).padStart(2,"0")));const d=el("div");d.append(el("span","step-name",name),el("span","step-state",statuses[i]));li.append(d);return li}))
+  if(prepared)statuses[2]="等待试验方案";
+  document.querySelector("#mobile-stage").textContent=prepared?"03 · 等待试验方案":confirmed?"02 · "+sourceStatus:"01 · "+statuses[0];
+  board.replaceChildren(...names.map((name,i)=>{const li=el("li",i===(prepared?2:confirmed?1:0)?"current":"");li.append(el("span","step-no",String(i+1).padStart(2,"0")));const d=el("div");d.append(el("span","step-name",name),el("span","step-state",statuses[i]));li.append(d);return li}))
 }
 function editor(cancel){
   const card=el("form","card");const label=el("label","label","用你自己的话写下想法");label.htmlFor="goal-input";
@@ -57,6 +58,37 @@ function sourceSelect(){
   if(state.current_source)a.append(button("返回当前资料","quiet",()=>{choosingSource=false;render()}));
   a.append(button("暂时没有合适的","quiet",()=>{sourceLater=true;choosingSource=false;render()}));card.append(a);return card
 }
+async function prepareLocal(file,c){
+  if(busy||!file){message("先选择这份资料的原档文件。");return}
+  if(file.size!==c.source_bytes){message("这份文件的大小和已核对的原档不一样。请选原始文件。");return}
+  lock(true);message("正在读取你选择的本地文件。");
+  try{
+    const bytes=new Uint8Array(await file.arrayBuffer()),parts=[];
+    for(let i=0;i<bytes.length;i+=8192)parts.push(String.fromCharCode(...bytes.subarray(i,i+8192)));
+    const encoded=btoa(parts.join(""));
+    lock(false);
+    await act("source-prepare",{source_revision:sourceToken(),mode:"file",content_base64:encoded})
+  }catch(e){lock(false);message("没有读到完整的原档。请选择正确文件再试。")}
+}
+function preparationPane(c){
+  const pane=el("div","prepare-pane");
+  const prepared=state.prepared_data;
+  if(prepared?.state==="prepared_and_verified"){
+    pane.append(el("h3",null,"资料已经准备好了。"),el("p","note",prepared.rows.toLocaleString("zh-CN")+" 条记录 · 原始资料指纹已核对。下一步商定试验方案，不会自动训练。"));
+    const details=el("details","source-detail");details.append(el("summary",null,"查看资料指纹"),el("p","small fingerprint",prepared.csv_sha256));pane.append(details);return pane
+  }
+  if(prepared?.state==="prepared_needs_review"){
+    pane.append(el("p","status","之前准备的文件需要重新核对；不会自动覆盖或训练。"));return pane
+  }
+  if(state.data_preparing){
+    pane.append(el("p","note","正在准备资料。你可以稍后回来看看。"),button("重新查看进度","quiet",load));return pane
+  }
+  pane.append(el("h3",null,"准备这份资料"),el("p","small","选择一种方式。只使用刚刚核对的公开原档；不会把你的想法或本地文件发给资料网站。"));
+  const label=el("label","label","已下载的原档"),input=el("input","file-input");input.type="file";input.id="source-file";label.htmlFor=input.id;
+  pane.append(label,input,el("p","small","原档大小："+c.source_bytes.toLocaleString("zh-CN")+" 字节。先选文件，再明确准备。"));
+  const row=el("div","actions");row.append(button("使用这个本地原档","primary",()=>prepareLocal(input.files?.[0],c)),button("下载并准备公开原档","choice",()=>act("source-prepare",{source_revision:sourceToken(),mode:"download"})));
+  pane.append(row);return pane
+}
 function sourceCard(){
   const card=el("section","card"),active=state.current_source;
   if(sourceLater){
@@ -75,13 +107,15 @@ function sourceCard(){
   }else if(r.state==="source_does_not_match"){
     card.append(el("h3",null,"这份资料不完全匹配。"),el("p","note","原来的想法不变。可以找别的资料，也可以先留在这里。"))
   }else if(r.state==="source_review_ready"){
-    card.append(el("h3",null,"这份资料已经核对。"),el("p","note","目前只是资料讨论就绪；准备数据、训练仍需分别确认。"))
+    card.append(el("h3",null,"这份资料已经核对。"),preparationPane(c))
   }
   const answered=el("div","source-answers");
   for(const [k,v] of Object.entries(r.choices)){
     if(v!=="unknown"){const line=el("div","answer-row");line.append(el("span","small",sourceAxes[k]),el("b",null,v==="yes"?"已确认":"不匹配"));answered.append(line)}
   }
-  card.append(answered);
+  if(r.state==="source_review_ready"){
+    const detail=el("details","source-detail");detail.append(el("summary",null,"三项资料核对均已确认"),answered);card.append(detail)
+  }else card.append(answered);
   const actions=el("div","actions");
   if(Object.values(r.choices).some(v=>v!=="unknown"))actions.append(button("重新核对","quiet",()=>act("source-reset",{source_revision:sourceToken()})));
   actions.append(button("先留在这里","quiet",()=>{sourceLater=true;render()}));card.append(actions);return card

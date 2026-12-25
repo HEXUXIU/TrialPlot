@@ -1,5 +1,9 @@
 """Local browser research desk. Fixed loopback origin, no remote service."""
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import base64
+import binascii
+import tempfile
+import threading
 from importlib.resources import files
 import json
 from pathlib import Path
@@ -10,8 +14,11 @@ from .idea_revision import open_desk,record_revision
 from .intent import draft_intent
 from .desk_source import ROUTE_KIND,save_desk_source
 from .public_data import public_candidates
+from .desk_prepare import prepare_desk_public_data
+from .public_trial import check_public_bundle
 
 MAX_BODY=64*1024
+MAX_SOURCE_BODY=1024*1024
 STATIC={"/":("index.html","text/html; charset=utf-8"),
         "/desk.css":("desk.css","text/css; charset=utf-8"),
         "/desk.js":("desk.js","text/javascript; charset=utf-8")}
@@ -30,17 +37,79 @@ def _with_candidates(report):
 
 def _empty():
     return dict(state="empty_desk",idea=None,revision=None,question=None,
-                current_source=None,source_choices=[],training_started=False,training_permission=False)
+                current_source=None,source_choices=[],prepared_data=None,data_preparing=False,training_started=False,training_permission=False)
 
 
 class Desk:
     def __init__(self,path):
-        self.path=Path(path)
+        self.path=Path(path).absolute()
+        self.work=self.path.parent/(self.path.name+".trialplot")
+        self.prepare_lock=threading.Lock()
+
+    def bundle_path(self,revision,source_revision):
+        return self.work/revision/source_revision/"data"
+
+    def decorate(self,report):
+        report=_with_candidates(report)
+        report["prepared_data"]=None
+        report["data_preparing"]=self.prepare_lock.locked()
+        active=report.get("current_source")
+        if active and active["review"]["state"]=="source_review_ready":
+            bundle=self.bundle_path(report["revision"],active["source_revision"])
+            if bundle.exists() or bundle.is_symlink():
+                try:
+                    if bundle.is_symlink():
+                        raise ValueError("not a local prepared folder")
+                    check=check_public_bundle(bundle)
+                    if check.get("source_review_sha256")!=active["review_sha256"]:
+                        raise ValueError("source review differs")
+                    report["prepared_data"]=dict(state="prepared_and_verified",rows=check["candidate"]["rows"],
+                        csv_sha256=check["csv_sha256"],source=check["candidate"]["source"],
+                        answer_column=check["candidate"]["answer_column"])
+                except (ValueError,OSError):
+                    report["prepared_data"]={"state":"prepared_needs_review"}
+        return report
+
+    def prepare(self,current,data):
+        active=current.get("current_source")
+        if (not active or data.get("source_revision")!=active["source_revision"]
+                or active["review"]["state"]!="source_review_ready"):
+            raise ValueError("先核对当前资料。")
+        if current.get("prepared_data") is not None:
+            raise ValueError("这份资料已经存在，不能覆盖。")
+        revision,token=current["revision"],active["source_revision"]
+        output=self.bundle_path(revision,token)
+        if not self.prepare_lock.acquire(blocking=False):
+            raise ValueError("这张桌子正在准备资料，请稍后重新查看，不会重复准备。")
+        try:
+            opts=dict(confirmed_revision=revision,confirmed_source_revision=token)
+            if data.get("mode")=="download" and set(data)=={"revision","source_revision","mode"}:
+                prepare_desk_public_data(self.path,output,allow_public_data=True,**opts)
+            elif data.get("mode")=="file" and set(data)=={"revision","source_revision","mode","content_base64"}:
+                encoded=data["content_base64"]
+                size=active["review"]["source_candidate"]["source_bytes"]
+                if not isinstance(encoded,str) or len(encoded)!=4*((size+2)//3):
+                    raise ValueError("选择的文件不是这份已核对的原始资料。")
+                try:
+                    raw=base64.b64decode(encoded,validate=True)
+                except (binascii.Error,ValueError):
+                    raise ValueError("原档没有完整到达。") from None
+                if len(raw)!=size:
+                    raise ValueError("选择的文件与这份原档大小不一致。")
+                with tempfile.TemporaryDirectory(prefix="trialplot-web-source-") as td:
+                    source=Path(td)/"source"
+                    source.write_bytes(raw)
+                    prepare_desk_public_data(self.path,output,source_file=source,**opts)
+            else:
+                raise ValueError("请选择下载公开原档，或使用这一份本地原档。")
+        finally:
+            self.prepare_lock.release()
+        return self.read()
 
     def read(self):
         if not self.path.exists() and not self.path.is_symlink():
             return _empty()
-        return _with_candidates(open_desk(self.path,language="zh"))
+        return self.decorate(open_desk(self.path,language="zh"))
 
     def act(self,action,data):
         if not isinstance(data,dict):
@@ -60,7 +129,9 @@ class Desk:
         if action=="confirm" and set(data)=={"revision"}:
             if current["state"]!="idea_review_needed":
                 raise ValueError("先完成当前想法的讨论。")
-            return _with_candidates(open_desk(self.path,revision,language="zh"))
+            return self.decorate(open_desk(self.path,revision,language="zh"))
+        if action=="source-prepare":
+            return self.prepare(current,data)
         active=current.get("current_source")
         active_token=active["source_revision"] if active else None
         if action=="source-select" and set(data)=={"revision","source_revision","source","target"}:
@@ -166,11 +237,12 @@ class Handler(BaseHTTPRequestHandler):
         if not self.api(write=True):
             self.json(403,{"error":"请从本机研究桌重新打开页面。"});return
         if self.path not in ("/api/idea","/api/answer","/api/pause","/api/resume","/api/confirm",
-                             "/api/source-select","/api/source-answer","/api/source-reset"):
+                             "/api/source-select","/api/source-answer","/api/source-reset","/api/source-prepare"):
             self.json(404,{"error":"这里没有这个操作。"});return
         try:
             length=int(self.headers.get("Content-Length","-1"))
-            if not 1<=length<=MAX_BODY or self.headers.get("Transfer-Encoding") or self.headers.get_content_type()!="application/json":
+            limit=MAX_SOURCE_BODY if self.path=="/api/source-prepare" else MAX_BODY
+            if not 1<=length<=limit or self.headers.get("Transfer-Encoding") or self.headers.get_content_type()!="application/json":
                 raise ValueError("这份选择太大或格式不正确。")
             raw=self.rfile.read(length)
             if len(raw)!=length:
@@ -185,7 +257,10 @@ class Handler(BaseHTTPRequestHandler):
             data=json.loads(raw,object_pairs_hook=unique)
             self.json(200,self.server.desk.act(self.path.removeprefix("/api/"),data))
         except (ValueError,TypeError,UnicodeError,RecursionError,OSError,sqlite3.Error):
-            self.json(409,{"error":"这次选择没有保存。先刷新研究桌，核对当前内容再继续。"})
+            if self.path=="/api/source-prepare":
+                self.json(409,{"error":"这次资料准备没有完成。请核对当前选择、原档或网络，再重新查看；不会自动重试或训练。"})
+            else:
+                self.json(409,{"error":"这次选择没有保存。先刷新研究桌，核对当前内容再继续。"})
 
 
 def launch(path,port=0):

@@ -43,7 +43,11 @@ jobs:
       - run: python -m pip install .
       - run: npm install --no-save --ignore-scripts playwright@1.62.1
       - run: npx playwright install --with-deps chromium
-      - run: mkdir -p "$RUNNER_TEMP/desk-screens" && node scripts/smoke_web_desk.cjs "$(which python)" "$RUNNER_TEMP/desk-screens"
+      - name: Fetch reviewed public test fixture
+        run: |
+          curl --fail --silent --show-error --location --max-time 60 https://archive.ics.uci.edu/static/public/850/data.csv -o "$RUNNER_TEMP/raisin.csv"
+          echo "175ecbc52d351e0e0d9aa00605de09425b3a4826c5db294fabcbc24bcba955ab  $RUNNER_TEMP/raisin.csv" | sha256sum -c -
+      - run: mkdir -p "$RUNNER_TEMP/desk-screens" && node scripts/smoke_web_desk.cjs "$(which python)" "$RUNNER_TEMP/desk-screens" "$RUNNER_TEMP/raisin.csv"
       # Only these scripted fictional screens, not any actual user files.
       - uses: actions/upload-artifact@v4
         with:
