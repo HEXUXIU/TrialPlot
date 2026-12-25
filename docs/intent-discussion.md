@@ -565,8 +565,8 @@ board status or blanket approval.
 
 The bundle can be independently verified with `check-public-bundle`
 and used for a separately reviewed trial or forecast draft as before.
-Later steps are not yet bound to the active desk, and still require
-their own review.
+The unified proposal below binds the next draft to the active desk;
+training execution still requires its own integration and review.
 
 **Installed evidence:** the same wheel on Python 3.12 and 3.10 executed
 ten separate offline processes using the actual pinned 604,298-byte
@@ -586,3 +586,85 @@ Thirty existing related tests also pass per Python version.
 [Installed receipt](results/desk-prepare-installed-2026-12-25.json) and
 `scripts/smoke_desk_prepare.py`. The example is scripted and uses
 a local file, not a new live download, user study, or training run.
+
+### One proposal for the current desk, regardless of numerical answer type
+
+After preparing the selected source, the coordinator can draft the
+experiment from the original saved idea rather than asking the person
+to re-enter it. The same command works for the current reviewed public
+classification, point regression, and one-step forecasting sources.
+Only the scientific choices pertinent to the task are required.
+
+For a table whose answer is a category or a measured number, agree
+on how many existing training answers to use first:
+
+```sh
+agentic-automl draft-desk-trial --state-file desk.sqlite \
+  --expected-revision CURRENT_IDEA_REVISION \
+  --expected-source-revision CURRENT_SOURCE_REVISION \
+  --bundle prepared-data --budget 80 --output model-trial > trial-draft.json
+```
+
+This is a training-label budget, not a request for new measurements.
+The value above is an example, not a default. For a current rolling
+forecast, instead agree on time boundaries, earlier observations and
+use of all eligible historical training observations:
+
+```sh
+agentic-automl draft-desk-trial --state-file desk.sqlite \
+  --expected-revision CURRENT_IDEA_REVISION \
+  --expected-source-revision CURRENT_SOURCE_REVISION \
+  --bundle prepared-data --output model-trial \
+  --validation-start 2018-08-01T00:00 --review-start 2018-10-01T00:00 \
+  --lag-step 1 --lag-step 24 --lag-step 168 --use-all-eligible-history > trial-draft.json
+```
+
+The example boundaries are for the historical Seoul source. Use
+`--calendar-only` instead of any lag steps only when that is the
+actual agreed information. The coordinator does not reinterpret
+the goal or switch a rolling task into point regression. Missing
+choices, mismatched options, an unreviewed or different source bundle,
+and outdated revisions are refused.
+
+The returned envelope holds the exact same native public trial/forecast
+proposal, bound to both desk revisions. It includes the data and split
+checks, counts, original goal, and the selected output path. Review it;
+the command has not started training. A separate read-only replay
+validates the current desk and the complete native draft and returns
+the exact saved bytes' hash for a future confirmation:
+
+```sh
+agentic-automl check-desk-trial --state-file desk.sqlite --draft trial-draft.json
+```
+
+Editing the envelope, changing a source, changing the idea or changing
+and reverting it does not reactivate the older proposal. A prepared
+bundle without the exact current reviewed-source record is refused.
+The proposal is a snapshot, not an authorization or an automatic
+job. Execution on the current desk is a separate integration. The
+existing independently reviewed native commands remain available;
+do not use them as a fallback for an expired desk confirmation.
+
+**Installed evidence:** three real pinned public sources (UCI Raisin,
+UCI Energy Efficiency simulated heating, UCI Seoul Bike Sharing)
+were prepared from local originals, independently in Python 3.12 and
+3.10. Each of three invented goals took ten separate offline CLI
+processes (30 per version), including refusal of a missing budget or
+time choice, native draft comparison, read-only replay, and refusal
+after source review changed. Both versions reproduced all results
+including exact native-draft hashes after normalizing temporary
+absolute paths; no model directory was created.
+
+| Reviewed source | Fit pool / validation / review | Explicit fit choice |
+|---|---:|---|
+| Raisin measured features, variety | 540 / 180 / 180 | 80 existing labels |
+| Energy Efficiency simulated heating | 512 / 128 / 128 | 80 existing answers |
+| Seoul observed hourly counts | 5664 / 1464 / 1464 | all 5664 eligible earlier observations, lag 1/24/168 |
+
+Seven new tests and seventeen existing related tests passed in
+each Python version, including an idea change during native drafting,
+tampered envelopes, and source review reversion. The
+[installed receipt](results/desk-trial-installed-2026-12-25.json)
+and `scripts/smoke_desk_trial.py` record the concrete evidence.
+These are scripted, local public-source proposals, not performance
+improvements, completed model runs, or a visual user study.

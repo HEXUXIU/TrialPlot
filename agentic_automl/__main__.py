@@ -119,6 +119,23 @@ def main():
     access.add_argument("--source-file",type=Path)
     pub_check=sub.add_parser("check-public-bundle",help="verify fixed source candidate and exact prepared public CSV without fitting")
     pub_check.add_argument("--bundle",type=Path,required=True)
+    desk_trial=sub.add_parser("draft-desk-trial",help="unified read-only trial proposal for the current reviewed public source")
+    desk_trial.add_argument("--state-file",type=Path,required=True)
+    desk_trial.add_argument("--expected-revision",required=True)
+    desk_trial.add_argument("--expected-source-revision",required=True)
+    desk_trial.add_argument("--bundle",type=Path,required=True)
+    desk_trial.add_argument("--output",type=Path,required=True)
+    desk_trial.add_argument("--budget",type=int)
+    desk_trial.add_argument("--seed",type=int)
+    desk_trial.add_argument("--validation-start")
+    desk_trial.add_argument("--review-start")
+    desk_lags=desk_trial.add_mutually_exclusive_group()
+    desk_lags.add_argument("--lag-step",type=int,action="append")
+    desk_lags.add_argument("--calendar-only",action="store_true")
+    desk_trial.add_argument("--use-all-eligible-history",action="store_true")
+    desk_trial_check=sub.add_parser("check-desk-trial",help="verify exact saved proposal and both current revisions without fitting")
+    desk_trial_check.add_argument("--state-file",type=Path,required=True)
+    desk_trial_check.add_argument("--draft",type=Path,required=True)
     pub_forecast=sub.add_parser("draft-public-forecast",help="draft a reviewed rolling forecast from a verified public series")
     pub_forecast.add_argument("--bundle",type=Path,required=True)
     pub_forecast.add_argument("--goal",required=True)
@@ -660,6 +677,15 @@ def main():
         elif a.command == "check-public-bundle":
             from .public_trial import check_public_bundle
             result=check_public_bundle(a.bundle)
+        elif a.command == "draft-desk-trial":
+            from .desk_trial import draft_desk_trial
+            result=draft_desk_trial(a.state_file,a.bundle,a.output,expected_revision=a.expected_revision,
+                expected_source_revision=a.expected_source_revision,budget=a.budget,seed=a.seed,
+                validation_start=a.validation_start,review_start=a.review_start,
+                lag_steps=[] if a.calendar_only else a.lag_step,use_all_eligible_history=a.use_all_eligible_history)
+        elif a.command == "check-desk-trial":
+            from .desk_trial import check_desk_trial
+            result=check_desk_trial(a.state_file,a.draft)
         elif a.command == "draft-public-forecast":
             from .public_forecast import draft_public_forecast
             result=draft_public_forecast(a.bundle,a.goal,a.output,validation_start=a.validation_start,

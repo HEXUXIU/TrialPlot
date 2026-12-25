@@ -1,0 +1,408 @@
+{
+  "all_nonversion_results_equal": true,
+  "runs": [
+    {
+      "cases": [
+        {
+          "budget": 80,
+          "counts": {
+            "review_records": 180,
+            "training_pool_records": 540,
+            "validation_records": 180
+          },
+          "csv_sha256": "47d7b6ae8b3b89d2349f3794a446e0196b3f9f140917920280273ded3f44dc83",
+          "kind": "table-classification",
+          "model_output_absent": true,
+          "native_exact": true,
+          "native_normalized_sha256": "898d5b56fb681e93054a6a19fa25bc4140d771dd82c451245a72f39cc0d30414",
+          "source": "raisin",
+          "stages": [
+            {
+              "command": "draft-intent",
+              "state": "route_proposed",
+              "status": 0
+            },
+            {
+              "command": "save-desk",
+              "state": "revision_recorded",
+              "status": 0
+            },
+            {
+              "command": "save-desk-source",
+              "state": "source_discussion_saved",
+              "status": 0
+            },
+            {
+              "command": "prepare-desk-public-data",
+              "state": "public_data_prepared",
+              "status": 0
+            },
+            {
+              "command": "draft-desk-trial",
+              "status": 2
+            },
+            {
+              "command": "draft-desk-trial",
+              "state": "desk_trial_draft_not_started",
+              "status": 0
+            },
+            {
+              "command": "check-desk-trial",
+              "state": "desk_trial_checked_not_started",
+              "status": 0
+            },
+            {
+              "command": "draft-public-trial",
+              "state": "public_trial_draft_not_started",
+              "status": 0
+            },
+            {
+              "command": "save-desk-source",
+              "state": "source_discussion_saved",
+              "status": 0
+            },
+            {
+              "command": "check-desk-trial",
+              "status": 2
+            }
+          ],
+          "target": "Class"
+        },
+        {
+          "budget": 80,
+          "counts": {
+            "review_records": 128,
+            "training_pool_records": 512,
+            "validation_records": 128
+          },
+          "csv_sha256": "fe0016aa309d6895cf248d5cdb76ec910c5ec0efb3b0208e9fc4ad8d0b083200",
+          "kind": "numeric-prediction",
+          "model_output_absent": true,
+          "native_exact": true,
+          "native_normalized_sha256": "ac257e43813c12b6646a449f795bbce7169504b85ab21ee7495eb8dc3601727d",
+          "source": "building-energy",
+          "stages": [
+            {
+              "command": "draft-intent",
+              "state": "route_proposed",
+              "status": 0
+            },
+            {
+              "command": "save-desk",
+              "state": "revision_recorded",
+              "status": 0
+            },
+            {
+              "command": "save-desk-source",
+              "state": "source_discussion_saved",
+              "status": 0
+            },
+            {
+              "command": "prepare-desk-public-data",
+              "state": "public_data_prepared",
+              "status": 0
+            },
+            {
+              "command": "draft-desk-trial",
+              "status": 2
+            },
+            {
+              "command": "draft-desk-trial",
+              "state": "desk_trial_draft_not_started",
+              "status": 0
+            },
+            {
+              "command": "check-desk-trial",
+              "state": "desk_trial_checked_not_started",
+              "status": 0
+            },
+            {
+              "command": "draft-public-trial",
+              "state": "public_trial_draft_not_started",
+              "status": 0
+            },
+            {
+              "command": "save-desk-source",
+              "state": "source_discussion_saved",
+              "status": 0
+            },
+            {
+              "command": "check-desk-trial",
+              "status": 2
+            }
+          ],
+          "target": "heating_load"
+        },
+        {
+          "budget": null,
+          "counts": {
+            "review": 1464,
+            "training_pool": 5664,
+            "validation": 1464
+          },
+          "csv_sha256": "626385db0b8c1d1b6481f80f0dc98c872513416612733bfdfe2c4082c142a8ab",
+          "kind": "rolling-forecast",
+          "model_output_absent": true,
+          "native_exact": true,
+          "native_normalized_sha256": "691ccb83c785ab7142dbc6c5432fd4b7add3e5b936a9e81f899e88a58f74a09e",
+          "source": "seoul-bike-hours",
+          "stages": [
+            {
+              "command": "draft-intent",
+              "state": "route_proposed",
+              "status": 0
+            },
+            {
+              "command": "save-desk",
+              "state": "revision_recorded",
+              "status": 0
+            },
+            {
+              "command": "save-desk-source",
+              "state": "source_discussion_saved",
+              "status": 0
+            },
+            {
+              "command": "prepare-desk-public-data",
+              "state": "public_data_prepared",
+              "status": 0
+            },
+            {
+              "command": "draft-desk-trial",
+              "status": 2
+            },
+            {
+              "command": "draft-desk-trial",
+              "state": "desk_trial_draft_not_started",
+              "status": 0
+            },
+            {
+              "command": "check-desk-trial",
+              "state": "desk_trial_checked_not_started",
+              "status": 0
+            },
+            {
+              "command": "draft-public-forecast",
+              "state": "public_forecast_draft_not_started",
+              "status": 0
+            },
+            {
+              "command": "save-desk-source",
+              "state": "source_discussion_saved",
+              "status": 0
+            },
+            {
+              "command": "check-desk-trial",
+              "status": 2
+            }
+          ],
+          "target": "rented_bike_count"
+        }
+      ],
+      "python": "3.12.16",
+      "scenario": "three_actual_pinned_sources_scripted_ideas"
+    },
+    {
+      "cases": [
+        {
+          "budget": 80,
+          "counts": {
+            "review_records": 180,
+            "training_pool_records": 540,
+            "validation_records": 180
+          },
+          "csv_sha256": "47d7b6ae8b3b89d2349f3794a446e0196b3f9f140917920280273ded3f44dc83",
+          "kind": "table-classification",
+          "model_output_absent": true,
+          "native_exact": true,
+          "native_normalized_sha256": "898d5b56fb681e93054a6a19fa25bc4140d771dd82c451245a72f39cc0d30414",
+          "source": "raisin",
+          "stages": [
+            {
+              "command": "draft-intent",
+              "state": "route_proposed",
+              "status": 0
+            },
+            {
+              "command": "save-desk",
+              "state": "revision_recorded",
+              "status": 0
+            },
+            {
+              "command": "save-desk-source",
+              "state": "source_discussion_saved",
+              "status": 0
+            },
+            {
+              "command": "prepare-desk-public-data",
+              "state": "public_data_prepared",
+              "status": 0
+            },
+            {
+              "command": "draft-desk-trial",
+              "status": 2
+            },
+            {
+              "command": "draft-desk-trial",
+              "state": "desk_trial_draft_not_started",
+              "status": 0
+            },
+            {
+              "command": "check-desk-trial",
+              "state": "desk_trial_checked_not_started",
+              "status": 0
+            },
+            {
+              "command": "draft-public-trial",
+              "state": "public_trial_draft_not_started",
+              "status": 0
+            },
+            {
+              "command": "save-desk-source",
+              "state": "source_discussion_saved",
+              "status": 0
+            },
+            {
+              "command": "check-desk-trial",
+              "status": 2
+            }
+          ],
+          "target": "Class"
+        },
+        {
+          "budget": 80,
+          "counts": {
+            "review_records": 128,
+            "training_pool_records": 512,
+            "validation_records": 128
+          },
+          "csv_sha256": "fe0016aa309d6895cf248d5cdb76ec910c5ec0efb3b0208e9fc4ad8d0b083200",
+          "kind": "numeric-prediction",
+          "model_output_absent": true,
+          "native_exact": true,
+          "native_normalized_sha256": "ac257e43813c12b6646a449f795bbce7169504b85ab21ee7495eb8dc3601727d",
+          "source": "building-energy",
+          "stages": [
+            {
+              "command": "draft-intent",
+              "state": "route_proposed",
+              "status": 0
+            },
+            {
+              "command": "save-desk",
+              "state": "revision_recorded",
+              "status": 0
+            },
+            {
+              "command": "save-desk-source",
+              "state": "source_discussion_saved",
+              "status": 0
+            },
+            {
+              "command": "prepare-desk-public-data",
+              "state": "public_data_prepared",
+              "status": 0
+            },
+            {
+              "command": "draft-desk-trial",
+              "status": 2
+            },
+            {
+              "command": "draft-desk-trial",
+              "state": "desk_trial_draft_not_started",
+              "status": 0
+            },
+            {
+              "command": "check-desk-trial",
+              "state": "desk_trial_checked_not_started",
+              "status": 0
+            },
+            {
+              "command": "draft-public-trial",
+              "state": "public_trial_draft_not_started",
+              "status": 0
+            },
+            {
+              "command": "save-desk-source",
+              "state": "source_discussion_saved",
+              "status": 0
+            },
+            {
+              "command": "check-desk-trial",
+              "status": 2
+            }
+          ],
+          "target": "heating_load"
+        },
+        {
+          "budget": null,
+          "counts": {
+            "review": 1464,
+            "training_pool": 5664,
+            "validation": 1464
+          },
+          "csv_sha256": "626385db0b8c1d1b6481f80f0dc98c872513416612733bfdfe2c4082c142a8ab",
+          "kind": "rolling-forecast",
+          "model_output_absent": true,
+          "native_exact": true,
+          "native_normalized_sha256": "691ccb83c785ab7142dbc6c5432fd4b7add3e5b936a9e81f899e88a58f74a09e",
+          "source": "seoul-bike-hours",
+          "stages": [
+            {
+              "command": "draft-intent",
+              "state": "route_proposed",
+              "status": 0
+            },
+            {
+              "command": "save-desk",
+              "state": "revision_recorded",
+              "status": 0
+            },
+            {
+              "command": "save-desk-source",
+              "state": "source_discussion_saved",
+              "status": 0
+            },
+            {
+              "command": "prepare-desk-public-data",
+              "state": "public_data_prepared",
+              "status": 0
+            },
+            {
+              "command": "draft-desk-trial",
+              "status": 2
+            },
+            {
+              "command": "draft-desk-trial",
+              "state": "desk_trial_draft_not_started",
+              "status": 0
+            },
+            {
+              "command": "check-desk-trial",
+              "state": "desk_trial_checked_not_started",
+              "status": 0
+            },
+            {
+              "command": "draft-public-forecast",
+              "state": "public_forecast_draft_not_started",
+              "status": 0
+            },
+            {
+              "command": "save-desk-source",
+              "state": "source_discussion_saved",
+              "status": 0
+            },
+            {
+              "command": "check-desk-trial",
+              "status": 2
+            }
+          ],
+          "target": "rented_bike_count"
+        }
+      ],
+      "python": "3.10.22",
+      "scenario": "three_actual_pinned_sources_scripted_ideas"
+    }
+  ],
+  "wheel_sha256": "ce2778be07b014e8bdd129ff3768f12ce0a72fb26061311b6c7438d46c01693a"
+}
