@@ -305,6 +305,26 @@ async function main(){
    assert.deepEqual(textArchive.names,["README.md","input-template.csv","text-manifest.json","text-model.joblib"]);
    assert.equal(textArchive.template,"文字\n");
    if(screenshots)await page.screenshot({path:path.join(screenshots,"mobile-private-text-result.png"),fullPage:true,animations:"disabled"});
+   const textInferences=[],textFits=[];page.on("request",r=>{if(r.url().endsWith("/api/private-text-predict"))textInferences.push(r.postData());if(r.url().endsWith("/api/private-run"))textFits.push(r.postData())});
+   const firstText=page.getByLabel("第 1 条新文字"),goText=page.getByRole("button",{name:"用这份模型判断新文字"});
+   await firstText.fill("  private_text_cross  ");
+   assert.deepEqual(textInferences,[]);await goText.click();
+   await page.getByText(/未完成判断。请核对仍是同一份本地模型/).waitFor();
+   const trialTexts=["新的检测日志\n记录正常。","另一个新的日志，发现异常。"];
+   await firstText.fill(trialTexts[0]);await page.getByRole("button",{name:"再加一条文字"}).click();await page.getByLabel("第 2 条新文字").fill(trialTexts[1]);
+   assert.equal(textInferences.length,1);await goText.click();
+   await page.getByText("模型给出了 2 个判断。",{exact:true}).waitFor();
+   const textPredictions=JSON.parse(execFileSync(python,["-I","-c",
+      "import csv,json,sys,tempfile,zipfile;from pathlib import Path;from agentic_automl.text_run import predict_text;td=tempfile.TemporaryDirectory();root=Path(td.name);z=zipfile.ZipFile(sys.argv[1]);z.extractall(root);src=root/'fresh.csv';f=src.open('w',newline='',encoding='utf-8');w=csv.writer(f);w.writerows([['文字'],*[ [t] for t in json.loads(sys.argv[2]) ]]);f.close();print(json.dumps(predict_text(root,src)['predictions'],ensure_ascii=False));td.cleanup()",await textFile.path(),JSON.stringify(trialTexts)],{encoding:"utf8"}));
+   for(let i=0;i<2;i++){
+     const row=page.locator(".answer-row").filter({has:page.getByText("第 "+(i+1)+" 条文字",{exact:true})});
+     assert.equal(await row.locator("b").textContent(),textPredictions[i]);
+   }
+   assert.equal(textInferences.length,2);assert.deepEqual(textFits,[]);
+   if(screenshots)await page.screenshot({path:path.join(screenshots,"mobile-private-text-predictions.png"),fullPage:true,animations:"disabled"});
+   await page.reload();await page.getByRole("heading",{name:"第一次试验有了结果。"}).waitFor();
+   assert.equal(await page.getByLabel("第 1 条新文字").inputValue(),"");
+   assert.equal(await page.getByText("模型给出了 2 个判断。",{exact:true}).count(),0);
    await page.getByRole("button",{name:"修改",exact:true}).click();
    await page.getByLabel("用你自己的话写下想法").fill("我想把手写数字照片分成两类。");
    await page.getByRole("button",{name:"保存新想法"}).click();
@@ -420,7 +440,7 @@ print(json.dumps(photos))`],{encoding:"utf8"}));
    }
    console.log(JSON.stringify({browser:browser.version(),desktop:{width:1280,height:900},mobile:dimensions,keyboard_first_focus:"goal-input",
      steps:["first idea","category","table","review","pause","reload","resume","stale other tab refused","reopen","resume","confirmed environment","source picker","source inputs","source answer declined","reload declined","reset review","three approvals","reload source ready"],
-     reduced_motion:true,minimum_button_height:Math.min(...buttons),page_errors:errors.length,external_requests:external.length,only_local_state:remaining,training_started:!!sourceFile,actual_source_prepared:!!sourceFile,actual_plan_saved:!!sourceFile,actual_model_downloaded:!!sourceFile,own_csv_roles_saved:true,own_csv_stale_refused:true,own_csv_checked_and_planned:true,own_csv_trained:true,own_csv_model_downloaded:true,discussion_ui_fixture_only:true,discussion_text_inert:true,discussion_owner_reply_saved:true,discussion_stale_reply_refused:true,earlier_owner_note_restored:true,private_text_audited_and_planned_without_auto_training:true,private_text_trained_and_downloaded:true,text_decision_geometry:layout,text_evidence_free_of_writes:true,image_preflight_one_explicit_request:true,image_report_cleared_on_refresh:true,image_plan_required_explicit_conflict_exclusion:true,image_plan_per_class_counts:true,image_fit_one_explicit_request:true,image_verified_zip:true,image_prediction_explicit_and_no_retrain:true,image_prediction_reused_image_refused:true},null,2));
+     reduced_motion:true,minimum_button_height:Math.min(...buttons),page_errors:errors.length,external_requests:external.length,only_local_state:remaining,training_started:!!sourceFile,actual_source_prepared:!!sourceFile,actual_plan_saved:!!sourceFile,actual_model_downloaded:!!sourceFile,own_csv_roles_saved:true,own_csv_stale_refused:true,own_csv_checked_and_planned:true,own_csv_trained:true,own_csv_model_downloaded:true,discussion_ui_fixture_only:true,discussion_text_inert:true,discussion_owner_reply_saved:true,discussion_stale_reply_refused:true,earlier_owner_note_restored:true,private_text_audited_and_planned_without_auto_training:true,private_text_trained_and_downloaded:true,text_prediction_native_match_and_no_retrain:true,text_prediction_cleared_on_refresh:true,text_decision_geometry:layout,text_evidence_free_of_writes:true,image_preflight_one_explicit_request:true,image_report_cleared_on_refresh:true,image_plan_required_explicit_conflict_exclusion:true,image_plan_per_class_counts:true,image_fit_one_explicit_request:true,image_verified_zip:true,image_prediction_explicit_and_no_retrain:true,image_prediction_reused_image_refused:true},null,2));
  }finally{
    if(browser)await browser.close();
    server.kill();await new Promise(r=>{if(server.exitCode!==null)r();else {server.once("exit",r);setTimeout(r,2000)}});

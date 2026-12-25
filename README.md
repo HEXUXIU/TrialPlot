@@ -208,3 +208,11 @@ are refused. Predictions use the verified in-memory ZIP and the original native
 input checks and model; no fit, filenames, answers, or additional accuracy claims.
 The UI lists predicted numbered categories in selected-file order. Results and
 fingerprints are not written to disk; download the model before changing tasks.
+
+For a completed private text classifier, **用这份模型判断新文字** accepts up to
+32 explicitly entered text records (32 KiB total). It uses the exact verified
+local model and native text conversion. New text records stay in memory. Normalized duplicates, including any previously
+audited text, are refused; exact normalization does not establish source or
+semantic independence. Only the predicted owner-defined labels are displayed
+after the explicit action; text is not added to the stored training table or sent
+elsewhere, and there is no fitting or accuracy claim during prediction.

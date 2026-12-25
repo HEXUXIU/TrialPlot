@@ -169,6 +169,13 @@ def _read_bundle(bundle):
     return manifest, c, raw
 
 
+def _prediction_value(t,c,line):
+    n=canonical_text(t)
+    if not n or "\x00" in t or max(len(t),len(n))>MAX_TEXT_CHARS:
+        raise ValueError(f"CSV record starting at line {line}: invalid blank, NUL or oversized text")
+    return t if c["text_policy"]=="verbatim" else n
+
+
 def _prediction_inputs(path, c):
     with path.open("rb") as f:
         raw = read_bounded(f, MAX_CSV_BYTES, "text CSV exceeds the local file size limit")
@@ -183,11 +190,7 @@ def _prediction_inputs(path, c):
         for line, row in rows:
             if len(inputs)>=MAX_ROWS or len(row)!=len(columns):
                 raise ValueError(f"CSV record starting at line {line}: too many records or wrong field count")
-            t = row[ix]
-            n = canonical_text(t)
-            if not n or "\x00" in t or max(len(t),len(n))>MAX_TEXT_CHARS:
-                raise ValueError(f"CSV record starting at line {line}: invalid blank, NUL or oversized text")
-            value = t if c["text_policy"]=="verbatim" else n
+            value = _prediction_value(row[ix],c,line)
             total += len(value)
             if total>MAX_RUN_CHARS:
                 raise ValueError("prediction exceeds the local text processing limit of two million characters")

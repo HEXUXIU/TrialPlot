@@ -436,6 +436,38 @@ async function downloadModel(plan,privateSource=false){
     message((err.message||"没有完成下载")+" 原模型不会被覆盖。");
   }finally{lock(false)}
 }
+function textPredictor(plan){
+  const pane=el("section","source-detail"),fields=el("div","choices"),out=el("div","note"),inputs=[];
+  out.hidden=true;out.setAttribute("aria-live","polite");
+  function clear(){out.hidden=true;out.replaceChildren()}
+  function add(){
+    const label=el("label","label","第 "+(inputs.length+1)+" 条新文字"),input=el("textarea");
+    input.rows=3;input.maxLength=16384;input.placeholder="输入一条没有参与过试验的文字";input.addEventListener("input",clear);
+    label.append(input);fields.append(label);inputs.push(input)
+  }
+  add();
+  const more=button("再加一条文字","quiet",()=>{if(inputs.length<32)add();clear();more.hidden=inputs.length>=32;remove.hidden=false});
+  const remove=button("移除最后一条","quiet",()=>{if(inputs.length>1){inputs.pop();fields.lastElementChild.remove();clear()}remove.hidden=inputs.length<=1;more.hidden=false});remove.hidden=true;
+  const go=button("用这份模型判断新文字","primary",async()=>{
+    if(busy)return;
+    const texts=inputs.map(i=>i.value);
+    if(texts.some(t=>!t.trim()||t.includes("\0"))||texts.reduce((n,t)=>n+new TextEncoder().encode(t).length,0)>32*1024){
+      message("每条文字都不能为空，合计不超过 32 KiB。");return
+    }
+    const p=state?.private_source,t=p?.trial,r=t?.execution?.result;
+    if(!r||t.plan_sha256!==plan.sha256||t.plan_revision!==plan.plan_revision||r.model_sha256!==plan.result.model_sha256){message("请先查看当前模型。");return}
+    lock(true);inputs.forEach(i=>i.disabled=true);clear();message("");
+    try{
+      const body=await request("/api/private-text-predict",{revision:state.revision,private_revision:p.private_revision,plan_revision:plan.plan_revision,plan_sha256:plan.sha256,model_sha256:r.model_sha256,texts}),result=body.text_prediction;
+      if(result.model_sha256!==r.model_sha256||result.retrained!==false||result.records!==texts.length)throw new Error("模型或返回数量不一致。");
+      out.append(el("b",null,"模型给出了 "+result.records+" 个判断。"));
+      for(const item of result.predictions){const row=el("div","answer-row");row.append(el("span","small","第 "+item.record+" 条文字"),el("b",null,item.answer));out.append(row)}
+      out.append(el("p","small","这是模型的判断，还不知道对不对。没有重新训练。"));out.hidden=false
+    }catch(e){message(e.message)}finally{lock(false);inputs.forEach(i=>i.disabled=false)}
+  });
+  const actions=el("div","actions");actions.append(more,remove,go);
+  pane.append(el("h3",null,"拿别的文字试试看"),el("p","small","输入新的文字，不必填写答案。每次只判断你明确提交的文字，不重新训练，不发送到外部，也不会把输入保存进原表格。判断会显示你自己模型的类别名称。"),fields,actions,out);return pane
+}
 function resultCard(card,plan,privateSource=false){
     const r=plan.result,m=r.metrics;
     card.append(el("h2",null,"第一次试验有了结果。"),el("p","small","预留到最后的 "+r.review_records.toLocaleString("zh-CN")+" 条记录上的结果，不代表未来一定准确。"));
@@ -456,7 +488,7 @@ function resultCard(card,plan,privateSource=false){
       el("p","small",r.model_file+" · "+r.model_bytes.toLocaleString("zh-CN")+" 字节"));
     const a=el("div","actions");a.append(button("下载我的模型（ZIP）","primary",()=>downloadModel(plan,privateSource)));card.append(a);
     card.append(el("p","small","包含模型、清单和使用说明，不含原始资料或试验报告。模型可能保留训练派生的信息，分享前请核对。"));
-    const details=el("details","source-detail");details.append(el("summary",null,"查看本机位置和文件指纹"),el("p","small fingerprint",r.model_folder),el("p","small fingerprint",r.model_sha256));card.append(details);return card
+    const details=el("details","source-detail");details.append(el("summary",null,"查看本机位置和文件指纹"),el("p","small fingerprint",r.model_folder),el("p","small fingerprint",r.model_sha256));card.append(details);if(privateSource&&plan.kind==="text-classification")card.append(textPredictor(plan));return card
   }
 function planCard(){
   const card=el("section","card"),plan=state.trial_plan,c=state.current_source.review.source_candidate;

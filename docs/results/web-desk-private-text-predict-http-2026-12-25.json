@@ -1,0 +1,19 @@
+{
+  "audited_rows": 320,
+  "existing_files_byte_equal": true,
+  "http_native_exact_prediction_match": true,
+  "input_not_persisted": true,
+  "model_sha256": "685b577dd9594a6bbf45f149a061fdc24c98171e8896e308f996954af49210e5",
+  "native_predictions_correct_on_fixture": 21,
+  "new_genuine_uci_rows": 30,
+  "normalized_disjoint": true,
+  "old_duplicate_stale_tampered_and_blank_refused": true,
+  "replay_identical": true,
+  "restart_identical": true,
+  "retrained": false,
+  "review": 80,
+  "same_source_fixture_not_external_generalization": true,
+  "source_archive_sha256": "afc26626d710899948693e1a61405dce197f57ffa719fa1130d346b4cc095343",
+  "training": 80,
+  "validation": 40
+}

@@ -240,6 +240,15 @@ class Desk:
             return self.read()
         if idea is None:
             raise ValueError("先把你的想法留在研究桌上。")
+        if action=="private-text-predict":
+            private=current.get("private_source");trial=private.get("trial") if private else None
+            execution=trial.get("execution") if trial else None
+            if (not private or private["kind"]!="text-classification" or not execution
+                    or execution["state"]!="run_complete"
+                    or data.get("model_sha256")!=execution["result"]["model_sha256"]):
+                raise ValueError("review current completed text model")
+            from .web_text import predict
+            return {"revision":revision,"text_prediction":predict(self.path,data)}
         if action=="private-image-predict":
             if set(data)!={"revision","image_plan_sha256","bundle_sha256","images"} or not self.image_lock.acquire(blocking=False):
                 raise ValueError("review the completed local image model first")
@@ -475,7 +484,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self.api(write=True):
             self.json(403,{"error":"请从本机研究桌重新打开页面。"});return
         if self.path not in ("/api/idea","/api/answer","/api/pause","/api/resume","/api/confirm",
-                             "/api/source-select","/api/source-answer","/api/source-reset","/api/source-prepare","/api/trial-plan","/api/trial-run","/api/model-download","/api/private-import","/api/private-roles","/api/private-audit","/api/private-plan","/api/private-run","/api/private-image-check","/api/private-image-plan","/api/private-image-run","/api/private-image-predict","/api/discuss","/api/discuss-reply"):
+                             "/api/source-select","/api/source-answer","/api/source-reset","/api/source-prepare","/api/trial-plan","/api/trial-run","/api/model-download","/api/private-import","/api/private-roles","/api/private-audit","/api/private-plan","/api/private-run","/api/private-image-check","/api/private-image-plan","/api/private-image-run","/api/private-image-predict","/api/private-text-predict","/api/discuss","/api/discuss-reply"):
             self.json(404,{"error":"这里没有这个操作。"});return
         try:
             length=int(self.headers.get("Content-Length","-1"))
@@ -505,6 +514,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.json(409,{"error":"这次资料准备没有完成。请核对当前选择、原档或网络，再重新查看；不会自动重试或训练。"})
             elif self.path in ("/api/private-import","/api/private-roles","/api/private-audit","/api/private-plan"):
                 self.json(409,{"error":"未保存这次选择。请核对当前版本、UTF-8 CSV表头和列用途；不会训练或传到外部。"})
+            elif self.path=="/api/private-text-predict":
+                self.json(409,{"error":"未完成判断。请核对仍是同一份本地模型，文字非空、不重复、未参与先前试验，并在数量与长度限制内。没有重新训练。"})
             elif self.path=="/api/private-image-predict":
                 self.json(409,{"error":"未完成判断。请核对仍是当前模型、图片符合已约定的尺寸和颜色，并且不是之前核对过的图片或彼此像素重复的图片。没有重新训练。"})
             elif self.path=="/api/private-image-run":

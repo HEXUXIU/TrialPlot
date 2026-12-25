@@ -4,6 +4,8 @@ on:
     paths:
       - 'agentic_automl/web_desk.py'
       - 'agentic_automl/web_image.py'
+      - 'agentic_automl/web_text.py'
+      - 'agentic_automl/text_run.py'
       - 'agentic_automl/discussion.py'
       - 'agentic_automl/desk_discussion.py'
       - 'agentic_automl/web_plan.py'
@@ -25,6 +27,8 @@ on:
     paths:
       - 'agentic_automl/web_desk.py'
       - 'agentic_automl/web_image.py'
+      - 'agentic_automl/web_text.py'
+      - 'agentic_automl/text_run.py'
       - 'agentic_automl/discussion.py'
       - 'agentic_automl/desk_discussion.py'
       - 'agentic_automl/web_plan.py'
