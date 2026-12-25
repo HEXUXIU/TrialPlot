@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="924" viewBox="0 0 360 924" role="img" aria-labelledby="title desc" xml:lang="zh-Hans">
+  <title id="title">试田｜原来的问题还在桌上（手机稿）</title>
+  <desc id="desc">静态手机研究桌。虚构用户想估算真实电费并在实际建筑验证。公开来源只有模拟负荷。原目标保留；继续讨论如何找真实账单或另开独立模拟探索，两个按钮都不开始下载或训练，离开不会被催促。</desc>
+  <defs>
+    <pattern id="paper" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r=".38" fill="#9b846a" opacity=".13"/></pattern>
+    <style>
+      text{font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;fill:#30291f}
+      .serif{font-family:"Noto Serif CJK SC","Songti SC",serif;fill:#263e30}
+      .muted{fill:#645447}.pine{fill:#335846}.clay{fill:#85563f}
+    </style>
+  </defs>
+  <rect width="360" height="924" fill="#f6f0e5"/><rect width="360" height="924" fill="url(#paper)"/>
+  <g transform="translate(18 16) scale(.72)" stroke="#335846" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M3 23V9L16 3l13 6v14l-13 6Z"/><path d="m3 9 13 7 13-7M16 16v13M16 3v7"/></g>
+  <text id="brand" x="47" y="35" font-size="19" font-weight="600" class="serif">试田</text>
+  <text id="desk" x="342" y="34" font-size="12" text-anchor="end" class="muted">建筑电费研究</text>
+  <path d="M18 50H342" stroke="#cabcaa"/>
+  <text id="eyebrow" x="18" y="77" font-size="11" class="pine" letter-spacing=".8">研究桌　·　讨论中的资料</text>
+  <text id="hero1" x="17" y="112" font-size="26" font-weight="600" class="serif">原来的问题，</text>
+  <text id="hero2" x="17" y="144" font-size="26" font-weight="600" class="serif">还在桌上。</text>
+  <text id="intro" x="18" y="172" font-size="13" class="muted">找到的资料和你的问题，还不完全一样。</text>
+
+  <rect x="18" y="190" width="324" height="146" rx="14" fill="#fffaf0" stroke="#d0c1ac"/>
+  <circle cx="38" cy="214" r="8" fill="#e5ecdf" stroke="#b8c7b2"/><path d="m34 214 3 3 5-6" stroke="#335846" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+  <text id="goal-state" x="53" y="218" font-size="12" class="pine">已明确 · 原来的想法</text>
+  <text id="goal-title" x="34" y="252" font-size="21" class="serif" font-weight="600">估算真实电费</text>
+  <text id="goal-one" x="34" y="278" font-size="13">“通过建筑面积、窗户配置估算实际电费，</text>
+  <text id="goal-two" x="34" y="300" font-size="13">并在其他实测建筑上检验。”</text>
+  <text id="goal-foot" x="34" y="321" font-size="11" class="muted">这个目标没有改变，也没有开始训练。</text>
+
+  <rect x="18" y="350" width="324" height="282" rx="14" fill="#fffaf0" stroke="#d0c1ac"/>
+  <text id="candidate-kicker" x="34" y="375" font-size="11" class="pine">讨论中 · 一个相关来源</text>
+  <text id="candidate" x="34" y="405" font-size="20" font-weight="600" class="serif">建筑模拟负荷</text>
+  <text id="citation" x="34" y="428" font-size="11" class="muted">UCI Energy Efficiency · 2012 · CC BY 4.0</text>
+  <rect x="34" y="440" width="292" height="73" rx="9" fill="#e5ecdf"/>
+  <text id="has-title" x="46" y="461" font-size="12" class="pine" font-weight="500">这份资料里有</text>
+  <text id="has-number" x="46" y="488" font-size="21" class="serif" font-weight="600">768</text>
+  <text id="has-label" x="105" y="487" font-size="13">条模拟记录 · 12 种基础体型</text>
+  <text id="has-answer" x="46" y="505" font-size="12">答案是模拟采暖或制冷负荷。</text>
+  <rect x="34" y="522" width="292" height="77" rx="9" fill="#f3e7d9"/>
+  <text id="absent-title" x="46" y="544" font-size="12" font-weight="500" class="clay">你的研究还需要</text>
+  <text id="absent-one" x="46" y="566" font-size="13">真实电费记录，而不是模拟负荷。</text>
+  <text id="absent-two" x="46" y="587" font-size="12" class="muted">这里也没有其他实测建筑的验证。</text>
+  <text id="source-note" x="34" y="618" font-size="11" class="muted">尚未下载，也未拟合模型。</text>
+
+  <rect x="18" y="646" width="324" height="220" rx="14" fill="#e5ecdf" stroke="#b8c7b2"/>
+  <circle cx="41" cy="669" r="11" fill="#335846"/>
+  <text id="coord-mark" x="41" y="673" font-size="11" text-anchor="middle" style="fill:#fffaf0">田</text>
+  <text id="coord-title" x="59" y="674" font-size="13" font-weight="500" class="pine">负责伙伴</text>
+  <text id="coord-one" x="34" y="697" font-size="13">这两件事可以分开。你想往哪边继续？</text>
+  <rect id="real-choice" x="34" y="711" width="292" height="54" rx="9" fill="#fffaf0" stroke="#9fb29b"/>
+  <text id="real-label" x="180" y="733" font-size="14" font-weight="500" text-anchor="middle" class="pine">继续寻找实际电费记录</text>
+  <text id="real-explain" x="180" y="752" font-size="11" text-anchor="middle" class="muted">继续讨论要找什么资料</text>
+  <rect id="sim-choice" x="34" y="773" width="292" height="54" rx="9" fill="#fffaf0" stroke="#9fb29b"/>
+  <text id="sim-label" x="180" y="795" font-size="14" font-weight="500" text-anchor="middle" class="pine">另开一个模拟负荷小研究</text>
+  <text id="sim-explain" x="180" y="814" font-size="11" text-anchor="middle" class="muted">只留新想法，不改原研究</text>
+  <text id="no-action" x="180" y="849" font-size="11" text-anchor="middle" class="muted">两个选择都不下载资料、不开始训练。</text>
+
+  <rect id="later-choice" x="18" y="876" width="324" height="44" rx="10" fill="none" stroke="#cabcaa"/>
+  <text id="later-label" x="180" y="903" font-size="13" text-anchor="middle" class="muted">先放在桌上</text>
+</svg>

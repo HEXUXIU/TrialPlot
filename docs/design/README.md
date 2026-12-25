@@ -1409,3 +1409,56 @@ combinations. The warm illustration is explicitly a drawing, not
 a sourced or generated specimen photo. Rendered and visually
 inspected; still a design proposal, no interactive UI or human
 usability measurement.
+
+## The original question stays on the table · source mismatch
+
+![Desktop design: actual electricity bill goal stays on the board, while a relevant simulated source is explicitly not the answer](goal-preserved-source-desktop-zh.svg)
+
+![Mobile design: the same source-versus-goal distinction with equally weighted next steps](goal-preserved-source-mobile-zh.svg)
+
+This design addresses an observed mistake, not just an empty state:
+the [six-choice local-model development check](../public-data.md#building-energy-grouped-public-simulation-demonstration)
+incorrectly selected simulated heating load for an actual-bills goal
+with independent measured-building validation. The fictional goal is
+retained verbatim, and the real UCI source is described as 768 **simulation**
+records / 12 base building shapes, not actual bills. The soft green paper
+shows what is present; the terracotta paper describes what is absent in
+words, not color alone. A small line illustration is explicitly not a
+measured building or result. The board remains a board, not a queue of
+agents asking questions.
+
+The discussion partner identifies the difference; the responsible
+partner keeps the original research question and offers one decision.
+Both next-step buttons have equal visual weight and no default selection:
+continue discussion about finding actual bills, or save a separate
+simulated-load idea. Neither starts source acquisition or fitting.
+The latter is a distinct, unconfirmed idea, not a rewritten goal or
+permission to run an experiment. Leaving the board untouched is valid
+without notification, deadline, or nagging. The executor receives no
+training or download task from this card.
+
+At 1280×900 and 360×924, respectively 47 and 31 text bounds fit the
+canvas without overlap. Both decision choices are 54px high in both
+layouts, and the quiet third action is 44px high. Representative text
+contrast is at least 5.07:1 for the semantic text/background pairs
+(including clay on warm paper, pine on green, and white on pine).
+Both screens were rendered in Inkscape and visually inspected. Static
+proposal only; no implemented interaction, user test or assessment of
+training results is implied.
+
+The following is a desired behavior contract for later implementation,
+not a claim of an existing live UI. Keep the confirmed goal revision
+and any optional simulated experiment distinct:
+
+| Person's action | Original project | New idea / board | Executor |
+|---|---|---|---|
+| Open the possible source | Unchanged | Shows mismatch, not a solution | No task |
+| Continue looking | Unchanged | One discussion about what records are needed | No download/fit authorization |
+| Save a simulated idea | Unchanged | Distinct unconfirmed draft, not a new task | No task |
+| Return later / dismiss | Unchanged | Card remains available, no duplicate | No task or nudge |
+| Change the actual-bills goal | Only on explicit new confirmation | Old choice cannot authorize new revision | No task until separately reviewed |
+
+Acceptance must include a coordinator seeing an incorrect model
+suggestion, rather than assuming a model's source metadata proves
+semantic fit. Use the [first-look interview prompts](first-look-zh.md)
+with real target users before implementing or publishing interactive UI.
