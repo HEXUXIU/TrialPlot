@@ -42,6 +42,28 @@ class DeskTest(unittest.TestCase):
             self.desk.act("answer",{"revision":r["revision"],"field":"input_kind","value":"table"})
         self.assertEqual(raw,self.path.read_bytes())
 
+    def test_real_source_card_one_question_refusal_reset_and_reopen(self):
+        a=self.desk.act("idea",{"revision":None,"goal":"分辨葡萄干品种"})
+        b=self.desk.act("answer",{"revision":a["revision"],"field":"answer_kind","value":"category"})
+        c=self.desk.act("answer",{"revision":b["revision"],"field":"input_kind","value":"table"})
+        self.assertEqual([(x["source"],x["answer_column"]) for x in c["source_choices"]],[("raisin","Class")])
+        rev=c["revision"]
+        d=self.desk.act("source-select",{"revision":rev,"source_revision":None,"source":"raisin","target":"Class"})
+        card=d["current_source"]
+        self.assertEqual(card["review"]["source_candidate"]["rows"],900)
+        self.assertEqual(card["review"]["question"]["field"],"inputs")
+        token=card["source_revision"]
+        e=self.desk.act("source-answer",{"revision":rev,"source_revision":token,"field":"inputs","value":"yes"})
+        with self.assertRaises(ValueError):
+            self.desk.act("source-answer",{"revision":rev,"source_revision":token,"field":"answer","value":"no"})
+        f=self.desk.act("source-answer",{"revision":rev,"source_revision":e["current_source"]["source_revision"],"field":"answer","value":"no"})
+        self.assertEqual(f["current_source"]["review"]["state"],"source_does_not_match")
+        self.assertEqual(Desk(self.path).read()["current_source"],f["current_source"])
+        g=self.desk.act("source-reset",{"revision":rev,"source_revision":f["current_source"]["source_revision"]})
+        self.assertEqual(g["current_source"]["review"]["question"]["field"],"inputs")
+        self.assertEqual(g["idea"]["goal"],"分辨葡萄干品种")
+        self.assertFalse(g["training_started"])
+
     def test_forecast_unsupported_keeps_original_goal(self):
         r=self.desk.act("idea",{"revision":None,"goal":"预测未来整整一个月"})
         for k,v in (("answer_kind","forecast"),("input_kind","time-series"),("forecast_horizon","multiple")):

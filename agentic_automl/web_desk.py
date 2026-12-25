@@ -8,6 +8,8 @@ import sqlite3
 
 from .idea_revision import open_desk,record_revision
 from .intent import draft_intent
+from .desk_source import ROUTE_KIND,save_desk_source
+from .public_data import public_candidates
 
 MAX_BODY=64*1024
 STATIC={"/":("index.html","text/html; charset=utf-8"),
@@ -19,9 +21,16 @@ def _raw(draft):
     return (json.dumps(draft,ensure_ascii=False,sort_keys=True,separators=(",",":"))+"\n").encode()
 
 
+def _with_candidates(report):
+    route=(report.get("idea") or {}).get("route")
+    kind=ROUTE_KIND.get(route)
+    report["source_choices"]=[c for c in public_candidates()["candidates"] if c["kind"]==kind] if kind else []
+    return report
+
+
 def _empty():
     return dict(state="empty_desk",idea=None,revision=None,question=None,
-                current_source=None,training_started=False,training_permission=False)
+                current_source=None,source_choices=[],training_started=False,training_permission=False)
 
 
 class Desk:
@@ -31,7 +40,7 @@ class Desk:
     def read(self):
         if not self.path.exists() and not self.path.is_symlink():
             return _empty()
-        return open_desk(self.path,language="zh")
+        return _with_candidates(open_desk(self.path,language="zh"))
 
     def act(self,action,data):
         if not isinstance(data,dict):
@@ -51,7 +60,32 @@ class Desk:
         if action=="confirm" and set(data)=={"revision"}:
             if current["state"]!="idea_review_needed":
                 raise ValueError("先完成当前想法的讨论。")
-            return open_desk(self.path,revision,language="zh")
+            return _with_candidates(open_desk(self.path,revision,language="zh"))
+        active=current.get("current_source")
+        active_token=active["source_revision"] if active else None
+        if action=="source-select" and set(data)=={"revision","source_revision","source","target"}:
+            if data["source_revision"]!=active_token:
+                raise ValueError("资料讨论已经更新，请重新核对。")
+            save_desk_source(self.path,expected_revision=revision,expected_source_revision=active_token,
+                             source=data["source"],target=data["target"],language="zh")
+            return self.read()
+        if action in ("source-answer","source-reset") and active:
+            if data.get("source_revision")!=active_token:
+                raise ValueError("资料讨论已经更新，请重新核对。")
+            review=active["review"]
+            c=review["source_candidate"]
+            if action=="source-answer" and set(data)=={"revision","source_revision","field","value"}:
+                q=review["question"]
+                if not q or q["field"]!=data["field"] or not any(x["value"]==data["value"] for x in q["choices"]):
+                    raise ValueError("这不是当前的资料问题。")
+                edits={q["field"]:data["value"]}
+            elif action=="source-reset" and set(data)=={"revision","source_revision"}:
+                edits=dict(inputs="unknown",answer="unknown",evaluation="unknown")
+            else:
+                raise ValueError("这次资料选择与当前的研究桌不符。")
+            save_desk_source(self.path,expected_revision=revision,expected_source_revision=active_token,
+                             source=c["source"],target=c["answer_column"],language="zh",**edits)
+            return self.read()
         choices=dict(idea["proposed"])
         pause=idea["state"]=="intent_paused"
         if action=="answer" and set(data)=={"revision","field","value"}:
@@ -131,7 +165,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self.api(write=True):
             self.json(403,{"error":"请从本机研究桌重新打开页面。"});return
-        if self.path not in ("/api/idea","/api/answer","/api/pause","/api/resume","/api/confirm"):
+        if self.path not in ("/api/idea","/api/answer","/api/pause","/api/resume","/api/confirm",
+                             "/api/source-select","/api/source-answer","/api/source-reset"):
             self.json(404,{"error":"这里没有这个操作。"});return
         try:
             length=int(self.headers.get("Content-Length","-1"))

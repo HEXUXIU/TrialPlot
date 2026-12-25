@@ -58,7 +58,29 @@ async function main(){
    await page.getByRole("button",{name:"继续讨论"}).click();
    await wait("我们先核对这个想法");
    await page.getByRole("button",{name:"确认想法"}).click();
-   await page.getByText("本机环境已核对。下一步是检查资料；目前这个界面还没有接入资料准备。").waitFor();
+   await wait("有没有合适的资料？");
+   if(screenshots)await page.screenshot({path:path.join(screenshots,"desktop-source-picker.png"),animations:"disabled"});
+   await page.getByRole("button",{name:/葡萄干形状与品种/}).click();
+   await wait("葡萄干形状与品种");
+   await page.getByRole("heading",{name:"你打算交给模型的资料，和这份记录里的测量内容一样吗？"}).waitFor();
+   await page.getByRole("button",{name:/^是/}).click();
+   await page.getByRole("heading",{name:"这份资料已有的答案，就是你真正想预测的那件事吗？"}).waitFor();
+   await page.getByRole("button",{name:/^不是/}).click();
+   await page.getByRole("heading",{name:"这份资料不完全匹配。"}).waitFor();
+   await page.reload();
+   await page.getByRole("heading",{name:"这份资料不完全匹配。"}).waitFor();
+   await page.getByRole("button",{name:"重新核对"}).click();
+   for(const question of ["你打算交给模型的资料，和这份记录里的测量内容一样吗？",
+     "这份资料已有的答案，就是你真正想预测的那件事吗？",
+     "考虑这份资料的局限，它能支持你需要的验证吗？"]){
+     await page.getByRole("heading",{name:question}).waitFor();
+     await page.getByRole("button",{name:/^是/}).click();
+   }
+   await page.getByRole("heading",{name:"这份资料已经核对。"}).waitFor();
+   await page.reload();
+   await page.getByRole("heading",{name:"这份资料已经核对。"}).waitFor();
+   assert.equal(await page.locator(".goal").textContent(),goal);
+   if(screenshots)await page.screenshot({path:path.join(screenshots,"desktop-source-ready.png"),animations:"disabled"});
    await page.setViewportSize({width:360,height:800});
    await page.emulateMedia({reducedMotion:"reduce"});
    assert.equal(await page.locator(".card").first().evaluate(e=>getComputedStyle(e).animationName),"none");
@@ -71,7 +93,7 @@ async function main(){
    assert(fs.existsSync(path.join(root,"desk.sqlite")));
    const remaining=fs.readdirSync(root);assert.deepEqual(remaining,["desk.sqlite"]);
    console.log(JSON.stringify({browser:browser.version(),desktop:{width:1280,height:900},mobile:dimensions,keyboard_first_focus:"goal-input",
-     steps:["first idea","category","table","review","pause","reload","resume","stale other tab refused","reopen","resume","confirmed environment"],
+     steps:["first idea","category","table","review","pause","reload","resume","stale other tab refused","reopen","resume","confirmed environment","source picker","source inputs","source answer declined","reload declined","reset review","three approvals","reload source ready"],
      reduced_motion:true,minimum_button_height:Math.min(...buttons),page_errors:errors.length,external_requests:external.length,only_local_state:remaining,training_started:false},null,2));
  }finally{
    if(browser)await browser.close();

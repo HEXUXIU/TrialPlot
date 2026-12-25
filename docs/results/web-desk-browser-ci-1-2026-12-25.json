@@ -1,0 +1,47 @@
+{
+  "artifact": 17833007588,
+  "artifact_sha256": "c9b9c35228025658bd3c89a8ce78682c3c9689e7f19bdbc1af53c8c8803f8308",
+  "browser": "151.0.7922.34",
+  "desktop": {
+    "height": 900,
+    "width": 1280
+  },
+  "external_requests": 0,
+  "head": "ddd74a4659c0545b90fa8c3e693d767c6be6dec8",
+  "job": 159970222403,
+  "keyboard_first_focus": "goal-input",
+  "minimum_button_height": 46.390625,
+  "mobile": {
+    "client": 360,
+    "scroll": 360
+  },
+  "page_errors": 0,
+  "reduced_motion": true,
+  "screens": {
+    "desktop-empty.png": {
+      "sha256": "671f91c82a276a9be4e2f68373419ef15522b8042d842b2eb3c17131febd2575",
+      "size": [
+        1280,
+        900
+      ]
+    },
+    "desktop-review.png": {
+      "sha256": "754444b61c794fc8fc40a78404a047ef7acfd067aa5c56816f5809bb786020d5",
+      "size": [
+        1280,
+        900
+      ]
+    },
+    "mobile-confirmed.png": {
+      "sha256": "bbf04c6210cb505962f164cf42d9452370f1c8f69f49f209a04223c130c84f75",
+      "size": [
+        360,
+        1686
+      ]
+    }
+  },
+  "stale_other_tab_refused": true,
+  "training_started": false,
+  "visual_inspected": true,
+  "workflow_run": 51746790769
+}

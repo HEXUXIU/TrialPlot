@@ -36,7 +36,7 @@ def smoke(python):
             assets={"desk.css":hashlib.sha256(req("GET","/desk.css")).hexdigest(),
                     "desk.js":hashlib.sha256(req("GET","/desk.js")).hexdigest()}
             headers.update({"X-Desk-Token":token,"Origin":origin,"Content-Type":"application/json"})
-            state=json.loads(req("GET","/api/desk"));states=[state["state"]]
+            state=json.loads(req("GET","/api/desk"));states=[state["state"]];source_states=[]
             assert state["state"]=="empty_desk" and not db.exists()
             goal="我想知道哪些纸片适合染色。"
             def act(action,**choices):
@@ -45,6 +45,9 @@ def smoke(python):
                 assert not state["training_permission"] and not state["training_started"]
                 assert state["idea"]["goal"]==goal
                 states.append(state["state"])
+                if state.get("current_source"):
+                    review=state["current_source"]["review"]
+                    source_states.append([review["state"],(review["question"] or {}).get("field")])
             act("idea",goal=goal)
             act("answer",field="answer_kind",value="category")
             act("answer",field="input_kind",value="table")
@@ -57,10 +60,24 @@ def smoke(python):
             act("confirm")
             assert state["state"]=="sample_review_needed"
             assert state["environment_checked"]
+            assert state["source_choices"][0]["source"]=="raisin"
+            act("source-select",source_revision=None,source="raisin",target="Class")
+            old_source=state["current_source"]["source_revision"]
+            act("source-answer",source_revision=old_source,field="inputs",value="yes")
+            req("POST","/api/source-answer",json.dumps({"revision":state["revision"],"source_revision":old_source,
+                     "field":"answer","value":"no"}),status=409)
+            act("source-answer",source_revision=state["current_source"]["source_revision"],field="answer",value="no")
+            assert state["current_source"]["review"]["state"]=="source_does_not_match"
+            act("source-reset",source_revision=state["current_source"]["source_revision"])
+            for field in ("inputs","answer","evaluation"):
+                act("source-answer",source_revision=state["current_source"]["source_revision"],field=field,value="yes")
+            state=json.loads(req("GET","/api/desk"))
+            assert state["current_source"]["review"]["state"]=="source_review_ready"
+            assert state["current_source"]["review"]["source_candidate"]["rows"]==900
             assert list(root.iterdir())==[db]
             version=subprocess.check_output([python,"-I","-c","import sys; print(sys.version.split()[0])"],text=True).strip()
             return {"python":version,"states":states,"assets":assets,"stale_refused":True,
-                    "only_state_file":True,"training_started":False}
+                    "only_state_file":True,"training_started":False,"source_states":source_states,"source_review_state":state["current_source"]["review"]["state"],"source_rows":state["current_source"]["review"]["source_candidate"]["rows"]}
         finally:
             proc.terminate()
             try:proc.wait(5)

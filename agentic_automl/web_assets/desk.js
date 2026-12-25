@@ -1,7 +1,7 @@
 "use strict";
 const token=document.querySelector('meta[name="desk-token"]').content;
 const area=document.querySelector("#workspace"), status=document.querySelector("#status"), board=document.querySelector("#board-list");
-let state=null,busy=false;
+let state=null,busy=false,choosingSource=false,sourceLater=false;
 const labels={answer_kind:"想要的答案",input_kind:"模型能看到的信息",forecast_horizon:"预测范围",past_observations:"之前的观测",audio_scope:"录音任务",numeric_answers:"测量答案"};
 const values={category:"判断属于哪一类",number:"数值",forecast:"未来观测",table:"表格",text:"文字",image:"图片",audio:"录音","time-series":"历史观测",next:"下一次观测",multiple:"未来一整段",available:"能及时取得",unavailable:"拿不到","whole-clip-category":"整段声音的类别",recorded:"已有数值答案",blank:"尚未测量",planned:"已有测量方案",mixed:"部分已测量",supplement:"补充测量","supplement-planned":"已有补测方案",other:"别的想法",unknown:"还没想定"};
 function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
@@ -18,14 +18,16 @@ async function load(){try{state=await request("/api/desk");message("");render()}
 async function act(action,extra={}){
   if(busy||!state)return;
   lock(true);message("");
-  try{state=await request("/api/"+action,{revision:state.revision,...extra});render();const next=area.querySelector("h2,textarea");if(next){if(next.tagName==="H2")next.tabIndex=-1;next.focus({preventScroll:true})}}
+  try{state=await request("/api/"+action,{revision:state.revision,...extra});choosingSource=false;sourceLater=false;render();const next=area.querySelector("h2,textarea");if(next){if(next.tagName==="H2")next.tabIndex=-1;next.focus({preventScroll:true})}}
   catch(e){message((e.message||"操作未完成")+" 不会自动重试。");lock(false);if(!area.querySelector("#refresh")){const b=button("重新查看研究桌","quiet",load);b.id="refresh";area.append(b)}}
   finally{lock(false)}
 }
 function drawBoard(){
-  const st=state?.state||"empty_desk",confirmed=st==="sample_review_needed";
+  const st=state?.state||"empty_desk",source=state?.current_source?.review,confirmed=st==="sample_review_needed"||!!source;
   const names=["想法","资料与样本","试验与训练","结果与复核"];
-  const statuses=[st==="empty_desk"?"还没记录":st==="paused"?"已留在这里":confirmed?"已确认":st==="research_open"?"继续探索":"正在讨论",confirmed?"等待样本核对":"等想法清楚", "尚未开始","尚未开始"];
+  const sourceStatus=source?(source.state==="source_review_ready"?"资料已核对":source.state==="source_does_not_match"?"可以看别的资料":"一起核对资料"):confirmed?"等待样本核对":"等想法清楚";
+  const statuses=[st==="empty_desk"?"还没记录":st==="paused"?"已留在这里":confirmed?"已确认":st==="research_open"?"继续探索":"正在讨论",sourceStatus,"尚未开始","尚未开始"];
+  document.querySelector("#mobile-stage").textContent=confirmed?"02 · "+sourceStatus:"01 · "+statuses[0];
   board.replaceChildren(...names.map((name,i)=>{const li=el("li",i===(confirmed?1:0)?"current":"");li.append(el("span","step-no",String(i+1).padStart(2,"0")));const d=el("div");d.append(el("span","step-name",name),el("span","step-state",statuses[i]));li.append(d);return li}))
 }
 function editor(cancel){
@@ -35,6 +37,55 @@ function editor(cancel){
   if(cancel)actions.append(button("取消修改","quiet",render));const save=el("button","primary",cancel?"保存新想法":"把想法留在这里");save.type="submit";actions.append(save);
   card.append(label,input,hint,actions);card.addEventListener("submit",e=>{e.preventDefault();if(input.value.trim())act("idea",{goal:input.value})});return card
 }
+const sourceNames={"raisin":"葡萄干形状与品种","concrete-slump":"混凝土配比试验","building-energy":"建筑能耗模拟","yacht-resistance":"帆船水动力历史试验","seoul-bike-hours":"首尔每小时租车记录"};
+const sourceNotes={"raisin":"仅有七项形状测量值，不包含照片，也没有独立果园或收获来源标记。","concrete-slump":"历史材料测量，共103条；不代表独立现场验证。","building-energy":"12种基础建筑形状的模拟结果，不是真实建筑或电费。整组形状分开验证。","yacht-resistance":"22种相关船型、每种14个速度的历史测量；不代表独立海试或新船型。","seoul-bike-hours":"2017—2018年首尔实际租车数，包含零值；不是未满足需求，也不代表其他城市。只有时间与约定的历史观测可用。"};
+const targetNames={"Class":"葡萄干品种","SLUMP(cm)":"坍落度（cm）","FLOW(cm)":"流动度（cm）","Compressive Strength (28-day)(Mpa)":"28天抗压强度（MPa）","heating_load":"模拟采暖负荷","cooling_load":"模拟制冷负荷","residuary_resistance_per_displacement":"剩余阻力比","rented_bike_count":"每小时实际租车数"};
+const sourceAxes={inputs:"实际可获得的输入",answer:"想预测的答案",evaluation:"验证条件"};
+function sourceToken(){return state.current_source?.source_revision||null}
+function sourceName(c){return sourceNames[c.source]||c.name}
+function targetName(c){return targetNames[c.answer_column]||c.answer_column}
+function sourceSelect(){
+  const card=el("section","card");card.append(el("div","eyebrow","一起找资料 · 待选择"),el("h2",null,"有没有合适的资料？"),el("p","small","下面是试田已核验的公开来源，并不表示与你的想法匹配。只选你想看看的一份，不会下载。"));
+  const list=el("div","source-list");
+  for(const c of state.source_choices||[]){
+    const row=button("","source-option",()=>act("source-select",{source_revision:sourceToken(),source:c.source,target:c.answer_column}));
+    const lead=el("span","source-lead");lead.append(el("b",null,sourceName(c)),el("span","source-count",c.rows.toLocaleString("zh-CN")+" 条记录"));
+    row.append(lead,el("span","source-target","已有答案 · "+targetName(c)),el("span","small",sourceNotes[c.source]||c.limitations));list.append(row)
+  }
+  card.append(list);
+  const a=el("div","actions");
+  if(state.current_source)a.append(button("返回当前资料","quiet",()=>{choosingSource=false;render()}));
+  a.append(button("暂时没有合适的","quiet",()=>{sourceLater=true;choosingSource=false;render()}));card.append(a);return card
+}
+function sourceCard(){
+  const card=el("section","card"),active=state.current_source;
+  if(sourceLater){
+    card.append(el("h2",null,"资料先留在这里。"),el("p","small","不用现在决定。已记录的选择保存在本机。"),button("继续看资料","primary",()=>{sourceLater=false;render()}));return card
+  }
+  if(!active||choosingSource)return sourceSelect();
+  const r=active.review,c=r.source_candidate;
+  const head=el("div","goal-meta");head.append(el("span","eyebrow","当前资料 · "+c.rows.toLocaleString("zh-CN")+" 条记录"),button("换一份资料","quiet",()=>{choosingSource=true;render()}));
+  card.append(head,el("h2",null,sourceName(c)),el("p","source-target","已有答案 · "+targetName(c)),el("p","small",sourceNotes[c.source]||c.limitations));
+  const details=el("details","source-detail"),summary=el("summary",null,"来源、许可与原始限制");details.append(summary,el("p","small",c.citation),el("p","small",c.doi+" · "+c.license),el("p","small",c.limitations));card.append(details);
+  if(r.question){
+    card.append(el("h3","source-question",r.question.question));
+    const choices=el("div","choices");
+    r.question.choices.forEach(x=>choices.append(button(x.label,"choice",()=>act("source-answer",{source_revision:sourceToken(),field:r.question.field,value:x.value}))));
+    card.append(choices)
+  }else if(r.state==="source_does_not_match"){
+    card.append(el("h3",null,"这份资料不完全匹配。"),el("p","note","原来的想法不变。可以找别的资料，也可以先留在这里。"))
+  }else if(r.state==="source_review_ready"){
+    card.append(el("h3",null,"这份资料已经核对。"),el("p","note","目前只是资料讨论就绪；准备数据、训练仍需分别确认。"))
+  }
+  const answered=el("div","source-answers");
+  for(const [k,v] of Object.entries(r.choices)){
+    if(v!=="unknown"){const line=el("div","answer-row");line.append(el("span","small",sourceAxes[k]),el("b",null,v==="yes"?"已确认":"不匹配"));answered.append(line)}
+  }
+  card.append(answered);
+  const actions=el("div","actions");
+  if(Object.values(r.choices).some(v=>v!=="unknown"))actions.append(button("重新核对","quiet",()=>act("source-reset",{source_revision:sourceToken()})));
+  actions.append(button("先留在这里","quiet",()=>{sourceLater=true;render()}));card.append(actions);return card
+}
 function render(){
   area.replaceChildren();area.setAttribute("aria-busy","false");drawBoard();
   const idea=state.idea,st=state.state;
@@ -42,6 +93,9 @@ function render(){
   document.querySelector("#intro").textContent=idea?"你决定方向，我帮你把每个决定留在这里。":"从一个还不成形的想法开始，也很好。";
   if(!idea){area.append(editor(false));return}
   const original=el("div","card"),meta=el("div","goal-meta");meta.append(el("span","small","你的原始想法"),button("修改","quiet",()=>{area.replaceChildren(editor(true));area.querySelector("textarea").focus()}));original.append(meta,el("p","goal",idea.goal));area.append(original);
+  if((state.current_source||st==="sample_review_needed")&&(state.source_choices||[]).length){
+    area.append(sourceCard());return
+  }
   const card=el("section","card"),actions=el("div","actions");
   if(st==="paused"){
     card.append(el("h2",null,"想法在这儿等你。"),el("p","small","不用马上做决定。下一次回来，可以接着聊。"));actions.append(button("继续讨论","primary",()=>act("resume")));
@@ -56,7 +110,7 @@ function render(){
     card.append(el("h2",null,st==="sample_review_needed"?"想法已确认":"我们先核对这个想法"));
     const table=el("div","answers");Object.entries(idea.proposed).filter(([,v])=>v!=="unknown").forEach(([k,v])=>{const row=el("div","answer-row");row.append(el("span","small",labels[k]||k),el("b",null,values[v]||v));table.append(row)});
     card.append(table,el("p","small",idea.scope_note||"这是当前拟定的方向，不代表一定能实现。"));
-    if(st==="sample_review_needed")card.append(el("p","note","本机环境已核对。下一步是检查资料；目前这个界面还没有接入资料准备。"));
+    if(st==="sample_review_needed")card.append(el("p","note","本机环境已核对。下一步需要适合你想法的资料；这个方向暂时没有在本地公开来源目录中接入。"));
     else if(st==="environment_needs_attention")card.append(el("p","note",state.message));
     else actions.append(button("确认想法","primary",()=>act("confirm")));
     actions.append(button("先留在这里","quiet",()=>act("pause")));

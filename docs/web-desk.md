@@ -18,10 +18,9 @@ The opening screen accepts an idea, saves the exact text, asks one
 question at a time using the existing explicitly chosen intent
 contract, and supports pause, reload, resume, and review. Confirming
 a complete proposal runs the existing read-only environment check,
-not training. Unsupported goals stay open for exploration. Source
-selection, data preparation, proposal execution, prediction and
-model export are still available through the local CLI but have not
-yet been wired into this first browser slice. The fixed explanatory
+not training. Unsupported goals stay open for exploration. The current browser also supports a review of the explicitly selected
+known public-source metadata (described below). Actual data preparation,
+proposal execution, prediction and model export still use the local CLI. The fixed explanatory
 questions are not a live language-model conversation.
 
 ## Design direction
@@ -53,16 +52,52 @@ local state file, and no training. See
 
 The local Chromium executable was absent; the official Playwright
 browser download received HTTP 403, and the cloud browser could not
-reach the loopback port. Thus local browser rendering, visual
-judgment, mobile overflow, keyboard focus and reduced-motion
-behavior are not yet verified. The separate browser CI workflow
-runs the real installed UI with Playwright on an ephemeral runner,
-using only invented ideas and fictional screens as test artifacts.
-It tests desktop and 360px mobile interaction, reload, stale second
-tab, keyboard focus, reduced motion, target heights, and no external
-requests. It has been added, not yet verified. No public web service
+reach the loopback port. The separate browser CI workflow ran the first installed UI with Playwright
+on an ephemeral runner, using only invented ideas and fictional screens.
+[Browser CI run 1](https://github.com/HEXUXIU/TrialPlot/actions/runs/51746790769)
+succeeded on Chromium 151.0.7922.34: 1280px desktop, 360px mobile
+with no horizontal overflow, first keyboard focus on the idea box,
+minimum mobile button height 46.39px, reduced motion disabled animations,
+stale second tab refused, zero JS page errors and zero external requests.
+The three actual screenshots were downloaded, hash-verified and visually
+inspected. The warm palette, spacing and natural content hierarchy are
+visible; the mobile board is lengthy, so the new slice adds a compact
+current-stage label without hiding the board. [Browser run evidence](results/web-desk-browser-ci-1-2026-12-25.json). No public web service
 or user data involved.
 
 These scripted checks are not a human usability study. Further work
 will wire the real source and model trial flows, then assess whether
 beginners can reach an exportable model without ML expertise.
+
+
+## A real source discussion on the same desk
+
+After confirming the idea, the browser lists the matching *kind* of
+the fixed reviewed public-source registry. It does not claim relevance
+or pick a title for the person. Each option shows the recorded answer,
+record count, and concrete limits in plain Chinese. The full original
+source/citation/license and limitations remain available in an expandable
+detail. Classification, point regression and historical forecasting use
+the same source review contract. Other ideas are preserved without
+a forced catalog match.
+
+Select a candidate explicitly, then answer one question at a time:
+what inputs are available, what answer is actually wanted, and what
+the source can verify. A refusal remains visible without changing the
+original goal. Resetting a discussion is explicit, changing candidates
+does not inherit choices, and a stale source token cannot overwrite a
+new decision. The source card is saved in the same private local desk;
+reload returns the current question or complete review. Leaving a
+source discussion temporarily quiet does not rewrite its revision.
+The actual source preparation and model training do **not** start on
+these operations.
+
+Both installed Python versions completed the actual HTTP flow using
+the real reviewed 900-record Raisin metadata (not downloaded records):
+choose, answer, reject, reload/reset, answer three questions and
+reopen ready. Stale source revision was refused. Assets and all
+non-version results were identical. Six web-desk tests and eight
+source card tests pass on both versions.
+[Source HTTP receipt](results/web-desk-source-http-2026-12-25.json).
+The expanded browser test will separately verify this new slice;
+no new visual result is claimed until that run finishes.
