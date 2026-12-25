@@ -26,7 +26,7 @@ class LocalPublicSourceTest(unittest.TestCase):
 
     def test_bad_output_cannot_choose_or_fallback(self):
         for raw in ('{"choice":1,"choice":2}', '{"choice":true}', '{"choice":1.0}',
-                    '{"choice":"1"}', '{"choice":-1}', '{"choice":5}',
+                    '{"choice":"1"}', '{"choice":-1}', '{"choice":%d}' % (len(public_candidates()["candidates"])+1),
                     '{"choice":1,"url":"https://evil.invalid"}', '1', '[]',
                     '{"choice":1,"training_permission":true}', 'extra text'):
             with self.subTest(raw=raw):

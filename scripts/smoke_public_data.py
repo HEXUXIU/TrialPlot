@@ -18,7 +18,7 @@ def run(raisin,slump):
         root=Path(tmp)
         listed=cli(root,"public-data-candidates")
         assert not listed["downloaded"] and not listed["training_started"] and not list(root.iterdir())
-        for i,item in enumerate(listed["candidates"]):
+        for i,item in enumerate(c for c in listed["candidates"] if c["source"] in ("raisin","concrete-slump")):
             source=item["source"];target=item["answer_column"];features=item["input_columns"]
             raw=raisin if source=="raisin" else slump
             paths=[root/f"source-{i}-{suffix}" for suffix in ("a","b")]

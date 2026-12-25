@@ -14,7 +14,9 @@ public data, not a web-search engine.
   answers and the original record number stay out of the predictors.
   This is a small learning example, not a structural design tool.
 
-Both sources are CC BY 4.0; their citations, exact download URL,
+- [UCI Energy Efficiency](https://doi.org/10.24432/C51307): 768 building simulation records, eight geometric/settings inputs, separate simulated heating and cooling load targets. All 12 base-shape groups remain whole across training, validation and review; the group ID is never a model input. Not measured building energy bills.
+
+All three sources are CC BY 4.0; their citations, exact download URL,
 source hash, limitations and target options are in the registry.
 
 ```sh
@@ -69,7 +71,7 @@ installed-package local snapshot replay:
 - Concrete slump (cm): 103 records / seven inputs, CSV SHA-256
   `82a61d0743424487751e105ade59406df87899f363b9ff86a43e4ee51e0d633c`.
 
-The installed-package test replays each of the four source/answer
+The original installed-package test replays each of the four Raisin/Slump source/answer
 choices twice with exact matching local bytes, with Python socket
 operations blocked. It then runs read-only preflight. For two specific
 public demos, an explicit scripted choice to fit a model is separate
@@ -176,7 +178,7 @@ handoff receipt byte for byte, including the model hashes and scores.
 ## Optional local idea-to-source suggestion
 
 A person without a dataset can ask the experimental local model to
-identify a possible match from the four registered source/answer pairs:
+identify a possible match from the registered source/answer pairs:
 
 ```sh
 agentic-automl suggest-public-source \
@@ -231,3 +233,91 @@ Tested wheel SHA-256
 `7c913e3639542600bb33ff62bf24e6ea15a7fae9cf7e2f1f5e9cbdd2c3745b39`.
 These are authored development contrasts, not general search performance,
 real user evaluation, or SOTA.
+
+## Building energy: grouped public simulation demonstration
+
+The [UCI Energy Efficiency source record](https://archive.ics.uci.edu/dataset/242/energy%2Befficiency)
+attributes 768 simulations from 12 base building shapes to Tsanas and
+Xifara (2012), CC BY 4.0. The reviewed CSV snapshot is
+`https://archive.ics.uci.edu/static/public/242/data.csv` (39,946 bytes,
+SHA-256 `db44dbe453acd464b5cf65be2fb01a28aa9c5b2630300e65fbe28cde35f5d96f`).
+X1–X8 are renamed to human-readable geometric and glazing settings;
+Y1/Y2 are selected separately as heating/cooling load. The source
+variable table does not list units, so the error values below are in
+the supplied numerical scale, not asserted kWh or currency.
+
+The raw table's exact X1–X5 tuples form 12 groups, each of 64 rows.
+The preparation command deterministically assigns group labels,
+keeps all 768 records, and excludes the unselected answer. The
+source manifest records the raw-to-normalized column map, group
+definition and source limitations. The public trial's numerical
+executor must hold out whole base-shape groups; the group label
+is not a predictor. An edited draft cannot silently remove it.
+
+```sh
+agentic-automl prepare-public-data --source building-energy --target heating_load \
+  --confirmed-candidate-sha256 5c6d258cbc44d7f90f2e3b695ba3ff165cea53ba5f119847fcbb879eccec5cd3 \
+  --allow-public-data --output building-heat
+agentic-automl draft-public-trial --bundle building-heat \
+  --goal "Estimate simulated heating load from building parameters" \
+  --budget 80 --output runs/building-heat > heat-trial.json
+```
+
+This is a proposal, not permission to fit or evidence of suitability.
+For cooling, review the distinct candidate from `public-data-candidates`.
+The same-source simulation result must not be described as an
+independent real-world building performance prediction.
+
+Two actual public downloads through the installed preparation command
+matched independently constructed expected CSVs. Two offline installed
+replays, each with a **separate scripted demo confirmation**, matched
+the direct numeric executor's model-file bytes, partition arrays and
+scores. Both targets used 80 training answers, 128 validation answers
+and 128 review answers; 512/128/128 rows in 8/2/2 disjoint whole
+base-shape groups. A stale confirmation was rejected before fitting.
+
+| Target | Selected | Review MAE | Median-reference MAE | Maximum absolute error |
+|---|---|---:|---:|---:|
+| Simulated heating load | Ridge | 4.3174 | 14.0345 | 11.0097 |
+| Simulated cooling load | Ridge | 4.1093 | 14.0195 | 9.6365 |
+
+Heating overestimated all 128 review rows; cooling overestimated 126
+of 128. Despite beating the median, systematic error remains a
+substantive limitation. These are two reserved **simulated base shapes**
+per target, one fixed split, not field validation, SOTA, or proof of
+generalization across climates and building types.
+
+[Full demonstration receipt](results/public-energy-development-2026-12-25.json)
+SHA-256 `03ce3ae92c0da2ccd20040a82951d8bca048bc36e9774a8660228b2bc57637c3`;
+tested wheel SHA-256 `38f09c512dd63e4de21341a3a28bea829da7ea808c4f4e60248c34fce3875a4e`.
+```sh
+python scripts/smoke_public_energy.py --source /path/to/pinned-energy.csv
+```
+Four new focused tests validate source groups, output columns, group
+draft integrity and preservation of all four old candidate fingerprints.
+All 17 public-source and trial tests pass. The earlier Raisin/Slump
+installed handoff receipt was rerun against the expanded registry and
+matched its prior SHA-256
+`95fc67612afdc8363027d42b315e955487ba38a3c4b53da1911c1f2e63d320e9`
+exactly. The previous four-choice model suggestion benchmark belongs
+to its archived menu at commit `9a9ce1e`; expanding the menu changes
+the prompt and does not preserve its claimed accuracy.
+
+The expanded six-choice menu was also tested with the actual pinned
+Qwen3-4B Q4_K_M CPU backend, on six new building-energy goals and four
+prior controls. It matched 8/10: all six supported goals and two of four
+unsupported/undecided goals. It incorrectly suggested simulated heating
+load for a request about actual electricity bills independently validated
+on measured buildings, and cooling load for a person who had not decided
+between heating and cooling. Both represent goal changes, not useful
+matches. The suggestion remains advisory with no downloads or training,
+and the person must review source limits and the intended answer before
+accepting anything. The four prior control prompts retained their
+archived choices; this is not a full rerun of the earlier 14 cases.
+
+[Six-choice development receipt](results/public-energy-suggestion-development-2026-12-25.json)
+SHA-256 `923d3258ae61c1b7d7bef4da9a0549d0d01a2f4e4e1b6bd6a2026644a7d7d748`.
+```sh
+python scripts/smoke_public_energy_suggest.py \
+  --backend /path/to/llama-completion --model /path/to/Qwen3.gguf
+```

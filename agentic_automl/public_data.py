@@ -16,6 +16,11 @@ from .bounded_io import read_bounded
 RAISIN_FEATURES=("Area","MajorAxisLength","MinorAxisLength","Eccentricity","ConvexArea","Extent","Perimeter")
 SLUMP_FEATURES=("Cement","Slag","Fly ash","Water","SP","Coarse Aggr.","Fine Aggr.")
 SLUMP_TARGETS=("SLUMP(cm)","FLOW(cm)","Compressive Strength (28-day)(Mpa)")
+ENERGY_FEATURES=("relative_compactness","surface_area","wall_area","roof_area","overall_height",
+                 "orientation","glazing_area","glazing_area_distribution")
+ENERGY_TARGETS=("heating_load","cooling_load")
+ENERGY_GROUP="building_shape"
+ENERGY_RAW_COLUMNS=tuple(f"X{i}" for i in range(1,9))+("Y1","Y2")
 SOURCES={
  "raisin":dict(name="UCI Raisin",url="https://archive.ics.uci.edu/static/public/850/data.csv",
                source_sha256="175ecbc52d351e0e0d9aa00605de09425b3a4826c5db294fabcbc24bcba955ab",
@@ -29,7 +34,14 @@ SOURCES={
                targets={SLUMP_TARGETS[0]:"cm",SLUMP_TARGETS[1]:"cm",SLUMP_TARGETS[2]:"MPa"},
                citation="Yeh, I. (2007). Concrete Slump Test [Dataset]. UCI Machine Learning Repository.",
                doi="https://doi.org/10.24432/C5FG7D",
-               limitations="Small historical material measurements; seven mixture inputs in kg/m³. Other measured outcomes and record number are excluded. Source describes 78 initial and 25 later records, without explicit batch IDs in the table. No structural design or independent field-validation claim.")
+               limitations="Small historical material measurements; seven mixture inputs in kg/m³. Other measured outcomes and record number are excluded. Source describes 78 initial and 25 later records, without explicit batch IDs in the table. No structural design or independent field-validation claim."),
+ "building-energy":dict(name="UCI Energy Efficiency",url="https://archive.ics.uci.edu/static/public/242/data.csv",
+               source_sha256="db44dbe453acd464b5cf65be2fb01a28aa9c5b2630300e65fbe28cde35f5d96f",
+               bytes=39946,rows=768,features=ENERGY_FEATURES,
+               targets={t:"source scale (unit not listed in UCI variable table)" for t in ENERGY_TARGETS},
+               citation="Tsanas, A. & Xifara, A. (2012). Energy Efficiency [Dataset]. UCI Machine Learning Repository.",
+               doi="https://doi.org/10.24432/C51307",
+               limitations="Ecotect simulations of 12 base building shapes with 64 settings each, not measured buildings or energy bills. Hold out entire base-shape groups derived from X1–X5. The source does not establish real-world, weather, site, or code-compliance validity. Numeric orientation and glazing-distribution codes are the source representation.")
 }
 
 
@@ -44,8 +56,14 @@ def candidate(source,target):
               source_bytes=s["bytes"],rows=s["rows"],input_columns=list(s["features"]),
               answer_column=target,answer_unit=s["targets"][target],
               kind="table-classification" if source=="raisin" else "numeric-prediction",
-              excluded_columns=[] if source=="raisin" else ["No",*[t for t in SLUMP_TARGETS if t!=target]],
+              excluded_columns=([] if source=="raisin" else
+                                ["No",*[t for t in SLUMP_TARGETS if t!=target]] if source=="concrete-slump" else
+                                [t for t in ENERGY_TARGETS if t!=target]),
               license="CC BY 4.0",citation=s["citation"],doi=s["doi"],limitations=s["limitations"])
+    if source=="building-energy":
+        item.update(group_column=ENERGY_GROUP,group_count=12,
+                    group_definition="Exact tuple of X1–X5, sorted numerically; group label is not a model input.",
+                    source_column_map=dict(zip((*ENERGY_FEATURES,*ENERGY_TARGETS),ENERGY_RAW_COLUMNS)))
     item["candidate_sha256"]=_digest(json.dumps(item,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode())
     return item
 
@@ -86,6 +104,9 @@ def _convert(source,target,raw):
     if source=="raisin":
         body=raw
         expected=[*RAISIN_FEATURES,"Class"]
+    elif source=="building-energy":
+        body=raw
+        expected=list(ENERGY_RAW_COLUMNS)
     else:
         try:
             with ZipFile(io.BytesIO(raw)) as z:
@@ -102,11 +123,25 @@ def _convert(source,target,raw):
         raise ValueError("reviewed source does not contain the expected CSV") from None
     if header!=expected or len(rows)!=item["rows"] or any(len(r)!=len(header) for r in rows):
         raise ValueError("reviewed source schema or row count differs")
-    indices=[header.index(k) for k in item["input_columns"]]
-    target_idx=header.index(target)
+    source_map=item.get("source_column_map",{})
+    indices=[header.index(source_map.get(k,k)) for k in item["input_columns"]]
+    target_idx=header.index(source_map.get(target,target))
+    groups={}
+    if source=="building-energy":
+        from collections import Counter
+        try:
+            geometry=[tuple(Decimal(v) for v in r[:5]) for r in rows]
+            if not all(v.is_finite() for key in geometry for v in key):
+                raise ValueError("nonfinite building geometry")
+        except InvalidOperation:
+            raise ValueError("non-numerical building geometry") from None
+        counts=Counter(geometry)
+        if len(counts)!=12 or set(counts.values())!={64}:
+            raise ValueError("reviewed building-shape groups differ")
+        groups={key:f"shape-{i:02}" for i,key in enumerate(sorted(counts),1)}
     out=io.StringIO(newline="")
     writer=csv.writer(out,lineterminator="\n")
-    writer.writerow([*item["input_columns"],target])
+    writer.writerow([*item["input_columns"],target,*([ENERGY_GROUP] if groups else [])])
     seen=set()
     for r in rows:
         predictors=[r[i] for i in indices]
@@ -122,7 +157,7 @@ def _convert(source,target,raw):
         except InvalidOperation:
             raise ValueError("non-numerical measurement in reviewed source") from None
         seen.add(vals)
-        writer.writerow([*predictors,r[target_idx]])
+        writer.writerow([*predictors,r[target_idx],*([groups[vals[:5]]] if groups else [])])
     return out.getvalue().encode("utf-8")
 
 
@@ -141,7 +176,8 @@ def prepare_public_data(source,target,output,*,confirmed_candidate_sha256,allow_
                  acquisition="public_download" if allow_public_data else "verified_local_snapshot",
                  csv_file="data.csv",csv_sha256=_digest(table),training_started=False,
                  owner_review_required=True,
-                 note="Only the listed inputs and one selected answer are present; no model, split, or approval to train.")
+                 note=("Listed inputs, one selected answer, and a non-predictor base-shape group are present; no model, split, or approval to train."
+                       if item.get("group_column") else "Only the listed inputs and one selected answer are present; no model, split, or approval to train."))
     with new_run(output) as tmp:
         (tmp/"data.csv").write_bytes(table)
         (tmp/"source-manifest.json").write_text(json.dumps(receipt,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")

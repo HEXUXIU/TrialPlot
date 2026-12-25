@@ -13,6 +13,8 @@ DERIVED_PINS={
  ("concrete-slump","SLUMP(cm)"):"82a61d0743424487751e105ade59406df87899f363b9ff86a43e4ee51e0d633c",
  ("concrete-slump","FLOW(cm)"):"1a0fc4a2be7611a870c9fe20bd269b2165a31b19514191f4103d8fb6441ba3ed",
  ("concrete-slump","Compressive Strength (28-day)(Mpa)"):"097eb23f85791352e43d6507fe3ee6ce1a4aab71dcedc6e15c01a92024eee785",
+ ("building-energy","heating_load"):"fe0016aa309d6895cf248d5cdb76ec910c5ec0efb3b0208e9fc4ad8d0b083200",
+ ("building-energy","cooling_load"):"33df9af004c302647434260c0f320ce28a0e64fac061d7dbc0d3a4154b277341",
 }
 MAX_LOCAL_BYTES=128*1024
 
@@ -62,7 +64,7 @@ def draft_public_trial(bundle,goal,budget,output,*,seed=17):
         if proposal["csv_snapshot_sha256"]!=check["csv_sha256"] or proposal["input_columns"]!=c["input_columns"]:
             raise ValueError("public table changed while drafting")
     else:
-        proposal=check_numeric_target(path,c["answer_column"],c["input_columns"],seed=seed)
+        proposal=check_numeric_target(path,c["answer_column"],c["input_columns"],group=c.get("group_column"),seed=seed)
         if proposal["csv_sha256"]!=check["csv_sha256"]:
             raise ValueError("public table changed while drafting")
         if not 8<=budget<=proposal["training_pool_records"]:
