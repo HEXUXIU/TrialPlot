@@ -1,0 +1,245 @@
+{
+  "changed_order_refused": true,
+  "conflict_refused_without_explicit_exclusion": true,
+  "duplicate_run_refused": true,
+  "insufficient_training_refused": true,
+  "native_cli_equals_http_all_returned_fields": true,
+  "native_cli_partition_match": true,
+  "native_cli_review_and_predictions_match": true,
+  "plan": {
+    "audit_sha256": "f0324ff6310c96a73a9a96f874aff940ccd59caed1c2d0011eb972562d16559e",
+    "categories": [
+      {
+        "category": 1,
+        "review": 2,
+        "training_pool": 15,
+        "validation": 2
+      },
+      {
+        "category": 2,
+        "review": 2,
+        "training_pool": 16,
+        "validation": 2
+      }
+    ],
+    "channels": 1,
+    "excluded_conflicting_records": 2,
+    "excluded_repeat_records": 0,
+    "fit_square": null,
+    "height": 8,
+    "partition_sha256": "005504f96f2468ec3eca7bd9cf3d65983456383745a5483f9afa90485b6f091b",
+    "partitions": {
+      "review": {
+        "answer_categories": 2,
+        "records": 4,
+        "smallest_category_records": 2
+      },
+      "training_pool": {
+        "answer_categories": 2,
+        "records": 31,
+        "smallest_category_records": 15
+      },
+      "validation": {
+        "answer_categories": 2,
+        "records": 4,
+        "smallest_category_records": 2
+      }
+    },
+    "plan_sha256": "01b0564b289585d11694cc20a2495971197642f964227b0146380e00bdf9ae29",
+    "retained_records": 39,
+    "training_started": false,
+    "width": 8
+  },
+  "portable_new_examples": 20,
+  "portable_new_examples_correct": 20,
+  "portable_new_examples_pixel_disjoint": true,
+  "prediction_exactly_matches_native": true,
+  "prediction_replay_identical": true,
+  "prior_and_duplicate_pixels_refused": true,
+  "replay_identical": true,
+  "reread_idea_unchanged": true,
+  "results": {
+    "answer_categories": 2,
+    "audit_sha256": "f0324ff6310c96a73a9a96f874aff940ccd59caed1c2d0011eb972562d16559e",
+    "distinct_dimensions": 1,
+    "exact_decoded_rgb": {
+      "distinct": 40,
+      "groups_in_multiple_sources": 0,
+      "groups_overlapping_reserved_source": null,
+      "groups_with_conflicting_known_answers": 1,
+      "records_in_overlapping_groups": null,
+      "records_in_repeated_groups": 2,
+      "repeated_groups": 1
+    },
+    "exact_file": {
+      "distinct": 41,
+      "groups_in_multiple_sources": 0,
+      "groups_overlapping_reserved_source": null,
+      "groups_with_conflicting_known_answers": 0,
+      "records_in_overlapping_groups": null,
+      "records_in_repeated_groups": 0,
+      "repeated_groups": 0
+    },
+    "height_range": [
+      8,
+      8
+    ],
+    "image_modes": {
+      "L": 41
+    },
+    "records": 41,
+    "smallest_category_records": 20,
+    "source_count": null,
+    "training_started": false,
+    "width_range": [
+      8,
+      8
+    ]
+  },
+  "source": "sklearn.datasets.load_digits; first 20 examples each of digits 0 and 1; quantized to grayscale PNG; one added cross-label re-encoding",
+  "stale_download_refused": true,
+  "stale_prediction_refused": true,
+  "trained": {
+    "bundle_bytes": 3262,
+    "bundle_sha256": "6966561c75072003fdf40cfac443cacbb997b8313a461edb2648f07563ed73a8",
+    "constant_answer_reference_review": {
+      "balanced_accuracy": 0.5,
+      "correct": 2,
+      "per_category": [
+        {
+          "class_index": 0,
+          "correct": 2,
+          "missed": 0,
+          "recall": 1.0,
+          "support": 2
+        },
+        {
+          "class_index": 1,
+          "correct": 0,
+          "missed": 2,
+          "recall": 0.0,
+          "support": 2
+        }
+      ],
+      "records": 4
+    },
+    "model_sha256": "9acea1d7bcf144e5b8ee9710819d272194fa43a758cae6334bbab3e5bd7726cf",
+    "plan_sha256": "01b0564b289585d11694cc20a2495971197642f964227b0146380e00bdf9ae29",
+    "review": {
+      "balanced_accuracy": 1.0,
+      "correct": 4,
+      "per_category": [
+        {
+          "class_index": 0,
+          "correct": 2,
+          "missed": 0,
+          "recall": 1.0,
+          "support": 2
+        },
+        {
+          "class_index": 1,
+          "correct": 2,
+          "missed": 0,
+          "recall": 1.0,
+          "support": 2
+        }
+      ],
+      "records": 4
+    },
+    "review_records": 4,
+    "selected_recipe": "pixel_logistic",
+    "training_per_category": 15,
+    "training_records": 30,
+    "training_started": true,
+    "validation_records": 4
+  },
+  "web_prediction": {
+    "bundle_sha256": "6966561c75072003fdf40cfac443cacbb997b8313a461edb2648f07563ed73a8",
+    "model_sha256": "9acea1d7bcf144e5b8ee9710819d272194fa43a758cae6334bbab3e5bd7726cf",
+    "predictions": [
+      {
+        "category": 1,
+        "picture": 1
+      },
+      {
+        "category": 1,
+        "picture": 2
+      },
+      {
+        "category": 1,
+        "picture": 3
+      },
+      {
+        "category": 1,
+        "picture": 4
+      },
+      {
+        "category": 1,
+        "picture": 5
+      },
+      {
+        "category": 1,
+        "picture": 6
+      },
+      {
+        "category": 1,
+        "picture": 7
+      },
+      {
+        "category": 1,
+        "picture": 8
+      },
+      {
+        "category": 1,
+        "picture": 9
+      },
+      {
+        "category": 1,
+        "picture": 10
+      },
+      {
+        "category": 2,
+        "picture": 11
+      },
+      {
+        "category": 2,
+        "picture": 12
+      },
+      {
+        "category": 2,
+        "picture": 13
+      },
+      {
+        "category": 2,
+        "picture": 14
+      },
+      {
+        "category": 2,
+        "picture": 15
+      },
+      {
+        "category": 2,
+        "picture": 16
+      },
+      {
+        "category": 2,
+        "picture": 17
+      },
+      {
+        "category": 2,
+        "picture": 18
+      },
+      {
+        "category": 2,
+        "picture": 19
+      },
+      {
+        "category": 2,
+        "picture": 20
+      }
+    ],
+    "records": 20,
+    "retrained": false
+  },
+  "wrong_shape_and_malformed_image_refused": true
+}

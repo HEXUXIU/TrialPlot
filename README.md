@@ -199,3 +199,12 @@ and guidance. The ZIP is temporarily in local program memory, not a public servi
 download before refreshing or changing the selection. Training photos are staged
 temporarily and removed, but the fitted model may retain training-derived image
 information. Keep it private unless reviewed; only load trusted Joblib files.
+
+The completed local image trial also provides an explicit **用这份模型判断新图片**
+action. Choose unlabelled PNG/JPEG pictures (up to 64, 2 MiB each, 6 MiB total).
+The session retains only exact decoded-pixel fingerprints of the audited images
+to refuse their reuse, not the pictures themselves. Duplicate photos in a request
+are refused. Predictions use the verified in-memory ZIP and the original native
+input checks and model; no fit, filenames, answers, or additional accuracy claims.
+The UI lists predicted numbered categories in selected-file order. Results and
+fingerprints are not written to disk; download the model before changing tasks.

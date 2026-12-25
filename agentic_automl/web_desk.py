@@ -240,6 +240,21 @@ class Desk:
             return self.read()
         if idea is None:
             raise ValueError("先把你的想法留在研究桌上。")
+        if action=="private-image-predict":
+            if set(data)!={"revision","image_plan_sha256","bundle_sha256","images"} or not self.image_lock.acquire(blocking=False):
+                raise ValueError("review the completed local image model first")
+            try:
+                finished=self.image_finished
+                if (not finished or finished[:3]!=(revision,data["image_plan_sha256"],data["bundle_sha256"])
+                        or current["state"]!="idea_review_needed" or idea["route"]!="image-classification"
+                        or self.read()["revision"]!=revision):
+                    raise ValueError("the current image model is not available")
+                from .web_image import predict
+                report=predict(finished[3],finished[2],finished[4],data["images"])
+                if self.read()["revision"]!=revision or self.image_finished is not finished:
+                    raise ValueError("model changed during prediction")
+                return {"revision":revision,"image_prediction":report}
+            finally:self.image_lock.release()
         if action in ("private-image-check","private-image-plan","private-image-run"):
             if not self.image_lock.acquire(blocking=False):
                 raise ValueError("image review busy")
@@ -263,7 +278,7 @@ class Desk:
                     if self.image_plan_ticket!=(revision,data["plan_sha256"]) or self.image_finished is not None:
                         raise ValueError("confirm the current unexecuted image plan")
                     training={k:data[k] for k in ("plan_sha256","training_per_category")}
-                    report,packed=audit(data["groups"],plan,training)
+                    report,packed,pixels=audit(data["groups"],plan,training)
                 else:
                     report=audit(data["groups"],plan) if is_plan else audit(data["groups"])
                 after=self.read()
@@ -273,7 +288,7 @@ class Desk:
                     # Publish one immutable, verified archive only after the native fit has completed.
                     if self.image_plan_ticket!=(revision,data["plan_sha256"]) or self.image_review_ticket!=ticket:
                         raise ValueError("image plan changed during training")
-                    self.image_finished=(revision,data["plan_sha256"],report["bundle_sha256"],packed)
+                    self.image_finished=(revision,data["plan_sha256"],report["bundle_sha256"],packed,pixels)
                     return {"revision":revision,"image_run":report}
                 self.image_finished=None
                 if is_plan:
@@ -460,12 +475,12 @@ class Handler(BaseHTTPRequestHandler):
         if not self.api(write=True):
             self.json(403,{"error":"请从本机研究桌重新打开页面。"});return
         if self.path not in ("/api/idea","/api/answer","/api/pause","/api/resume","/api/confirm",
-                             "/api/source-select","/api/source-answer","/api/source-reset","/api/source-prepare","/api/trial-plan","/api/trial-run","/api/model-download","/api/private-import","/api/private-roles","/api/private-audit","/api/private-plan","/api/private-run","/api/private-image-check","/api/private-image-plan","/api/private-image-run","/api/discuss","/api/discuss-reply"):
+                             "/api/source-select","/api/source-answer","/api/source-reset","/api/source-prepare","/api/trial-plan","/api/trial-run","/api/model-download","/api/private-import","/api/private-roles","/api/private-audit","/api/private-plan","/api/private-run","/api/private-image-check","/api/private-image-plan","/api/private-image-run","/api/private-image-predict","/api/discuss","/api/discuss-reply"):
             self.json(404,{"error":"这里没有这个操作。"});return
         try:
             length=int(self.headers.get("Content-Length","-1"))
             limit=MAX_PRIVATE_BODY if self.path=="/api/private-import" else MAX_SOURCE_BODY if self.path=="/api/source-prepare" else MAX_BODY
-            if self.path in ("/api/private-image-check","/api/private-image-plan","/api/private-image-run"):
+            if self.path in ("/api/private-image-check","/api/private-image-plan","/api/private-image-run","/api/private-image-predict"):
                 from .web_image import BODY_LIMIT
                 limit=BODY_LIMIT
             if not 1<=length<=limit or self.headers.get("Transfer-Encoding") or self.headers.get_content_type()!="application/json":
@@ -490,6 +505,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.json(409,{"error":"这次资料准备没有完成。请核对当前选择、原档或网络，再重新查看；不会自动重试或训练。"})
             elif self.path in ("/api/private-import","/api/private-roles","/api/private-audit","/api/private-plan"):
                 self.json(409,{"error":"未保存这次选择。请核对当前版本、UTF-8 CSV表头和列用途；不会训练或传到外部。"})
+            elif self.path=="/api/private-image-predict":
+                self.json(409,{"error":"未完成判断。请核对仍是当前模型、图片符合已约定的尺寸和颜色，并且不是之前核对过的图片或彼此像素重复的图片。没有重新训练。"})
             elif self.path=="/api/private-image-run":
                 self.json(409,{"error":"这次训练未能交付结果。请核对图片、方案和每类训练数量；不会自动重试。现有文件不会被覆盖。"})
             elif self.path=="/api/private-image-plan":

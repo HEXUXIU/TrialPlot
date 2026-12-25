@@ -32,34 +32,36 @@ def audit(groups, plan=None, training=None):
         _SLOT.release()
 
 
-def _inspect(groups, plan=None, training=None):
+def _stage(groups,root,labelled):
+    total=index=0
+    entries=[]
+    sheet=root/"index.csv"
+    with sheet.open("w", newline="", encoding="utf-8") as f:
+        writer=csv.writer(f)
+        writer.writerow(("image","class") if labelled else ("image",))
+        for group,values in enumerate(groups):
+            for value in values:
+                if not isinstance(value,str) or not 1<=len(value)<=4*((FILE+2)//3):
+                    raise ValueError("invalid image size")
+                raw=base64.b64decode(value,validate=True)
+                total+=len(raw)
+                if len(raw)>FILE or total>TOTAL:
+                    raise ValueError("image budget exceeded")
+                if raw.startswith(b"\x89PNG\r\n\x1a\n"):ext=".png"
+                elif raw.startswith(b"\xff\xd8\xff"):ext=".jpg"
+                else:raise ValueError("expected PNG or JPEG")
+                name=str(index)+ext
+                (root/name).write_bytes(raw)
+                entries.append((name,str(group)))
+                writer.writerow(entries[-1] if labelled else (name,))
+                index+=1
+    return sheet,entries
+
+
+def _inspect(groups,plan=None,training=None):
     with TemporaryDirectory(prefix="trialplot-image-review-") as tmp:
-        root = Path(tmp)
-        total = index = 0
-        entries=[]
-        sheet = root / "index.csv"
-        with sheet.open("w", newline="", encoding="utf-8") as f:
-            writer = csv.writer(f)
-            writer.writerow(("image", "class"))
-            for group, values in enumerate(groups):
-                for value in values:
-                    if not isinstance(value, str) or not 1 <= len(value) <= 4 * ((FILE + 2) // 3):
-                        raise ValueError("invalid image size")
-                    raw = base64.b64decode(value, validate=True)
-                    total += len(raw)
-                    if len(raw) > FILE or total > TOTAL:
-                        raise ValueError("image budget exceeded")
-                    if raw.startswith(b"\x89PNG\r\n\x1a\n"):
-                        ext = ".png"
-                    elif raw.startswith(b"\xff\xd8\xff"):
-                        ext = ".jpg"
-                    else:
-                        raise ValueError("expected PNG or JPEG")
-                    name = str(index) + ext
-                    (root / name).write_bytes(raw)
-                    entries.append((name, str(group)))
-                    writer.writerow(entries[-1])
-                    index += 1
+        root=Path(tmp)
+        sheet,entries=_stage(groups,root,True)
         report, rows = prepare_image_audit(sheet, root, "image", "class")
         receipt = _digest(report)
         if plan is not None:
@@ -111,7 +113,8 @@ def _plan(sheet,root,entries,rows,report,receipt,plan,training=None):
     if (not isinstance(training,dict) or set(training)!={"plan_sha256","training_per_category"}
             or training["plan_sha256"]!=proposal["plan_sha256"]):
         raise ValueError("reconfirm the exact image proposal")
-    return _train(sheet,root,draft,proposal,training["training_per_category"])
+    public,packed=_train(sheet,root,draft,proposal,training["training_per_category"])
+    return public,packed,frozenset(r[1] for r in rows)
 
 
 def _train(sheet,root,draft,proposal,budget):
@@ -149,3 +152,34 @@ def _train(sheet,root,draft,proposal,budget):
     public.update(training_started=True,plan_sha256=proposal["plan_sha256"],bundle_sha256=digest,
                   model_sha256=manifest["model_sha256"],bundle_bytes=len(packed))
     return public,packed
+
+def predict(packed,digest,previous_pixels,photos):
+    """Only a verified, locally-fitted session bundle may enter this function."""
+    if (not isinstance(photos,list) or not 1<=len(photos)<=64
+            or hashlib.sha256(packed).hexdigest()!=digest):
+        raise ValueError("expected current verified model and one to 64 new pictures")
+    if not _SLOT.acquire(blocking=False):
+        raise ValueError("another image operation is in progress")
+    try:
+        from .image_run import read_image_bundle,image_inputs,checked_image_predictions
+        with TemporaryDirectory(prefix="trialplot-image-predict-") as tmp:
+            root=Path(tmp)
+            sheet,_=_stage([photos],root,False)
+            bundle=root/"bundle";bundle.mkdir()
+            with ZipFile(io.BytesIO(packed)) as archive:
+                if sorted(archive.namelist())!=["README.md","image-manifest.json","image-model.joblib","input-template.csv"]:
+                    raise ValueError("unexpected local image bundle contents")
+                for name in ("image-manifest.json","image-model.joblib"):
+                    (bundle/name).write_bytes(archive.read(name))
+            manifest,config,raw=read_image_bundle(bundle)
+            _,rows,x=image_inputs(sheet,root,config)
+            pixels={r[1] for r in rows}
+            if len(pixels)!=len(rows):
+                raise ValueError("choose distinct pictures for this prediction")
+            if pixels.intersection(previous_pixels):
+                raise ValueError("choose pictures not included in the audited examples")
+            values=checked_image_predictions(config,raw,x)
+            return {"records":len(values),"predictions":[{"picture":i+1,"category":int(v)+1} for i,v in enumerate(values)],
+                    "model_sha256":manifest["model_sha256"],"bundle_sha256":digest,"retrained":False}
+    finally:
+        _SLOT.release()

@@ -104,3 +104,39 @@ class AuditBounds(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"simulated native failure"):
                 web_image.audit(groups,plan,{"plan_sha256":proposal["plan_sha256"],"training_per_category":8})
         self.assertTrue(seen and all(not d.exists() for d in seen))
+
+    @unittest.skipUnless(Image and os.open in os.supports_dir_fd,"native image extras required")
+    def test_prediction_uses_verified_model_and_rejects_tampered_archive_or_old_pixels(self):
+        import hashlib
+        from zipfile import ZipFile
+        def png(level):
+            f=io.BytesIO()
+            Image.new("L",(2,2),level).save(f,"PNG")
+            return base64.b64encode(f.getvalue()).decode()
+        groups=[[png(i) for i in range(14)],[png(i+100) for i in range(14)]]
+        plan={"audit_sha256":web_image.audit(groups)["audit_sha256"],"validation_per_category":2,"review_per_category":2,
+              "image_view":"original-gray","fit_square":None,"one_per_pixel_group":False,"exclude_conflicts":False}
+        p=web_image.audit(groups,plan)
+        r,bundle,pixels=web_image.audit(groups,plan,{"plan_sha256":p["plan_sha256"],"training_per_category":8})
+        fresh=[png(20),png(200)]
+        with self.assertRaisesRegex(ValueError,"verified model"):
+            web_image.predict(bundle+b"x",r["bundle_sha256"],pixels,fresh)
+        corrupt=io.BytesIO()
+        with ZipFile(io.BytesIO(bundle)) as old,ZipFile(corrupt,"w") as new:
+            for name in old.namelist():
+                raw=old.read(name)
+                new.writestr(name,raw+b"x" if name=="image-model.joblib" else raw)
+        corrupted=corrupt.getvalue()
+        with self.assertRaisesRegex(ValueError,"fingerprint"):
+            web_image.predict(corrupted,hashlib.sha256(corrupted).hexdigest(),pixels,fresh)
+        with patch("agentic_automl.image_run.checked_image_predictions") as infer:
+            with self.assertRaisesRegex(ValueError,"audited"):
+                web_image.predict(bundle,r["bundle_sha256"],pixels,[groups[0][0]])
+            with self.assertRaisesRegex(ValueError,"distinct pictures"):
+                web_image.predict(bundle,r["bundle_sha256"],pixels,[fresh[0],fresh[0]])
+            infer.assert_not_called()
+        answer=web_image.predict(bundle,r["bundle_sha256"],pixels,fresh)
+        self.assertEqual(answer["model_sha256"],r["model_sha256"])
+        self.assertEqual(answer["records"],2)
+        self.assertEqual(answer["predictions"],[{"picture":1,"category":1},{"picture":2,"category":2}])
+        self.assertFalse(answer["retrained"])

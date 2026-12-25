@@ -139,7 +139,7 @@ function imageReview(){
               fitResult.replaceChildren(el("h3",null,"图片试验有了结果。"),el("p",null,"用了 "+r.training_records+" 张训练图片，最后复核答对 "+r.review.correct+" / "+r.review.records+" 张。"),
                 el("p","small","总猜第一类的参照：答对 "+r.constant_answer_reference_review.correct+" / "+r.constant_answer_reference_review.records+" 张。复核数据未用于选模型，样本很少时不要把分数当成实际准确率。"),
                 el("p","small","模型可能保留从训练图片中记住的信息。只下载到本机；只有你信任的 Joblib 模型才能加载。下载之前请不要更换想法或重新核对图片。"),
-                button("下载我的图片模型（ZIP）","primary",()=>downloadImageModel(r)));
+                button("下载我的图片模型（ZIP）","primary",()=>downloadImageModel(r)),imagePredictor(r,p));
               fitResult.hidden=false;fit.hidden=true
             }catch(e){markImage(2);message(e.message)}finally{lock(false);inputs.forEach(i=>i.disabled=false);setup.querySelectorAll("input,select").forEach(i=>i.disabled=false);budget.disabled=complete}
           });
@@ -153,6 +153,31 @@ function imageReview(){
   out.hidden=true;out.setAttribute("aria-live","polite");
   for(const type of ["change","input"])fields.addEventListener(type,()=>{out.hidden=true;draftArea.hidden=true;markImage(0)});
   const actions=el("div","actions");actions.append(more,check);card.append(actions,out,draftArea,el("p","small","最多 8 类、64 张，单张 2 MiB，合计 6 MiB。仅限单帧不透明的 PNG 或 JPEG。文件临时读取后删除，刷新页面不会保留核对结果。"));return card
+}
+function imagePredictor(r,p){
+  const pane=el("section","source-detail"),out=el("div","note"),label=el("label","label","选择没参与过试验的图片（无需答案）"),input=el("input","file-input");
+  input.type="file";input.multiple=true;input.accept="image/png,image/jpeg";label.append(input);out.hidden=true;out.setAttribute("aria-live","polite");
+  input.addEventListener("change",()=>{out.hidden=true;out.replaceChildren()});
+  const go=button("用这份模型判断新图片","primary",async()=>{
+    if(busy)return;
+    const files=Array.from(input.files);
+    if(!files.length||files.length>64||files.some(f=>f.size<1||f.size>2*1024**2)||files.reduce((n,f)=>n+f.size,0)>6*1024**2){
+      message("请选择 1 至 64 张不同的新图片，单张不超过 2 MiB，合计不超过 6 MiB。");return
+    }
+    lock(true);input.disabled=true;out.hidden=true;message("");
+    try{
+      const images=[];for(const file of files)images.push(await fileBase64(file));
+      const body=await request("/api/private-image-predict",{revision:state.revision,image_plan_sha256:r.plan_sha256,bundle_sha256:r.bundle_sha256,images}),result=body.image_prediction;
+      if(result.model_sha256!==r.model_sha256||result.retrained!==false||result.records!==files.length)throw new Error("模型或返回数量不一致。");
+      out.replaceChildren(el("b",null,"模型给出了 "+result.records+" 个判断。"));
+      for(const row of result.predictions){
+        const line=el("div","answer-row");line.append(el("span","small","第 "+row.picture+" 张图片"),el("b",null,"第 "+row.category+" 类"));out.append(line)
+      }
+      out.append(el("p","small","按这次所选图片的顺序显示；这是模型的判断，还不知道对不对。没有重新训练。"));out.hidden=false
+    }catch(e){message(e.message)}finally{lock(false);input.disabled=false}
+  });
+  pane.append(el("h3",null,"拿别的图片试试看"),el("p","small","仍然使用这一份模型和约定的图片处理方式："+p.width+"×"+p.height+"，"+p.channels+" 个颜色通道。先选图，再判断。图片只交给本机程序，临时读取后清除；不会显示或发送文件名。"),label,go,out);
+  return pane
 }
 async function downloadImageModel(r){
   if(busy)return;

@@ -372,6 +372,33 @@ print(json.dumps(g))`],{encoding:"utf8"}));
    assert.deepEqual(imageArchive.names,["README.md","image-manifest.json","image-model.joblib","input-template.csv"]);
    assert.equal(imageArchive.template,"image\n");assert.equal(imageRuns.length,1);
    if(screenshots)await page.screenshot({path:path.join(screenshots,"mobile-private-image-result.png"),fullPage:true,animations:"disabled"});
+   const inference=[];page.on("request",r=>{if(r.url().endsWith("/api/private-image-predict"))inference.push(r.postData())});
+   const chooser=page.getByLabel("选择没参与过试验的图片（无需答案）"),judge=page.getByRole("button",{name:"用这份模型判断新图片"});
+   await chooser.setInputFiles({name:"PRIVATE_REPEATED.png",mimeType:"image/png",buffer:Buffer.from(photoGroups[0][0],"base64")});
+   assert.deepEqual(inference,[]);await judge.click();
+   await page.getByText(/未完成判断。请核对仍是当前模型/).waitFor();
+   const freshPhotos=JSON.parse(execFileSync(python,["-I","-c",
+     `import base64,io,json
+from PIL import Image
+from sklearn.datasets import load_digits
+d=load_digits()
+photos=[]
+for label in (0,1):
+    for i in (d.target==label).nonzero()[0][20:30]:
+        im=Image.fromarray((d.images[i]*(255/16)).round().astype("uint8"))
+        f=io.BytesIO()
+        im.save(f,format="PNG")
+        photos.append(base64.b64encode(f.getvalue()).decode())
+print(json.dumps(photos))`],{encoding:"utf8"}));
+   await chooser.setInputFiles(freshPhotos.map((x,i)=>({name:"PRIVATE_NEW_"+i+".png",mimeType:"image/png",buffer:Buffer.from(x,"base64")})));
+   assert.equal(inference.length,1);await judge.click();
+   await page.getByText("模型给出了 20 个判断。",{exact:true}).waitFor();
+   const firstPrediction=page.locator(".answer-row").filter({has:page.getByText("第 1 张图片",{exact:true})});
+   const lastPrediction=page.locator(".answer-row").filter({has:page.getByText("第 20 张图片",{exact:true})});
+   assert.equal(await firstPrediction.locator("b").textContent(),"第 1 类");
+   assert.equal(await lastPrediction.locator("b").textContent(),"第 2 类");
+   assert.equal(inference.length,2);assert(!inference[1].includes("PRIVATE_NEW"));assert.equal(imageRuns.length,1);
+   if(screenshots)await page.screenshot({path:path.join(screenshots,"mobile-private-image-predictions.png"),fullPage:true,animations:"disabled"});
    await page.reload();await wait("我们先核对这个想法");
    assert.equal(await page.getByText("读到了 2 张，分属 2 类。",{exact:true}).count(),0);
    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
@@ -393,7 +420,7 @@ print(json.dumps(g))`],{encoding:"utf8"}));
    }
    console.log(JSON.stringify({browser:browser.version(),desktop:{width:1280,height:900},mobile:dimensions,keyboard_first_focus:"goal-input",
      steps:["first idea","category","table","review","pause","reload","resume","stale other tab refused","reopen","resume","confirmed environment","source picker","source inputs","source answer declined","reload declined","reset review","three approvals","reload source ready"],
-     reduced_motion:true,minimum_button_height:Math.min(...buttons),page_errors:errors.length,external_requests:external.length,only_local_state:remaining,training_started:!!sourceFile,actual_source_prepared:!!sourceFile,actual_plan_saved:!!sourceFile,actual_model_downloaded:!!sourceFile,own_csv_roles_saved:true,own_csv_stale_refused:true,own_csv_checked_and_planned:true,own_csv_trained:true,own_csv_model_downloaded:true,discussion_ui_fixture_only:true,discussion_text_inert:true,discussion_owner_reply_saved:true,discussion_stale_reply_refused:true,earlier_owner_note_restored:true,private_text_audited_and_planned_without_auto_training:true,private_text_trained_and_downloaded:true,text_decision_geometry:layout,text_evidence_free_of_writes:true,image_preflight_one_explicit_request:true,image_report_cleared_on_refresh:true,image_plan_required_explicit_conflict_exclusion:true,image_plan_per_class_counts:true,image_fit_one_explicit_request:true,image_verified_zip:true},null,2));
+     reduced_motion:true,minimum_button_height:Math.min(...buttons),page_errors:errors.length,external_requests:external.length,only_local_state:remaining,training_started:!!sourceFile,actual_source_prepared:!!sourceFile,actual_plan_saved:!!sourceFile,actual_model_downloaded:!!sourceFile,own_csv_roles_saved:true,own_csv_stale_refused:true,own_csv_checked_and_planned:true,own_csv_trained:true,own_csv_model_downloaded:true,discussion_ui_fixture_only:true,discussion_text_inert:true,discussion_owner_reply_saved:true,discussion_stale_reply_refused:true,earlier_owner_note_restored:true,private_text_audited_and_planned_without_auto_training:true,private_text_trained_and_downloaded:true,text_decision_geometry:layout,text_evidence_free_of_writes:true,image_preflight_one_explicit_request:true,image_report_cleared_on_refresh:true,image_plan_required_explicit_conflict_exclusion:true,image_plan_per_class_counts:true,image_fit_one_explicit_request:true,image_verified_zip:true,image_prediction_explicit_and_no_retrain:true,image_prediction_reused_image_refused:true},null,2));
  }finally{
    if(browser)await browser.close();
    server.kill();await new Promise(r=>{if(server.exitCode!==null)r();else {server.once("exit",r);setTimeout(r,2000)}});
