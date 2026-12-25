@@ -1,4 +1,5 @@
 """Verified public-source handoff to the normal, separately approved local trial."""
+from contextlib import nullcontext
 import json
 import os
 from pathlib import Path
@@ -93,7 +94,8 @@ def draft_public_trial(bundle,goal,budget,output,*,seed=17):
                 note="Review the original idea, source limitations, proposed target, training and separate evaluation counts and output. No inference of goal suitability or consent.")
 
 
-def run_public_trial(bundle,draft_path,*,confirmed_draft_sha256):
+def run_public_trial(bundle,draft_path,*,confirmed_draft_sha256,
+                     before_fit=None, publish_guard=nullcontext, extra_export=None):
     from .core import new_run,run
     from .options import ESTIMATORS
     from .numeric_run import run_numeric
@@ -118,7 +120,9 @@ def run_public_trial(bundle,draft_path,*,confirmed_draft_sha256):
         review_raw=_local(bundle/"source-review.json",MAX_REVIEW_BYTES)
         if _digest(review_raw)!=check["source_review_sha256"]:
             raise ValueError("source discussion changed before the reviewed trial; no training started")
-    with new_run(output) as tmp:
+    with new_run(output,publish_guard=publish_guard) as tmp:
+        if before_fit is not None:
+            before_fit()
         inner=tmp/"model"
         if c["kind"]=="table-classification":
             batch=max(min(50,budget),(budget+30)//31)
@@ -140,4 +144,6 @@ def run_public_trial(bundle,draft_path,*,confirmed_draft_sha256):
         if review_raw is not None:
             (tmp/"source-review.json").write_bytes(review_raw)
         (tmp/"public-trial-receipt.json").write_text(json.dumps(receipt,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+        if extra_export is not None:
+            extra_export(tmp,receipt)
     return dict(**receipt,report=report)

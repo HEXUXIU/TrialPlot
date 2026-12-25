@@ -136,6 +136,10 @@ def main():
     desk_trial_check=sub.add_parser("check-desk-trial",help="verify exact saved proposal and both current revisions without fitting")
     desk_trial_check.add_argument("--state-file",type=Path,required=True)
     desk_trial_check.add_argument("--draft",type=Path,required=True)
+    desk_run=sub.add_parser("run-desk-trial",help="run the exact separately confirmed current desk proposal once")
+    desk_run.add_argument("--state-file",type=Path,required=True)
+    desk_run.add_argument("--draft",type=Path,required=True)
+    desk_run.add_argument("--confirmed-draft-sha256",required=True)
     pub_forecast=sub.add_parser("draft-public-forecast",help="draft a reviewed rolling forecast from a verified public series")
     pub_forecast.add_argument("--bundle",type=Path,required=True)
     pub_forecast.add_argument("--goal",required=True)
@@ -686,6 +690,9 @@ def main():
         elif a.command == "check-desk-trial":
             from .desk_trial import check_desk_trial
             result=check_desk_trial(a.state_file,a.draft)
+        elif a.command == "run-desk-trial":
+            from .desk_run import run_desk_trial
+            result=run_desk_trial(a.state_file,a.draft,confirmed_draft_sha256=a.confirmed_draft_sha256)
         elif a.command == "draft-public-forecast":
             from .public_forecast import draft_public_forecast
             result=draft_public_forecast(a.bundle,a.goal,a.output,validation_start=a.validation_start,
@@ -1042,6 +1049,8 @@ def main():
         p.exit(130, "Trial interrupted. Check the output folder before starting another run. "
                     "No retry was started.\n")
     except MemoryError:
+        if a.command=="run-desk-trial":
+            p.exit(2, "error: Not enough memory to finish the desk trial. Check the chosen output; no retry was started.\n")
         if a.command in ("draft-public-forecast","run-public-forecast"):
             p.exit(2, "error: Not enough memory to finish the public forecast operation. No retry was started.\n")
         if a.command in ("build-uci-title-index", "check-uci-title-index", "search-uci-title-index"):

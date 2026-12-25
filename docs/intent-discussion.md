@@ -565,8 +565,8 @@ board status or blanket approval.
 
 The bundle can be independently verified with `check-public-bundle`
 and used for a separately reviewed trial or forecast draft as before.
-The unified proposal below binds the next draft to the active desk;
-training execution still requires its own integration and review.
+The unified proposal and execution below bind the next trial to the
+active desk, with a separate explicit review before training.
 
 **Installed evidence:** the same wheel on Python 3.12 and 3.10 executed
 ten separate offline processes using the actual pinned 604,298-byte
@@ -641,7 +641,7 @@ Editing the envelope, changing a source, changing the idea or changing
 and reverting it does not reactivate the older proposal. A prepared
 bundle without the exact current reviewed-source record is refused.
 The proposal is a snapshot, not an authorization or an automatic
-job. Execution on the current desk is a separate integration. The
+job. Execution requires the separately confirmed desk command below. The
 existing independently reviewed native commands remain available;
 do not use them as a fallback for an expired desk confirmation.
 
@@ -668,3 +668,73 @@ tampered envelopes, and source review reversion. The
 and `scripts/smoke_desk_trial.py` record the concrete evidence.
 These are scripted, local public-source proposals, not performance
 improvements, completed model runs, or a visual user study.
+
+### Run the exact desk proposal after explicit agreement
+
+Once the person has reviewed the full proposal and explicitly
+confirmed its exact saved-byte fingerprint from `check-desk-trial`,
+the coordinator can run the local trial through one entry point:
+
+```sh
+agentic-automl run-desk-trial --state-file desk.sqlite --draft trial-draft.json \
+  --confirmed-draft-sha256 CHECKED_DRAFT_SHA256
+```
+
+This does not invent a budget, choose a different source, start new
+measurement tasks, or modify the saved idea. It independently
+reconstructs the whole proposal, verifies the prepared data, checks
+both active desk revisions just before commencing the existing
+native trainer, and makes one bounded run. Its existing training,
+validation and separate final-review protocol is unchanged.
+Validation chooses the model; final-review outcomes do not trigger
+a retry. A changed fingerprint, changed or missing source, outdated
+revision or already existing output is refused. Do not replace an
+expired proposal with a fresh token without actual review.
+
+A desk edit after training starts does not forcibly interrupt numerical
+kernels. The model may have already been trained, but the cooperating
+local desk writers' short lock around final publication checks both
+revisions again, so the outdated draft does not produce a new output
+folder. A stale result emits a clear error saying training may have
+run and that no current result was published. No lock covers model
+fitting; no retry or new training starts automatically. This is not
+a queue, live progress stream, cancellation service or distributed
+synchronization mechanism.
+
+A successfully published local result contains the usual native
+model and review report, the exact original desk proposal, and a
+desk receipt referencing the exact native draft, native receipt, and
+model report hashes. The desk state is not silently changed by the
+execution. A new idea can continue separately. The result is a
+historical recorded snapshot, not an assertion of accuracy on future
+data, authentication, or a new authorization to fit again. Keep
+private goals and local paths in the proposal/receipts local.
+
+**Actual installed runs.** Three invented ideas went from a saved desk
+to source review, preparation, proposal, explicit confirmation,
+native training, held-out review and export. Python 3.12 and 3.10
+each executed 33 separate offline CLI processes with sockets denied,
+including a wrong-confirmation refusal and duplicate-output refusal
+for every source. For each case in each environment, a separately
+confirmed native control used identical data, budgets and settings:
+model-file and split bytes matched exactly. The desk receipt linked
+the exact confirmed envelope and native receipt; the desk database
+itself was unchanged. Across both versions all review metrics matched,
+while model-file fingerprints remain environment-specific.
+
+| Source | Existing training answers | Separate validation / final check | Observed review |
+|---|---:|---:|---|
+| Raisin shape classification | 80 | 180 / 180 | balanced accuracy 85.00% (153/180) |
+| Simulated building heating load | 80 | 128 / 128 | MAE 4.31739; all 128 predictions above the recorded answer |
+| Seoul hourly observed rentals | 5664 | 1464 / 1464 | rolling MAE 97.72868, RMSE 155.28496 |
+
+Five new tests plus seventeen earlier trial tests passed per version.
+The new tests include changed source during native replay (no fit),
+changed idea during fitting (no exported result), tampered draft,
+and exactly one export for a fixed output. [Measured installation
+receipt](results/desk-run-installed-2026-12-25.json) and
+`scripts/smoke_desk_run.py` reproduce the integration. No model files
+or original records are published with the receipt. These are reused
+development data and scripted confirmations; this does not establish
+SOTA, a general AI researcher, human usability, or an implemented
+graphical board. The supported path remains local and bounded.

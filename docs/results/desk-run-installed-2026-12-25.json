@@ -1,0 +1,528 @@
+{
+  "cross_version_review_metrics_equal": true,
+  "runs": [
+    {
+      "cases": [
+        {
+          "commands": [
+            {
+              "command": "draft-intent",
+              "state": "route_proposed",
+              "status": 0
+            },
+            {
+              "command": "save-desk",
+              "state": "revision_recorded",
+              "status": 0
+            },
+            {
+              "command": "save-desk-source",
+              "state": "source_discussion_saved",
+              "status": 0
+            },
+            {
+              "command": "prepare-desk-public-data",
+              "state": "public_data_prepared",
+              "status": 0
+            },
+            {
+              "command": "draft-desk-trial",
+              "state": "desk_trial_draft_not_started",
+              "status": 0
+            },
+            {
+              "command": "check-desk-trial",
+              "state": "desk_trial_checked_not_started",
+              "status": 0
+            },
+            {
+              "command": "run-desk-trial",
+              "status": 2
+            },
+            {
+              "command": "run-desk-trial",
+              "state": "desk_trial_exported",
+              "status": 0
+            },
+            {
+              "command": "run-desk-trial",
+              "status": 2
+            },
+            {
+              "command": "draft-public-trial",
+              "state": "public_trial_draft_not_started",
+              "status": 0
+            },
+            {
+              "command": "run-public-trial",
+              "state": "public_trial_exported",
+              "status": 0
+            }
+          ],
+          "counts": {
+            "final_check_records": 180,
+            "new_judgments_requested_by_this_run": 0,
+            "note": "All counts are records with existing answers, not people or annotation effort. The first batch uses known classes in the training pool. Validation and final checks use separate existing answers and are outside the training budget.",
+            "training_records": 80,
+            "validation_records": 180
+          },
+          "csv_sha256": "47d7b6ae8b3b89d2349f3794a446e0196b3f9f140917920280273ded3f44dc83",
+          "database_unchanged": true,
+          "exact_desk_draft_and_native_receipt_verified": true,
+          "kind": "table-classification",
+          "metrics": {
+            "accuracy": 0.85,
+            "balanced_accuracy": 0.85,
+            "macro_f1": 0.8499953702274762,
+            "per_class": [
+              {
+                "class_index": 0,
+                "correct": 76,
+                "missed": 14,
+                "recall": 0.8444444444444444,
+                "support": 90
+              },
+              {
+                "class_index": 1,
+                "correct": 77,
+                "missed": 13,
+                "recall": 0.8555555555555555,
+                "support": 90
+              }
+            ],
+            "size": 180
+          },
+          "model_bytes": 5917,
+          "model_sha256": "6dcff27dc59ceed15bb219a84cb7aa81b15873b381d76dc40ce67cf63d76c0ed",
+          "native_model_and_split_byte_equal": true,
+          "source": "raisin",
+          "target": "Class"
+        },
+        {
+          "commands": [
+            {
+              "command": "draft-intent",
+              "state": "route_proposed",
+              "status": 0
+            },
+            {
+              "command": "save-desk",
+              "state": "revision_recorded",
+              "status": 0
+            },
+            {
+              "command": "save-desk-source",
+              "state": "source_discussion_saved",
+              "status": 0
+            },
+            {
+              "command": "prepare-desk-public-data",
+              "state": "public_data_prepared",
+              "status": 0
+            },
+            {
+              "command": "draft-desk-trial",
+              "state": "desk_trial_draft_not_started",
+              "status": 0
+            },
+            {
+              "command": "check-desk-trial",
+              "state": "desk_trial_checked_not_started",
+              "status": 0
+            },
+            {
+              "command": "run-desk-trial",
+              "status": 2
+            },
+            {
+              "command": "run-desk-trial",
+              "state": "desk_trial_exported",
+              "status": 0
+            },
+            {
+              "command": "run-desk-trial",
+              "status": 2
+            },
+            {
+              "command": "draft-public-trial",
+              "state": "public_trial_draft_not_started",
+              "status": 0
+            },
+            {
+              "command": "run-public-trial",
+              "state": "public_trial_exported",
+              "status": 0
+            }
+          ],
+          "counts": {
+            "review_labels": 128,
+            "training_labels": 80,
+            "validation_labels": 128
+          },
+          "csv_sha256": "fe0016aa309d6895cf248d5cdb76ec910c5ec0efb3b0208e9fc4ad8d0b083200",
+          "database_unchanged": true,
+          "exact_desk_draft_and_native_receipt_verified": true,
+          "kind": "numeric-prediction",
+          "metrics": {
+            "exact_matches": 0,
+            "mae": 4.317389968787005,
+            "max_absolute_error": 11.009730967286007,
+            "overestimates": 128,
+            "rmse": 4.842904686892434,
+            "signed_mean_error": 4.317389968787005,
+            "underestimates": 0
+          },
+          "model_bytes": 1040,
+          "model_sha256": "08ae454286fb6148d8c9a2ad2ecf7da1f2be93c7c1e7cd710e22d077238f4bd3",
+          "native_model_and_split_byte_equal": true,
+          "source": "building-energy",
+          "target": "heating_load"
+        },
+        {
+          "commands": [
+            {
+              "command": "draft-intent",
+              "state": "route_proposed",
+              "status": 0
+            },
+            {
+              "command": "save-desk",
+              "state": "revision_recorded",
+              "status": 0
+            },
+            {
+              "command": "save-desk-source",
+              "state": "source_discussion_saved",
+              "status": 0
+            },
+            {
+              "command": "prepare-desk-public-data",
+              "state": "public_data_prepared",
+              "status": 0
+            },
+            {
+              "command": "draft-desk-trial",
+              "state": "desk_trial_draft_not_started",
+              "status": 0
+            },
+            {
+              "command": "check-desk-trial",
+              "state": "desk_trial_checked_not_started",
+              "status": 0
+            },
+            {
+              "command": "run-desk-trial",
+              "status": 2
+            },
+            {
+              "command": "run-desk-trial",
+              "state": "desk_trial_exported",
+              "status": 0
+            },
+            {
+              "command": "run-desk-trial",
+              "status": 2
+            },
+            {
+              "command": "draft-public-forecast",
+              "state": "public_forecast_draft_not_started",
+              "status": 0
+            },
+            {
+              "command": "run-public-forecast",
+              "state": "public_forecast_exported",
+              "status": 0
+            }
+          ],
+          "counts": {
+            "review_records": 1464,
+            "training_records": 5664,
+            "validation_records": 1464
+          },
+          "csv_sha256": "626385db0b8c1d1b6481f80f0dc98c872513416612733bfdfe2c4082c142a8ab",
+          "database_unchanged": true,
+          "exact_desk_draft_and_native_receipt_verified": true,
+          "kind": "rolling-forecast",
+          "metrics": {
+            "exact_matches": 0,
+            "mae": 97.72867571721312,
+            "max_absolute_error": 940.71875,
+            "overestimates": 872,
+            "rmse": 155.28495810892883,
+            "signed_mean_error": 16.21074538934426,
+            "underestimates": 592
+          },
+          "model_bytes": 5086908,
+          "model_sha256": "e59d860053df1f6145352880310f9cba021a8521706984b10c9f5d4e293567c0",
+          "native_model_and_split_byte_equal": true,
+          "source": "seoul-bike-hours",
+          "target": "rented_bike_count"
+        }
+      ],
+      "python": "3.12.16",
+      "scenario": "three_actual_local_public_sources_scripted_confirmations"
+    },
+    {
+      "cases": [
+        {
+          "commands": [
+            {
+              "command": "draft-intent",
+              "state": "route_proposed",
+              "status": 0
+            },
+            {
+              "command": "save-desk",
+              "state": "revision_recorded",
+              "status": 0
+            },
+            {
+              "command": "save-desk-source",
+              "state": "source_discussion_saved",
+              "status": 0
+            },
+            {
+              "command": "prepare-desk-public-data",
+              "state": "public_data_prepared",
+              "status": 0
+            },
+            {
+              "command": "draft-desk-trial",
+              "state": "desk_trial_draft_not_started",
+              "status": 0
+            },
+            {
+              "command": "check-desk-trial",
+              "state": "desk_trial_checked_not_started",
+              "status": 0
+            },
+            {
+              "command": "run-desk-trial",
+              "status": 2
+            },
+            {
+              "command": "run-desk-trial",
+              "state": "desk_trial_exported",
+              "status": 0
+            },
+            {
+              "command": "run-desk-trial",
+              "status": 2
+            },
+            {
+              "command": "draft-public-trial",
+              "state": "public_trial_draft_not_started",
+              "status": 0
+            },
+            {
+              "command": "run-public-trial",
+              "state": "public_trial_exported",
+              "status": 0
+            }
+          ],
+          "counts": {
+            "final_check_records": 180,
+            "new_judgments_requested_by_this_run": 0,
+            "note": "All counts are records with existing answers, not people or annotation effort. The first batch uses known classes in the training pool. Validation and final checks use separate existing answers and are outside the training budget.",
+            "training_records": 80,
+            "validation_records": 180
+          },
+          "csv_sha256": "47d7b6ae8b3b89d2349f3794a446e0196b3f9f140917920280273ded3f44dc83",
+          "database_unchanged": true,
+          "exact_desk_draft_and_native_receipt_verified": true,
+          "kind": "table-classification",
+          "metrics": {
+            "accuracy": 0.85,
+            "balanced_accuracy": 0.85,
+            "macro_f1": 0.8499953702274762,
+            "per_class": [
+              {
+                "class_index": 0,
+                "correct": 76,
+                "missed": 14,
+                "recall": 0.8444444444444444,
+                "support": 90
+              },
+              {
+                "class_index": 1,
+                "correct": 77,
+                "missed": 13,
+                "recall": 0.8555555555555555,
+                "support": 90
+              }
+            ],
+            "size": 180
+          },
+          "model_bytes": 5949,
+          "model_sha256": "20e219766edf3913d041dbe583a95924c551809f81f0446ee4de8e5fdf4302f2",
+          "native_model_and_split_byte_equal": true,
+          "source": "raisin",
+          "target": "Class"
+        },
+        {
+          "commands": [
+            {
+              "command": "draft-intent",
+              "state": "route_proposed",
+              "status": 0
+            },
+            {
+              "command": "save-desk",
+              "state": "revision_recorded",
+              "status": 0
+            },
+            {
+              "command": "save-desk-source",
+              "state": "source_discussion_saved",
+              "status": 0
+            },
+            {
+              "command": "prepare-desk-public-data",
+              "state": "public_data_prepared",
+              "status": 0
+            },
+            {
+              "command": "draft-desk-trial",
+              "state": "desk_trial_draft_not_started",
+              "status": 0
+            },
+            {
+              "command": "check-desk-trial",
+              "state": "desk_trial_checked_not_started",
+              "status": 0
+            },
+            {
+              "command": "run-desk-trial",
+              "status": 2
+            },
+            {
+              "command": "run-desk-trial",
+              "state": "desk_trial_exported",
+              "status": 0
+            },
+            {
+              "command": "run-desk-trial",
+              "status": 2
+            },
+            {
+              "command": "draft-public-trial",
+              "state": "public_trial_draft_not_started",
+              "status": 0
+            },
+            {
+              "command": "run-public-trial",
+              "state": "public_trial_exported",
+              "status": 0
+            }
+          ],
+          "counts": {
+            "review_labels": 128,
+            "training_labels": 80,
+            "validation_labels": 128
+          },
+          "csv_sha256": "fe0016aa309d6895cf248d5cdb76ec910c5ec0efb3b0208e9fc4ad8d0b083200",
+          "database_unchanged": true,
+          "exact_desk_draft_and_native_receipt_verified": true,
+          "kind": "numeric-prediction",
+          "metrics": {
+            "exact_matches": 0,
+            "mae": 4.317389968787005,
+            "max_absolute_error": 11.009730967286007,
+            "overestimates": 128,
+            "rmse": 4.842904686892434,
+            "signed_mean_error": 4.317389968787005,
+            "underestimates": 0
+          },
+          "model_bytes": 1047,
+          "model_sha256": "da523369ed9c629efdb5e7533d0fb2db897e96f664075ff366c26a16c1e3587a",
+          "native_model_and_split_byte_equal": true,
+          "source": "building-energy",
+          "target": "heating_load"
+        },
+        {
+          "commands": [
+            {
+              "command": "draft-intent",
+              "state": "route_proposed",
+              "status": 0
+            },
+            {
+              "command": "save-desk",
+              "state": "revision_recorded",
+              "status": 0
+            },
+            {
+              "command": "save-desk-source",
+              "state": "source_discussion_saved",
+              "status": 0
+            },
+            {
+              "command": "prepare-desk-public-data",
+              "state": "public_data_prepared",
+              "status": 0
+            },
+            {
+              "command": "draft-desk-trial",
+              "state": "desk_trial_draft_not_started",
+              "status": 0
+            },
+            {
+              "command": "check-desk-trial",
+              "state": "desk_trial_checked_not_started",
+              "status": 0
+            },
+            {
+              "command": "run-desk-trial",
+              "status": 2
+            },
+            {
+              "command": "run-desk-trial",
+              "state": "desk_trial_exported",
+              "status": 0
+            },
+            {
+              "command": "run-desk-trial",
+              "status": 2
+            },
+            {
+              "command": "draft-public-forecast",
+              "state": "public_forecast_draft_not_started",
+              "status": 0
+            },
+            {
+              "command": "run-public-forecast",
+              "state": "public_forecast_exported",
+              "status": 0
+            }
+          ],
+          "counts": {
+            "review_records": 1464,
+            "training_records": 5664,
+            "validation_records": 1464
+          },
+          "csv_sha256": "626385db0b8c1d1b6481f80f0dc98c872513416612733bfdfe2c4082c142a8ab",
+          "database_unchanged": true,
+          "exact_desk_draft_and_native_receipt_verified": true,
+          "kind": "rolling-forecast",
+          "metrics": {
+            "exact_matches": 0,
+            "mae": 97.72867571721312,
+            "max_absolute_error": 940.71875,
+            "overestimates": 872,
+            "rmse": 155.28495810892883,
+            "signed_mean_error": 16.21074538934426,
+            "underestimates": 592
+          },
+          "model_bytes": 5086909,
+          "model_sha256": "ee992f9c7101eda9e232946203b41bb1a1ce01c01cd36692385622a35cd36d31",
+          "native_model_and_split_byte_equal": true,
+          "source": "seoul-bike-hours",
+          "target": "rented_bike_count"
+        }
+      ],
+      "python": "3.10.22",
+      "scenario": "three_actual_local_public_sources_scripted_confirmations"
+    }
+  ],
+  "wheel_sha256": "4f093da1549df7c085b376720378c2cd354ef600ebaba9205bfa57667cbe6aa6"
+}

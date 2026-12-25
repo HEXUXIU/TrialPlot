@@ -1,4 +1,5 @@
 """Reviewed public series to an explicitly confirmed one-step rolling forecast."""
+from contextlib import nullcontext
 import json
 from pathlib import Path
 import tempfile
@@ -42,7 +43,8 @@ def draft_public_forecast(bundle,goal,output,*,validation_start,review_start,lag
                 note="Review the original idea, chronological boundaries, exact earlier observations and counts. One step at a time only, with earlier labels already observed; not a fixed multi-step forecast.")
 
 
-def run_public_forecast(bundle,draft_path,*,confirmed_draft_sha256):
+def run_public_forecast(bundle,draft_path,*,confirmed_draft_sha256,
+                     before_fit=None, publish_guard=nullcontext, extra_export=None):
     from .core import new_run
     from .forecast_run import run_forecast
     raw=_local(draft_path,MAX_LOCAL_BYTES)
@@ -66,7 +68,9 @@ def run_public_forecast(bundle,draft_path,*,confirmed_draft_sha256):
         review_raw=_local(Path(bundle)/"source-review.json",MAX_REVIEW_BYTES)
         if _digest(review_raw)!=check["source_review_sha256"]:
             raise ValueError("source discussion changed before the reviewed forecast")
-    with new_run(output) as tmp:
+    with new_run(output,publish_guard=publish_guard) as tmp:
+        if before_fit is not None:
+            before_fit()
         inner=tmp/"model"
         with tempfile.TemporaryDirectory(dir=tmp) as private:
             f=Path(private)/"audit.json"
@@ -79,4 +83,6 @@ def run_public_forecast(bundle,draft_path,*,confirmed_draft_sha256):
         (tmp/"public-forecast-draft.json").write_bytes(raw)
         if review_raw is not None:(tmp/"source-review.json").write_bytes(review_raw)
         (tmp/"public-forecast-receipt.json").write_text(json.dumps(receipt,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+        if extra_export is not None:
+            extra_export(tmp,receipt)
     return dict(**receipt,report=report)

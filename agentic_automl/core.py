@@ -5,7 +5,7 @@ import hashlib
 import io
 import json
 from array import array
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from itertools import islice
 from pathlib import Path
 import stat
@@ -733,16 +733,17 @@ def validate_new_run_path(output: Path):
 
 
 @contextmanager
-def new_run(output: Path):
+def new_run(output: Path, *, publish_guard=nullcontext):
     validate_new_run_path(output)
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".automl-", dir=output.parent) as td:
         path = Path(td) / "bundle"
         path.mkdir(mode=0o700)
         yield path
-        if output.exists() or output.is_symlink():
-            raise ValueError("output directory appeared during training")
-        path.rename(output)
+        with publish_guard():
+            if output.exists() or output.is_symlink():
+                raise ValueError("output directory appeared during training")
+            path.rename(output)
 
 
 def per_class_scores(y_true, y_pred, classes):

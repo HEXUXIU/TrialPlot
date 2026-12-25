@@ -20,7 +20,10 @@ Before bringing files, [agree on what useful answer means](docs/intent-discussio
 A read-only intent draft records proposed choices and identifies one missing
 question; it does not infer or authorize the task. Optionally, [save and reopen
 the current local idea](docs/intent-discussion.md#come-back-to-the-same-research-desk)
-without retaining a separate draft file.
+without retaining a separate draft file. The desk now also connects
+[reviewed public sources to one separately confirmed local trial](docs/intent-discussion.md#run-the-exact-desk-proposal-after-explicit-agreement)
+for the three supported table/forecast routes. It is a CLI workflow, not
+the proposed interactive research room.
 
 ### What you can make in this development branch
 
