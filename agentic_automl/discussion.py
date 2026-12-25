@@ -40,9 +40,10 @@ def _prompt(draft, language):
     return f"<|im_start|>system\n{system}<|im_end|>\n<|im_start|>user\n{data}<|im_end|>\n<|im_start|>assistant\n"+PREFIX
 
 
-def _local_reply(backend, model, prompt, *, grammar=None):
+def _local_reply(backend, model, prompt, *, grammar=None,threads=4):
     # Explicit trusted local paths only; no shell, tools, downloads or remote API.
     # The installed backend is trusted software, not an OS sandbox.
+    if type(threads) is not int or not 1<=threads<=4:raise ValueError("choose 1–4 local discussion threads")
     exe, weights = Path(backend).resolve(), Path(model).resolve()
     if not exe.is_file() or not weights.is_file():
         raise ValueError("choose an existing trusted llama-completion executable and Qwen3 GGUF model")
@@ -51,7 +52,7 @@ def _local_reply(backend, model, prompt, *, grammar=None):
         path.write_bytes(prompt.encode("utf-8"))
         env={"PATH":os.defpath,"HOME":tmp,"LD_LIBRARY_PATH":str(exe.parent),"LC_ALL":"C.UTF-8"}
         # The prompt is not put into the process arguments or printed as a diagnostic.
-        args=[str(exe),"--model",str(weights),"--threads","4","--threads-batch","4",
+        args=[str(exe),"--model",str(weights),"--threads",str(threads),"--threads-batch",str(threads),
               "--ctx-size","2048","--seed","43","--temp","0","--n-predict",str(MAX_TOKENS),
               "--no-conversation","--no-display-prompt","--simple-io","--no-escape","--file",str(path)]
         if grammar is not None:

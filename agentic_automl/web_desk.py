@@ -23,6 +23,7 @@ from .private_csv import MAX_PRIVATE_CSV,store_private_csv,save_private_roles
 from .private_checks import save_private_audit,save_private_plan,PrivateAuditError
 
 from .private_execute import submit_private_run,current_execution
+from .desk_discussion import get_discussion,submit_discussion,configured_paths
 
 MAX_BODY=64*1024
 MAX_SOURCE_BODY=1024*1024
@@ -49,7 +50,8 @@ def _empty():
 
 
 class Desk:
-    def __init__(self,path):
+    def __init__(self,path,discussion=None):
+        self.discussion=discussion
         self.path=Path(path).absolute()
         self.work=self.path.parent/(self.path.name+".trialplot")
         self.prepare_lock=threading.Lock()
@@ -62,6 +64,10 @@ class Desk:
         report["prepared_data"]=None
         report["trial_plan"]=None
         report["data_preparing"]=self.prepare_lock.locked()
+        report["discussion"]={"configured":self.discussion is not None,"state":"not_requested"}
+        if report.get("revision") and report.get("idea"):
+            try:report["discussion"]=get_discussion(self.path,report["revision"],self.discussion is not None)
+            except (ValueError,OSError,TypeError,sqlite3.Error):report["discussion"]={"configured":self.discussion is not None,"state":"unavailable"}
         active=report.get("current_source")
         if active and active["review"]["state"]=="source_review_ready":
             bundle=self.bundle_path(report["revision"],active["source_revision"])
@@ -191,7 +197,7 @@ class Desk:
 
     def read(self):
         if not self.path.exists() and not self.path.is_symlink():
-            return _empty()
+            return dict(_empty(),discussion={"configured":self.discussion is not None,"state":"not_requested"})
         return self.decorate(open_desk(self.path,language="zh"))
 
     def act(self,action,data):
@@ -213,6 +219,11 @@ class Desk:
             if current["state"]!="idea_review_needed":
                 raise ValueError("先完成当前想法的讨论。")
             return self.decorate(open_desk(self.path,revision,language="zh"))
+        if action=="discuss" and set(data)=={"revision"}:
+            if self.discussion is None or current["state"] not in ("discussion_open","idea_review_needed","research_open"):
+                raise ValueError("local advisory discussion is not available in this state")
+            submit_discussion(self.path,revision,*self.discussion)
+            return self.read()
         if action=="source-prepare":
             return self.prepare(current,data)
         if action=="trial-plan":
@@ -300,8 +311,8 @@ class Desk:
 class DeskServer(ThreadingHTTPServer):
     daemon_threads=True
 
-    def __init__(self,path,port=0):
-        self.desk=Desk(path)
+    def __init__(self,path,port=0,discussion=None):
+        self.desk=Desk(path,discussion)
         self.token=secrets.token_urlsafe(32)
         super().__init__(("127.0.0.1",port),Handler)
         self.origin=f"http://127.0.0.1:{self.server_port}"
@@ -372,7 +383,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self.api(write=True):
             self.json(403,{"error":"请从本机研究桌重新打开页面。"});return
         if self.path not in ("/api/idea","/api/answer","/api/pause","/api/resume","/api/confirm",
-                             "/api/source-select","/api/source-answer","/api/source-reset","/api/source-prepare","/api/trial-plan","/api/trial-run","/api/model-download","/api/private-import","/api/private-roles","/api/private-audit","/api/private-plan","/api/private-run"):
+                             "/api/source-select","/api/source-answer","/api/source-reset","/api/source-prepare","/api/trial-plan","/api/trial-run","/api/model-download","/api/private-import","/api/private-roles","/api/private-audit","/api/private-plan","/api/private-run","/api/discuss"):
             self.json(404,{"error":"这里没有这个操作。"});return
         try:
             length=int(self.headers.get("Content-Length","-1"))
@@ -409,8 +420,9 @@ class Handler(BaseHTTPRequestHandler):
                 self.json(409,{"error":"这次选择没有保存。先刷新研究桌，核对当前内容再继续。"})
 
 
-def launch(path,port=0):
-    with DeskServer(path,port) as server:
+def launch(path,port=0,*,discussion_backend=None,discussion_model=None,trust_local_discussion=False,discussion_threads=2):
+    discussion=configured_paths(discussion_backend,discussion_model,trust_local_discussion,discussion_threads)
+    with DeskServer(path,port,discussion) as server:
         print(f"TrialPlot 研究桌 · {server.origin}",flush=True)
         try:
             server.serve_forever()

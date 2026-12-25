@@ -23,3 +23,9 @@ textarea{width:100%;min-height:132px;resize:vertical;background:#faf6ed;border:1
 .source-fold>summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;color:var(--muted);font-weight:550}.source-fold>summary::before{content:"›";font-size:20px;color:var(--accent)}.source-fold[open]>summary::before{transform:rotate(90deg)}.source-fold>summary:focus-visible{outline:3px solid #8a734c;outline-offset:3px}.source-fold>.card{padding:12px 0 0;border:0;box-shadow:none;animation:none}.source-fold:not([open]){padding-block:12px}
 
 .private-picker{border:1px solid var(--border);border-radius:16px;padding:16px;margin:12px 0 20px;background:#f7f3e9}.private-picker h3{margin:0 0 8px}.private-picker .primary{margin-top:12px}.column-label{overflow-wrap:anywhere}.plan-form select{max-width:100%}
+
+/* Optional discussion remains beside the one explicit choice, never an inbox. */
+.discussion-note{margin-top:1.25rem;padding:1rem 1.1rem;border:1px solid var(--line,#ded5c5);border-radius:16px;background:#f4f0e6}
+.discussion-note .discussion-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;margin:.65rem 0;color:var(--ink,#38332c)}
+.discussion-note .small{margin:.5rem 0 0}
+.discussion-note button{margin-top:.6rem}

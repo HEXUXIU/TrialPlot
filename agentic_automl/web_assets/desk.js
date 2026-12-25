@@ -90,7 +90,7 @@ const roleLabels={answer:"要预测的答案",number:"数字输入",category:"�
 function privateAuditCard(p){
   const t=p.trial, a=t?.audit, plan=t?.plan,forecast=p.kind==="rolling-forecast";
   const card=el("section","card");
-  card.append(el("div","eyebrow",a?"试验与训练 · 先商量":"资料与样本 · 实际检查"));
+  card.append(el("div","eyebrow",t?.execution?.state==="run_complete"?"结果与复核 · 可以带走":t?.execution?.state==="run_submitted"?"试验与训练 · 已确认":a?"试验与训练 · 先商量":"资料与样本 · 实际检查"));
   if(t?.state==="audit_needs_review"){
     card.append(el("h2",null,"原检查需要重新核对。"),el("p","note","旧记录不自动覆盖。你可以重新确认列用途，再检查表格。"),button("重新确认列用途","quiet",()=>{editingPrivate=true;render()}));return card
   }
@@ -171,7 +171,7 @@ function privateAuditCard(p){
 function privateCard(){
   const p=state.private_source,card=el("section","card"),head=el("div","goal-meta");
   head.append(el("span","eyebrow","自己的资料 · 本机"),button("换一份资料","quiet",()=>{choosingSource=true;render()}));
-  card.append(head,el("h2",null,"这张表格里有什么？"),el("p","small","已保存 "+p.columns.length+" 个列名，文件原始字节 "+p.bytes.toLocaleString("zh-CN")+(p.trial?.execution?"。当前试验已确认，进度见下方。":p.trial?.audit?"。当前记录已检查，没有开始训练。":"。还没核对每行，也没有开始训练。")));
+  card.append(head,el("h2",null,"这张表格里有什么？"),el("p","small","已保存 "+p.columns.length+" 个列名，文件原始字节 "+p.bytes.toLocaleString("zh-CN")+(p.trial?.execution?"。当前试验已确认，进度见研究桌。":p.trial?.audit?"。当前记录已检查，没有开始训练。":"。还没核对每行，也没有开始训练。")));
   const detail=el("details","source-detail");detail.append(el("summary",null,"查看本地副本的指纹"),el("p","small fingerprint",p.csv_sha256));card.append(detail);
   if(p.roles&&!editingPrivate){
     card.append(el("h3",null,"列的用途已经留存。"));
@@ -366,6 +366,22 @@ function sourceCard(){
   if(Object.values(r.choices).some(v=>v!=="unknown"))actions.append(button("重新核对","quiet",()=>act("source-reset",{source_revision:sourceToken()})));
   if(state.trial_plan?.state!=="run_complete")actions.append(button("先留在这里","quiet",()=>{sourceLater=true;render()}));card.append(actions);return card
 }
+function discussionCard(){
+  const d=state?.discussion;
+  if(!d||(!d.configured&&d.state==="not_requested")||!["discussion_open","idea_review_needed","research_open"].includes(state.state))return null;
+  const note=el("aside","discussion-note");note.id="discussion-note";
+  note.append(el("span","eyebrow","本地讨论 · 可选"));
+  if(d.state==="submitted"){
+    note.append(el("p","small","这份想法的讨论已留给本地模型。你可以继续自己的选择，不必在这里等。"),button("重新查看讨论","quiet",load));
+  }else if(d.state==="complete"){
+    note.append(el("p","discussion-text",d.suggestion),el("p","small","这段话由本地模型生成，可能不准确。它不会改动原话、代替你的选择或开始训练。"));
+  }else if(d.state==="unavailable"){
+    note.append(el("p","small","这次没有留下可核对的讨论建议。原想法不变，仍可以继续讨论或先放在这里。"));
+  }else{
+    note.append(el("p","small","如果想先聊一聊原始想法，可以请已配置的本机模型提供一个简短的思考。不会传出资料或开始训练。"),button("一起想想","choice",()=>act("discuss")));
+  }
+  return note
+}
 function render(){
   area.replaceChildren();area.setAttribute("aria-busy","false");drawBoard();
   const idea=state.idea,st=state.state;
@@ -377,7 +393,10 @@ function render(){
     if(choosingSource)area.append(sourceSelect());
     else{
       if(state.private_source.roles&&!editingPrivate)area.append(privateAuditCard(state.private_source));
-      area.append(privateCard())
+      if(state.private_source.trial?.execution?.state==="run_complete"&&!editingPrivate){
+        const fold=el("details","card source-fold");
+        fold.append(el("summary",null,"查看自己的资料与列用途"),privateCard());area.append(fold)
+      }else area.append(privateCard())
     }return
   }
   if((state.current_source||st==="sample_review_needed")&&(state.source_choices||[]).length){
@@ -407,18 +426,23 @@ function render(){
     else actions.append(button("确认想法","primary",()=>act("confirm")));
     actions.append(button("先留在这里","quiet",()=>act("pause")));
   }
+  const advisory=discussionCard();if(advisory)card.append(advisory);
   card.append(actions);area.append(card)
 }
 load();
 setInterval(async()=>{
   const activeRun=s=>s?.private_source?.trial?.execution?.state||s?.trial_plan?.state;
   const runToken=s=>s?.private_source?.trial?.plan_revision||s?.trial_plan?.sha256;
-  if(busy||document.hidden||choosingSource||sourceLater||editingPlan||editingPrivate||editingAudit||editingPrivatePlan||area.querySelector("#goal-input")||activeRun(state)!=="run_submitted")return;
+  const discussing=state?.discussion?.state==="submitted"&&!!area.querySelector("#discussion-note");
+  if(busy||document.hidden||choosingSource||sourceLater||editingPlan||editingPrivate||editingAudit||editingPrivatePlan||area.querySelector("#goal-input")||(!discussing&&activeRun(state)!=="run_submitted"))return;
   const old=state;
   try{
     const next=await request("/api/desk");
     if(state!==old||busy||choosingSource||sourceLater||editingPlan||editingPrivate||editingAudit||editingPrivatePlan||area.querySelector("#goal-input"))return;
-    if(next.revision!==old.revision||runToken(next)!==runToken(old)
-       ||activeRun(next)!=="run_submitted"){state=next;render()}
+    if(discussing&&next.revision===old.revision&&next.discussion?.state!=="submitted"){
+      state=next;const fresh=discussionCard();const previous=area.querySelector("#discussion-note");
+      if(previous&&fresh)previous.replaceWith(fresh);
+    }else if(next.revision!==old.revision||runToken(next)!==runToken(old)
+       ||(!discussing&&activeRun(next)!=="run_submitted")){state=next;render()}
   }catch(e){/* No retry of the operation; opening the board later reads its durable status. */}
 },4000);

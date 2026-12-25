@@ -3,6 +3,8 @@ on:
   push:
     paths:
       - 'agentic_automl/web_desk.py'
+      - 'agentic_automl/discussion.py'
+      - 'agentic_automl/desk_discussion.py'
       - 'agentic_automl/web_plan.py'
       - 'agentic_automl/web_run.py'
       - 'agentic_automl/web_export.py'
@@ -21,6 +23,8 @@ on:
   pull_request:
     paths:
       - 'agentic_automl/web_desk.py'
+      - 'agentic_automl/discussion.py'
+      - 'agentic_automl/desk_discussion.py'
       - 'agentic_automl/web_plan.py'
       - 'agentic_automl/web_run.py'
       - 'agentic_automl/web_export.py'

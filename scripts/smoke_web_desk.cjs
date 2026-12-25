@@ -9,7 +9,15 @@ const assert=require("node:assert/strict");
 async function main(){
  const python=process.argv[2]||"python", screenshots=process.argv[3], sourceFile=process.argv[4];
  const root=fs.mkdtempSync(path.join(os.tmpdir(),"trialplot-web-"));
- const server=spawn(python,["-I","-m","agentic_automl","desk","--state-file",path.join(root,"desk.sqlite")],{cwd:root,stdio:["ignore","pipe","pipe"]});
+ const fixture=fs.mkdtempSync(path.join(os.tmpdir(),"trialplot-discussion-fixture-"));
+ const fixtureBackend=path.join(fixture,"backend"),fixtureModel=path.join(fixture,"model.gguf");
+ // Deliberately deterministic UI test double; genuine model execution is
+ // independently tested by smoke_web_discussion.py with a real Qwen3 file.
+ fs.writeFileSync(fixtureModel,"fictional test fixture, not model weights");
+ // The local reply parser requires the final end marker after the text.
+ fs.writeFileSync(fixtureBackend,"#!/bin/sh\nprintf '%s\\n' '这是固定的界面测试建议。<img src=\"https://invalid.example/never\"> [end of text]'\n",{mode:0o700});
+ const server=spawn(python,["-I","-m","agentic_automl","desk","--state-file",path.join(root,"desk.sqlite"),
+      "--discussion-backend",fixtureBackend,"--discussion-model",fixtureModel,"--trust-local-discussion"],{cwd:root,stdio:["ignore","pipe","pipe"]});
  let stderr="",browser;
  server.stderr.on("data",d=>stderr+=d);
  try{
@@ -33,6 +41,12 @@ async function main(){
    await page.getByLabel("用你自己的话写下想法").fill(goal);
    await page.getByRole("button",{name:"把想法留在这里"}).click();
    await wait("你希望模型最后给出什么样的答案？");
+   await page.getByRole("button",{name:"一起想想"}).click();
+   await page.getByText('这是固定的界面测试建议。<img src="https://invalid.example/never">',{exact:true}).waitFor({timeout:30000});
+   assert.equal(await page.locator("#discussion-note img").count(),0);
+   await page.reload();await page.getByText('这是固定的界面测试建议。<img src="https://invalid.example/never">',{exact:true}).waitFor();
+   await page.getByRole("heading",{name:"你希望模型最后给出什么样的答案？"}).waitFor();
+   if(screenshots)await page.screenshot({path:path.join(screenshots,"desktop-discussion-fixture.png"),animations:"disabled"});
    await page.getByRole("button",{name:"判断属于哪一类"}).click();
    await wait("模型给出答案时，手里有什么信息？");
    await page.getByRole("button",{name:"表格里的测量值"}).click();
@@ -119,6 +133,7 @@ async function main(){
    assert.equal(fittedMobile.client,fittedMobile.scroll);
    if(screenshots)await page.screenshot({path:path.join(screenshots,"mobile-private-result.png"),fullPage:true,animations:"disabled"});
    await page.setViewportSize({width:1280,height:900});
+   await page.getByText("查看自己的资料与列用途",{exact:true}).click();
    await page.getByRole("button",{name:"换一份资料"}).click();
    await page.getByRole("button",{name:/葡萄干形状与品种/}).click();
    await wait("葡萄干形状与品种");
@@ -218,11 +233,12 @@ async function main(){
    }
    console.log(JSON.stringify({browser:browser.version(),desktop:{width:1280,height:900},mobile:dimensions,keyboard_first_focus:"goal-input",
      steps:["first idea","category","table","review","pause","reload","resume","stale other tab refused","reopen","resume","confirmed environment","source picker","source inputs","source answer declined","reload declined","reset review","three approvals","reload source ready"],
-     reduced_motion:true,minimum_button_height:Math.min(...buttons),page_errors:errors.length,external_requests:external.length,only_local_state:remaining,training_started:!!sourceFile,actual_source_prepared:!!sourceFile,actual_plan_saved:!!sourceFile,actual_model_downloaded:!!sourceFile,own_csv_roles_saved:true,own_csv_stale_refused:true,own_csv_checked_and_planned:true,own_csv_trained:true,own_csv_model_downloaded:true},null,2));
+     reduced_motion:true,minimum_button_height:Math.min(...buttons),page_errors:errors.length,external_requests:external.length,only_local_state:remaining,training_started:!!sourceFile,actual_source_prepared:!!sourceFile,actual_plan_saved:!!sourceFile,actual_model_downloaded:!!sourceFile,own_csv_roles_saved:true,own_csv_stale_refused:true,own_csv_checked_and_planned:true,own_csv_trained:true,own_csv_model_downloaded:true,discussion_ui_fixture_only:true,discussion_text_inert:true},null,2));
  }finally{
    if(browser)await browser.close();
    server.kill();await new Promise(r=>{if(server.exitCode!==null)r();else {server.once("exit",r);setTimeout(r,2000)}});
    fs.rmSync(root,{recursive:true,force:true});
+   fs.rmSync(fixture,{recursive:true,force:true});
  }
 }
 main().catch(e=>{console.error(e);process.exitCode=1});

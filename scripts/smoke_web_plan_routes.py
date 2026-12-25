@@ -21,8 +21,8 @@ from smoke_desk_trial import CASES
 
 
 class LocalDesk:
-    def __init__(self, python, root):
-        self.proc = subprocess.Popen([python,"-I","-m","agentic_automl","desk","--state-file",str(root/"desk.sqlite")],
+    def __init__(self, python, root,extra=()):
+        self.proc = subprocess.Popen([python,"-I","-m","agentic_automl","desk","--state-file",str(root/"desk.sqlite"),*extra],
              cwd=root,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
         line = self.proc.stdout.readline()
         match = re.search(r"http://127\.0\.0\.1:(\d+)",line)

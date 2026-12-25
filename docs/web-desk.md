@@ -451,3 +451,46 @@ old selections are rejected. The original files remain untouched by download.
 The prior browser CI reached both actual fits but retained the obsolete
 one-model file count assertion; the new acceptance script expects and checks
 one private and one public model rather than suppressing that check.
+
+## Optional local discussion, without delegating decisions
+
+A person can use the original deterministic desk without any language model.
+For an explicitly trusted local llama-completion executable and local Qwen3
+GGUF, launch:
+
+```sh
+agentic-automl desk --state-file my-research.sqlite \
+  --discussion-backend /path/to/llama-completion \
+  --discussion-model /path/to/local-qwen3.gguf \
+  --trust-local-discussion --discussion-threads 2
+```
+
+These startup flags never ask the browser for an executable or model path and
+do not download one. The executable is trusted software, not an OS sandbox.
+The **一起想想** button explicitly requests one note for the current idea,
+without sending raw data, starting training, or choosing the next answer.
+The existing checked intent contract remains the source of truth. One SQLite
+transaction accepts one note per exact saved idea revision, even from two
+desk instances. Ordinary reopening does not run the model. An idea edit never
+displays the previous note as if it belonged to the new question. If the model
+is unavailable, incomplete or asks a second question, keep the original
+discussion and fixed choices; there is no automatic retry. A stopped local
+process can leave a pending note; the user can continue without it. The
+advisory text is displayed literally, not interpreted as HTML or execution
+instructions; a model can still give wrong advice.
+
+This is a small optional advisory step, not an autonomous conversation or
+evidence of superior training decisions. The real installed loopback test
+uses the local Qwen3-4B GGUF and llama-completion. CI uses a clearly labeled
+deterministic UI test double, including inert markup, so no model downloads or
+remote providers are required there. The [previous real browser acceptance](results/web-desk-browser-ci-10-2026-12-25.json)
+verified the owner's actual fit/download as well as the public path, zero
+external requests and zero page errors. The current result card now correctly
+labels completed private work and collapses already-reviewed source details.
+
+[Actual local discussion proof](results/web-desk-local-discussion-http-2026-12-25.json):
+the same Qwen3-4B note was produced in two installed Python environments
+(61.8 and 48.7 seconds under concurrent CPU work). The user can continue
+without waiting. The original question/goal are identical; duplicate and stale
+requests refused; restart preserves the note. This is one invented idea, not a
+user study or model quality benchmark.

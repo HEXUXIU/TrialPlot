@@ -41,6 +41,10 @@ def main():
     web=sub.add_parser("desk",help="open the local browser research desk")
     web.add_argument("--state-file",type=Path,required=True)
     web.add_argument("--port",type=int,default=0,help="fixed loopback only, default available port")
+    web.add_argument("--discussion-backend",type=Path,help="optional trusted local llama-completion")
+    web.add_argument("--discussion-model",type=Path,help="optional local Qwen3 GGUF")
+    web.add_argument("--trust-local-discussion",action="store_true",help="explicitly trust these local discussion files")
+    web.add_argument("--discussion-threads",type=int,default=2)
     sub.add_parser("catalog", help="list registered benchmark datasets")
     sub.add_parser("public-data-candidates",help="list reviewed public data sources and answer choices without downloading")
     uci_catalog=sub.add_parser("fetch-uci-catalog",help="retrieve only the fixed public UCI dataset-name directory")
@@ -635,7 +639,10 @@ def main():
         from .web_desk import launch
         if not 0<=a.port<=65535:
             p.error("port must be in 0..65535")
-        launch(a.state_file,a.port)
+        try:
+            launch(a.state_file,a.port,discussion_backend=a.discussion_backend,discussion_model=a.discussion_model,
+                   trust_local_discussion=a.trust_local_discussion,discussion_threads=a.discussion_threads)
+        except ValueError as exc:p.error(str(exc))
         return
     try:
         if a.command == "catalog":

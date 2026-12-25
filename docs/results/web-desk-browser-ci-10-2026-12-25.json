@@ -1,0 +1,66 @@
+{
+  "commit": "1d4394b3f9bd18a686ad233008d2b43b0659cf14",
+  "run_id": 51763877909,
+  "cpu_run_id": 51763878016,
+  "conclusions": {
+    "browser": "success",
+    "cpu": "success"
+  },
+  "artifact_id": 17839318266,
+  "artifact_sha256": "dad9ec72b12188e2b330f3f9d50e7f36e01d0dbb650fb00c2e8bd5af54daeee2",
+  "screenshots_visually_reviewed": {
+    "desktop-private-result.png": "41cd99e28bf88cffc78ccf5f555486c2bf05a11132b051b058203f45f07a0d14",
+    "desktop-result.png": "a7a45594798f616aac6ca7e3080b8f1c1513af1708b1e24db0250fa5fce39082",
+    "mobile-private-result.png": "b384d5bd20b12abbdcbce6690fd28ad6444987961b99c491ae2b79303aab6814"
+  },
+  "scope": "Fictional owner CSV and pinned public CSV both trained and downloaded, verified ZIP and local model hash. No real owner data uploaded. Actual browser screenshots inspected for private desktop/mobile; public result retained.",
+  "browser": {
+    "browser": "151.0.7922.34",
+    "desktop": {
+      "width": 1280,
+      "height": 900
+    },
+    "mobile": {
+      "client": 360,
+      "scroll": 360
+    },
+    "keyboard_first_focus": "goal-input",
+    "steps": [
+      "first idea",
+      "category",
+      "table",
+      "review",
+      "pause",
+      "reload",
+      "resume",
+      "stale other tab refused",
+      "reopen",
+      "resume",
+      "confirmed environment",
+      "source picker",
+      "source inputs",
+      "source answer declined",
+      "reload declined",
+      "reset review",
+      "three approvals",
+      "reload source ready"
+    ],
+    "reduced_motion": true,
+    "minimum_button_height": 46.390625,
+    "page_errors": 0,
+    "external_requests": 0,
+    "only_local_state": [
+      "desk.sqlite",
+      "desk.sqlite.trialplot"
+    ],
+    "training_started": true,
+    "actual_source_prepared": true,
+    "actual_plan_saved": true,
+    "actual_model_downloaded": true,
+    "own_csv_roles_saved": true,
+    "own_csv_stale_refused": true,
+    "own_csv_checked_and_planned": true,
+    "own_csv_trained": true,
+    "own_csv_model_downloaded": true
+  }
+}

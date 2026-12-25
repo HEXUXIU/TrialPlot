@@ -1,0 +1,48 @@
+{
+  "backend": "llama.cpp b13504",
+  "model": "Qwen3-4B Q4_K_M",
+  "threads": 2,
+  "actual_installed_loopback": {
+    "312": {
+      "receipt": {
+        "configured": true,
+        "state": "complete",
+        "suggestion": "这个想法很有意义，因为水位预测能帮助提前预防洪水灾害。不过，需要明确模型最终是给出具体的洪水概率，还是简单的“会或不会”判断。另外，数据的准确性和来源也会影响预测的可靠性。",
+        "outcome": "suggestion_ready"
+      },
+      "elapsed_seconds": 61.77036358899932,
+      "model_bytes": 2497280256,
+      "model_sha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+      "fixed_question_unchanged": true,
+      "goal_unchanged": true,
+      "duplicate_rejected": true,
+      "old_revision_rejected": true,
+      "survived_restart": true,
+      "no_training": true,
+      "actual_model_attempted": true
+    },
+    "310": {
+      "receipt": {
+        "configured": true,
+        "state": "complete",
+        "suggestion": "这个想法很有意义，因为水位预测能帮助提前预防洪水灾害。不过，需要明确模型最终是给出具体的洪水概率，还是简单的“会或不会”判断。另外，数据的准确性和来源也会影响预测的可靠性。",
+        "outcome": "suggestion_ready"
+      },
+      "elapsed_seconds": 48.723095009001554,
+      "model_bytes": 2497280256,
+      "model_sha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+      "fixed_question_unchanged": true,
+      "goal_unchanged": true,
+      "duplicate_rejected": true,
+      "old_revision_rejected": true,
+      "survived_restart": true,
+      "no_training": true,
+      "actual_model_attempted": true
+    }
+  },
+  "wheel_sha256_python312": "6c0c5dcedc843e5ae29d8dce606b50b5b8b57c55642a7d4e2dc3f6d3414b893b",
+  "wheel_sha256_python310": "6ce4ed6f9a40908dc1fcde41f328e3fff8814517b9f826b2479c790801beb5d0",
+  "exact_generated_note_equal": true,
+  "native_unit_tests_each_version": 34,
+  "scope": "One invented flood-prediction idea per environment, real local model note only, no actual training or data upload; elapsed time concurrent with research; no discussion quality ranking. Python 3.10 wheel also contains final private-result source folding; Python 3.12 backend was identical."
+}
