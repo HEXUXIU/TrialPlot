@@ -20,6 +20,12 @@ ENERGY_FEATURES=("relative_compactness","surface_area","wall_area","roof_area","
                  "orientation","glazing_area","glazing_area_distribution")
 ENERGY_TARGETS=("heating_load","cooling_load")
 ENERGY_GROUP="building_shape"
+YACHT_FEATURES=("longitudinal_center_of_buoyancy","prismatic_coefficient","length_displacement_ratio",
+                "beam_draught_ratio","length_beam_ratio","froude_number")
+YACHT_TARGET="residuary_resistance_per_displacement"
+YACHT_GROUP="hull_form"
+YACHT_MEMBER="yacht_hydrodynamics.data"
+YACHT_MEMBER_BYTES=11487
 ENERGY_RAW_COLUMNS=tuple(f"X{i}" for i in range(1,9))+("Y1","Y2")
 SOURCES={
  "raisin":dict(name="UCI Raisin",url="https://archive.ics.uci.edu/static/public/850/data.csv",
@@ -41,7 +47,13 @@ SOURCES={
                targets={t:"source scale (unit not listed in UCI variable table)" for t in ENERGY_TARGETS},
                citation="Tsanas, A. & Xifara, A. (2012). Energy Efficiency [Dataset]. UCI Machine Learning Repository.",
                doi="https://doi.org/10.24432/C51307",
-               limitations="Ecotect simulations of 12 base building shapes with 64 settings each, not measured buildings or energy bills. Hold out entire base-shape groups derived from X1–X5. The source does not establish real-world, weather, site, or code-compliance validity. Numeric orientation and glazing-distribution codes are the source representation.")
+               limitations="Ecotect simulations of 12 base building shapes with 64 settings each, not measured buildings or energy bills. Hold out entire base-shape groups derived from X1–X5. The source does not establish real-world, weather, site, or code-compliance validity. Numeric orientation and glazing-distribution codes are the source representation."),
+ "yacht-resistance":dict(name="UCI Yacht Hydrodynamics",url="https://archive.ics.uci.edu/static/public/243/yacht+hydrodynamics.zip",
+               source_sha256="aa52b68f88c4bb552187a53ef4c5753fa178f6a36035a3771c5bc04e078487ac",
+               bytes=11633,rows=308,features=YACHT_FEATURES,targets={YACHT_TARGET:"dimensionless"},
+               citation="Gerritsma, J., Onnink, R., & Versluis, A. (1981). Yacht Hydrodynamics [Dataset]. UCI Machine Learning Repository.",
+               doi="https://doi.org/10.24432/C5XG7R",
+               limitations="Historical sailing-yacht measurements: 22 related hull forms, 14 speed settings per hull. Hold out whole hull-form groups derived from the first five geometry coefficients. No independent hull family, new sea conditions, full resistance, safety or real-world design validation.")
 }
 
 
@@ -56,7 +68,7 @@ def candidate(source,target):
               source_bytes=s["bytes"],rows=s["rows"],input_columns=list(s["features"]),
               answer_column=target,answer_unit=s["targets"][target],
               kind="table-classification" if source=="raisin" else "numeric-prediction",
-              excluded_columns=([] if source=="raisin" else
+              excluded_columns=([] if source in ("raisin","yacht-resistance") else
                                 ["No",*[t for t in SLUMP_TARGETS if t!=target]] if source=="concrete-slump" else
                                 [t for t in ENERGY_TARGETS if t!=target]),
               license="CC BY 4.0",citation=s["citation"],doi=s["doi"],limitations=s["limitations"])
@@ -64,6 +76,9 @@ def candidate(source,target):
         item.update(group_column=ENERGY_GROUP,group_count=12,
                     group_definition="Exact tuple of X1–X5, sorted numerically; group label is not a model input.",
                     source_column_map=dict(zip((*ENERGY_FEATURES,*ENERGY_TARGETS),ENERGY_RAW_COLUMNS)))
+    if source=="yacht-resistance":
+        item.update(group_column=YACHT_GROUP,group_count=22,
+                    group_definition="Exact tuple of the first five geometry coefficients, sorted numerically; group label is not a model input.")
     item["candidate_sha256"]=_digest(json.dumps(item,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode())
     return item
 
@@ -108,17 +123,22 @@ def _convert(source,target,raw):
         body=raw
         expected=list(ENERGY_RAW_COLUMNS)
     else:
+        member,member_bytes=(YACHT_MEMBER,YACHT_MEMBER_BYTES) if source=="yacht-resistance" else ("slump_test.data",4758)
         try:
             with ZipFile(io.BytesIO(raw)) as z:
-                info=z.getinfo("slump_test.data")
-                if info.file_size!=4758:
-                    raise ValueError("unexpected source member size")
-                with z.open(info) as f:body=read_bounded(f,4758,"source member exceeds its reviewed size")
+                info=z.getinfo(member)
+                if info.file_size!=member_bytes or sum(x.filename==member for x in z.infolist())!=1:
+                    raise ValueError("unexpected source member size or identity")
+                with z.open(info) as f:body=read_bounded(f,member_bytes,"source member exceeds its reviewed size")
         except (BadZipFile,KeyError,RuntimeError):
             raise ValueError("could not read the reviewed archive member") from None
-        expected=["No",*SLUMP_FEATURES,*SLUMP_TARGETS]
+        expected=[*YACHT_FEATURES,YACHT_TARGET] if source=="yacht-resistance" else ["No",*SLUMP_FEATURES,*SLUMP_TARGETS]
     try:
-        header,*rows=csv.reader(io.StringIO(body.decode("utf-8"),newline=""),strict=True)
+        if source=="yacht-resistance":
+            header=expected
+            rows=[line.split() for line in body.decode("ascii").splitlines() if line.strip()]
+        else:
+            header,*rows=csv.reader(io.StringIO(body.decode("utf-8"),newline=""),strict=True)
     except (UnicodeError,csv.Error,ValueError):
         raise ValueError("reviewed source does not contain the expected CSV") from None
     if header!=expected or len(rows)!=item["rows"] or any(len(r)!=len(header) for r in rows):
@@ -127,21 +147,34 @@ def _convert(source,target,raw):
     indices=[header.index(source_map.get(k,k)) for k in item["input_columns"]]
     target_idx=header.index(source_map.get(target,target))
     groups={}
-    if source=="building-energy":
+    if item.get("group_column"):
         from collections import Counter
         try:
             geometry=[tuple(Decimal(v) for v in r[:5]) for r in rows]
             if not all(v.is_finite() for key in geometry for v in key):
-                raise ValueError("nonfinite building geometry")
+                raise ValueError("nonfinite group geometry")
         except InvalidOperation:
-            raise ValueError("non-numerical building geometry") from None
+            raise ValueError("non-numerical group geometry") from None
         counts=Counter(geometry)
-        if len(counts)!=12 or set(counts.values())!={64}:
-            raise ValueError("reviewed building-shape groups differ")
-        groups={key:f"shape-{i:02}" for i,key in enumerate(sorted(counts),1)}
+        expected_count,repeats,prefix=(12,64,"shape") if source=="building-energy" else (22,14,"hull")
+        if len(counts)!=expected_count or set(counts.values())!={repeats}:
+            raise ValueError("reviewed building-shape groups differ" if source=="building-energy" else "reviewed hull-form groups differ")
+        if source=="yacht-resistance":
+            grids={key:set() for key in counts}
+            try:
+                for key,row in zip(geometry,rows):
+                    v=Decimal(row[5])
+                    if not v.is_finite():
+                        raise ValueError("nonfinite hull speed setting")
+                    grids[key].add(v)
+            except InvalidOperation:
+                raise ValueError("non-numerical hull speed setting") from None
+            if len({frozenset(g) for g in grids.values()})!=1 or any(len(g)!=14 for g in grids.values()):
+                raise ValueError("reviewed hull speed grids differ")
+        groups={key:f"{prefix}-{i:02}" for i,key in enumerate(sorted(counts),1)}
     out=io.StringIO(newline="")
     writer=csv.writer(out,lineterminator="\n")
-    writer.writerow([*item["input_columns"],target,*([ENERGY_GROUP] if groups else [])])
+    writer.writerow([*item["input_columns"],target,*([item["group_column"]] if groups else [])])
     seen=set()
     for r in rows:
         predictors=[r[i] for i in indices]
@@ -181,7 +214,8 @@ def prepare_public_data(source,target,output,*,confirmed_candidate_sha256,allow_
                  acquisition="public_download" if allow_public_data else "verified_local_snapshot",
                  csv_file="data.csv",csv_sha256=_digest(table),training_started=False,
                  owner_review_required=True,
-                 note=("Listed inputs, one selected answer, and a non-predictor base-shape group are present; no model, split, or approval to train."
+                 note=("Listed inputs, one selected answer, and a non-predictor hull-form group are present; no model, split, or approval to train."
+                       if source=="yacht-resistance" else "Listed inputs, one selected answer, and a non-predictor base-shape group are present; no model, split, or approval to train."
                        if item.get("group_column") else "Only the listed inputs and one selected answer are present; no model, split, or approval to train."))
     if review_raw is not None:
         receipt["source_review_sha256"]=_digest(review_raw)

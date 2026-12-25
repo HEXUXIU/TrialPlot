@@ -15,8 +15,8 @@ class PublicDataTest(unittest.TestCase):
     def test_review_choices_are_distinct_and_resource_free(self):
         with patch("agentic_automl.public_data._download",side_effect=AssertionError("download")):
             result=public_candidates()
-        self.assertEqual(len(result["candidates"]),6)
-        self.assertEqual(len({x["candidate_sha256"] for x in result["candidates"]}),6)
+        self.assertEqual(len(result["candidates"]),7)
+        self.assertEqual(len({x["candidate_sha256"] for x in result["candidates"]}),7)
         self.assertFalse(result["downloaded"])
         self.assertFalse(result["training_started"])
         self.assertTrue(all(x["license"]=="CC BY 4.0" for x in result["candidates"]))

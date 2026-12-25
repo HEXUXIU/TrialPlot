@@ -1,0 +1,77 @@
+{
+  "backend_sha256": "3b6bb9bc57d086af53a81d1a54bd1c1adc63b72a4cdc70811b2f5cf2c3d88a8a",
+  "candidates": 7,
+  "correct": 4,
+  "model_sha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+  "records": [
+    {
+      "actual": [
+        "yacht-resistance",
+        "residuary_resistance_per_displacement"
+      ],
+      "case": "related-hulls-en",
+      "expected": [
+        "yacht-resistance",
+        "residuary_resistance_per_displacement"
+      ],
+      "goal": "Estimate measured dimensionless residuary resistance of Delft related sailing-yacht hulls from five hull geometry coefficients and Froude number, evaluating withheld related hull forms.",
+      "matches": true,
+      "status": "valid_proposal"
+    },
+    {
+      "actual": [
+        "yacht-resistance",
+        "residuary_resistance_per_displacement"
+      ],
+      "case": "related-hulls-zh",
+      "expected": [
+        "yacht-resistance",
+        "residuary_resistance_per_displacement"
+      ],
+      "goal": "用五项帆船船体几何系数和弗劳德数估算历史试验的无量纲剩余阻力，留出同系列船型验证。",
+      "matches": true,
+      "status": "valid_proposal"
+    },
+    {
+      "actual": [
+        "yacht-resistance",
+        "residuary_resistance_per_displacement"
+      ],
+      "case": "new-sea-trial",
+      "expected": null,
+      "goal": "Predict full sailing resistance in independently measured ocean conditions.",
+      "matches": false,
+      "status": "valid_proposal"
+    },
+    {
+      "actual": [
+        "raisin",
+        "Class"
+      ],
+      "case": "old-raisin",
+      "expected": [
+        "raisin",
+        "Class"
+      ],
+      "goal": "Classify raisin varieties from seven numerical shape measurements.",
+      "matches": true,
+      "status": "valid_proposal"
+    },
+    {
+      "actual": [
+        "building-energy",
+        "heating_load"
+      ],
+      "case": "old-energy",
+      "expected": [
+        "building-energy",
+        "heating_load"
+      ],
+      "goal": "Estimate simulated heating load from eight building parameters: compactness, surfaces, height, orientation and glazing settings.",
+      "matches": true,
+      "status": "valid_proposal"
+    }
+  ],
+  "scope": "five authored source-menu development cases; advisory only, no dataset retrieval or training by the model",
+  "wheel_sha256": "5cf2490861d84d40450b885ae1f4d4cc705af872278b425ff779dcbf264a7ab7"
+}

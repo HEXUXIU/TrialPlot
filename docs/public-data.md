@@ -16,7 +16,9 @@ public data, not a web-search engine.
 
 - [UCI Energy Efficiency](https://doi.org/10.24432/C51307): 768 building simulation records, eight geometric/settings inputs, separate simulated heating and cooling load targets. All 12 base-shape groups remain whole across training, validation and review; the group ID is never a model input. Not measured building energy bills.
 
-All three sources are CC BY 4.0; their citations, exact download URL,
+- [UCI Yacht Hydrodynamics](https://doi.org/10.24432/C5XG7R): 308 historical sailing-yacht measurements, six source variables, dimensionless residuary resistance as the single answer. The 22 related hull-form groups are kept whole; no full resistance, independent hull family or new sea-condition validation.
+
+All four sources are CC BY 4.0; their citations, exact download URL,
 source hash, limitations and target options are in the registry.
 
 ```sh
@@ -426,3 +428,88 @@ question, mismatch refusal, stale/edited/duplicate-field draft refusal,
 and missing/changed discussion file or changed research goal.
 
 Full product regression: 460 tests passed on the same source tree.
+
+## Historical sailing-yacht measurements: preserve whole hull forms
+
+A fourth reviewed source is the [UCI Yacht Hydrodynamics dataset](https://archive.ics.uci.edu/dataset/243/yacht%2Bhydrodynamics),
+DOI [10.24432/C5XG7R](https://doi.org/10.24432/C5XG7R), attributed to
+Gerritsma, Onnink and Versluis (1981), licensed CC BY 4.0.
+Its historical Delft data records 22 related hull forms. TrialPlot
+names six input columns in the order described on the source page,
+with the seventh column representing measured dimensionless
+residuary resistance per displacement. This is **not** total
+resistance or a safety/engineering-design calculator.
+
+The source ZIP is exactly 11,633 bytes, SHA-256
+`aa52b68f88c4bb552187a53ef4c5753fa178f6a36035a3771c5bc04e078487ac`.
+The sole expected data member is 11,487 bytes; it is read in memory,
+without archive extraction. A fresh retrieval matched the retained
+earlier archive. The normalized 14,072-byte CSV has 308 distinct
+predictor rows, 22 groups of 14 different speed settings, and the same
+speed grid across every group. The group identity is the exact first
+five numerical coefficients; this is a derived non-predictor column,
+not an independent source-provided specimen ID.
+Conversion is separately repeated with a second simple record-to-CSV
+implementation and matched all bytes. CSV SHA-256
+`490c84473b7d4b3432d810a12374997df3dd03e03654f73194f6f4f2e5b62fd6`.
+The original measurements and answer strings remain unchanged.
+
+Use the normal source discussion first:
+```sh
+agentic-automl draft-source-review --source yacht-resistance \
+  --target residuary_resistance_per_displacement \
+  --goal "Compare measured resistance within related Delft hull forms" --language en
+```
+Separately established scripted choices confirm this particular
+historical comparison; they do not approve a different goal.
+A fresh public preparation via `--allow-public-data` returned the
+same pinned CSV without training. Requesting full resistance or
+independent ocean measurements is not implied by this source;
+the scripted mismatch stops preparation before the source file
+is opened and preserves the original goal.
+
+Two installed-package offline walkthroughs (original and fresh ZIP)
+each used an explicitly confirmed review and a separately confirmed
+48-answer trial. With seed 17 the partitions contain 14 / 4 / 4 whole
+hull forms (196 / 56 / 56 rows), no group overlap. The training
+answers come only from the 196-row pool; validation and review are
+separate. ExtraTrees was selected on validation and measured review
+MAE **1.0443** (dimensionless source scale) versus training median
+reference **8.7952**; maximum absolute error **10.6266**. Forty
+of 56 estimates were high, sixteen low. This is a single repeated
+development split, not a new independent hull family or actual
+design validation. A direct numeric run on the same data and same
+draft had exactly the same score, split arrays and model SHA-256
+`5fd4c0d0370e1e5c33551c622e3301763f945c7b8495fb6afcc01775cc645b3c`;
+the public-source workflow is not itself a better learner.
+
+Both installed receipts were byte-identical. [Demo receipt](results/public-yacht-development-2026-12-25.json)
+SHA-256 `0216876b26b504e92acf5ddb98d1ca4a199c27c6753fb64405c27ce0358529d7`.
+The old building-energy and raisin/slump installed receipts remain
+byte-identical (`03ce3ae92c0da2ccd20040a82951d8bca048bc36e9774a8660228b2bc57637c3`
+and `95fc67612afdc8363027d42b315e955487ba38a3c4b53da1911c1f2e63d320e9`).
+Four focused yacht tests include inconsistent hull groups, mismatched
+speed grids, duplicate archive members, group removal from a confirmed
+draft, and preserving a mismatched real-sea goal. 32 related public-source,
+review and discovery tests passed. Tested wheel SHA-256
+`5cf2490861d84d40450b885ae1f4d4cc705af872278b425ff779dcbf264a7ab7`.
+
+```sh
+python scripts/smoke_public_yacht.py --source /path/to/verified/yacht.zip
+```
+
+The enlarged seven-choice menu was also exercised with the actual pinned
+local Qwen3-4B Q4_K_M model and llama-completion b13504: five authored
+development ideas, both EN/ZH related-hull requests and both old
+controls (Raisin and simulated heating) returned the expected source.
+The request for full resistance in independent ocean conditions
+**incorrectly returned the yacht source** rather than deferring.
+Thus 4/5 selections match the developer's expected choices, but the
+model cannot establish source suitability. The separate source review
+is essential. In the explicit demonstration, that mismatch is
+refused before preparation, not silently changed into a related task.
+These are authored cases, not held-out accuracy or user approval.
+
+[Actual proposal receipt](results/public-yacht-suggest-development-2026-12-25.json)
+SHA-256 `4a0340e342a0cdd381f41d8959316666804ac330e1fb33ca6091fbf41bcdee34`. Reproduce local proposal calls with
+`python scripts/smoke_public_yacht_suggest.py --backend /path/to/trusted/llama-completion --model /path/to/qwen3.gguf`.

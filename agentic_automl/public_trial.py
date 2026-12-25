@@ -16,6 +16,7 @@ DERIVED_PINS={
  ("concrete-slump","Compressive Strength (28-day)(Mpa)"):"097eb23f85791352e43d6507fe3ee6ce1a4aab71dcedc6e15c01a92024eee785",
  ("building-energy","heating_load"):"fe0016aa309d6895cf248d5cdb76ec910c5ec0efb3b0208e9fc4ad8d0b083200",
  ("building-energy","cooling_load"):"33df9af004c302647434260c0f320ce28a0e64fac061d7dbc0d3a4154b277341",
+ ("yacht-resistance","residuary_resistance_per_displacement"):"490c84473b7d4b3432d810a12374997df3dd03e03654f73194f6f4f2e5b62fd6",
 }
 MAX_LOCAL_BYTES=128*1024
 
