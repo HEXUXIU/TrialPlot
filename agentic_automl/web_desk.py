@@ -55,6 +55,7 @@ class Desk:
         self.path=Path(path).absolute()
         self.work=self.path.parent/(self.path.name+".trialplot")
         self.prepare_lock=threading.Lock()
+        self.image_review_revision=None  # Session-only consent; never stores pictures or the report.
 
     def bundle_path(self,revision,source_revision):
         return self.work/revision/source_revision/"data"
@@ -215,10 +216,22 @@ class Desk:
             return self.read()
         if idea is None:
             raise ValueError("先把你的想法留在研究桌上。")
+        if action=="private-image-check":
+            if set(data)!={"groups","revision"} or self.image_review_revision!=revision or current["state"]!="idea_review_needed" or idea["route"]!="image-classification":
+                raise ValueError("confirm an image classification idea first")
+            from .web_image import audit
+            report = audit(data["groups"])
+            after = self.read()
+            if (after["revision"],after["state"])!=(revision,current["state"]):
+                raise ValueError("idea changed during review")
+            return {"revision":revision,"image_audit":report}
         if action=="confirm" and set(data)=={"revision"}:
             if current["state"]!="idea_review_needed":
                 raise ValueError("先完成当前想法的讨论。")
-            return self.decorate(open_desk(self.path,revision,language="zh"))
+            reviewed=self.decorate(open_desk(self.path,revision,language="zh"))
+            if reviewed["state"]=="sample_review_needed" and idea["route"]=="image-classification":
+                self.image_review_revision=revision
+            return reviewed
         if action=="discuss" and set(data)=={"revision"}:
             if self.discussion is None or current["state"] not in ("discussion_open","idea_review_needed","research_open"):
                 raise ValueError("local advisory discussion is not available in this state")
@@ -388,11 +401,14 @@ class Handler(BaseHTTPRequestHandler):
         if not self.api(write=True):
             self.json(403,{"error":"请从本机研究桌重新打开页面。"});return
         if self.path not in ("/api/idea","/api/answer","/api/pause","/api/resume","/api/confirm",
-                             "/api/source-select","/api/source-answer","/api/source-reset","/api/source-prepare","/api/trial-plan","/api/trial-run","/api/model-download","/api/private-import","/api/private-roles","/api/private-audit","/api/private-plan","/api/private-run","/api/discuss","/api/discuss-reply"):
+                             "/api/source-select","/api/source-answer","/api/source-reset","/api/source-prepare","/api/trial-plan","/api/trial-run","/api/model-download","/api/private-import","/api/private-roles","/api/private-audit","/api/private-plan","/api/private-run","/api/private-image-check","/api/discuss","/api/discuss-reply"):
             self.json(404,{"error":"这里没有这个操作。"});return
         try:
             length=int(self.headers.get("Content-Length","-1"))
             limit=MAX_PRIVATE_BODY if self.path=="/api/private-import" else MAX_SOURCE_BODY if self.path=="/api/source-prepare" else MAX_BODY
+            if self.path=="/api/private-image-check":
+                from .web_image import BODY_LIMIT
+                limit=BODY_LIMIT
             if not 1<=length<=limit or self.headers.get("Transfer-Encoding") or self.headers.get_content_type()!="application/json":
                 raise ValueError("这份选择太大或格式不正确。")
             raw=self.rfile.read(length)
@@ -415,6 +431,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.json(409,{"error":"这次资料准备没有完成。请核对当前选择、原档或网络，再重新查看；不会自动重试或训练。"})
             elif self.path in ("/api/private-import","/api/private-roles","/api/private-audit","/api/private-plan"):
                 self.json(409,{"error":"未保存这次选择。请核对当前版本、UTF-8 CSV表头和列用途；不会训练或传到外部。"})
+            elif self.path=="/api/private-image-check":
+                self.json(409,{"error":"未完成核对。请确认当前想法未改变、已安装 images 支持、图片是单帧不透明 PNG/JPEG 且未超过限制。也可能有另一份图片正在核对；没有开始训练。"})
             elif self.path=="/api/discuss-reply":
                 self.json(409,{"error":"这句话还没有保存。请核对当前问题，或者把补充写得短一点；不会自动重试。"})
             elif self.path=="/api/model-download":

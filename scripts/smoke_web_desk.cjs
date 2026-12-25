@@ -26,7 +26,7 @@ async function main(){
      server.stdout.on("data",d=>{s+=d;const m=s.match(/http:\/\/127\.0\.0\.1:\d+/);if(m){clearTimeout(timeout);resolve(m[0])}});
      server.once("exit",c=>{clearTimeout(timeout);reject(Error("desk exited: "+c+" "+stderr))});
    });
-   browser=await chromium.launch({headless:true});
+   browser=await chromium.launch({headless:true,...(process.env.TRIALPLOT_TEST_CHROMIUM?{executablePath:process.env.TRIALPLOT_TEST_CHROMIUM}:{})});
    const context=await browser.newContext({viewport:{width:1280,height:900},locale:"zh-CN"});
    const errors=[],external=[];
    context.on("request",r=>{if(!r.url().startsWith(origin+"/"))external.push(r.url())});
@@ -305,6 +305,23 @@ async function main(){
    assert.deepEqual(textArchive.names,["README.md","input-template.csv","text-manifest.json","text-model.joblib"]);
    assert.equal(textArchive.template,"文字\n");
    if(screenshots)await page.screenshot({path:path.join(screenshots,"mobile-private-text-result.png"),fullPage:true,animations:"disabled"});
+   await page.getByRole("button",{name:"修改",exact:true}).click();
+   await page.getByLabel("用你自己的话写下想法").fill("我想把手写数字照片分成两类。");
+   await page.getByRole("button",{name:"保存新想法"}).click();
+   await page.getByRole("button",{name:"判断属于哪一类"}).click();
+   await page.getByRole("button",{name:/^一张图片/}).click();
+   await page.getByRole("button",{name:"确认想法"}).click();
+   await wait("先看看图片和已有答案");
+   const imgData=execFileSync(python,["-I","-c","import io,sys;from PIL import Image;f=io.BytesIO();Image.new('L',(3,4),33).save(f,'PNG');sys.stdout.buffer.write(f.getvalue())"]);
+   const imageWrites=[];page.on("request",r=>{if(r.url().endsWith("/api/private-image-check"))imageWrites.push(r.postData())});
+   for (let i=1;i<=2;i++)await page.getByLabel("第 "+i+" 类图片").setInputFiles({name:"PRIVATE_SAMPLE.png",mimeType:"image/png",buffer:imgData});
+   assert.deepEqual(imageWrites,[]);await page.getByRole("button",{name:"只核对这些图片"}).click();
+   await page.getByText("读到了 2 张，分属 2 类。",{exact:true}).waitFor();
+   await page.getByText(/其中 1 组被放进了不同类别/).waitFor();
+   assert.equal(imageWrites.length,1);assert(!imageWrites[0].includes("PRIVATE_SAMPLE"));
+   if(screenshots)await page.screenshot({path:path.join(screenshots,"mobile-private-image-audit.png"),fullPage:true,animations:"disabled"});
+   await page.reload();await wait("我们先核对这个想法");
+   assert.equal(await page.getByText("读到了 2 张，分属 2 类。",{exact:true}).count(),0);
    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
    assert(fs.existsSync(path.join(root,"desk.sqlite")));
    const remaining=fs.readdirSync(root).sort();assert.deepEqual(remaining,["desk.sqlite","desk.sqlite.trialplot"]);
@@ -324,7 +341,7 @@ async function main(){
    }
    console.log(JSON.stringify({browser:browser.version(),desktop:{width:1280,height:900},mobile:dimensions,keyboard_first_focus:"goal-input",
      steps:["first idea","category","table","review","pause","reload","resume","stale other tab refused","reopen","resume","confirmed environment","source picker","source inputs","source answer declined","reload declined","reset review","three approvals","reload source ready"],
-     reduced_motion:true,minimum_button_height:Math.min(...buttons),page_errors:errors.length,external_requests:external.length,only_local_state:remaining,training_started:!!sourceFile,actual_source_prepared:!!sourceFile,actual_plan_saved:!!sourceFile,actual_model_downloaded:!!sourceFile,own_csv_roles_saved:true,own_csv_stale_refused:true,own_csv_checked_and_planned:true,own_csv_trained:true,own_csv_model_downloaded:true,discussion_ui_fixture_only:true,discussion_text_inert:true,discussion_owner_reply_saved:true,discussion_stale_reply_refused:true,earlier_owner_note_restored:true,private_text_audited_and_planned_without_auto_training:true,private_text_trained_and_downloaded:true,text_decision_geometry:layout,text_evidence_free_of_writes:true},null,2));
+     reduced_motion:true,minimum_button_height:Math.min(...buttons),page_errors:errors.length,external_requests:external.length,only_local_state:remaining,training_started:!!sourceFile,actual_source_prepared:!!sourceFile,actual_plan_saved:!!sourceFile,actual_model_downloaded:!!sourceFile,own_csv_roles_saved:true,own_csv_stale_refused:true,own_csv_checked_and_planned:true,own_csv_trained:true,own_csv_model_downloaded:true,discussion_ui_fixture_only:true,discussion_text_inert:true,discussion_owner_reply_saved:true,discussion_stale_reply_refused:true,earlier_owner_note_restored:true,private_text_audited_and_planned_without_auto_training:true,private_text_trained_and_downloaded:true,text_decision_geometry:layout,text_evidence_free_of_writes:true,image_preflight_one_explicit_request:true,image_report_cleared_on_refresh:true},null,2));
  }finally{
    if(browser)await browser.close();
    server.kill();await new Promise(r=>{if(server.exitCode!==null)r();else {server.once("exit",r);setTimeout(r,2000)}});

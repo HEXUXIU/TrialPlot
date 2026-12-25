@@ -1,0 +1,42 @@
+{
+  "native_cli_equals_http_all_returned_fields": true,
+  "reread_idea_unchanged": true,
+  "results": {
+    "answer_categories": 2,
+    "distinct_dimensions": 1,
+    "exact_decoded_rgb": {
+      "distinct": 40,
+      "groups_in_multiple_sources": 0,
+      "groups_overlapping_reserved_source": null,
+      "groups_with_conflicting_known_answers": 1,
+      "records_in_overlapping_groups": null,
+      "records_in_repeated_groups": 2,
+      "repeated_groups": 1
+    },
+    "exact_file": {
+      "distinct": 41,
+      "groups_in_multiple_sources": 0,
+      "groups_overlapping_reserved_source": null,
+      "groups_with_conflicting_known_answers": 0,
+      "records_in_overlapping_groups": null,
+      "records_in_repeated_groups": 0,
+      "repeated_groups": 0
+    },
+    "height_range": [
+      8,
+      8
+    ],
+    "image_modes": {
+      "L": 41
+    },
+    "records": 41,
+    "smallest_category_records": 20,
+    "source_count": null,
+    "training_started": false,
+    "width_range": [
+      8,
+      8
+    ]
+  },
+  "source": "sklearn.datasets.load_digits; first 20 examples each of digits 0 and 1; quantized to grayscale PNG; one added cross-label re-encoding"
+}

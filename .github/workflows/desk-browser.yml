@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'agentic_automl/web_desk.py'
+      - 'agentic_automl/web_image.py'
       - 'agentic_automl/discussion.py'
       - 'agentic_automl/desk_discussion.py'
       - 'agentic_automl/web_plan.py'
@@ -23,6 +24,7 @@ on:
   pull_request:
     paths:
       - 'agentic_automl/web_desk.py'
+      - 'agentic_automl/web_image.py'
       - 'agentic_automl/discussion.py'
       - 'agentic_automl/desk_discussion.py'
       - 'agentic_automl/web_plan.py'
@@ -58,7 +60,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: python -m pip install .
+      - run: python -m pip install '.[images]'
       - run: npm install --no-save --ignore-scripts playwright@1.62.1
       - run: npx playwright install --with-deps chromium
       - name: Fetch reviewed public test fixture

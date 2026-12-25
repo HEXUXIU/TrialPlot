@@ -171,3 +171,13 @@ This MVP studies **pool-based tabular classification**, not arbitrary web collec
 ```sh
 python -m unittest discover -s tests -v
 ```
+
+### Private images on the local desk
+
+After confirming an image-classification idea, choose 2–8 already-labeled groups of
+PNG/JPEG images, then select **只核对这些图片**. The desk compares both file bytes and
+decoded pixels and flags identical pictures placed in different classes. It sends
+only the selected bytes to the local desk, not file names or class names. Staging
+files are removed after the check; the aggregate report disappears on refresh.
+This is not a training run or a test of near-duplicate/source independence.
+Install the optional image support (`pip install '.[images]'` in a source checkout).

@@ -69,6 +69,33 @@ async function fileBase64(file){
   for(let i=0;i<bytes.length;i+=8192)parts.push(String.fromCharCode(...bytes.subarray(i,i+8192)));
   return btoa(parts.join(""))
 }
+function imageReview(){
+  const card=el("section","card"),fields=el("div","choices"),out=el("div","note"),inputs=[];
+  card.append(el("h2",null,"先看看图片和已有答案"),el("p","small","同一类的图片放在一组。不用填写类别名或文件夹路径；按下核对才会把照片交给本机程序，不发送到外部。"),fields);
+  function add(){
+    const label=el("label","label","第 "+(inputs.length+1)+" 类图片"),input=el("input","file-input");
+    input.type="file";input.accept="image/png,image/jpeg";input.multiple=true;
+    inputs.push(input);label.append(input);fields.append(label)
+  }
+  add();add();
+  const more=button("再加一类","quiet",()=>{if(inputs.length<8){add();out.hidden=true}more.hidden=inputs.length>=8});
+  const check=button("只核对这些图片","primary",async()=>{
+    if(busy)return;
+    const groups=inputs.map(i=>Array.from(i.files)),all=groups.flat();
+    if(groups.some(g=>!g.length)||all.length>64||all.some(f=>f.size>2*1024**2)||all.reduce((n,f)=>n+f.size,0)>6*1024**2){message("每类至少选一张；最多 64 张，每张不超过 2 MiB，总共不超过 6 MiB。");return}
+    lock(true);inputs.forEach(i=>i.disabled=true);out.hidden=true;message("");
+    try{
+      const encoded=[];for(const g of groups){const part=[];for(const f of g)part.push(await fileBase64(f));encoded.push(part)}
+      const body=await request("/api/private-image-check",{revision:state.revision,groups:encoded}),r=body.image_audit;
+      out.replaceChildren(el("b",null,"读到了 "+r.records+" 张，分属 "+r.answer_categories+" 类。"),
+        el("p",null,"有 "+r.exact_decoded_rgb.repeated_groups+" 组图片像素完全一样，其中 "+r.exact_decoded_rgb.groups_with_conflicting_known_answers+" 组被放进了不同类别。"),
+        el("p","small","最小一类有 "+r.smallest_category_records+" 张。这个核对找不出相似照片，也不能判断换个来源后是否还准。没有训练模型。"));out.hidden=false
+    }catch(e){message(e.message)}finally{lock(false);inputs.forEach(i=>i.disabled=false)}
+  });
+  out.hidden=true;out.setAttribute("aria-live","polite");
+  for(const type of ["change","input"])fields.addEventListener(type,()=>{out.hidden=true});
+  const actions=el("div","actions");actions.append(more,check);card.append(actions,out,el("p","small","最多 8 类、64 张，单张 2 MiB，合计 6 MiB。仅限单帧不透明的 PNG 或 JPEG。文件临时读取后删除，刷新页面不会保留核对结果。"));return card
+}
 function privatePicker(){
   const pane=el("div","private-picker");
   pane.append(el("h3",null,"使用自己的表格"),el("p","small","有自己的测量、记录或实验数据？选一份 UTF-8 CSV（最多 2 MiB）。这一步只预览列名，不检查每行，不训练。完整副本保存在本机研究桌数据库，不传给外部。"));
@@ -492,6 +519,7 @@ function render(){
   document.querySelector("#intro").textContent=idea?"你决定方向，我帮你把每个决定留在这里。":"从一个还不成形的想法开始，也很好。";
   if(!idea){area.append(editor(false));return}
   const original=el("div","card"),meta=el("div","goal-meta");meta.append(el("span","small","你的原始想法"),button("修改","quiet",()=>{area.replaceChildren(editor(true));area.querySelector("textarea").focus()}));original.append(meta,el("p","goal",idea.goal));const previousNotes=earlierOwnerNotes();if(previousNotes)original.append(previousNotes);area.append(original);
+  if(st==="sample_review_needed"&&idea.route==="image-classification"){area.append(imageReview());return}
   if(state.private_source){
     if(choosingSource)area.append(sourceSelect());
     else{
