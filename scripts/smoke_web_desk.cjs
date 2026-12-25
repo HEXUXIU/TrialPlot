@@ -1,6 +1,6 @@
 /* Real Chromium interaction with an installed local desk, no remote sites. */
 const {chromium}=require("playwright");
-const {spawn}=require("node:child_process");
+const {spawn,execFileSync}=require("node:child_process");
 const fs=require("node:fs");
 const os=require("node:os");
 const path=require("node:path");
@@ -119,6 +119,18 @@ async function main(){
      await page.getByText("模型已经保存在本机",{exact:true}).waitFor();
      await page.reload();
      await page.getByRole("heading",{name:"第一次试验有了结果。"}).waitFor();
+     const downloaded=page.waitForEvent("download");
+     await page.getByRole("button",{name:"下载我的模型（ZIP）"}).click();
+     const saved=await downloaded;
+     assert.equal(saved.suggestedFilename(),"trialplot-model.zip");
+     const localPath=await saved.path();
+     assert(localPath);
+     const archive=JSON.parse(execFileSync(python,["-I","-c",
+       "import json,sys,zipfile,hashlib;z=zipfile.ZipFile(sys.argv[1]);assert z.testzip() is None;print(json.dumps({'names':sorted(z.namelist()),'sha':hashlib.sha256(z.read('model.joblib')).hexdigest()}))",localPath],{encoding:"utf8"}));
+     assert.deepEqual(archive.names,["README.md","input-template.csv","model-manifest.json","model.joblib"]);
+     await page.getByText("查看本机位置和文件指纹").click();
+     await page.getByText(archive.sha,{exact:true}).waitFor();
+     await page.getByText("查看本机位置和文件指纹").click();
      if(screenshots)await page.screenshot({path:path.join(screenshots,"desktop-result.png"),animations:"disabled"});
    }
    await page.setViewportSize({width:360,height:800});
@@ -142,7 +154,7 @@ async function main(){
    }
    console.log(JSON.stringify({browser:browser.version(),desktop:{width:1280,height:900},mobile:dimensions,keyboard_first_focus:"goal-input",
      steps:["first idea","category","table","review","pause","reload","resume","stale other tab refused","reopen","resume","confirmed environment","source picker","source inputs","source answer declined","reload declined","reset review","three approvals","reload source ready"],
-     reduced_motion:true,minimum_button_height:Math.min(...buttons),page_errors:errors.length,external_requests:external.length,only_local_state:remaining,training_started:!!sourceFile,actual_source_prepared:!!sourceFile,actual_plan_saved:!!sourceFile},null,2));
+     reduced_motion:true,minimum_button_height:Math.min(...buttons),page_errors:errors.length,external_requests:external.length,only_local_state:remaining,training_started:!!sourceFile,actual_source_prepared:!!sourceFile,actual_plan_saved:!!sourceFile,actual_model_downloaded:!!sourceFile},null,2));
  }finally{
    if(browser)await browser.close();
    server.kill();await new Promise(r=>{if(server.exitCode!==null)r();else {server.once("exit",r);setTimeout(r,2000)}});

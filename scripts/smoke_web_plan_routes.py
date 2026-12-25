@@ -3,6 +3,9 @@
 No training or network to dataset hosts. Each proposal is rebuilt on restart.
 """
 import argparse
+import csv
+import io
+import zipfile
 import base64
 import json
 from http.client import HTTPConnection
@@ -42,11 +45,60 @@ class LocalDesk:
             conn.request(method,path,None if body is None else json.dumps(body),headers=self.headers)
             response=conn.getresponse();raw=response.read()
             assert response.status==status,(path,response.status,raw[:250])
+            if path=="/api/model-download" and status==200:
+                assert response.getheader("Content-Type")=="application/zip"
+                assert response.getheader("Content-Disposition")=='attachment; filename="trialplot-model.zip"'
+                assert int(response.getheader("Content-Length"))==len(raw)
+                return raw
             return raw if path=="/" else json.loads(raw)
         finally:conn.close()
 
 
-def smoke(python,sources,train=False):
+def predict(python,root,args):
+    p=subprocess.run([python,"-I","-m","agentic_automl",*args],cwd=root,capture_output=True,text=True,timeout=60)
+    assert p.returncode==0,(args,p.stderr)
+    return json.loads(p.stdout)
+
+
+def handoff(python,body,model,result,source_csv,kind):
+    with tempfile.TemporaryDirectory(prefix="trialplot-portable-model-") as temporary:
+        out=Path(temporary)
+        with zipfile.ZipFile(io.BytesIO(body)) as z:
+            template="history-template.csv" if kind=="rolling-forecast" else "input-template.csv"
+            expected={result["model_file"],result["manifest_file"],"README.md",template}
+            assert set(z.namelist())==expected and len(z.namelist())==len(expected)
+            assert z.testzip() is None
+            assert z.read(result["model_file"])==model.read_bytes()
+            assert z.read(result["manifest_file"])==(model.parent/result["manifest_file"]).read_bytes()
+            for name in sorted(expected):(out/name).write_bytes(z.read(name))
+        assert "CC BY 4.0" in (out/"README.md").read_text()
+        with source_csv.open(newline="") as f:src=list(csv.DictReader(f))
+        with (out/template).open(newline="") as f:rows=list(csv.reader(f))
+        cols=rows[0]
+        if kind=="rolling-forecast":
+            # Template contains timestamps but no recorded answers; fill the
+            # user's earlier observations only. No original source handed off.
+            recorded={r[cols[0]]:r[cols[1]] for r in src}
+            filled=[[r[0],recorded[r[0]]] for r in rows[1:]]
+            guide=(out/"README.md").read_text()
+            at=guide.split("--at ",1)[1].split()[0]
+            args=["predict-forecast","--bundle",".","--at",at,"--history",template,"--trust-local-model"]
+            ref=["predict-forecast","--bundle",str(model.parent),"--at",at,"--history",template,"--trust-local-model"]
+        else:
+            assert len(rows)==1
+            filled=[[r[c] for c in cols] for r in src[:3]]
+            if kind=="numeric-prediction":
+                args=["predict-numeric","--bundle",".","--csv",template,"--trust-local-model"]
+                ref=["predict-numeric","--bundle",str(model.parent),"--csv",template,"--trust-local-model"]
+            else:
+                args=["predict","--model",result["model_file"],"--csv",template,"--trust-local-model"]
+                ref=["predict","--model",str(model),"--csv",template,"--trust-local-model"]
+        with (out/template).open("w",newline="") as f:csv.writer(f,lineterminator="\n").writerows([cols,*filled])
+        assert predict(python,out,args)==predict(python,out,ref)
+        return dict(portable_predictions_equal=True,downloaded_files=sorted(expected),zip_bytes=len(body))
+
+
+def smoke(python,sources,train=False,download=False):
     records=[]
     for source,case in zip(sources,CASES):
         name,target,goal,answer,inp,opts,_,pin=case
@@ -90,10 +142,11 @@ def smoke(python,sources,train=False):
             try:
                 state=desk.request("GET","/api/desk")
                 assert state["trial_plan"]==first
-                result=None
+                result=None;portable=None
                 if train:
                     submit={"revision":rev,"source_revision":src,"plan_sha256":first["sha256"]}
                     desk.request("POST","/api/trial-run",{**submit,"plan_sha256":"0"*64},status=409)
+                    if download:desk.request("POST","/api/model-download",submit,status=409)
                     assert not list(root.rglob("*.joblib"))
                     state=desk.request("POST","/api/trial-run",submit)
                     assert state["trial_plan"]["state"] in ("run_submitted","run_complete"),state["trial_plan"]
@@ -116,13 +169,22 @@ def smoke(python,sources,train=False):
                     desk.close();desk=LocalDesk(python,root)
                     assert desk.request("GET","/api/desk")["trial_plan"]==state["trial_plan"]
                     desk.request("POST","/api/trial-run",submit,status=409)
+                    if download:
+                        desk.request("POST","/api/model-download",{**submit,"plan_sha256":"0"*64},status=409)
+                        desk.request("POST","/api/model-download",{**submit,"path":str(model)},status=409)
+                        body=desk.request("POST","/api/model-download",submit)
+                        data=next(root.rglob("data/data.csv"))
+                        portable=handoff(python,body,model,result,data,first["kind"])
+                        assert desk.request("POST","/api/model-download",submit)==body
                     # Verify actual modified file cannot masquerade as success.
                     original=model.read_bytes();model.write_bytes(original+b"X")
                     assert desk.request("GET","/api/desk")["trial_plan"]["state"]=="plan_needs_review"
+                    if download:desk.request("POST","/api/model-download",submit,status=409)
                     model.write_bytes(original)
                     assert desk.request("GET","/api/desk")["trial_plan"]==state["trial_plan"]
                 act("source-reset",source_revision=src)
                 assert state["trial_plan"] is None and state["prepared_data"] is None
+                if download:desk.request("POST","/api/model-download",submit,status=409)
                 desk.request("POST","/api/trial-plan",{"revision":rev,**args,"previous_plan":first["sha256"],**choices},status=409)
                 assert len(list(root.rglob("plan.json")))==1
                 assert len(list(root.rglob("*.joblib")))==int(train)
@@ -130,7 +192,7 @@ def smoke(python,sources,train=False):
                 records.append(dict(source=name,kind=first["kind"],counts={k:first[k] for k in fields},
                                     choices=choices,source_csv_sha256=pin,reopened=True,
                                     old_plan_inactive=True,training_started=train,
-                                    result=None if result is None else {k:v for k,v in result.items() if k!="model_folder"}))
+                                    result=None if result is None else {k:v for k,v in result.items() if k!="model_folder"},portable=portable))
             finally:desk.close()
     return {"python":subprocess.check_output([python,"-I","-c","import sys;print(sys.version.split()[0])"],text=True).strip(),"cases":records}
 
@@ -138,6 +200,6 @@ def smoke(python,sources,train=False):
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("raisin",type=Path);p.add_argument("energy",type=Path);p.add_argument("seoul",type=Path)
-    p.add_argument("--python",default=sys.executable);p.add_argument("--train",action="store_true")
+    p.add_argument("--python",default=sys.executable);p.add_argument("--train",action="store_true");p.add_argument("--download",action="store_true")
     a=p.parse_args()
-    print(json.dumps(smoke(a.python,(a.raisin,a.energy,a.seoul),a.train),ensure_ascii=False,indent=2))
+    print(json.dumps(smoke(a.python,(a.raisin,a.energy,a.seoul),a.train or a.download,a.download),ensure_ascii=False,indent=2))

@@ -232,6 +232,18 @@ class DeskHTTPTest(unittest.TestCase):
         self.assertEqual(self.req("POST","/api/idea",body,h)[0],409)
         self.assertEqual(json.loads(self.req("GET","/api/desk",headers=h)[1])["idea"]["goal"],"测量小实验")
 
+    def test_download_is_explicit_local_post_and_requires_a_verified_result(self):
+        body=json.dumps({"revision":None,"source_revision":None,"plan_sha256":"0"*64})
+        headers={"Content-Type":"application/json","Origin":self.server.origin}
+        self.assertEqual(self.req("POST","/api/model-download",body,headers)[0],403)
+        headers["X-Desk-Token"]=self.server.token
+        self.assertEqual(self.req("GET","/api/model-download",headers=headers)[0],404)
+        headers["Origin"]="https://example.invalid"
+        self.assertEqual(self.req("POST","/api/model-download",body,headers)[0],403)
+        headers["Origin"]=self.server.origin
+        self.assertEqual(self.req("POST","/api/model-download",body,headers)[0],409)
+        self.assertFalse(self.path.exists())
+
     def test_post_requires_the_local_session_and_origin(self):
         raw=json.dumps({"revision":None,"goal":"不会保存"})
         h={"Content-Type":"application/json","Origin":self.server.origin}

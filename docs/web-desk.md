@@ -244,4 +244,51 @@ public examples: not a newly independent benchmark win, nor a human usability
 study or SOTA claim. Seven web and five native execution tests passed per
 version; deterministic mock failure tests verify one acceptance across two
 server instances and no automatic retry. [Result evidence](results/web-desk-execute-http-2026-12-25.json).
-Actual Chromium run of this new training flow is pending.
+The fifth [actual Chromium CI](https://github.com/HEXUXIU/TrialPlot/actions/runs/51754717465) and CPU tests passed. After explicit revision to 90 training examples, a real model ran, duplicate submit was refused, and reload restored the actual result. Screenshot showed rounded 87.2% on 180 final records, simple reference 50%, actual 6422-byte model. Mobile 360px with no overflow, keyboard/reduced-motion and no external requests/JS errors; the desktop and mobile screenshots were downloaded, hash-checked and visually inspected. [Evidence](results/web-desk-browser-ci-5-2026-12-25.json).
+
+
+## Take the model away, including a clear way to use it
+
+Once the current result has been verified, the person can explicitly download
+a local ZIP from the same result card. A fixed same-origin POST with session
+token plus exact idea/source revision and proposal fingerprint is required;
+an unfinished, superseded, modified, or incorrect result is refused. No
+user-supplied server path, external upload, automatic execution, or retraining.
+The server uses Python's standard ZIP writer with stored (not recompressed)
+files, spills large archives to a temporary file, and closes it after sending.
+It verifies the receipt chain, manifest and model, then hashes the exact
+model bytes copied into the ZIP; a change during the copy is refused. The
+current proposal and execution record are rechecked before response publication.
+A disconnected client can explicitly retry the download without additional
+training. No ZIP is permanently added to the research folder.
+
+The package contains **only the model, its native manifest, a Chinese README
+with actual local prediction commands and public source credit, and a blank
+input template** (for rolling predictions, a history template containing
+only relevant timestamps and empty values; calendar-only forecasts need no
+template). No raw training CSV, split records, project goal, or trial report.
+The fitted model itself may encode training-derived information, and the
+manifest contains field names, so inspect before sharing. The README includes
+recorded dependency versions and warns that Joblib can execute code. It does
+not guarantee cross-version or cross-platform loading.
+
+The board remains at the result stage. The filesystem location and checksum
+stay under a disclosure instead of taking up the mobile result card. Source
+and limitations can be expanded whenever needed. Downloading is an explicit
+action and not an external notification. A fresh local prediction should
+use only new inputs/available older observations. The blank template has no
+fabricated answers; the person fills it. Other source/idea changes keep the
+previous export on disk and require a separate reviewed trial.
+
+Evidence in the paired installed HTTP test covers three actual public-source
+routes on Python 3.10 and 3.12. Each archive contains exactly the expected
+fixed filenames; the exported model and manifest match native bytes, and a
+fresh separate directory loads the portable model and produces exactly the
+same prediction output as the original native model for the same supplied
+inputs (not an accuracy claim). For the rolling example, history came from
+actual earlier records at the requested lag times, not future labels;
+prediction was for the first later time. Repeat download is byte-identical
+within one verified trial and does not train again. Wrong hash, arbitrary path,
+unfinished result, modified model, and inactive source are refused. The new
+browser CI includes actual download and archive inspection; its result is
+pending. [Installed HTTP evidence](results/web-desk-portable-http-2026-12-25.json). No remote deployment, human usability study, or SOTA claim.

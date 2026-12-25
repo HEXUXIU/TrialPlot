@@ -76,7 +76,7 @@ function preparationPane(c){
   const pane=el("div","prepare-pane");
   const prepared=state.prepared_data;
   if(prepared?.state==="prepared_and_verified"){
-    pane.append(el("h3",null,"资料已经准备好了。"),el("p","note",prepared.rows.toLocaleString("zh-CN")+" 条记录 · 原始资料指纹已核对。下一步商定试验方案，不会自动训练。"));
+    pane.append(el("h3",null,"资料已经准备好了。"),el("p","note",prepared.rows.toLocaleString("zh-CN")+(state.trial_plan?.state==="run_complete"?" 条记录 · 原始资料指纹已核对，当前试验已完成。":" 条记录 · 原始资料指纹已核对。下一步商定试验方案，不会自动训练。")));
     const details=el("details","source-detail");details.append(el("summary",null,"查看资料指纹"),el("p","small fingerprint",prepared.csv_sha256));pane.append(details);return pane
   }
   if(prepared?.state==="prepared_needs_review"){
@@ -91,9 +91,25 @@ function preparationPane(c){
   const row=el("div","actions");row.append(button("使用这个本地原档","primary",()=>prepareLocal(input.files?.[0],c)),button("下载并准备公开原档","choice",()=>act("source-prepare",{source_revision:sourceToken(),mode:"download"})));
   pane.append(row);return pane
 }
+async function downloadModel(plan){
+  if(busy||state?.trial_plan?.sha256!==plan.sha256)return;
+  lock(true);message("正在核对并准备模型文件。不会重新训练。");
+  try{
+    const response=await fetch("/api/model-download",{method:"POST",headers:{"X-Desk-Token":token,"Content-Type":"application/json"},
+      body:JSON.stringify({revision:state.revision,source_revision:sourceToken(),plan_sha256:plan.sha256})});
+    if(!response.ok){const body=await response.json();throw new Error(body.error||"没有准备好下载。")}
+    if(response.headers.get("Content-Type")!=="application/zip")throw new Error("下载的文件格式不对。");
+    const blob=await response.blob(),url=URL.createObjectURL(blob),link=el("a");
+    link.href=url;link.download="trialplot-model.zip";document.body.append(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),10000);
+    message("已把模型文件交给浏览器下载。它仍然保存在本机，不会重新训练。")
+  }catch(err){
+    message((err.message||"没有完成下载")+" 原模型不会被覆盖。");
+  }finally{lock(false)}
+}
 function planCard(){
   const card=el("section","card"),plan=state.trial_plan,c=state.current_source.review.source_candidate;
-  card.append(el("div","eyebrow","试验与训练 · 先商量"));
+  card.append(el("div","eyebrow",plan?.state==="run_complete"?"结果与复核 · 可以带走":plan?.state==="run_submitted"?"试验与训练 · 已确认":"试验与训练 · 先商量"));
   if(plan?.state==="plan_needs_review"){
     card.append(el("h2",null,"原方案需要重新核对。"),el("p","note","保留了原文件，不会自动覆盖或开始训练。"));return card
   }
@@ -118,8 +134,10 @@ function planCard(){
     const beats=plan.kind==="table-classification"?m.balanced_accuracy>m.reference_balanced_accuracy:m.mae<Math.min(m.reference_mae,...Object.values(m.past_observation_mae||{}));
     card.append(counts,el("p","note",beats?"这次比展示的所有简单参照好，但还需要用新资料检查。":"这次没有优于表现最好的简单参照。它仍是一个值得保留的试验结果，不会自动重训。"),
       el("h3",null,"模型已经保存在本机"),el("p","small","文件指纹和试验报告已核对。只加载你自己生成、信任的模型文件。"),
-      el("p","fingerprint small",r.model_folder),el("p","small",r.model_file+" · "+r.model_bytes.toLocaleString("zh-CN")+" 字节"));
-    const details=el("details","source-detail");details.append(el("summary",null,"查看模型文件指纹"),el("p","small fingerprint",r.model_sha256));card.append(details);return card
+      el("p","small",r.model_file+" · "+r.model_bytes.toLocaleString("zh-CN")+" 字节"));
+    const a=el("div","actions");a.append(button("下载我的模型（ZIP）","primary",()=>downloadModel(plan)));card.append(a);
+    card.append(el("p","small","包含模型、清单和使用说明，不含原始资料或试验报告。模型可能保留训练派生的信息，分享前请核对。"));
+    const details=el("details","source-detail");details.append(el("summary",null,"查看本机位置和文件指纹"),el("p","small fingerprint",r.model_folder),el("p","small fingerprint",r.model_sha256));card.append(details);return card
   }
   if(plan&&!editingPlan){
     card.append(el("h2",null,"试验方案已经留在这里。"),el("p","small","这只是待核对的方案，还没有训练。你可以随时回来。"));
@@ -202,7 +220,7 @@ function sourceCard(){
   }else card.append(answered);
   const actions=el("div","actions");
   if(Object.values(r.choices).some(v=>v!=="unknown"))actions.append(button("重新核对","quiet",()=>act("source-reset",{source_revision:sourceToken()})));
-  actions.append(button("先留在这里","quiet",()=>{sourceLater=true;render()}));card.append(actions);return card
+  if(state.trial_plan?.state!=="run_complete")actions.append(button("先留在这里","quiet",()=>{sourceLater=true;render()}));card.append(actions);return card
 }
 function render(){
   area.replaceChildren();area.setAttribute("aria-busy","false");drawBoard();
@@ -213,7 +231,11 @@ function render(){
   const original=el("div","card"),meta=el("div","goal-meta");meta.append(el("span","small","你的原始想法"),button("修改","quiet",()=>{area.replaceChildren(editor(true));area.querySelector("textarea").focus()}));original.append(meta,el("p","goal",idea.goal));area.append(original);
   if((state.current_source||st==="sample_review_needed")&&(state.source_choices||[]).length){
     if(state.prepared_data?.state==="prepared_and_verified"&&!choosingSource&&!sourceLater)area.append(planCard());
-    area.append(sourceCard());return
+    if(state.trial_plan?.state==="run_complete"&&!choosingSource&&!sourceLater){
+      const fold=el("details","card source-fold");
+      fold.append(el("summary",null,"查看资料、来源与适用范围 · "+state.prepared_data.rows.toLocaleString("zh-CN")+" 条记录"),sourceCard());
+      area.append(fold)
+    }else area.append(sourceCard());return
   }
   const card=el("section","card"),actions=el("div","actions");
   if(st==="paused"){
