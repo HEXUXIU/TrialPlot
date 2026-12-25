@@ -94,27 +94,34 @@ function textAuditCard(p){
     card.append(el("h2",null,"原检查需要重新核对。"),button("重新确认列用途","quiet",()=>{editingPrivate=true;render()}));return card
   }
   if(a&&!editingAudit){
-    card.append(el("h2",null,"文字样本已经检查。"),el("p","small","这些是本机实际记录的数量；检查样本本身不会开始训练。"));
     const rows=[["原始记录",a.rows],["已有答案",a.known_answers],["还没有答案",a.blank_answers],["答案类别",a.classes],["最少一类的记录",a.smallest_category_records],
       ["原样不同文字",a.exact_text.distinct_texts],["统一格式后不同文字",a.normalized_text.distinct_texts],["统一格式后重复组",a.normalized_text.repeated_groups],["统一格式后答案冲突组",a.normalized_text.groups_with_conflicting_known_answers]];
     if(a.source_count!==null)rows.push(["收集来源",a.source_count],["来自多个来源的相同文字组",a.normalized_text.groups_in_multiple_sources]);
     if(a.source_partitions)rows.push(["其他来源记录",a.source_partitions.other_sources.records],["保留来源记录",a.source_partitions.reserved_source.records],["统一格式后跨越保留来源的重复组",a.normalized_text.groups_overlapping_reserved_source]);
     const counts=el("div","answers");
     for(const [name,value] of rows){const line=el("div","answer-row");line.append(el("span","small",name),el("b",null,String(value)));counts.append(line)}
-    card.append(counts,el("p","note","原表格没有被改动。下面可以商定这一次试验的分批方案。"),button("修改文字检查选择","quiet",()=>{editingAudit=true;render()}));
-    if(a.blank_answers||a.normalized_text.groups_with_conflicting_known_answers){
-      card.append(el("p","note",a.blank_answers?"还有没有答案的记录。先补齐这些记录，当前不会拟定训练方案。":"相同文字对应不同答案。先核对这些答案，再拟方案。"));return card
-    }
     const part=plan?.native?.partitions;
-    if(plan&&!editingPrivatePlan&&part){
-      card.append(el("h3",null,"这次文字试验方案已经留存。"));
-      const review=el("div","answers");
-      for(const [label,value] of [["这次实际学习",plan.training],["用于比较方案",plan.validation],["留到最后检查",plan.review],["还有可学习的样本",part.training_pool.records-plan.training],["排除跨来源重复记录",plan.native.excluded_cross_source_records],["未选入的其他重复记录",plan.native.excluded_repeat_records]]){
-        const r=el("div","answer-row");r.append(el("span","small",label),el("b",null,String(value)+" 条"));review.append(r)
+    const blocked=a.blank_answers||a.normalized_text.groups_with_conflicting_known_answers;
+    const editAudit=button("修改文字检查选择","quiet",()=>{editingAudit=true;render()});
+    if(!blocked&&plan&&!editingPrivatePlan&&part){
+      card.append(el("h2",null,"这次文字试验方案已经留存。"),el("p","small","还没有训练。先看这些文字各自用在哪里，再决定要不要开始。"));
+      const split=el("dl","text-split");split.id="text-split";
+      for(const [label,value] of [["用于学习",plan.training],["比较方案",plan.validation],["最后检查",plan.review]]){
+        const cell=el("div");cell.append(el("dt",null,label),el("dd",null,String(value)+" 条"));split.append(cell)
       }
-      card.append(review,el("p","note","这只是已核对的分批和数量，原表格未删除任何记录。确认后才开始本地训练。"),
-          button("修改文字试验方案","quiet",()=>{editingPrivatePlan=true;render()}),
-          button("确认自己的方案，开始本地训练","primary",()=>act("private-run",{private_revision:p.private_revision,audit_revision:t.audit_revision,plan_revision:t.plan_revision,plan_sha256:t.plan_sha256})));return card
+      card.append(split);
+      const cross=plan.native.excluded_cross_source_records,repeats=plan.native.excluded_repeat_records;
+      if(cross||repeats)card.append(el("p","small","本次不使用："+cross+" 条跨来源重复记录、"+repeats+" 条其他重复记录。原表格不变。"));
+      const actions=el("div","actions text-plan-actions");
+      actions.append(button("确认自己的方案，开始本地训练","primary",()=>act("private-run",{private_revision:p.private_revision,audit_revision:t.audit_revision,plan_revision:t.plan_revision,plan_sha256:t.plan_sha256})),
+        button("修改文字试验方案","quiet",()=>{editingPrivatePlan=true;render()}));card.append(actions);
+      const details=el("details","source-detail");details.id="text-check-details";
+      details.append(el("summary",null,"查看样本检查明细"),el("p","small","除本次学习用量外，训练池内还有 "+(part.training_pool.records-plan.training)+" 条可用记录。"),counts,editAudit);card.append(details);return card
+    }
+    card.append(el("h2",null,"文字样本已经检查。"),el("p","small","这些是本机实际记录的数量；检查样本本身不会开始训练。"),counts,
+      el("p","note","原表格没有被改动。下面可以商定这一次试验的分批方案。"),editAudit);
+    if(blocked){
+      card.append(el("p","note",a.blank_answers?"还有没有答案的记录。先补齐这些记录，当前不会拟定训练方案。":"相同文字对应不同答案。先核对这些答案，再拟方案。"));return card
     }
     const form=el("form","plan-form");form.id="private-text-plan-form";card.append(el("h3",null,"这次想用多少文字来学习和检查？"),el("p","small","每个答案类别都使用你明确选择的数量；只比较符合条件的记录。"));
     function field(id,caption,min,value){const label=el("label","label",caption),input=el("input","plan-input");label.htmlFor=id;input.id=id;input.type="number";input.min=String(min);input.max="20000";input.step="1";input.required=true;input.value=value??"";form.append(label,input);return input}
@@ -489,7 +496,9 @@ function render(){
     if(choosingSource)area.append(sourceSelect());
     else{
       if(state.private_source.roles&&!editingPrivate)area.append(privateAuditCard(state.private_source));
-      if(state.private_source.trial?.execution?.state==="run_complete"&&!editingPrivate){
+      const p=state.private_source;
+      const textPlanReady=p.kind==="text-classification"&&p.trial?.plan?.native?.partitions&&!editingAudit&&!editingPrivatePlan;
+      if((p.trial?.execution?.state==="run_complete"||textPlanReady)&&!editingPrivate){
         const fold=el("details","card source-fold");
         fold.append(el("summary",null,"查看自己的资料与列用途"),privateCard());area.append(fold)
       }else area.append(privateCard())

@@ -34,3 +34,10 @@ textarea{width:100%;min-height:132px;resize:vertical;background:#faf6ed;border:1
 .discussion-turn .owner-text{font-weight:550}
 .discussion-form{margin-top:1rem;border-top:1px solid var(--border);padding-top:.9rem}
 .discussion-input{min-height:88px;font-size:15px}
+
+/* The decision fits before its receipts. Long counts and small screens wrap safely. */
+.text-split{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:13px 0 15px}
+.text-split>div{background:var(--soft);border-radius:12px;padding:9px 5px;text-align:center;min-width:0}
+.text-split dt{font-size:12px;color:var(--muted)}.text-split dd{margin:2px 0 0;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.text-plan-actions{justify-content:flex-start}.text-plan-actions+.source-detail{margin-bottom:0}
+@media(max-width:480px){.text-plan-actions{gap:3px}.text-plan-actions .primary{flex:0 1 auto}}

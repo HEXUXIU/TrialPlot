@@ -268,6 +268,27 @@ async function main(){
    assert.equal(await page.locator(".card").first().evaluate(e=>getComputedStyle(e).animationName),"none");
    const dimensions=await page.evaluate(()=>({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
    assert.equal(dimensions.client,dimensions.scroll);
+   const split=page.locator("#text-split");
+   assert.deepEqual(await split.locator("dt").allTextContents(),["用于学习","比较方案","最后检查"]);
+   assert.deepEqual(await split.locator("dd").allTextContents(),["16 条","8 条","40 条"]);
+   const details=page.locator("#text-check-details");
+   assert.equal(await details.evaluate(e=>e.open),false);
+   const confirmText=page.getByRole("button",{name:"确认自己的方案，开始本地训练"});
+   const layout=await page.evaluate(()=>{const section=document.querySelector("#text-split").parentElement;
+     const y=e=>Math.round(e.getBoundingClientRect().top+window.scrollY);
+     return {summary_top:y(section),confirm_bottom:y(section.querySelector("button.primary"))+Math.ceil(section.querySelector("button.primary").getBoundingClientRect().height),
+       evidence_top:y(document.querySelector("#text-check-details")),page_height:document.documentElement.scrollHeight}});
+   assert(layout.confirm_bottom<=800,"short fixture on 360×800: confirmation should fit on first screen; "+JSON.stringify(layout));
+   assert(layout.confirm_bottom<=layout.evidence_top);
+   const writes=[];const writeSpy=r=>{if(r.method()==="POST")writes.push(r.url())};page.on("request",writeSpy);
+   const disclosure=details.locator("summary");await disclosure.focus();await page.keyboard.press("Enter");
+   await details.getByText("原始记录",{exact:true}).waitFor();assert.equal(await details.locator(".answer-row").count(),14);
+   await page.keyboard.press("Enter");assert.equal(await details.evaluate(e=>e.open),false);
+   const rolesFold=page.getByText("查看自己的资料与列用途",{exact:true});
+   await rolesFold.click();await page.getByRole("heading",{name:"列的用途已经留存。"}).waitFor();await rolesFold.click();
+   assert.deepEqual(writes,[]);page.off("request",writeSpy);
+   await page.evaluate(()=>window.scrollTo(0,0));
+   if(screenshots)await page.screenshot({path:path.join(screenshots,"mobile-private-text-decision-viewport.png"),animations:"disabled"});
    const buttons=await page.getByRole("button").evaluateAll(es=>es.map(e=>e.getBoundingClientRect().height));
    assert(buttons.every(h=>h>=44));
    if(screenshots)await page.screenshot({path:path.join(screenshots,"mobile-confirmed.png"),fullPage:true,animations:"disabled"});
@@ -302,7 +323,7 @@ async function main(){
    }
    console.log(JSON.stringify({browser:browser.version(),desktop:{width:1280,height:900},mobile:dimensions,keyboard_first_focus:"goal-input",
      steps:["first idea","category","table","review","pause","reload","resume","stale other tab refused","reopen","resume","confirmed environment","source picker","source inputs","source answer declined","reload declined","reset review","three approvals","reload source ready"],
-     reduced_motion:true,minimum_button_height:Math.min(...buttons),page_errors:errors.length,external_requests:external.length,only_local_state:remaining,training_started:!!sourceFile,actual_source_prepared:!!sourceFile,actual_plan_saved:!!sourceFile,actual_model_downloaded:!!sourceFile,own_csv_roles_saved:true,own_csv_stale_refused:true,own_csv_checked_and_planned:true,own_csv_trained:true,own_csv_model_downloaded:true,discussion_ui_fixture_only:true,discussion_text_inert:true,discussion_owner_reply_saved:true,discussion_stale_reply_refused:true,earlier_owner_note_restored:true,private_text_audited_and_planned_without_auto_training:true,private_text_trained_and_downloaded:true},null,2));
+     reduced_motion:true,minimum_button_height:Math.min(...buttons),page_errors:errors.length,external_requests:external.length,only_local_state:remaining,training_started:!!sourceFile,actual_source_prepared:!!sourceFile,actual_plan_saved:!!sourceFile,actual_model_downloaded:!!sourceFile,own_csv_roles_saved:true,own_csv_stale_refused:true,own_csv_checked_and_planned:true,own_csv_trained:true,own_csv_model_downloaded:true,discussion_ui_fixture_only:true,discussion_text_inert:true,discussion_owner_reply_saved:true,discussion_stale_reply_refused:true,earlier_owner_note_restored:true,private_text_audited_and_planned_without_auto_training:true,private_text_trained_and_downloaded:true,text_decision_geometry:layout,text_evidence_free_of_writes:true},null,2));
  }finally{
    if(browser)await browser.close();
    server.kill();await new Promise(r=>{if(server.exitCode!==null)r();else {server.once("exit",r);setTimeout(r,2000)}});
