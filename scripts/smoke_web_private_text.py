@@ -1,0 +1,76 @@
+"""Read-only installed desk, real pinned UCI Sentiment Labelled Sentences."""
+import argparse
+import base64
+import csv
+import hashlib
+import io
+import json
+from pathlib import Path
+import sys
+import tempfile
+import zipfile
+from smoke_web_plan_routes import LocalDesk, predict
+
+ARCHIVE="afc26626d710899948693e1a61405dce197f57ffa719fa1130d346b4cc095343"
+SOURCES={"amazon_cells":"47003fc0a0d4840b00e96e715b6189bad09e7443a3da41c4cbe12ffc79f86ae3",
+         "imdb":"aef2e49e3da25714d61175e3a6e68eeef74a20a2f914318dc3be9947ea86512d",
+         "yelp":"c76468b7b5c6e56a0804d728345c5f84aa2142ddb214420f61cc9cfd4c00d2ea"}
+def sha(raw):return hashlib.sha256(raw).hexdigest()
+def smoke(python,archive):
+    assert sha(archive.read_bytes())==ARCHIVE
+    out=io.StringIO(newline="");w=csv.writer(out,lineterminator="\n")
+    cols=["文字记录","已有答案","收集来源","自己的备注"];w.writerow(cols)
+    first=None
+    with zipfile.ZipFile(archive) as z:
+        for source,digest in SOURCES.items():
+            raw=z.read(f"sentiment labelled sentences/{source}_labelled.txt")
+            assert sha(raw)==digest
+            rows=raw.decode("utf-8").split("\n")
+            if rows[-1]=="":rows.pop()
+            assert len(rows)==1000
+            for line in rows:
+                t,sep,y=line.rpartition("\t");assert sep and y.strip() in ("0","1")
+                if first is None:first=t
+                w.writerow([t,"PRIVATE_ANSWER_"+y.strip(),source,"PRIVATE_NOTE"])
+    raw=out.getvalue().encode("utf-8")
+    with tempfile.TemporaryDirectory() as td:
+        root=Path(td);desk=LocalDesk(python,root)
+        try:
+            state=desk.request("GET","/api/desk")
+            def act(action,**kw):
+                nonlocal state
+                state=desk.request("POST","/api/"+action,{"revision":state["revision"],**kw})
+                visible=json.dumps(state,ensure_ascii=False)
+                assert all(v not in visible for v in (first,"PRIVATE_ANSWER_","PRIVATE_NOTE","amazon_cells","yelp"))
+                assert not state["training_started"] and not state["training_permission"]
+                return state
+            act("idea",goal="我想把评论分成满意与不满意")
+            act("answer",field="answer_kind",value="category");act("answer",field="input_kind",value="text");act("confirm")
+            assert state["state"]=="sample_review_needed" and state["source_choices"]==[]
+            act("private-import",source_revision=None,private_revision=None,content_base64=base64.b64encode(raw).decode())
+            assert state["private_source"]["columns"]==cols
+            act("private-roles",private_revision=state["private_source"]["private_revision"],
+                roles=dict(zip(cols,["text","answer","source","ignore"])),inputs_confirmed=True,groups_confirmed=True)
+            token=state["private_source"]["private_revision"]
+            options=dict(private_revision=token,previous_audit=None,previous_plan=None,choices=dict(text_policy="verbatim",review_source="imdb"))
+            act("private-audit",**options)
+            trial=state["private_source"]["trial"];a=trial["audit"]
+            data=root/"direct.csv";data.write_bytes(raw)
+            native=predict(python,root,["check-text-data","--csv",str(data),"--text-column",cols[0],"--target",cols[1],"--source-column",cols[2],"--review-source","imdb","--text-policy","verbatim"])
+            for k in ("exact_text","normalized_text","source_count","source_partitions","known_answers","blank_answers","smallest_category_records"):assert a[k]==native[k],k
+            assert a["rows"]==native["records"]==3000 and a["classes"]==native["answer_categories"]==2
+            assert a["exact_text"]["distinct_texts"]==2983 and a["normalized_text"]["distinct_texts"]==2979
+            assert a["normalized_text"]["groups_overlapping_reserved_source"]==1
+            desk.request("POST","/api/private-plan",dict(revision=state["revision"],private_revision=token,audit_revision=trial["audit_revision"],previous_plan=None,choices={"budget":20}),status=409)
+            desk.request("POST","/api/private-audit",dict(revision=state["revision"],**options),status=409)
+            assert desk.request("GET","/api/desk")["private_source"]["trial"]==trial
+            desk.close();desk=LocalDesk(python,root)
+            assert desk.request("GET","/api/desk")["private_source"]["trial"]==trial
+            assert not list(root.rglob("*.joblib"))
+            return dict(source_archive_sha256=ARCHIVE,csv_sha256=sha(raw),rows=a["rows"],known_answers=a["known_answers"],
+               exact_text=a["exact_text"],normalized_text=a["normalized_text"],source_partitions=a["source_partitions"],
+               direct_native_equal=True,no_training=True,stale_and_plan_refused=True,restart_equal=True)
+        finally:desk.close()
+if __name__=="__main__":
+    parser=argparse.ArgumentParser();parser.add_argument("--python",default=sys.executable);parser.add_argument("archive",type=Path);a=parser.parse_args()
+    print(json.dumps(smoke(a.python,a.archive),ensure_ascii=False,sort_keys=True,indent=2))

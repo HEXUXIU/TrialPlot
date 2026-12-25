@@ -29,7 +29,7 @@ function drawBoard(){
   const statuses=[st==="empty_desk"?"还没记录":st==="paused"?"已留在这里":confirmed?"已确认":st==="research_open"?"继续探索":"正在讨论",sourceStatus,"尚未开始","尚未开始"];
   const pt=state?.private_source?.trial, privateChecked=!!pt?.audit;
   const ps=pt?.execution?.state||state?.trial_plan?.state;
-  if(privateChecked){statuses[1]="实际记录已检查";statuses[2]=pt.plan?"方案已保存 · 未训练":"待商定试验方案"}
+  if(privateChecked){statuses[1]="实际记录已检查";statuses[2]=pt.audit.audit_only?"文字方案尚未接入":pt.plan?"方案已保存 · 未训练":"待商定试验方案"}
   if(prepared||pt?.execution)statuses[2]=ps==="run_complete"?"已训练":ps==="run_submitted"?"已确认 · 等待结果":ps==="run_not_verified"?"结果还未核实":ps==="plan_ready_not_started"?"方案已留存 · 未训练":ps?"方案需要核对":"等待试验方案";
   if(ps==="run_complete")statuses[3]="实测结果与本地模型";
   document.querySelector("#mobile-stage").textContent=ps==="run_complete"?"04 · "+statuses[3]:(prepared||privateChecked)?"03 · "+statuses[2]:confirmed?"02 · "+sourceStatus:"01 · "+statuses[0];
@@ -51,7 +51,7 @@ function privateToken(){return state.private_source?.private_revision||null}
 function sourceName(c){return sourceNames[c.source]||c.name}
 function targetName(c){return targetNames[c.answer_column]||c.answer_column}
 function sourceSelect(){
-  const card=el("section","card");card.append(el("div","eyebrow","一起找资料 · 待选择"),el("h2",null,"有没有合适的资料？"),el("p","small","下面是试田已核验的公开来源，并不表示与你的想法匹配。只选你想看看的一份，不会下载。"));
+  const card=el("section","card");card.append(el("div","eyebrow","一起找资料 · 待选择"),el("h2",null,"有没有合适的资料？"),el("p","small",state.idea?.route==="text-classification"?"可以先核对自己的文字样本。这里还没有接入公开文字来源或自动训练。":"下面是试田已核验的公开来源，并不表示与你的想法匹配。只选你想看看的一份，不会下载。"));
   card.append(privatePicker());
   const list=el("div","source-list");
   for(const c of state.source_choices||[]){
@@ -86,8 +86,39 @@ async function importPrivate(file){
     await act("private-import",{revision,source_revision,private_revision,content_base64})
   }catch(e){lock(false);message("没有读到完整文件。请检查文件后再试。")}
 }
-const roleLabels={answer:"要预测的答案",number:"数字输入",category:"类别输入",group:"同一来源的分组",time:"观测时间",ignore:"不用这一列"};
+const roleLabels={answer:"要预测的答案",number:"数字输入",category:"类别输入",group:"同一来源的分组",time:"观测时间",text:"原始文字",source:"收集批次或来源",ignore:"不用这一列"};
+function textAuditCard(p){
+  const t=p.trial,a=t?.audit,card=el("section","card");
+  card.append(el("div","eyebrow","资料与样本 · 文字检查"));
+  if(t?.state==="audit_needs_review"){
+    card.append(el("h2",null,"原检查需要重新核对。"),button("重新确认列用途","quiet",()=>{editingPrivate=true;render()}));return card
+  }
+  if(a&&!editingAudit){
+    card.append(el("h2",null,"文字样本已经检查。"),el("p","small","这些是本机实际记录的数量，还没有划分训练或检查批次，也没有训练。"));
+    const rows=[["原始记录",a.rows],["已有答案",a.known_answers],["还没有答案",a.blank_answers],["答案类别",a.classes],["最少一类的记录",a.smallest_category_records],
+      ["原样不同文字",a.exact_text.distinct_texts],["统一格式后不同文字",a.normalized_text.distinct_texts],["统一格式后重复组",a.normalized_text.repeated_groups],["统一格式后答案冲突组",a.normalized_text.groups_with_conflicting_known_answers]];
+    if(a.source_count!==null)rows.push(["收集来源",a.source_count],["来自多个来源的相同文字组",a.normalized_text.groups_in_multiple_sources]);
+    if(a.source_partitions)rows.push(["其他来源记录",a.source_partitions.other_sources.records],["保留来源记录",a.source_partitions.reserved_source.records],["统一格式后跨越保留来源的重复组",a.normalized_text.groups_overlapping_reserved_source]);
+    const counts=el("div","answers");
+    for(const [name,value] of rows){const line=el("div","answer-row");line.append(el("span","small",name),el("b",null,String(value)));counts.append(line)}
+    card.append(counts,el("p","note","没有删除任何记录。当前网页只支持文字资料检查，训练方案还未接入。你的想法会保留。"),button("修改文字检查选择","quiet",()=>{editingAudit=true;render()}));return card
+  }
+  card.append(el("h2",null,"这些文字，可以怎样比较？"),el("p","small","例如 A 与 a、全角和半角、空格有时代表不同含义。两种重复统计都会显示；你决定实际保留哪种形式。"));
+  const form=el("form","plan-form");form.id="private-text-audit-form";
+  const label=el("label","label","模型应当看到什么样的文字？"),policy=el("select","plan-input");policy.id="private-text-policy";label.htmlFor=policy.id;policy.required=true;
+  for(const [v,t] of [["","请选择"],["verbatim","保留原样，包括大小写和空格"],["normalized","统一全半角、大小写与空白"]]){const o=el("option",null,t);o.value=v;policy.append(o)}
+  policy.value=a?.choices?.text_policy||"";form.append(label,policy);
+  let source=null;
+  if(Object.values(p.roles).includes("source")){
+    const l=el("label","label","留出一个完整来源用于最后检查（可留空）");source=el("input","plan-input");source.id="private-text-review-source";source.maxLength=256;source.value=a?.choices?.review_source||"";l.htmlFor=source.id;form.append(l,source,el("p","small","填入你自己表格中的来源值。留空不会自动决定拆分方式。"))
+  }
+  const actions=el("div","actions");if(editingAudit)actions.append(button("保留原检查","quiet",()=>{editingAudit=false;render()}));
+  const submit=el("button","primary","检查我的文字样本");submit.type="submit";actions.append(submit);form.append(actions);
+  form.addEventListener("submit",e=>{e.preventDefault();act("private-audit",{private_revision:p.private_revision,previous_audit:t?.audit_revision||null,previous_plan:null,choices:{text_policy:policy.value,review_source:source?.value.trim()||null}})});
+  card.append(form);return card
+}
 function privateAuditCard(p){
+  if(p.kind==="text-classification")return textAuditCard(p);
   const t=p.trial, a=t?.audit, plan=t?.plan,forecast=p.kind==="rolling-forecast";
   const card=el("section","card");
   card.append(el("div","eyebrow",t?.execution?.state==="run_complete"?"结果与复核 · 可以带走":t?.execution?.state==="run_submitted"?"试验与训练 · 已确认":a?"试验与训练 · 先商量":"资料与样本 · 实际检查"));
@@ -179,9 +210,9 @@ function privateCard(){
     card.append(button("修改列用途","quiet",()=>{editingPrivate=true;render()}));return card
   }
   const form=el("form","plan-form");form.id="private-role-form";
-  const forecast=p.kind==="rolling-forecast";
-  const choices=forecast?["answer","time","ignore"]:p.kind==="table-classification"?["answer","number","category","group","ignore"]:["answer","number","group","ignore"];
-  card.append(el("p","small",forecast?"指定已有的真实观测值和观测时间，其余列暂不使用。":"告诉我每一列的用途。预测时拿不到的值应当忽略；如果同一对象被多次测量，用分组列标记同一对象。不要把答案当作输入。"));
+  const forecast=p.kind==="rolling-forecast",textRoute=p.kind==="text-classification";
+  const choices=textRoute?["answer","text","source","ignore"]:forecast?["answer","time","ignore"]:p.kind==="table-classification"?["answer","number","category","group","ignore"]:["answer","number","group","ignore"];
+  card.append(el("p","small",textRoute?"指定文字和已有答案；如果文字来自不同收集批次，可指定来源。一列文字、一列答案，其余可以忽略。":forecast?"指定已有的真实观测值和观测时间，其余列暂不使用。":"告诉我每一列的用途。预测时拿不到的值应当忽略；如果同一对象被多次测量，用分组列标记同一对象。不要把答案当作输入。"));
   const selectors=[];
   p.columns.forEach((name,i)=>{
     const label=el("label","label column-label",name),select=el("select","plan-input");select.id="private-role-"+i;label.htmlFor=select.id;select.required=true;
@@ -191,13 +222,13 @@ function privateCard(){
   });
   function check(id,caption){const label=el("label","plan-check"),input=el("input");input.type="checkbox";input.required=true;input.id=id;label.append(input,el("span",null,caption));form.append(label);return input}
   const inputCheck=check("private-input-review",forecast?"确认这是实际记录的时间与观测值，不把未来值当作当时知道的信息。":"确认所选输入在真正预测时能够获得，不包含答案或事后才知道的信息。");
-  const groupCheck=check("private-group-review",forecast?"确认之后应按时间先后划分检查，而不是随机混合。":"已核对同一对象的重复测量；需要一起划分的记录已指定分组列。不确定时可以先不保存。");
+  const groupCheck=check("private-group-review",textRoute?"已核对文字是否来自不同收集批次；不确定时可以先不保存。":forecast?"确认之后应按时间先后划分检查，而不是随机混合。":"已核对同一对象的重复测量；需要一起划分的记录已指定分组列。不确定时可以先不保存。");
   const row=el("div","actions");if(editingPrivate)row.append(button("保留原选择","quiet",()=>{editingPrivate=false;render()}));
   const submit=el("button","primary","保存列用途");submit.type="submit";row.append(submit);form.append(row);
   form.addEventListener("submit",e=>{e.preventDefault();const roles=Object.create(null);p.columns.forEach((name,i)=>roles[name]=selectors[i].value);
     const count=v=>Object.values(roles).filter(x=>x===v).length;
-    if(count("answer")!==1||(forecast?count("time")!==1:count("number")+count("category")<1||count("group")>1||count("category")>4)){
-      message(forecast?"请选一个观测值及一个时间列。":"请选一个答案、至少一个输入、最多一个分组及四个类别输入。");return
+    if(count("answer")!==1||(textRoute?count("text")!==1||count("source")>1:forecast?count("time")!==1:count("number")+count("category")<1||count("group")>1||count("category")>4)){
+      message(textRoute?"请选一列文字、一列答案，最多一个来源列。":forecast?"请选一个观测值及一个时间列。":"请选一个答案、至少一个输入、最多一个分组及四个类别输入。");return
     }
     act("private-roles",{private_revision:p.private_revision,roles,inputs_confirmed:inputCheck.checked,groups_confirmed:groupCheck.checked})
   });card.append(form);return card
@@ -435,7 +466,7 @@ function render(){
       }else area.append(privateCard())
     }return
   }
-  if((state.current_source||st==="sample_review_needed")&&(state.source_choices||[]).length){
+  if((state.current_source||st==="sample_review_needed")&&((state.source_choices||[]).length||idea.route==="text-classification")){
     if(state.prepared_data?.state==="prepared_and_verified"&&!choosingSource&&!sourceLater)area.append(planCard());
     if(state.trial_plan?.state==="run_complete"&&!choosingSource&&!sourceLater){
       const fold=el("details","card source-fold");

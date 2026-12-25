@@ -589,3 +589,33 @@ new question, unrelated idea displayed no history, and old notes did not
 become model input or start training. The local model's same weak text was
 retained, separately from the history feature; changing concurrent CPU load
 means the new elapsed times are not a measured algorithmic improvement.
+
+### Review your own text samples (read-only browser route)
+
+Choose a category answer and text input, confirm the idea, then select
+a local UTF-8 CSV up to 2 MiB. Specify one column containing the actual
+text, one containing recorded answers, and optionally one identifying
+the collection source. Other columns are ignored. At this stage the
+browser **only audits**, using the existing native `check-text-data`
+recipe; it does not prepare a split or authorize a fit.
+
+Decide whether original formatting matters (preserve it or explicitly
+choose NFKC/case folding/whitespace normalization). You may name an
+existing collection to reserve for a future review, or leave it blank;
+the latter does not choose a random split for you. Both raw and
+normalized repeat/conflict counts are shown, including cross-source
+overlap, even if you choose verbatim. Missing answers are counted.
+Nothing is deleted automatically. Raw text, answer values, ignored
+notes and other collection names do not return to the browser. The
+name you explicitly enter for review remains in the local audit.
+
+The native text draft/training commands exist separately; the browser
+does not yet connect them to the reviewed text audit. A direct plan
+or run request against this read-only state is refused. Old text audit
+revisions cannot overwrite new choices. In the real installed HTTP
+smoke on UCI Sentiment Labelled Sentences (3,000 entries, official
+archive SHA pinned, CC BY 4.0), both selected source counts and both
+normalization statistics match native CLI replay exactly. One repeated
+normalized text group crosses the reserved IMDb source, which the
+verbatim check alone would miss. See `scripts/smoke_web_private_text.py` and
+the receipt; this is data audit evidence, not accuracy or usability evidence.

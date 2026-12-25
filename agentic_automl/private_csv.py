@@ -27,7 +27,7 @@ SCHEMA="""CREATE TABLE IF NOT EXISTS trialplot_private_csv_v1 (
  active INTEGER NOT NULL CHECK(active IN (0,1))
 )"""
 KINDS={"table-classification":"table-classification","numeric-prediction":"numeric-prediction",
-       "one-step-forecast":"rolling-forecast"}
+       "one-step-forecast":"rolling-forecast","text-classification":"text-classification"}
 
 
 def _digest(raw):return hashlib.sha256(raw).hexdigest()
@@ -54,6 +54,7 @@ def _roles(kind,cols,roles):
         raise ValueError("choose one role for every column")
     allowed={"answer","ignore"}
     if kind=="rolling-forecast":allowed.add("time")
+    elif kind=="text-classification":allowed.update(("text","source"))
     else:
         allowed.update(("number","group"))
         if kind=="table-classification":allowed.add("category")
@@ -64,6 +65,8 @@ def _roles(kind,cols,roles):
         raise ValueError("choose exactly one answer column")
     if kind=="rolling-forecast":
         if count("time")!=1:raise ValueError("choose exactly one time column")
+    elif kind=="text-classification":
+        if count("text")!=1 or count("source")>1:raise ValueError("choose exactly one text input and optionally one collection source")
     elif count("number")+count("category")<1 or count("group")>1 or count("category")>4:
         raise ValueError("choose at least one input, no more than one grouping and four categorical inputs")
     return {k:roles[k] for k in cols}
@@ -117,7 +120,7 @@ def _current_idea(db,expected):
         raise ValueError("review the current idea")
     idea=_verified_intent(_desk_raw(db,fingerprint),"zh")
     if idea["state"]!="route_proposed" or idea["route"] not in KINDS:
-        raise ValueError("finish discussing a supported table or time-series idea first")
+        raise ValueError("finish discussing a supported table, text or time-series idea first")
     return revision,idea
 
 

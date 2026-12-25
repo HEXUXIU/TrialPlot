@@ -1,0 +1,69 @@
+{
+  "commit": "ef723d31d2d932e7267a933e57642f40513e5eb8",
+  "browser_workflow_run": 51769922049,
+  "cpu_workflow_run": 51769922149,
+  "browser_conclusion": "success",
+  "cpu_conclusion": "success",
+  "artifact_id": 17842437975,
+  "artifact_sha256": "f9481e0bf96e63ff19a76056954581490011b36b90c663149bbf2108bc9b8db5",
+  "artifact_digest_verified": true,
+  "screenshots": 18,
+  "visually_reviewed": [
+    "desktop-earlier-notes-closed.png"
+  ],
+  "observations": {
+    "browser": "151.0.7922.34",
+    "desktop": {
+      "width": 1280,
+      "height": 900
+    },
+    "mobile": {
+      "client": 360,
+      "scroll": 360
+    },
+    "keyboard_first_focus": "goal-input",
+    "steps": [
+      "first idea",
+      "category",
+      "table",
+      "review",
+      "pause",
+      "reload",
+      "resume",
+      "stale other tab refused",
+      "reopen",
+      "resume",
+      "confirmed environment",
+      "source picker",
+      "source inputs",
+      "source answer declined",
+      "reload declined",
+      "reset review",
+      "three approvals",
+      "reload source ready"
+    ],
+    "reduced_motion": true,
+    "minimum_button_height": 46.390625,
+    "page_errors": 0,
+    "external_requests": 0,
+    "only_local_state": [
+      "desk.sqlite",
+      "desk.sqlite.trialplot"
+    ],
+    "training_started": true,
+    "actual_source_prepared": true,
+    "actual_plan_saved": true,
+    "actual_model_downloaded": true,
+    "own_csv_roles_saved": true,
+    "own_csv_stale_refused": true,
+    "own_csv_checked_and_planned": true,
+    "own_csv_trained": true,
+    "own_csv_model_downloaded": true,
+    "discussion_ui_fixture_only": true,
+    "discussion_text_inert": true,
+    "discussion_owner_reply_saved": true,
+    "discussion_stale_reply_refused": true,
+    "earlier_owner_note_restored": true
+  },
+  "note": "Real installed Chromium browser and actual private/public native training. Optional model discussion uses deterministic fixture, not actual language-model inference."
+}

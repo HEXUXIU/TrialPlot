@@ -17,10 +17,10 @@ class PrivateChecksTest(unittest.TestCase):
         self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup)
         self.db=Path(self.tmp.name)/"desk.sqlite";self.desk=Desk(self.db)
 
-    def setup_table(self,raw,roles,kind="category"):
+    def setup_table(self,raw,roles,kind="category",inp=None):
         state=self.desk.read()
         r=self.desk.act("idea",{"revision":state["revision"],"goal":"我的实验 "+kind})
-        axes=[("answer_kind",kind),("input_kind","time-series" if kind=="forecast" else "table")]
+        axes=[("answer_kind",kind),("input_kind",inp or ("time-series" if kind=="forecast" else "table"))]
         if kind=="number":axes.append(("numeric_answers","recorded"))
         if kind=="forecast":axes.extend([("forecast_horizon","next"),("past_observations","available")])
         for field,value in axes:
@@ -142,3 +142,41 @@ class PrivateChecksTest(unittest.TestCase):
         with self.assertRaises(ValueError):self.audit({**choices,"step_minutes":30},previous_audit=t["audit_revision"])
         new=self.audit(choices,previous_audit=t["audit_revision"],previous_plan=p["plan_revision"])
         self.assertIsNone(new["plan"]);self.assertNotEqual(new["audit_revision"],t["audit_revision"])
+
+    def test_text_roles_native_counts_and_no_training(self):
+        raw=b"body,answer,origin,unused\n" + (
+            "SENSITIVE_A,PRIVATE_Y,hidden-sample,no-show\n"
+            "sensitive_a,PRIVATE_Y,review,no-show\n"
+            "Other,PRIVATE_N,hidden-sample,no-show\n"
+            "Third,,review,no-show\n").encode()
+        self.setup_table(raw,{"body":"text","answer":"answer","origin":"source","unused":"ignore"},inp="text")
+        for bad in ({},{"text_policy":"other","review_source":None},{"text_policy":"verbatim","review_source":True}):
+            with self.assertRaises(ValueError):self.audit(bad)
+        t=self.audit({"text_policy":"verbatim","review_source":"review"})
+        a=t["audit"]
+        self.assertTrue(a["audit_only"])
+        self.assertEqual((a["rows"],a["known_answers"],a["blank_answers"],a["classes"]),(4,3,1,2))
+        self.assertEqual(a["exact_text"]["groups_overlapping_reserved_source"],0)
+        self.assertEqual(a["normalized_text"]["groups_overlapping_reserved_source"],1)
+        self.assertEqual(a["source_partitions"]["reserved_source"]["records"],2)
+        import json
+        visible=json.dumps(self.desk.read())
+        for value in ("SENSITIVE_A","PRIVATE_Y","hidden-sample","no-show"):
+            self.assertNotIn(value,visible)
+        with self.assertRaises(ValueError):self.plan(t,{"budget":2})
+        with self.assertRaises(ValueError):
+            self.desk.act("private-run",dict(revision=self.rev,private_revision=self.source,audit_revision=t["audit_revision"],plan_revision=None,plan_sha256=None))
+        self.assertFalse(self.desk.read()["training_started"])
+        self.assertEqual(self.desk.read()["private_source"]["trial"],t)
+        with self.assertRaises(ValueError):self.audit({"text_policy":"normalized","review_source":"review"})
+        u=self.audit({"text_policy":"normalized","review_source":None},previous_audit=t["audit_revision"])
+        self.assertIsNone(u["audit"]["source_partitions"])
+        self.assertIsNone(u["plan"])
+        self.assertFalse(list(Path(self.tmp.name).rglob("*.joblib")))
+
+    def test_text_invalid_body_and_no_implicit_source(self):
+        self.setup_table(b"body,answer\n\xff,PRIVATE_Y\n",{"body":"text","answer":"answer"},inp="text")
+        with self.assertRaises(ValueError):self.audit({"text_policy":"verbatim","review_source":"collection"})
+        with self.assertRaises(PrivateAuditError) as caught:self.audit({"text_policy":"verbatim","review_source":None})
+        self.assertNotIn("PRIVATE_Y",str(caught.exception))
+        self.assertIsNone(self.desk.read()["private_source"]["trial"])

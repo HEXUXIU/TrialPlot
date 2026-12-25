@@ -80,6 +80,7 @@ def _row(db,rev,card):
         raise ValueError("saved check belongs to a different selection")
     plan=None
     if pt is not None:
+        if card["kind"]=="text-classification":raise ValueError("text review cannot have a training proposal yet")
         plan=_checked_json(p,psh)
         if (plan.get("state")!="private_plan_not_started" or plan.get("audit_sha256")!=ash
                 or plan.get("audit_revision")!=at or plan.get("private_revision")!=card["private_revision"]):
@@ -89,6 +90,11 @@ def _row(db,rev,card):
 
 def _summary(audit):
     n=audit["native"];kind=audit["kind"]
+    if kind=="text-classification":
+        return dict(rows=n["records"],known_answers=n["known_answers"],blank_answers=n["blank_answers"],
+            classes=n["answer_categories"],smallest_category_records=n["smallest_category_records"],
+            exact_text=n["exact_text"],normalized_text=n["normalized_text"],source_count=n["source_count"],
+            source_partitions=n["source_partitions"],choices=audit["choices"],audit_only=True)
     if kind=="table-classification":
         warnings={}
         for key,value in n.get("feature_check",{}).items():
@@ -139,6 +145,15 @@ def _native(card,raw,choices):
         if not isinstance(choices,dict) or set(choices)!={"time_basis","step_minutes","validation_start","review_start","lag_steps"}:
             raise ValueError("explicitly specify time grid, boundaries and previous observations")
         if not isinstance(choices["lag_steps"],list):raise ValueError("explicitly choose past observations")
+    elif kind=="text-classification":
+        if (not isinstance(choices,dict) or set(choices)!={"text_policy","review_source"}
+                or choices["text_policy"] not in ("verbatim","normalized")):
+            raise ValueError("choose whether to retain original text and whether to reserve a separate collection")
+        source=next((k for k,v in roles.items() if v=="source"),None)
+        review=choices["review_source"]
+        if review is not None and (source is None or not isinstance(review,str) or not review.strip()
+                or len(review)>256 or "\x00" in review):
+            raise ValueError("name an existing collection for reserved review")
     elif choices!={}:raise ValueError("this table check does not accept unrelated choices")
     with tempfile.TemporaryDirectory(prefix="trialplot-private-check-") as td:
         csv_path=Path(td)/"data.csv";csv_path.write_bytes(raw)
@@ -149,6 +164,11 @@ def _native(card,raw,choices):
                             ignored_columns=ignored,pin_snapshot=True,seed=17)
                 if n["csv_snapshot_sha256"]!=card["csv_sha256"] or n["input_columns"]!=inputs:
                     raise ValueError("native record differs")
+            elif kind=="text-classification":
+                from .text_check import check_text_data
+                n=check_text_data(csv_path,next(k for k,v in roles.items() if v=="text"),answer,
+                    source_column=source,**choices)
+                if n["csv_sha256"]!=card["csv_sha256"]:raise ValueError("native record differs")
             elif kind=="numeric-prediction":
                 from .numeric_trial import check_numeric_target
                 n=check_numeric_target(csv_path,answer,inputs,group=group,seed=17)
@@ -199,6 +219,8 @@ def save_private_plan(path,*,revision,private_revision,audit_revision,previous_p
         from .private_execute import _execution
         if _execution(db,previous_plan) is not None:raise ValueError("proposal already submitted")
         a=_summary(saved["audit"])
+        if card["kind"]=="text-classification":
+            raise ValueError("text review is read-only here; the training proposal is not connected yet")
         if card["kind"]=="rolling-forecast":
             if not isinstance(choices,dict) or set(choices)!={"use_all_eligible_history"} or choices["use_all_eligible_history"] is not True:
                 raise ValueError("explicitly choose all eligible earlier records")

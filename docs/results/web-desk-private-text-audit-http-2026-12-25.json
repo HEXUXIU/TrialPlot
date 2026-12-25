@@ -1,0 +1,57 @@
+{
+  "csv_sha256": "cf8f5c8357935a04a4d86010b975225af8df9fa51f042a3bfb60a60062046a35",
+  "direct_native_equal": true,
+  "exact_text": {
+    "distinct_texts": 2983,
+    "groups_in_multiple_sources": 0,
+    "groups_overlapping_reserved_source": 0,
+    "groups_with_conflicting_known_answers": 0,
+    "records_in_overlapping_groups": 0,
+    "records_in_repeated_groups": 34,
+    "repeated_groups": 17
+  },
+  "focused_tests_per_version": 34,
+  "known_answers": 3000,
+  "no_training": true,
+  "normalized_text": {
+    "distinct_texts": 2979,
+    "groups_in_multiple_sources": 1,
+    "groups_overlapping_reserved_source": 1,
+    "groups_with_conflicting_known_answers": 0,
+    "records_in_overlapping_groups": 2,
+    "records_in_repeated_groups": 40,
+    "repeated_groups": 19
+  },
+  "note": "Official archive; derived owner CSV with fictional column names, answers and notes. Actual installed HTTP with independent native CLI replay, persistence, plan rejection and no model artifacts. No accuracy or user-study claim. New browser script is submitted for CI, not yet a verified browser run.",
+  "python_versions": [
+    "3.12.16",
+    "3.10.22"
+  ],
+  "restart_equal": true,
+  "rows": 3000,
+  "source": {
+    "citation": "Dimitrios Kotzias (2015), Sentiment Labelled Sentences, UCI Machine Learning Repository",
+    "doi": "10.24432/C57604",
+    "license": "CC BY 4.0",
+    "url": "https://archive.ics.uci.edu/dataset/331/sentiment+labelled+sentences"
+  },
+  "source_archive_sha256": "afc26626d710899948693e1a61405dce197f57ffa719fa1130d346b4cc095343",
+  "source_partitions": {
+    "other_sources": {
+      "answer_categories": 2,
+      "blank_answers": 0,
+      "known_answers": 2000,
+      "records": 2000,
+      "smallest_category_records": 1000
+    },
+    "reserved_source": {
+      "answer_categories": 2,
+      "blank_answers": 0,
+      "known_answers": 1000,
+      "records": 1000,
+      "smallest_category_records": 500
+    }
+  },
+  "stale_and_plan_refused": true,
+  "wheel_sha256": "c1a7f78bbcc45b25a41cadb5fa508dbeb39d38671ec71a94ea514c93530bcea4"
+}
