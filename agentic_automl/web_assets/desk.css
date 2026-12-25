@@ -43,3 +43,5 @@ textarea{width:100%;min-height:132px;resize:vertical;background:#faf6ed;border:1
 @media(max-width:480px){.text-plan-actions{gap:3px}.text-plan-actions .primary{flex:0 1 auto}}
 
 .image-name-line{min-width:0;overflow-wrap:anywhere}
+
+.owner-success-note{white-space:pre-wrap;overflow-wrap:anywhere}.owner-success-result h3{margin-top:0}.owner-success-result p{overflow-wrap:anywhere}

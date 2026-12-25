@@ -1,0 +1,50 @@
+[
+  {
+    "kind": "table-classification",
+    "source_sha256": "175ecbc52d351e0e0d9aa00605de09425b3a4826c5db294fabcbc24bcba955ab",
+    "audited_records": 876,
+    "held_out_records": 176,
+    "owner_pretrial_condition_verified_against_native_review": {
+      "state": "not_met",
+      "target": "90",
+      "actual": "84.09090909090909",
+      "metric": "balanced_accuracy_percent"
+    },
+    "condition_not_exported_or_editable_after_selection": true,
+    "native_held_out_metric_reproduced": true,
+    "native_held_out_metric": 0.8409090909090909,
+    "new_same_corpus_measurements": 24,
+    "normalized_duplicate_free": true,
+    "http_native_exact_match": true,
+    "no_existing_file_changes": true,
+    "restart_equal": true,
+    "wrong_units_schema_type_duplicate_stale_tamper_refused": true,
+    "unseen_category_warning": true,
+    "model_sha256": "ffa00608d16e2031617f8bbd9cc109b454d33cab3308ed89fb43338d5922b632",
+    "retrained": false
+  },
+  {
+    "kind": "numeric-prediction",
+    "source_sha256": "db44dbe453acd464b5cf65be2fb01a28aa9c5b2630300e65fbe28cde35f5d96f",
+    "audited_records": 744,
+    "held_out_records": 148,
+    "owner_pretrial_condition_verified_against_native_review": {
+      "state": "met",
+      "target": "2",
+      "actual": "1.069077280405407",
+      "metric": "mae"
+    },
+    "condition_not_exported_or_editable_after_selection": true,
+    "native_held_out_metric_reproduced": true,
+    "native_held_out_metric": 1.069077280405407,
+    "new_same_corpus_measurements": 24,
+    "normalized_duplicate_free": true,
+    "http_native_exact_match": true,
+    "no_existing_file_changes": true,
+    "restart_equal": true,
+    "wrong_units_schema_type_duplicate_stale_tamper_refused": true,
+    "unseen_category_warning": false,
+    "model_sha256": "e229e053e2796b826cf03c37b0036b09a3c41258965079d1eaf0c7b4dac0881e",
+    "retrained": false
+  }
+]

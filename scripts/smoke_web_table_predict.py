@@ -61,8 +61,15 @@ def smoke(python,path,kind):
             act("answer",field="answer_kind",value="category" if classification else "number")
             act("answer",field="input_kind",value="table")
             if not classification:act("answer",field="numeric_answers",value="recorded")
+            condition_note="自己的实际使用条件，先留到最后检查"
+            target_condition="90" if classification else "2"
+            act("success-conditions",previous_token=None,note=condition_note,target=target_condition)
+            condition=state["success_conditions"]
+            assert state["success_comparison"] is None and condition["target"]==target_condition
             act("confirm")
             act("private-import",source_revision=None,private_revision=None,content_base64=base64.b64encode(raw).decode())
+            desk.request("POST","/api/success-conditions",{"revision":state["revision"],"previous_token":condition["token"],"note":"事后修改","target":"0"},409)
+            assert state["success_conditions"]==condition
             act("private-roles",private_revision=state["private_source"]["private_revision"],roles=roles,inputs_confirmed=True,groups_confirmed=True)
             token=state["private_source"]["private_revision"]
             act("private-audit",private_revision=token,previous_audit=None,previous_plan=None,choices={})
@@ -80,10 +87,15 @@ def smoke(python,path,kind):
                 time.sleep(.25)
             assert ex["state"]=="run_complete",ex
             r=ex["result"];request={k:v for k,v in run.items() if k!="audit_revision"}
+            compared=updated["success_comparison"]
+            assert updated["success_conditions"]==condition
+            assert compared["state"]==("met" if (r["metrics"]["balanced_accuracy"]*100>=90 if classification else r["metrics"]["mae"]<=2) else "not_met")
             packed=desk.request("POST","/api/model-download",request)
             bundle=root/"portable";bundle.mkdir()
             with zipfile.ZipFile(io.BytesIO(packed)) as z:
-                for name in z.namelist():(bundle/name).write_bytes(z.read(name))
+                for name in z.namelist():
+                    assert condition_note.encode() not in z.read(name)
+                    (bundle/name).write_bytes(z.read(name))
             def native(values,name):
                 new=bundle/(name+".csv")
                 with new.open("w",newline="") as f:csv.writer(f).writerows([fields,*values])
@@ -101,9 +113,14 @@ def smoke(python,path,kind):
             if classification:
                 metric=float(np.mean([v==a[target] for v,a in zip(check,check_rows)]))
                 assert abs(metric-r["metrics"]["accuracy"])<1e-12,(metric,r["metrics"])
+                categories={a[target] for a in check_rows}
+                balanced=float(np.mean([np.mean([v==a[target] for v,a in zip(check,check_rows) if a[target]==c]) for c in categories]))
+                assert abs(balanced-r["metrics"]["balanced_accuracy"])<1e-12
+                assert compared["state"]==("met" if balanced*100>=90 else "not_met")
             else:
                 metric=float(np.mean([abs(v-float(a[target])) for v,a in zip(check,check_rows)]))
                 assert abs(metric-r["metrics"]["mae"])<1e-10,(metric,r["metrics"])
+                assert compared["state"]==("met" if metric<=2 else "not_met")
             payload={**request,"model_sha256":r["model_sha256"],"columns":fields,"rows":rows,"same_units":True}
             def infer(data,status=200):return desk.request("POST","/api/private-table-predict",data,status)
             def files():return {str(p.relative_to(root)):sha(p.read_bytes()) for p in root.rglob("*") if p.is_file() and not p.name.endswith(("-wal","-shm","-journal"))}
@@ -126,9 +143,10 @@ def smoke(python,path,kind):
             desk.close();desk=LocalDesk(python,root)
             assert result==infer(payload)["table_prediction"]
             content=model.read_bytes();model.write_bytes(content+b"changed");infer(payload,409);model.write_bytes(content)
-            desk.request("POST","/api/idea",{"revision":state["revision"],"goal":"别的研究"});infer(payload,409)
+            changed=desk.request("POST","/api/idea",{"revision":state["revision"],"goal":"别的研究"});infer(payload,409)
+            assert changed["success_conditions"] is None and changed["success_comparison"] is None
             return {"kind":kind,"source_sha256":digest,"audited_records":len(audited),"held_out_records":len(indexes),
-                    "native_held_out_metric_reproduced":True,"native_held_out_metric":metric,"new_same_corpus_measurements":len(rows),
+                    "owner_pretrial_condition_verified_against_native_review":compared,"condition_not_exported_or_editable_after_selection":True,"native_held_out_metric_reproduced":True,"native_held_out_metric":metric,"new_same_corpus_measurements":len(rows),
                     "normalized_duplicate_free":True,"http_native_exact_match":True,"no_existing_file_changes":True,"restart_equal":True,
                     "wrong_units_schema_type_duplicate_stale_tamper_refused":True,"unseen_category_warning":classification,
                     "model_sha256":r["model_sha256"],"retrained":False}

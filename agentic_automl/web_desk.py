@@ -51,7 +51,7 @@ def _with_candidates(report):
 
 def _empty():
     return dict(state="empty_desk",idea=None,revision=None,question=None,
-                current_source=None,private_source=None,source_choices=[],starter_choices=[],prepared_data=None,trial_plan=None,data_preparing=False,training_started=False,training_permission=False)
+                current_source=None,private_source=None,source_choices=[],starter_choices=[],success_conditions=None,success_comparison=None,prepared_data=None,trial_plan=None,data_preparing=False,training_started=False,training_permission=False)
 
 
 class Desk:
@@ -77,6 +77,8 @@ class Desk:
         report=_with_candidates(report)
         report["prepared_data"]=None
         report["trial_plan"]=None
+        report["success_conditions"]=None
+        report["success_comparison"]=None
         report["data_preparing"]=self.prepare_lock.locked()
         report["discussion"]={"configured":self.discussion is not None,"state":"not_requested"}
         if report.get("revision") and report.get("idea"):
@@ -117,6 +119,16 @@ class Desk:
                 trial["execution"]={"state":"run_not_verified"}
             status=(trial["execution"] or {}).get("state")
             if status:report["training_started"]=True if status=="run_complete" else None
+        from .desk_success import read_conditions,compare_conditions
+        try:
+            report["success_conditions"]=read_conditions(self.path,report["revision"],report["idea"])
+        except (ValueError,TypeError,KeyError,OSError,sqlite3.Error):
+            report["success_conditions"]={"state":"needs_review"}
+        # Compare only after native verification has exposed a completed run.
+        execution=(trial or {}).get("execution") if private else report["trial_plan"]
+        if execution and execution.get("state")=="run_complete":
+            kind=private["kind"] if private else execution["kind"]
+            report["success_comparison"]=compare_conditions(report["success_conditions"],execution["result"],kind)
         return report
 
     def prepare(self,current,data):
@@ -246,6 +258,13 @@ class Desk:
             return self.read()
         if idea is None:
             raise ValueError("先把你的想法留在研究桌上。")
+        if action=="success-conditions":
+            if (set(data)!={"revision","previous_token","note","target"} or current["state"]!="idea_review_needed"
+                    or current.get("current_source") or current.get("private_source")):
+                raise ValueError("agree on conditions before choosing a source")
+            from .desk_success import save_conditions
+            save_conditions(self.path,revision,data["previous_token"],data["note"],data["target"])
+            return self.read()
         if action=="collection-template":
             from .desk_collection import collection_template
             if (set(data)!={"revision","fields","confirmed"} or self.collection_revision!=revision
@@ -559,7 +578,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self.api(write=True):
             self.json(403,{"error":"请从本机研究桌重新打开页面。"});return
         if self.path not in ("/api/idea","/api/answer","/api/pause","/api/resume","/api/confirm",
-                             "/api/source-select","/api/source-answer","/api/source-reset","/api/source-prepare","/api/trial-plan","/api/trial-run","/api/model-download","/api/private-import","/api/private-roles","/api/private-audit","/api/private-plan","/api/private-run","/api/private-image-check","/api/private-image-plan","/api/private-image-run","/api/private-image-predict","/api/private-text-predict","/api/private-table-predict","/api/private-forecast-preview","/api/private-forecast-predict","/api/starter-prepare","/api/collection-template","/api/discuss","/api/discuss-reply"):
+                             "/api/source-select","/api/source-answer","/api/source-reset","/api/source-prepare","/api/trial-plan","/api/trial-run","/api/model-download","/api/private-import","/api/private-roles","/api/private-audit","/api/private-plan","/api/private-run","/api/private-image-check","/api/private-image-plan","/api/private-image-run","/api/private-image-predict","/api/private-text-predict","/api/private-table-predict","/api/private-forecast-preview","/api/private-forecast-predict","/api/starter-prepare","/api/collection-template","/api/success-conditions","/api/discuss","/api/discuss-reply"):
             self.json(404,{"error":"这里没有这个操作。"});return
         try:
             length=int(self.headers.get("Content-Length","-1"))
@@ -589,6 +608,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.json(409,{"error":"这次资料准备没有完成。请核对当前选择、原档或网络，再重新查看；不会自动重试或训练。"})
             elif self.path in ("/api/private-import","/api/private-roles","/api/private-audit","/api/private-plan"):
                 self.json(409,{"error":"未保存这次选择。请核对当前版本、UTF-8 CSV表头和列用途；不会训练或传到外部。"})
+            elif self.path=="/api/success-conditions":
+                self.json(409,{"error":"这次条件尚未保存。请核对当前想法、原条件和数值；选择资料后不会更改本次的成功条件，也不会自动训练。"})
             elif self.path=="/api/collection-template":
                 self.json(409,{"error":"没有生成空表格。请确认当前想法，列名以文字或数字开头、不重复，并为每列选择符合任务的用途。没有保存数据或训练。"})
             elif self.path=="/api/starter-prepare":

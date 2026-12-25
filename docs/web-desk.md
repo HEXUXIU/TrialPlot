@@ -651,3 +651,22 @@ performed separately. This one development dataset does not establish
 general text quality, user acceptance or a leaderboard result. See
 [the installed HTTP receipt](results/web-desk-private-text-fit-http-2026-12-25.json)
 and `scripts/smoke_web_private_text.py` for reproduction.
+
+### Decide what counts as useful before choosing data
+
+For a supported table, text, numerical or rolling forecast idea, optionally open
+**想先说说什么算有帮助？（可选）** when reviewing the idea. Leave your own
+words about the actual purpose and, if useful, an explicit threshold: the
+average of separate per-category correct rates for classification, or mean
+absolute error in the answer's units for numerical/forecast trials. Neither is
+required. The condition is saved on the current local idea revision and may be
+edited until a source is selected. Old revisions, conflicting concurrent edits
+and attempts to revise the condition after selecting a source are refused.
+
+When a completed native run has a verified final-review result, the desk
+compares its unrounded metric with the earlier threshold. This is not a model
+selection rule, a guarantee about new data or an instruction to retrain. The
+owner decides whether the real-world purpose described in words was achieved.
+The private note and threshold stay in the local desk database, not the portable
+model. Modifying an idea requires reviewing the condition again. The ephemeral
+image workflow and unsupported routes do not use this persistent feature.

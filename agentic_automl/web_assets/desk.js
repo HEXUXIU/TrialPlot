@@ -68,6 +68,52 @@ function readinessCard(){
   });
   fold.append(check,out);card.append(fold);return card
 }
+function successLabel(metric){return metric==="balanced_accuracy_percent"?"各类平均正确率":"平均偏差大小"}
+function successTarget(c){return (c.metric==="balanced_accuracy_percent"?"各类平均正确率至少 "+c.target+"%":"平均偏差不超过 "+c.target+"（与答案相同单位）")}
+function successSummary(){
+  const c=state.success_conditions;if(!c)return null;
+  const fold=el("details","source-detail");
+  if(c.state==="needs_review"){
+    fold.append(el("summary",null,"此前的成功条件需要核对"),el("p","small","记录无法验证；不会把它当作已确认的条件。"));return fold
+  }
+  if(!c.note.trim()&&c.target===null)return null;
+  fold.append(el("summary",null,"我希望这次试验做到什么"));
+  if(c.note.trim())fold.append(el("p","owner-success-note",c.note));
+  if(c.target!==null)fold.append(el("p","small",successTarget(c)));
+  fold.append(el("p","small","这是你事先留下的条件，不是系统承诺。选择资料后，本次条件不再改动；新的想法可以重新约定。"));return fold
+}
+function successEditor(){
+  const route=state.idea?.route,c=state.success_conditions;
+  if(!["table-classification","text-classification","numeric-prediction","one-step-forecast"].includes(route)
+     ||state.state!=="idea_review_needed"||state.current_source||state.private_source||c?.state==="needs_review")return null;
+  const classification=["table-classification","text-classification"].includes(route),fold=el("details","source-detail");
+  fold.append(el("summary",null,c?"修改这次的成功条件（可选）":"想先说说什么算有帮助？（可选）"),
+    el("p","small","不必现在就设指标。可以用自己的话留一个判断标准，等到结果出来再回看。也可以只填下面的数字，或者都不填。"));
+  const form=el("form","plan-form"),label=el("label","label","我希望它最后能帮我做到什么"),note=el("textarea","discussion-input");
+  label.htmlFor="owner-success-note";note.id=label.htmlFor;note.maxLength=1000;note.value=c?.note||"";note.placeholder="例如：帮我找出值得人工复查的样本……";
+  const field=el("label","label",classification?"各类平均正确率至少多少 %（可留空）":"平均偏差最多多少（可留空）"),target=el("input","plan-input");
+  field.htmlFor="owner-success-target";target.id=field.htmlFor;target.type="text";target.inputMode="decimal";target.maxLength=24;target.value=c?.target??"";target.placeholder=classification?"例如 90":"例如 2.5";
+  form.append(label,note,field,target,el("p","small",classification?"先分别算每一类答对的比例，再对各类取平均，不让样本多的类掩盖少的类。": "用与你的真实答案一致的单位。每次预测偏离真实值多少，再对所有最后检查记录取平均。"),
+    el("p","small","选择资料后冻结这次条件。数字只与预留到最后的真实记录比较，不参与选择模型，也不会触发自动重训。你的文字只留在本机研究桌，不加进模型文件。"));
+  const actions=el("div","actions"),submit=el("button","primary","把这个条件留在研究桌");submit.type="submit";actions.append(submit);form.append(actions);
+  form.addEventListener("submit",e=>{e.preventDefault();act("success-conditions",{previous_token:c?.token||null,note:note.value,target:target.value.trim()||null})});fold.append(form);
+  return fold
+}
+function successResult(){
+  const c=state.success_conditions,result=state.success_comparison;
+  if(!c)return null;
+  if(c.state!=="saved")return el("p","note","事先记录的成功条件未能核验；这次不判断是否达到它。");
+  if(c.target===null&&!c.note.trim())return null;
+  const pane=el("section","note owner-success-result");pane.append(el("h3",null,"回看你事先定的条件"));
+  if(c.note.trim())pane.append(el("p","owner-success-note",c.note));
+  if(result?.state==="met"||result?.state==="not_met"){
+    pane.append(el("b",null,result.state==="met"?"这批最后检查记录达到了数字条件。":"这批最后检查记录还没有达到数字条件。"),
+      el("p","small","事先约定："+successTarget(c)+"；实际"+successLabel(result.metric)+"："+result.actual+(result.metric==="balanced_accuracy_percent"?"%":"")+"。"),
+      el("p","small","按原始指标比较，不用显示时的四舍五入值。它不是对新资料的保证，也不会因为没达到就自动重训。"));
+  }else if(c.target!==null)pane.append(el("p","small","未得到可核验的同类指标，暂不判断数字条件。"));
+  if(c.note.trim())pane.append(el("p","small","文字里说的实际用途仍需你判断；这里不会自动宣称整个想法已经实现。"));
+  return pane
+}
 function editor(cancel){
   const card=el("form","card");const label=el("label","label","用你自己的话写下想法");label.htmlFor="goal-input";
   const input=el("textarea");input.id="goal-input";input.required=true;input.maxLength=4096;input.placeholder="比如：我想知道，哪种纸片更适合染色……";input.value=state.idea?.goal||"";
@@ -721,7 +767,8 @@ function resultCard(card,plan,privateSource=false){
     }
     if(plan.kind==="text-classification")counts.append(el("p","small","正确 "+m.correct+" / "+r.review_records+" 条；总猜同一类别："+m.reference_correct+" / "+r.review_records+" 条。"));
     const beats=classification?m.balanced_accuracy>m.reference_balanced_accuracy:m.mae<Math.min(m.reference_mae,...Object.values(m.past_observation_mae||{}));
-    card.append(counts,el("p","note",beats?"这次比展示的所有简单参照好，但还需要用新资料检查。":"这次没有优于表现最好的简单参照。它仍是一个值得保留的试验结果，不会自动重训。"),
+    card.append(counts);const ownerOutcome=successResult();if(ownerOutcome)card.append(ownerOutcome);
+    card.append(el("p","note",beats?"这次比展示的所有简单参照好，但还需要用新资料检查。":"这次没有优于表现最好的简单参照。它仍是一个值得保留的试验结果，不会自动重训。"),
       el("h3",null,"模型已经保存在本机"),el("p","small","文件指纹和试验报告已核对。只加载你自己生成、信任的模型文件。"),
       el("p","small",r.model_file+" · "+r.model_bytes.toLocaleString("zh-CN")+" 字节"));
     const a=el("div","actions");a.append(button("下载我的模型（ZIP）","primary",()=>downloadModel(plan,privateSource)));card.append(a);
@@ -884,7 +931,7 @@ function render(){
   document.querySelector("#desk-heading").textContent=idea?"慢慢把想法变成试验。":"今天，想研究些什么？";
   document.querySelector("#intro").textContent=idea?"你决定方向，我帮你把每个决定留在这里。":"从一个还不成形的想法开始，也很好。";
   if(!idea){area.append(editor(false),readinessCard());return}
-  const original=el("div","card"),meta=el("div","goal-meta");meta.append(el("span","small","你的原始想法"),button("修改","quiet",()=>{area.replaceChildren(editor(true));area.querySelector("textarea").focus()}));original.append(meta,el("p","goal",idea.goal));const previousNotes=earlierOwnerNotes();if(previousNotes)original.append(previousNotes);area.append(original);
+  const original=el("div","card"),meta=el("div","goal-meta");meta.append(el("span","small","你的原始想法"),button("修改","quiet",()=>{area.replaceChildren(editor(true));area.querySelector("textarea").focus()}));original.append(meta,el("p","goal",idea.goal));const previousNotes=earlierOwnerNotes();if(previousNotes)original.append(previousNotes);const ownerSuccess=successSummary();if(ownerSuccess)original.append(ownerSuccess);area.append(original);
   if(st==="sample_review_needed"&&idea.route==="image-classification"){area.append(imageReview());return}
   if(state.private_source){
     if(choosingSource)area.append(sourceSelect());
@@ -925,7 +972,7 @@ function render(){
     card.append(table,el("p","small",idea.scope_note||"这是当前拟定的方向，不代表一定能实现。"));
     if(st==="sample_review_needed")card.append(el("p","note","本机环境已核对。下一步需要适合你想法的资料；这个方向暂时没有在本地公开来源目录中接入。"));
     else if(st==="environment_needs_attention")card.append(el("p","note",state.message),readinessCard());
-    else actions.append(button("确认想法","primary",()=>act("confirm")));
+    else {const criteria=successEditor();if(criteria)card.append(criteria);actions.append(button("确认想法","primary",()=>act("confirm")))}
     actions.append(button("先留在这里","quiet",()=>act("pause")));
   }
   const advisory=discussionCard();if(advisory)card.append(advisory);

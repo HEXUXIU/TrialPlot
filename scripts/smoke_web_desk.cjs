@@ -114,6 +114,26 @@ async function main(){
    await old.close();
    await page.getByRole("button",{name:"继续讨论"}).click();
    await wait("我们先核对这个想法");
+   const criteriaNote="我希望能区分真正有用的纸片。<img src=htt"+"ps://invalid.example/never>";
+   const staleCriteria=await context.newPage();await staleCriteria.goto(origin);
+   await staleCriteria.getByText("想先说说什么算有帮助？（可选）",{exact:true}).click();
+   await staleCriteria.getByLabel("我希望它最后能帮我做到什么").fill("另一个标准");
+   await page.setViewportSize({width:360,height:800});
+   await page.getByText("想先说说什么算有帮助？（可选）",{exact:true}).click();
+   await page.getByLabel("我希望它最后能帮我做到什么").fill(criteriaNote);
+   await page.getByLabel("各类平均正确率至少多少 %（可留空）").fill("100");
+   assert.equal(await page.evaluate(()=>document.documentElement.clientWidth===document.documentElement.scrollWidth),true);
+   if(screenshots)await page.screenshot({path:path.join(screenshots,"mobile-owner-success-condition.png"),fullPage:true,animations:"disabled"});
+   await page.getByRole("button",{name:"把这个条件留在研究桌"}).click();
+   await page.getByText("我希望这次试验做到什么",{exact:true}).waitFor();
+   await staleCriteria.getByRole("button",{name:"把这个条件留在研究桌"}).click();
+   await staleCriteria.getByText(/这次条件尚未保存/).waitFor();
+   await staleCriteria.close();
+   await page.reload();await wait("我们先核对这个想法");
+   await page.getByText("我希望这次试验做到什么",{exact:true}).click();
+   await page.getByText(criteriaNote,{exact:true}).waitFor();
+   assert.equal(await page.locator(".owner-success-note img").count(),0);
+   await page.setViewportSize({width:1280,height:900});
    await page.getByRole("button",{name:"确认想法"}).click();
    await wait("有没有合适的资料？");
    if(screenshots)await page.screenshot({path:path.join(screenshots,"desktop-source-picker.png"),animations:"disabled"});
@@ -146,6 +166,7 @@ async function main(){
    await page.getByLabel("选择自己的 CSV 文件").setInputFiles({name:"example.csv",mimeType:"text/csv",buffer:Buffer.concat([emptyCsv,Buffer.from(Array.from({length:100},(_,i)=>[i,i+1,"TEST_PRIVATE_ROW_"+(i%2),Math.floor(i/10)].join(",")).join("\n")+"\n")])});
    await page.getByRole("button",{name:"将这份表格留在本机"}).click();
    await wait("这张表格里有什么？");
+   assert.equal(await page.getByRole("button",{name:"把这个条件留在研究桌"}).count(),0);
    assert(!((await page.locator("#workspace").textContent()).includes("TEST_PRIVATE_ROW")));
    const privateStale=await context.newPage();await privateStale.goto(origin);
    await privateStale.getByRole("heading",{name:"这张表格里有什么？"}).waitFor();
@@ -183,6 +204,11 @@ async function main(){
    await page.getByRole("button",{name:"确认自己的方案，开始本地训练"}).click();
    await page.getByRole("heading",{name:"第一次试验有了结果。"}).waitFor({timeout:60000});
    await page.reload();await page.getByRole("heading",{name:"第一次试验有了结果。"}).waitFor();
+   await page.getByRole("heading",{name:"回看你事先定的条件"}).waitFor();
+   await page.getByText("这批最后检查记录还没有达到数字条件。",{exact:true}).waitFor();
+   await page.getByText(/事先约定：各类平均正确率至少 100%/).waitFor();
+   assert.equal(await page.locator(".owner-success-result img").count(),0);
+   if(screenshots)await page.screenshot({path:path.join(screenshots,"desktop-owner-success-result.png"),fullPage:true,animations:"disabled"});
    assert(!((await page.locator("#workspace").textContent()).includes("TEST_PRIVATE_ROW")));
    const privateDownload=page.waitForEvent("download");
    await page.getByRole("button",{name:"下载我的模型（ZIP）"}).click();
@@ -192,6 +218,7 @@ async function main(){
      "import json,sys,zipfile,hashlib;z=zipfile.ZipFile(sys.argv[1]);assert z.testzip() is None;print(json.dumps({'names':sorted(z.namelist()),'sha':hashlib.sha256(z.read('model.joblib')).hexdigest(),'guide':z.read('README.md').decode(),'template':z.read('input-template.csv').decode()}))",await privateFile.path()],{encoding:"utf8"}));
    assert.deepEqual(privateArchive.names,["README.md","input-template.csv","model-manifest.json","model.joblib"]);
    assert(privateArchive.guide.includes("自己选择的本地表格"));
+   assert(!privateArchive.guide.includes(criteriaNote));
    assert.equal(privateArchive.template,"长度,宽度\n");
    await page.getByText("查看本机位置和文件指纹").click();
    await page.getByText(privateArchive.sha,{exact:true}).waitFor();
@@ -644,7 +671,7 @@ print(json.dumps(photos))`],{encoding:"utf8"}));
    }
    console.log(JSON.stringify({browser:browser.version(),desktop:{width:1280,height:900},mobile:dimensions,keyboard_first_focus:"goal-input",onboarding_readiness_explicit_get_only:true,onboarding_no_database_or_training:true,
      steps:["first idea","category","table","review","pause","reload","resume","stale other tab refused","reopen","resume","confirmed environment","source picker","source inputs","source answer declined","reload declined","reset review","three approvals","reload source ready"],
-     reduced_motion:true,minimum_button_height:Math.min(...buttons),page_errors:errors.length,external_requests:external.length,only_local_state:remaining,training_started:!!sourceFile,actual_source_prepared:!!sourceFile,actual_plan_saved:!!sourceFile,actual_model_downloaded:!!sourceFile,owner_empty_template_download_and_reimport:true,own_csv_roles_saved:true,own_csv_stale_refused:true,own_csv_checked_and_planned:true,own_csv_trained:true,own_csv_model_downloaded:true,table_prediction_units_required:true,table_prediction_native_equal_no_retrain:true,table_prediction_refresh_clears:true,numeric_prediction_native_equal:true,forecast_native_rolling_actuals:true,forecast_offgrid_and_missing_actuals_refused:true,forecast_delayed_real_preview_hidden:true,forecast_error_hides_old_result:true,forecast_preview_keyboard_focus:true,discussion_ui_fixture_only:true,discussion_text_inert:true,discussion_owner_reply_saved:true,discussion_stale_reply_refused:true,earlier_owner_note_restored:true,private_text_audited_and_planned_without_auto_training:true,private_text_trained_and_downloaded:true,text_prediction_native_match_and_no_retrain:true,text_prediction_cleared_on_refresh:true,text_decision_geometry:layout,text_evidence_free_of_writes:true,image_preflight_one_explicit_request:true,image_starter_verified_and_explicitly_audited:true,text_starter_verified_if_fixture:!!textStarterFile,image_report_cleared_on_refresh:true,image_plan_required_explicit_conflict_exclusion:true,image_plan_per_class_counts:true,image_fit_one_explicit_request:true,image_verified_zip:true,image_named_groups_export_and_inference:true,image_prediction_explicit_and_no_retrain:true,image_prediction_reused_image_refused:true},null,2));
+     reduced_motion:true,minimum_button_height:Math.min(...buttons),page_errors:errors.length,external_requests:external.length,only_local_state:remaining,training_started:!!sourceFile,actual_source_prepared:!!sourceFile,actual_plan_saved:!!sourceFile,actual_model_downloaded:!!sourceFile,owner_empty_template_download_and_reimport:true,owner_success_condition_durable_frozen_and_heldout_comparison:true,own_csv_roles_saved:true,own_csv_stale_refused:true,own_csv_checked_and_planned:true,own_csv_trained:true,own_csv_model_downloaded:true,table_prediction_units_required:true,table_prediction_native_equal_no_retrain:true,table_prediction_refresh_clears:true,numeric_prediction_native_equal:true,forecast_native_rolling_actuals:true,forecast_offgrid_and_missing_actuals_refused:true,forecast_delayed_real_preview_hidden:true,forecast_error_hides_old_result:true,forecast_preview_keyboard_focus:true,discussion_ui_fixture_only:true,discussion_text_inert:true,discussion_owner_reply_saved:true,discussion_stale_reply_refused:true,earlier_owner_note_restored:true,private_text_audited_and_planned_without_auto_training:true,private_text_trained_and_downloaded:true,text_prediction_native_match_and_no_retrain:true,text_prediction_cleared_on_refresh:true,text_decision_geometry:layout,text_evidence_free_of_writes:true,image_preflight_one_explicit_request:true,image_starter_verified_and_explicitly_audited:true,text_starter_verified_if_fixture:!!textStarterFile,image_report_cleared_on_refresh:true,image_plan_required_explicit_conflict_exclusion:true,image_plan_per_class_counts:true,image_fit_one_explicit_request:true,image_verified_zip:true,image_named_groups_export_and_inference:true,image_prediction_explicit_and_no_retrain:true,image_prediction_reused_image_refused:true},null,2));
  }finally{
    if(browser)await browser.close();
    server.kill();await new Promise(r=>{if(server.exitCode!==null)r();else {server.once("exit",r);setTimeout(r,2000)}});
