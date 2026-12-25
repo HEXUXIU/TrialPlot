@@ -495,10 +495,32 @@ print(json.dumps(photos))`],{encoding:"utf8"}));
    const gettingForecast=page.waitForEvent("download");await page.getByRole("button",{name:"下载我的模型（ZIP）"}).click();const forecastFile=await gettingForecast;
    const forecastRequests=[];page.on("request",r=>{if(r.url().endsWith("/api/private-forecast-predict"))forecastRequests.push(r.postData())});
    const oldFitCount=tableFits.length;
-   await page.getByRole("button",{name:"看看下一次预测需要什么"}).click();
+   const prepareForecast=page.getByRole("button",{name:"看看下一次预测需要什么"});
+   const at=page.getByLabel("想预测的下一次观测时间"),singleForecast=page.getByRole("button",{name:"只预测下一次观测"});
+   assert.equal(await at.isVisible(),false);
+   // Hold an actual response after the installed desk has produced it.
+   // This is not mocked forecast data and cannot accidentally pass on a
+   // too-fast local machine: verify the field remains hidden until delivery.
+   let releasePreview,previewArrived,previewFailed;
+   const previewGate=new Promise(resolve=>{releasePreview=resolve});
+   const previewReady=new Promise((resolve,reject)=>{previewArrived=resolve;previewFailed=reject});
+   const delayRealPreview=async route=>{
+     try{
+       const genuine=await route.fetch();previewArrived();
+       await previewGate;await route.fulfill({response:genuine});
+     }catch(error){previewFailed(error);await route.abort().catch(()=>{})}
+   };
+   await page.route("**/api/private-forecast-preview",delayRealPreview);
+   try{
+     await prepareForecast.click();await previewReady;
+     assert.equal(await at.isVisible(),false);assert.equal(await singleForecast.isVisible(),false);
+     assert.deepEqual(forecastRequests,[]);
+   }finally{releasePreview()}
    await page.getByRole("heading",{name:"这一步需要的真实观测"}).waitFor();
-   const at=page.getByLabel("想预测的下一次观测时间");await at.waitFor();assert.equal(await at.inputValue(),stamp(120));
-   const singleForecast=page.getByRole("button",{name:"只预测下一次观测"});
+   await page.unroute("**/api/private-forecast-preview",delayRealPreview);
+   assert.equal(await at.inputValue(),stamp(120));
+   await prepareForecast.focus();await page.keyboard.press("Tab");
+   assert.equal(await at.evaluate(element=>document.activeElement===element),true);
    await singleForecast.click();assert.deepEqual(forecastRequests,[]);
    const confirmActual=()=>page.getByLabel("我确认这些都是预测时已经获得的真实观测，不是猜测或模型预测值。").check();
    const confirmUnits=()=>page.getByLabel("我确认观测的含义、单位和原资料一致。").check();
@@ -510,7 +532,11 @@ print(json.dumps(photos))`],{encoding:"utf8"}));
    }
    const valueForecast=()=>page.getByText("下一次观测的预测",{exact:true}).locator("..").locator("p.goal").textContent();
    assert.equal(Number(await valueForecast()),await forecastNative(stamp(120),[[stamp(96),count(96)],[stamp(119),count(119)]]));
-   await at.fill("2024-01-06T00:30");await page.getByRole("button",{name:"核对这个时点需要的观测"}).click();await page.getByText(/没有完成预测。请核对时间/).waitFor();
+   await at.fill("2024-01-06T00:30");
+   assert.equal(await singleForecast.isVisible(),false);assert.equal(await page.getByText("下一次观测的预测",{exact:true}).isVisible(),false);
+   await page.getByRole("button",{name:"核对这个时点需要的观测"}).click();await page.getByText(/没有完成预测。请核对时间/).waitFor();
+   assert.equal(await singleForecast.isVisible(),false);assert.equal(await page.getByText("下一次观测的预测",{exact:true}).isVisible(),false);
+   assert.equal(forecastRequests.length,1);
    await at.fill(stamp(121));await page.getByRole("button",{name:"核对这个时点需要的观测"}).click();
    const newObserved=page.getByLabel(stamp(120)+" · 模型所需历史观测");await newObserved.waitFor();
    await confirmActual();await confirmUnits();await singleForecast.click();assert.equal(forecastRequests.length,1);
@@ -538,7 +564,7 @@ print(json.dumps(photos))`],{encoding:"utf8"}));
    }
    console.log(JSON.stringify({browser:browser.version(),desktop:{width:1280,height:900},mobile:dimensions,keyboard_first_focus:"goal-input",
      steps:["first idea","category","table","review","pause","reload","resume","stale other tab refused","reopen","resume","confirmed environment","source picker","source inputs","source answer declined","reload declined","reset review","three approvals","reload source ready"],
-     reduced_motion:true,minimum_button_height:Math.min(...buttons),page_errors:errors.length,external_requests:external.length,only_local_state:remaining,training_started:!!sourceFile,actual_source_prepared:!!sourceFile,actual_plan_saved:!!sourceFile,actual_model_downloaded:!!sourceFile,own_csv_roles_saved:true,own_csv_stale_refused:true,own_csv_checked_and_planned:true,own_csv_trained:true,own_csv_model_downloaded:true,table_prediction_units_required:true,table_prediction_native_equal_no_retrain:true,table_prediction_refresh_clears:true,numeric_prediction_native_equal:true,forecast_native_rolling_actuals:true,forecast_offgrid_and_missing_actuals_refused:true,discussion_ui_fixture_only:true,discussion_text_inert:true,discussion_owner_reply_saved:true,discussion_stale_reply_refused:true,earlier_owner_note_restored:true,private_text_audited_and_planned_without_auto_training:true,private_text_trained_and_downloaded:true,text_prediction_native_match_and_no_retrain:true,text_prediction_cleared_on_refresh:true,text_decision_geometry:layout,text_evidence_free_of_writes:true,image_preflight_one_explicit_request:true,image_report_cleared_on_refresh:true,image_plan_required_explicit_conflict_exclusion:true,image_plan_per_class_counts:true,image_fit_one_explicit_request:true,image_verified_zip:true,image_prediction_explicit_and_no_retrain:true,image_prediction_reused_image_refused:true},null,2));
+     reduced_motion:true,minimum_button_height:Math.min(...buttons),page_errors:errors.length,external_requests:external.length,only_local_state:remaining,training_started:!!sourceFile,actual_source_prepared:!!sourceFile,actual_plan_saved:!!sourceFile,actual_model_downloaded:!!sourceFile,own_csv_roles_saved:true,own_csv_stale_refused:true,own_csv_checked_and_planned:true,own_csv_trained:true,own_csv_model_downloaded:true,table_prediction_units_required:true,table_prediction_native_equal_no_retrain:true,table_prediction_refresh_clears:true,numeric_prediction_native_equal:true,forecast_native_rolling_actuals:true,forecast_offgrid_and_missing_actuals_refused:true,forecast_delayed_real_preview_hidden:true,forecast_error_hides_old_result:true,forecast_preview_keyboard_focus:true,discussion_ui_fixture_only:true,discussion_text_inert:true,discussion_owner_reply_saved:true,discussion_stale_reply_refused:true,earlier_owner_note_restored:true,private_text_audited_and_planned_without_auto_training:true,private_text_trained_and_downloaded:true,text_prediction_native_match_and_no_retrain:true,text_prediction_cleared_on_refresh:true,text_decision_geometry:layout,text_evidence_free_of_writes:true,image_preflight_one_explicit_request:true,image_report_cleared_on_refresh:true,image_plan_required_explicit_conflict_exclusion:true,image_plan_per_class_counts:true,image_fit_one_explicit_request:true,image_verified_zip:true,image_prediction_explicit_and_no_retrain:true,image_prediction_reused_image_refused:true},null,2));
  }finally{
    if(browser)await browser.close();
    server.kill();await new Promise(r=>{if(server.exitCode!==null)r();else {server.once("exit",r);setTimeout(r,2000)}});
