@@ -140,3 +140,37 @@ class AuditBounds(unittest.TestCase):
         self.assertEqual(answer["records"],2)
         self.assertEqual(answer["predictions"],[{"picture":1,"category":1},{"picture":2,"category":2}])
         self.assertFalse(answer["retrained"])
+
+    @unittest.skipUnless(Image and os.open in os.supports_dir_fd,"native image extras required")
+    def test_named_groups_bind_audit_and_plan_and_export_native_code_mapping(self):
+        import hashlib
+        import json
+        from zipfile import ZipFile
+        def png(level):
+            f=io.BytesIO();Image.new("L",(2,2),level).save(f,"PNG")
+            return base64.b64encode(f.getvalue()).decode()
+        groups=[[png(i) for i in range(14)],[png(i+100) for i in range(14)]]
+        names=["果实 A","果实 B"]
+        for bad in (["A"],["A","Ａ"],["A","a"],["","b"],["a\u200b","b"],["a"," b"],["a"*81,"b"],"AB"):
+            with self.subTest(bad=bad),self.assertRaises(ValueError):web_image.audit(groups,names=bad)
+        r=web_image.audit(groups,names=names)
+        self.assertEqual(r["class_names"],names)
+        self.assertNotEqual(r["audit_sha256"],web_image.audit(groups)["audit_sha256"])
+        plan={"audit_sha256":r["audit_sha256"],"validation_per_category":2,"review_per_category":2,
+              "image_view":"original-gray","fit_square":None,"one_per_pixel_group":False,"exclude_conflicts":False}
+        for renamed in (None,list(reversed(names))):
+            with self.assertRaisesRegex(ValueError,"differ"):web_image.audit(groups,plan,names=renamed)
+        p=web_image.audit(groups,plan,names=names)
+        trained,bundle,pixels=web_image.audit(groups,plan,{"plan_sha256":p["plan_sha256"],"training_per_category":8},names=names)
+        with ZipFile(io.BytesIO(bundle)) as archive:
+            mapping=json.loads(archive.read("class-labels.json"))
+        self.assertEqual(mapping,{"model_sha256":trained["model_sha256"],"class_names":names})
+        fresh=[png(20),png(200)]
+        answer=web_image.predict(bundle,trained["bundle_sha256"],pixels,fresh)
+        self.assertEqual([r["class_name"] for r in answer["predictions"]],names)
+        corrupt=io.BytesIO()
+        with ZipFile(io.BytesIO(bundle)) as old,ZipFile(corrupt,"w") as new:
+            for name in old.namelist():
+                new.writestr(name,json.dumps({**mapping,"model_sha256":"0"*64}) if name=="class-labels.json" else old.read(name))
+        with self.assertRaisesRegex(ValueError,"does not belong"):
+            web_image.predict(corrupt.getvalue(),hashlib.sha256(corrupt.getvalue()).hexdigest(),pixels,fresh)

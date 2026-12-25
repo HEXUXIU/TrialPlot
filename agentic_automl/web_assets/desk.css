@@ -41,3 +41,5 @@ textarea{width:100%;min-height:132px;resize:vertical;background:#faf6ed;border:1
 .text-split dt{font-size:12px;color:var(--muted)}.text-split dd{margin:2px 0 0;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .text-plan-actions{justify-content:flex-start}.text-plan-actions+.source-detail{margin-bottom:0}
 @media(max-width:480px){.text-plan-actions{gap:3px}.text-plan-actions .primary{flex:0 1 auto}}
+
+.image-name-line{min-width:0;overflow-wrap:anywhere}

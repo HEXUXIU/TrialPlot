@@ -330,10 +330,12 @@ class Desk:
                 keys={"groups","revision"}
                 if is_plan or is_run:keys.add("plan")
                 if is_run:keys.update(("plan_sha256","training_per_category"))
-                if (set(data)!=keys or self.image_review_revision!=revision or current["state"]!="idea_review_needed"
+                if (set(data) not in (keys,keys|{"class_names"}) or self.image_review_revision!=revision or current["state"]!="idea_review_needed"
                         or idea["route"]!="image-classification"):
                     raise ValueError("confirm an image classification idea first")
                 from .web_image import audit
+                if "class_names" in data and data["class_names"] is None:raise ValueError("choose category names or omit them")
+                names=data.get("class_names")
                 plan=data.get("plan")
                 ticket=self.image_review_ticket
                 if (is_plan or is_run) and (not isinstance(plan,dict) or ticket!=(revision,plan.get("audit_sha256"))):
@@ -342,9 +344,9 @@ class Desk:
                     if self.image_plan_ticket!=(revision,data["plan_sha256"]) or self.image_finished is not None:
                         raise ValueError("confirm the current unexecuted image plan")
                     training={k:data[k] for k in ("plan_sha256","training_per_category")}
-                    report,packed,pixels=audit(data["groups"],plan,training)
+                    report,packed,pixels=audit(data["groups"],plan,training,names=names)
                 else:
-                    report=audit(data["groups"],plan) if is_plan else audit(data["groups"])
+                    report=audit(data["groups"],plan,names=names) if is_plan else audit(data["groups"],names=names)
                 after=self.read()
                 if (after["revision"],after["state"])!=(revision,current["state"]) or self.image_review_revision!=revision:
                     raise ValueError("idea changed during review")
@@ -604,7 +606,7 @@ class Handler(BaseHTTPRequestHandler):
             elif self.path=="/api/private-image-plan":
                 self.json(409,{"error":"未生成方案。请核对是否还是同一批图片、重复和冲突的处理方式、每类可用图片数、输入尺寸及颜色。训练至少需要每类 8 张，另留验证和复核各至少 2 张。没有训练。"})
             elif self.path=="/api/private-image-check":
-                self.json(409,{"error":"未完成核对。请确认当前想法未改变、已安装 images 支持、图片是单帧不透明 PNG/JPEG 且未超过限制。也可能有另一份图片正在核对；没有开始训练。"})
+                self.json(409,{"error":"未完成核对。请确认当前想法未改变、已安装 images 支持、图片是单帧不透明 PNG/JPEG 且未超过限制；类别名称须全部填写且不同，或全部留空。也可能有另一份图片正在核对；没有开始训练。"})
             elif self.path=="/api/discuss-reply":
                 self.json(409,{"error":"这句话还没有保存。请核对当前问题，或者把补充写得短一点；不会自动重试。"})
             elif self.path=="/api/model-download":

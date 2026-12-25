@@ -1,0 +1,20 @@
+{
+  "scope": "installed Python 3.12, actual loopback image audit/fit/export/inference with sklearn digits and independently staged native CLI",
+  "owner_class_names": [
+    "数字零",
+    "数字一"
+  ],
+  "native_model_sha256": "9acea1d7bcf144e5b8ee9710819d272194fa43a758cae6334bbab3e5bd7726cf",
+  "named_bundle_sha256": "c1242131261e8fd2df19720b71ad262ba2908ae7767f78eb080bd9c72693e6c5",
+  "audited_records": 41,
+  "excluded_conflicting_records": 2,
+  "training_records": 30,
+  "review_records": 4,
+  "review_correct": 4,
+  "new_same_corpus_records": 20,
+  "new_same_corpus_correct": 20,
+  "native_predictions_match": true,
+  "invalid_or_reordered_names_refused": true,
+  "names_bound_to_audit_plan_bundle_and_inference": true,
+  "limitations": "Tiny same-corpus classification fixture not evidence of accuracy on new sources; names are user confirmation, not independent verification of semantic labels. Names live in session and explicit named download; not stored in project DB."
+}

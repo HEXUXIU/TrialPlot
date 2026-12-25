@@ -180,7 +180,7 @@ python -m unittest discover -s tests -v
 After confirming an image-classification idea, choose 2–8 already-labeled groups of
 PNG/JPEG images, then select **只核对这些图片**. The desk compares both file bytes and
 decoded pixels and flags identical pictures placed in different classes. It sends
-only the selected bytes to the local desk, not file names or class names. Staging
+only the selected bytes and optionally your own distinct category names to the local desk, never file names or directory paths. Leave all category names blank for anonymous numbered classes. Staging
 files are removed after the check; the aggregate report disappears on refresh.
 This is not a training run or a test of near-duplicate/source independence.
 Install the optional image support (`pip install '.[images]'` in a source checkout).
@@ -190,7 +190,7 @@ image size/color representation, per-class validation and final-review counts
 and decisions about exact repeats. The native planner refuses conflicting labels
 unless the owner explicitly excludes the entire conflicting pixel group; original
 photos remain untouched. The snapshot receipt binds the selected bytes and their
-class/order. A changed selection must be audited again. The desk reports per-class
+class/order and any supplied category names. Changed names or selections must be audited again. The desk reports per-class
 training-pool, validation and final-review counts, but still does not fit/export
 an image model or persist an image snapshot at the drafting step. No guarantee of source independence.
 
@@ -198,7 +198,7 @@ A separate **确认这个方案，开始本地训练** action now fits the nativ
 recipes on a chosen equal per-class budget. The exact plan and snapshot must match;
 validation selects the recipe, final review is kept out of selection. The returned
 ZIP includes the verified model, native manifest, empty prediction CSV template
-and guidance. The ZIP is temporarily in local program memory, not a public service;
+and guidance. If you named the groups, it also includes class-labels.json (the native zero-based code-to-name mapping linked to the model fingerprint); category names may themselves be private. The ZIP is temporarily in local program memory, not a public service;
 download before refreshing or changing the selection. Training photos are staged
 temporarily and removed, but the fitted model may retain training-derived image
 information. Keep it private unless reviewed; only load trusted Joblib files.
@@ -208,7 +208,7 @@ action. Choose unlabelled PNG/JPEG pictures (up to 64, 2 MiB each, 6 MiB total).
 The session retains only exact decoded-pixel fingerprints of the audited images
 to refuse their reuse, not the pictures themselves. Duplicate photos in a request
 are refused. Predictions use the verified in-memory ZIP and the original native
-input checks and model; no fit, filenames, answers, or additional accuracy claims.
+input checks and model, with the confirmed class names shown when provided; no fit, filenames, true answers, or additional accuracy claims.
 The UI lists predicted numbered categories in selected-file order. Results and
 fingerprints are not written to disk; download the model before changing tasks.
 
