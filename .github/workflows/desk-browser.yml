@@ -1,0 +1,52 @@
+name: Local research desk browser
+on:
+  push:
+    paths:
+      - 'agentic_automl/web_desk.py'
+      - 'agentic_automl/web_assets/**'
+      - 'agentic_automl/idea_revision.py'
+      - 'agentic_automl/desk_*.py'
+      - 'agentic_automl/intent.py'
+      - 'agentic_automl/__main__.py'
+      - 'scripts/smoke_web_desk.cjs'
+      - '.github/workflows/desk-browser.yml'
+      - 'pyproject.toml'
+  pull_request:
+    paths:
+      - 'agentic_automl/web_desk.py'
+      - 'agentic_automl/web_assets/**'
+      - 'agentic_automl/idea_revision.py'
+      - 'agentic_automl/desk_*.py'
+      - 'agentic_automl/intent.py'
+      - 'agentic_automl/__main__.py'
+      - 'scripts/smoke_web_desk.cjs'
+      - '.github/workflows/desk-browser.yml'
+      - 'pyproject.toml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install .
+      - run: npm install --no-save --ignore-scripts playwright@1.62.1
+      - run: npx playwright install --with-deps chromium
+      - run: mkdir -p "$RUNNER_TEMP/desk-screens" && node scripts/smoke_web_desk.cjs "$(which python)" "$RUNNER_TEMP/desk-screens"
+      # Only these scripted fictional screens, not any actual user files.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fictional-desk-screens
+          path: ${{ runner.temp }}/desk-screens
+          retention-days: 7

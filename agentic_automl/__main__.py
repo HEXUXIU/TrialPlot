@@ -38,6 +38,9 @@ def _read_plan(path):
 def main():
     p = argparse.ArgumentParser(prog="agentic-automl")
     sub = p.add_subparsers(dest="command", required=True)
+    web=sub.add_parser("desk",help="open the local browser research desk")
+    web.add_argument("--state-file",type=Path,required=True)
+    web.add_argument("--port",type=int,default=0,help="fixed loopback only, default available port")
     sub.add_parser("catalog", help="list registered benchmark datasets")
     sub.add_parser("public-data-candidates",help="list reviewed public data sources and answer choices without downloading")
     uci_catalog=sub.add_parser("fetch-uci-catalog",help="retrieve only the fixed public UCI dataset-name directory")
@@ -627,6 +630,12 @@ def main():
     bundle_check.add_argument("--bundle", type=Path, required=True, help="directory containing the exported model")
     bundle_check.add_argument("--csv", type=Path, help="also check a prediction table against the recorded input schema")
     a = p.parse_args()
+    if a.command=="desk":
+        from .web_desk import launch
+        if not 0<=a.port<=65535:
+            p.error("port must be in 0..65535")
+        launch(a.state_file,a.port)
+        return
     try:
         if a.command == "catalog":
             result = CATALOG_DESCRIPTIONS

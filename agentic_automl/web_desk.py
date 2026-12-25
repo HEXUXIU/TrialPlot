@@ -1,0 +1,162 @@
+"""Local browser research desk. Fixed loopback origin, no remote service."""
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from importlib.resources import files
+import json
+from pathlib import Path
+import secrets
+import sqlite3
+
+from .idea_revision import open_desk,record_revision
+from .intent import draft_intent
+
+MAX_BODY=64*1024
+STATIC={"/":("index.html","text/html; charset=utf-8"),
+        "/desk.css":("desk.css","text/css; charset=utf-8"),
+        "/desk.js":("desk.js","text/javascript; charset=utf-8")}
+
+
+def _raw(draft):
+    return (json.dumps(draft,ensure_ascii=False,sort_keys=True,separators=(",",":"))+"\n").encode()
+
+
+def _empty():
+    return dict(state="empty_desk",idea=None,revision=None,question=None,
+                current_source=None,training_started=False,training_permission=False)
+
+
+class Desk:
+    def __init__(self,path):
+        self.path=Path(path)
+
+    def read(self):
+        if not self.path.exists() and not self.path.is_symlink():
+            return _empty()
+        return open_desk(self.path,language="zh")
+
+    def act(self,action,data):
+        if not isinstance(data,dict):
+            raise ValueError("需要一份明确的选择。")
+        current=self.read()
+        revision=data.get("revision")
+        if current["revision"]!=revision:
+            raise ValueError("想法已经更新，先看看现在的版本。")
+        idea=current["idea"]
+        if action=="idea" and set(data)=={"revision","goal"}:
+            draft=draft_intent(data["goal"],language="zh")
+            record_revision(self.path,_raw(draft),create=idea is None,
+                            expected_revision=revision,save_draft=True)
+            return self.read()
+        if idea is None:
+            raise ValueError("先把你的想法留在研究桌上。")
+        if action=="confirm" and set(data)=={"revision"}:
+            if current["state"]!="idea_review_needed":
+                raise ValueError("先完成当前想法的讨论。")
+            return open_desk(self.path,revision,language="zh")
+        choices=dict(idea["proposed"])
+        pause=idea["state"]=="intent_paused"
+        if action=="answer" and set(data)=={"revision","field","value"}:
+            q=current["question"]
+            if not q or q["field"]!=data["field"] or not any(c["value"]==data["value"] for c in q["choices"]):
+                raise ValueError("这不是当前的问题，请先核对研究桌。")
+            choices[q["field"]]=data["value"]
+            if choices["answer_kind"]!="forecast":
+                choices.update(forecast_horizon="unknown",past_observations="unknown")
+        elif action=="pause" and set(data)=={"revision"} and not pause:
+            pause=True
+        elif action=="resume" and set(data)=={"revision"} and pause:
+            pause=False
+        else:
+            raise ValueError("这个选择与当前研究桌不符。")
+        draft=draft_intent(idea["goal"],language="zh",pause=pause,**choices)
+        record_revision(self.path,_raw(draft),expected_revision=revision,save_draft=True)
+        return self.read()
+
+
+class DeskServer(ThreadingHTTPServer):
+    daemon_threads=True
+
+    def __init__(self,path,port=0):
+        self.desk=Desk(path)
+        self.token=secrets.token_urlsafe(32)
+        super().__init__(("127.0.0.1",port),Handler)
+        self.origin=f"http://127.0.0.1:{self.server_port}"
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version="TrialPlot"
+    protocol_version="HTTP/1.0"
+
+    def log_message(self,*args):
+        # No paths, goals, answers or tokens in request logs.
+        return
+
+    def reply(self,status,body,content_type):
+        self.send_response(status)
+        self.send_header("Content-Type",content_type)
+        self.send_header("Content-Length",str(len(body)))
+        self.send_header("Cache-Control","no-store")
+        self.send_header("X-Content-Type-Options","nosniff")
+        self.send_header("Referrer-Policy","no-referrer")
+        self.send_header("Content-Security-Policy","default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def json(self,status,value):
+        self.reply(status,json.dumps(value,ensure_ascii=False,allow_nan=False).encode(),"application/json; charset=utf-8")
+
+    def local(self):
+        return self.headers.get("Host")==self.server.origin.removeprefix("http://")
+
+    def api(self,write=False):
+        return (self.local() and secrets.compare_digest(self.headers.get("X-Desk-Token",""),self.server.token)
+                and (not write or self.headers.get("Origin")==self.server.origin))
+
+    def do_GET(self):
+        if not self.local():
+            self.json(403,{"error":"仅限本机研究桌。"});return
+        if self.path in STATIC:
+            name,mime=STATIC[self.path]
+            raw=files("agentic_automl").joinpath("web_assets",name).read_bytes()
+            if name=="index.html":
+                raw=raw.replace(b"__DESK_TOKEN__",self.server.token.encode())
+            self.reply(200,raw,mime);return
+        if self.path=="/api/desk" and self.api():
+            try:
+                self.json(200,self.server.desk.read())
+            except (ValueError,OSError,sqlite3.Error):
+                self.json(409,{"error":"无法读取这张研究桌。请检查本地文件，原文件不会被覆盖。"})
+            return
+        self.json(404,{"error":"这里没有这个页面。"})
+
+    def do_POST(self):
+        if not self.api(write=True):
+            self.json(403,{"error":"请从本机研究桌重新打开页面。"});return
+        if self.path not in ("/api/idea","/api/answer","/api/pause","/api/resume","/api/confirm"):
+            self.json(404,{"error":"这里没有这个操作。"});return
+        try:
+            length=int(self.headers.get("Content-Length","-1"))
+            if not 1<=length<=MAX_BODY or self.headers.get("Transfer-Encoding") or self.headers.get_content_type()!="application/json":
+                raise ValueError("这份选择太大或格式不正确。")
+            raw=self.rfile.read(length)
+            if len(raw)!=length:
+                raise ValueError("选择没有完整到达，请重新核对。")
+            def unique(pairs):
+                result={}
+                for k,v in pairs:
+                    if k in result:
+                        raise ValueError("同一个选择重复出现，请重新核对。")
+                    result[k]=v
+                return result
+            data=json.loads(raw,object_pairs_hook=unique)
+            self.json(200,self.server.desk.act(self.path.removeprefix("/api/"),data))
+        except (ValueError,TypeError,UnicodeError,RecursionError,OSError,sqlite3.Error):
+            self.json(409,{"error":"这次选择没有保存。先刷新研究桌，核对当前内容再继续。"})
+
+
+def launch(path,port=0):
+    with DeskServer(path,port) as server:
+        print(f"TrialPlot 研究桌 · {server.origin}",flush=True)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass

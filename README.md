@@ -13,8 +13,11 @@
 - **Imagine a small scientific measurement project.** [Paper drying (中文)](examples/paper-drying/README.md) uses fictional observations to go from a reviewed measurement plan to a local numerical model and a separate review. No real experiment is claimed. [Continue with existing answers (中文)](examples/paper-supplement/README.md) demonstrates planning only the additional measurements, preserving prior values and training after confirmation.
 - **Just look around.** [Five screens from the research table (中文)](docs/design/first-look-zh.md) is a tour of the design. These are static mockups, not screens you can use to train.
 
-The working preview runs locally in a terminal and does not require a hosted model.
-A conversation-led workspace is the product direction, not part of this preview.
+The working preview runs locally and does not require a hosted model.
+The new [local browser research desk](docs/web-desk.md) supports the first
+interactive idea discussion, saved state and environment check. The remaining
+training workflows in this branch still use the local CLI; a complete
+conversation-led workspace remains the product direction.
 
 Before bringing files, [agree on what useful answer means](docs/intent-discussion.md).
 A read-only intent draft records proposed choices and identifies one missing

@@ -1,0 +1,46 @@
+{
+  "all_nonversion_results_equal": true,
+  "browser_ci": "added, not yet run",
+  "native_browser_local": "unverified; Chromium executable absent, Playwright browser download returned 403, cloud browser loopback connection refused",
+  "runs": [
+    {
+      "assets": {
+        "desk.css": "f3b3a4870501c596941a9219cc09012eed5d9d8e63ae1544feea57ea38f7ae1c",
+        "desk.js": "69c8897c20dad9cee9586ffdca16634b0f426d14ccb4b5cb346193b86f2f500b"
+      },
+      "only_state_file": true,
+      "python": "3.12.16",
+      "stale_refused": true,
+      "states": [
+        "empty_desk",
+        "discussion_open",
+        "discussion_open",
+        "idea_review_needed",
+        "paused",
+        "idea_review_needed",
+        "sample_review_needed"
+      ],
+      "training_started": false
+    },
+    {
+      "assets": {
+        "desk.css": "f3b3a4870501c596941a9219cc09012eed5d9d8e63ae1544feea57ea38f7ae1c",
+        "desk.js": "69c8897c20dad9cee9586ffdca16634b0f426d14ccb4b5cb346193b86f2f500b"
+      },
+      "only_state_file": true,
+      "python": "3.10.22",
+      "stale_refused": true,
+      "states": [
+        "empty_desk",
+        "discussion_open",
+        "discussion_open",
+        "idea_review_needed",
+        "paused",
+        "idea_review_needed",
+        "sample_review_needed"
+      ],
+      "training_started": false
+    }
+  ],
+  "wheel_sha256": "c28b7857190ad454cedba306bba6329253524218a78ad001e9c996c547fb2ea4"
+}

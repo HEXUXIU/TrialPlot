@@ -1,0 +1,82 @@
+/* Real Chromium interaction with an installed local desk, no remote sites. */
+const {chromium}=require("playwright");
+const {spawn}=require("node:child_process");
+const fs=require("node:fs");
+const os=require("node:os");
+const path=require("node:path");
+const assert=require("node:assert/strict");
+
+async function main(){
+ const python=process.argv[2]||"python", screenshots=process.argv[3];
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),"trialplot-web-"));
+ const server=spawn(python,["-I","-m","agentic_automl","desk","--state-file",path.join(root,"desk.sqlite")],{cwd:root,stdio:["ignore","pipe","pipe"]});
+ let stderr="",browser;
+ server.stderr.on("data",d=>stderr+=d);
+ try{
+   const origin=await new Promise((resolve,reject)=>{
+     let s="";const timeout=setTimeout(()=>reject(Error("desk startup timeout: "+stderr)),15000);
+     server.stdout.on("data",d=>{s+=d;const m=s.match(/http:\/\/127\.0\.0\.1:\d+/);if(m){clearTimeout(timeout);resolve(m[0])}});
+     server.once("exit",c=>{clearTimeout(timeout);reject(Error("desk exited: "+c+" "+stderr))});
+   });
+   browser=await chromium.launch({headless:true});
+   const context=await browser.newContext({viewport:{width:1280,height:900},locale:"zh-CN"});
+   const errors=[],external=[];
+   context.on("request",r=>{if(!r.url().startsWith(origin+"/"))external.push(r.url())});
+   const page=await context.newPage();page.on("pageerror",e=>errors.push(e.message));
+   const wait=async (heading)=>page.getByRole("heading",{name:heading,exact:true}).waitFor();
+   await page.goto(origin);
+   await page.getByLabel("用你自己的话写下想法").waitFor();
+   if(screenshots)await page.screenshot({path:path.join(screenshots,"desktop-empty.png"),animations:"disabled"});
+   await page.keyboard.press("Tab");
+   assert.equal(await page.evaluate(()=>document.activeElement.id),"goal-input");
+   const goal="我想知道测得的葡萄干形状能不能分辨品种。";
+   await page.getByLabel("用你自己的话写下想法").fill(goal);
+   await page.getByRole("button",{name:"把想法留在这里"}).click();
+   await wait("你希望模型最后给出什么样的答案？");
+   await page.getByRole("button",{name:"判断属于哪一类"}).click();
+   await wait("模型给出答案时，手里有什么信息？");
+   await page.getByRole("button",{name:"表格里的测量值"}).click();
+   await wait("我们先核对这个想法");
+   assert.equal(await page.locator(".goal").textContent(),goal);
+   if(screenshots)await page.screenshot({path:path.join(screenshots,"desktop-review.png"),animations:"disabled"});
+   await page.getByRole("button",{name:"先留在这里"}).click();
+   await wait("想法在这儿等你。");
+   await page.reload();
+   await wait("想法在这儿等你。");
+   await page.getByRole("button",{name:"继续讨论"}).click();
+   await wait("我们先核对这个想法");
+   const old=await context.newPage();
+   await old.goto(origin);
+   await old.getByRole("heading",{name:"我们先核对这个想法"}).waitFor();
+   await page.getByRole("button",{name:"先留在这里"}).click();
+   await wait("想法在这儿等你。");
+   await old.getByRole("button",{name:"确认想法"}).click();
+   await old.getByRole("button",{name:"重新查看研究桌"}).waitFor();
+   await old.getByRole("button",{name:"重新查看研究桌"}).click();
+   await old.getByRole("heading",{name:"想法在这儿等你。"}).waitFor();
+   await old.close();
+   await page.getByRole("button",{name:"继续讨论"}).click();
+   await wait("我们先核对这个想法");
+   await page.getByRole("button",{name:"确认想法"}).click();
+   await page.getByText("本机环境已核对。下一步是检查资料；目前这个界面还没有接入资料准备。").waitFor();
+   await page.setViewportSize({width:360,height:800});
+   await page.emulateMedia({reducedMotion:"reduce"});
+   assert.equal(await page.locator(".card").first().evaluate(e=>getComputedStyle(e).animationName),"none");
+   const dimensions=await page.evaluate(()=>({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
+   assert.equal(dimensions.client,dimensions.scroll);
+   const buttons=await page.getByRole("button").evaluateAll(es=>es.map(e=>e.getBoundingClientRect().height));
+   assert(buttons.every(h=>h>=44));
+   if(screenshots)await page.screenshot({path:path.join(screenshots,"mobile-confirmed.png"),fullPage:true,animations:"disabled"});
+   assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+   assert(fs.existsSync(path.join(root,"desk.sqlite")));
+   const remaining=fs.readdirSync(root);assert.deepEqual(remaining,["desk.sqlite"]);
+   console.log(JSON.stringify({browser:browser.version(),desktop:{width:1280,height:900},mobile:dimensions,keyboard_first_focus:"goal-input",
+     steps:["first idea","category","table","review","pause","reload","resume","stale other tab refused","reopen","resume","confirmed environment"],
+     reduced_motion:true,minimum_button_height:Math.min(...buttons),page_errors:errors.length,external_requests:external.length,only_local_state:remaining,training_started:false},null,2));
+ }finally{
+   if(browser)await browser.close();
+   server.kill();await new Promise(r=>{if(server.exitCode!==null)r();else {server.once("exit",r);setTimeout(r,2000)}});
+   fs.rmSync(root,{recursive:true,force:true});
+ }
+}
+main().catch(e=>{console.error(e);process.exitCode=1});

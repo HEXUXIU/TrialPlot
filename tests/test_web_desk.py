@@ -1,0 +1,101 @@
+import json
+from pathlib import Path
+import tempfile
+import threading
+import unittest
+from http.client import HTTPConnection
+
+from agentic_automl.web_desk import Desk,DeskServer
+
+
+class DeskTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup)
+        self.path=Path(self.tmp.name)/"desk.sqlite"
+        self.desk=Desk(self.path)
+
+    def test_real_idea_choices_pause_reopen_and_stale(self):
+        self.assertEqual(self.desk.read()["state"],"empty_desk")
+        self.assertFalse(self.path.exists())
+        original="我想知道哪些纸片适合染色。"
+        a=self.desk.act("idea",{"revision":None,"goal":original})
+        self.assertEqual(a["question"]["field"],"answer_kind")
+        b=self.desk.act("answer",{"revision":a["revision"],"field":"answer_kind","value":"category"})
+        self.assertEqual(b["question"]["field"],"input_kind")
+        c=self.desk.act("answer",{"revision":b["revision"],"field":"input_kind","value":"table"})
+        self.assertEqual(c["state"],"idea_review_needed")
+        paused=self.desk.act("pause",{"revision":c["revision"]})
+        self.assertEqual(paused["state"],"paused")
+        self.assertEqual(Desk(self.path).read()["idea"]["goal"],original)
+        resumed=self.desk.act("resume",{"revision":paused["revision"]})
+        self.assertEqual(resumed["state"],"idea_review_needed")
+        self.assertNotEqual(resumed["revision"],c["revision"])
+        with self.assertRaises(ValueError):
+            self.desk.act("confirm",{"revision":c["revision"]})
+        self.assertEqual(self.desk.read()["revision"],resumed["revision"])
+        self.assertFalse(resumed["training_permission"])
+
+    def test_wrong_question_refused_and_no_file_mutation(self):
+        r=self.desk.act("idea",{"revision":None,"goal":"原始想法"})
+        raw=self.path.read_bytes()
+        with self.assertRaises(ValueError):
+            self.desk.act("answer",{"revision":r["revision"],"field":"input_kind","value":"table"})
+        self.assertEqual(raw,self.path.read_bytes())
+
+    def test_forecast_unsupported_keeps_original_goal(self):
+        r=self.desk.act("idea",{"revision":None,"goal":"预测未来整整一个月"})
+        for k,v in (("answer_kind","forecast"),("input_kind","time-series"),("forecast_horizon","multiple")):
+            r=self.desk.act("answer",{"revision":r["revision"],"field":k,"value":v})
+        self.assertEqual(r["state"],"research_open")
+        self.assertEqual(r["idea"]["goal"],"预测未来整整一个月")
+        self.assertFalse(r["training_started"])
+
+
+class DeskHTTPTest(unittest.TestCase):
+    def setUp(self):
+        self.t=tempfile.TemporaryDirectory();self.addCleanup(self.t.cleanup)
+        self.path=Path(self.t.name)/"desk.sqlite"
+        self.server=DeskServer(self.path)
+        self.worker=threading.Thread(target=self.server.serve_forever,daemon=True)
+        self.worker.start()
+        self.addCleanup(self.stop)
+
+    def stop(self):
+        self.server.shutdown();self.server.server_close();self.worker.join(5)
+
+    def req(self,method,path,body=None,headers=None):
+        h=HTTPConnection("127.0.0.1",self.server.server_port,timeout=5)
+        try:
+            h.request(method,path,body=body,headers=headers or {})
+            r=h.getresponse()
+            return r.status,r.read(),r.getheaders()
+        finally:
+            h.close()
+
+    def test_local_serve_and_exact_mutation_contract(self):
+        status,html,headers=self.req("GET","/")
+        self.assertEqual(status,200)
+        self.assertIn(self.server.token.encode(),html)
+        self.assertIn(("Cache-Control","no-store"),headers)
+        self.assertEqual(self.req("GET","/desk.css")[0],200)
+        self.assertEqual(self.req("GET","/desk.js")[0],200)
+        h={"X-Desk-Token":self.server.token}
+        self.assertEqual(self.req("GET","/api/desk",headers=h)[0],200)
+        self.assertFalse(self.path.exists())
+        h.update({"Content-Type":"application/json","Origin":self.server.origin})
+        body=json.dumps({"revision":None,"goal":"测量小实验"})
+        code,b,_=self.req("POST","/api/idea",body,h)
+        self.assertEqual(code,200)
+        self.assertEqual(json.loads(b)["idea"]["goal"],"测量小实验")
+        self.assertTrue(self.path.exists())
+        self.assertEqual(self.req("POST","/api/idea",body,h)[0],409)
+        self.assertEqual(json.loads(self.req("GET","/api/desk",headers=h)[1])["idea"]["goal"],"测量小实验")
+
+    def test_post_requires_the_local_session_and_origin(self):
+        raw=json.dumps({"revision":None,"goal":"不会保存"})
+        h={"Content-Type":"application/json","Origin":self.server.origin}
+        self.assertEqual(self.req("POST","/api/idea",raw,h)[0],403)
+        h["X-Desk-Token"]=self.server.token
+        h["Origin"]="https://example.invalid"
+        self.assertEqual(self.req("POST","/api/idea",raw,h)[0],403)
+        self.assertFalse(self.path.exists())
