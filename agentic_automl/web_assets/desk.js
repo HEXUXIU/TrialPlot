@@ -468,6 +468,49 @@ function textPredictor(plan){
   const actions=el("div","actions");actions.append(more,remove,go);
   pane.append(el("h3",null,"拿别的文字试试看"),el("p","small","输入新的文字，不必填写答案。每次只判断你明确提交的文字，不重新训练，不发送到外部，也不会把输入保存进原表格。判断会显示你自己模型的类别名称。"),fields,actions,out);return pane
 }
+function tablePredictor(plan){
+  const pane=el("section","source-detail"),privateSource=state.private_source;
+  const columns=privateSource.columns.filter(c=>["number","category"].includes(privateSource.roles[c]));
+  pane.append(el("h3",null,"拿新的记录试试看"));
+  if(columns.length>64){pane.append(el("p","small","这份模型需要 "+columns.length+" 个输入。网页手填最多 64 个，请使用上面的模型 ZIP 和输入模板。"));return pane}
+  pane.append(el("p","small","按模型原本的列和顺序填写。数值必须使用训练资料中的单位、量纲和测量方式；不会自动换算。无需填写答案、编号或分组信息。"));
+  const fields=el("div","choices"),out=el("div","note"),inputs=[];out.hidden=true;out.setAttribute("aria-live","polite");
+  function clear(){out.hidden=true;out.replaceChildren()}
+  function add(){
+    const index=inputs.length+1,group=el("section","card"),values=[];
+    group.append(el("h4",null,"第 "+index+" 条新记录"));
+    for(const col of columns){
+      const category=privateSource.roles[col]==="category";
+      const label=el("label","label","第 "+index+" 条 · "+col+"（"+(category?"类别":"数值")+"）"),input=el("input","file-input");
+      input.type="text";input.maxLength=128;if(!category)input.inputMode="decimal";
+      input.addEventListener("input",clear);label.append(input);group.append(label);values.push(input)
+    }
+    inputs.push(values);fields.append(group)
+  }
+  add();
+  const more=button("再加一条记录","quiet",()=>{if(inputs.length<32)add();clear();more.hidden=inputs.length>=32;remove.hidden=false});
+  const remove=button("移除最后一条","quiet",()=>{if(inputs.length>1){inputs.pop();fields.lastElementChild.remove();clear()}remove.hidden=inputs.length<=1;more.hidden=false});remove.hidden=true;
+  const unitLabel=el("label","plan-check"),consent=el("input");consent.type="checkbox";unitLabel.append(consent,el("span",null,"我确认这些数值和类别的含义、单位与原资料一致。"));consent.addEventListener("change",clear);
+  const go=button("用这份模型判断新记录","primary",async()=>{
+    if(busy)return;
+    const rows=inputs.map(r=>r.map(i=>i.value));
+    if(!consent.checked){message("请先核对输入的含义和单位。");return}
+    if(rows.some(r=>r.some(v=>!v.trim()||v.includes("\0")))||rows.flat().reduce((n,v)=>n+new TextEncoder().encode(v).length,0)>32*1024){message("每条记录都需要填全，合计不超过 32 KiB。");return}
+    const p=state?.private_source,t=p?.trial,r=t?.execution?.result;
+    if(!r||t.plan_sha256!==plan.sha256||t.plan_revision!==plan.plan_revision||r.model_sha256!==plan.result.model_sha256){message("请重新查看当前模型。");return}
+    lock(true);inputs.flat().forEach(i=>i.disabled=true);consent.disabled=true;clear();message("");
+    try{
+      const body=await request("/api/private-table-predict",{revision:state.revision,private_revision:p.private_revision,plan_revision:plan.plan_revision,plan_sha256:plan.sha256,model_sha256:r.model_sha256,columns,rows,same_units:true}),result=body.table_prediction;
+      if(result.model_sha256!==r.model_sha256||result.retrained!==false||result.records!==rows.length)throw new Error("模型或返回数量不一致。");
+      out.append(el("b",null,"模型给出了 "+result.records+" 个判断。"));
+      for(const item of result.predictions){const row=el("div","answer-row");row.append(el("span","small","第 "+item.record+" 条记录"),el("b",null,String(item.answer)));out.append(row)}
+      if(result.category_check?.unseen?.length)out.append(el("p","small","有些类别值在模型学习时没有出现过；这些判断要更谨慎地使用。"));
+      else if(result.category_check?.status==="vocabulary_unavailable")out.append(el("p","small","没有核实模型是否见过这些类别。"));
+      out.append(el("p","small","这是模型的判断，不知道是否正确。没有保存新输入或重新训练。"));out.hidden=false
+    }catch(e){message(e.message)}finally{lock(false);inputs.flat().forEach(i=>i.disabled=false);consent.disabled=false}
+  });
+  const actions=el("div","actions");actions.append(more,remove,go);pane.append(fields,unitLabel,actions,out);return pane
+}
 function resultCard(card,plan,privateSource=false){
     const r=plan.result,m=r.metrics;
     card.append(el("h2",null,"第一次试验有了结果。"),el("p","small","预留到最后的 "+r.review_records.toLocaleString("zh-CN")+" 条记录上的结果，不代表未来一定准确。"));
@@ -488,7 +531,8 @@ function resultCard(card,plan,privateSource=false){
       el("p","small",r.model_file+" · "+r.model_bytes.toLocaleString("zh-CN")+" 字节"));
     const a=el("div","actions");a.append(button("下载我的模型（ZIP）","primary",()=>downloadModel(plan,privateSource)));card.append(a);
     card.append(el("p","small","包含模型、清单和使用说明，不含原始资料或试验报告。模型可能保留训练派生的信息，分享前请核对。"));
-    const details=el("details","source-detail");details.append(el("summary",null,"查看本机位置和文件指纹"),el("p","small fingerprint",r.model_folder),el("p","small fingerprint",r.model_sha256));card.append(details);if(privateSource&&plan.kind==="text-classification")card.append(textPredictor(plan));return card
+    const details=el("details","source-detail");details.append(el("summary",null,"查看本机位置和文件指纹"),el("p","small fingerprint",r.model_folder),el("p","small fingerprint",r.model_sha256));card.append(details);if(privateSource&&plan.kind==="text-classification")card.append(textPredictor(plan));
+    if(privateSource&&["table-classification","numeric-prediction"].includes(plan.kind))card.append(tablePredictor(plan));return card
   }
 function planCard(){
   const card=el("section","card"),plan=state.trial_plan,c=state.current_source.review.source_candidate;

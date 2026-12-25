@@ -159,6 +159,27 @@ async function main(){
    const fittedMobile=await page.evaluate(()=>({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
    assert.equal(fittedMobile.client,fittedMobile.scroll);
    if(screenshots)await page.screenshot({path:path.join(screenshots,"mobile-private-result.png"),fullPage:true,animations:"disabled"});
+   const tablePredictions=[],tableFits=[];page.on("request",r=>{if(r.url().endsWith("/api/private-table-predict"))tablePredictions.push(r.postData());if(r.url().endsWith("/api/private-run"))tableFits.push(r.postData())});
+   const length=page.getByLabel("第 1 条 · 长度（数值）"),width=page.getByLabel("第 1 条 · 宽度（数值）"),goTable=page.getByRole("button",{name:"用这份模型判断新记录"});
+   await length.fill("0");await width.fill("1");await goTable.click();assert.deepEqual(tablePredictions,[]);
+   await page.getByLabel("我确认这些数值和类别的含义、单位与原资料一致。").check();
+   await goTable.click();await page.getByText(/未完成判断。请核对当前模型/).waitFor();
+   await length.fill("101");await width.fill("102");
+   await page.getByRole("button",{name:"再加一条记录"}).click();
+   await page.getByLabel("第 2 条 · 长度（数值）").fill("105");await page.getByLabel("第 2 条 · 宽度（数值）").fill("106");
+   assert.equal(tablePredictions.length,1);await goTable.click();
+   await page.getByText("模型给出了 2 个判断。",{exact:true}).waitFor();
+   const nativeTable=JSON.parse(execFileSync(python,["-I","-c",
+      "import csv,sys,json,zipfile,tempfile;from pathlib import Path;import joblib;from agentic_automl.core import read_prediction_csv;from agentic_automl.decision import predict_bundle;t=tempfile.TemporaryDirectory();root=Path(t.name);z=zipfile.ZipFile(sys.argv[1]);z.extractall(root);p=root/'fresh.csv';f=p.open('w',newline='',encoding='utf-8');csv.writer(f).writerows([['长度','宽度'],['101','102'],['105','106']]);f.close();b=joblib.load(root/'model.joblib');print(json.dumps(predict_bundle(b,read_prediction_csv(p,b)).tolist()));t.cleanup()",await privateFile.path()],{encoding:"utf8"}));
+   for(let i=0;i<2;i++){
+     const row=page.locator(".answer-row").filter({has:page.getByText("第 "+(i+1)+" 条记录",{exact:true})});
+     assert.equal(await row.locator("b").textContent(),nativeTable[i]);
+   }
+   assert.equal(tablePredictions.length,2);assert.deepEqual(tableFits,[]);
+   if(screenshots)await page.screenshot({path:path.join(screenshots,"mobile-private-table-predictions.png"),fullPage:true,animations:"disabled"});
+   await page.reload();await page.getByRole("heading",{name:"第一次试验有了结果。"}).waitFor();
+   assert.equal(await page.getByLabel("第 1 条 · 长度（数值）").inputValue(),"");
+   assert.equal(await page.getByText("模型给出了 2 个判断。",{exact:true}).count(),0);
    await page.setViewportSize({width:1280,height:900});
    await page.getByText("查看自己的资料与列用途",{exact:true}).click();
    await page.getByRole("button",{name:"换一份资料"}).click();
@@ -421,6 +442,37 @@ print(json.dumps(photos))`],{encoding:"utf8"}));
    if(screenshots)await page.screenshot({path:path.join(screenshots,"mobile-private-image-predictions.png"),fullPage:true,animations:"disabled"});
    await page.reload();await wait("我们先核对这个想法");
    assert.equal(await page.getByText("读到了 2 张，分属 2 类。",{exact:true}).count(),0);
+   await page.getByRole("button",{name:"修改",exact:true}).click();
+   await page.getByLabel("用你自己的话写下想法").fill("我想用温度估计一个数值。");
+   await page.getByRole("button",{name:"保存新想法"}).click();
+   await page.getByRole("button",{name:"给出一个数值"}).click();
+   await page.getByRole("button",{name:"表格里的测量值"}).click();
+   await page.getByRole("button",{name:"这张表已有完整的数值答案"}).click();
+   await page.getByRole("button",{name:"确认想法"}).click();
+   await page.getByLabel("选择自己的 CSV 文件").setInputFiles({name:"numeric.csv",mimeType:"text/csv",buffer:Buffer.from("温度,结果\n"+Array.from({length:100},(_,i)=>[i,2*i+1].join(",")).join("\n")+"\n")});
+   await page.getByRole("button",{name:"将这份表格留在本机"}).click();
+   await page.getByLabel("温度",{exact:true}).selectOption("number");await page.getByLabel("结果",{exact:true}).selectOption("answer");
+   await page.locator("#private-input-review").check();await page.locator("#private-group-review").check();
+   await page.getByRole("button",{name:"保存列用途"}).click();
+   await page.getByRole("button",{name:"检查这份表格"}).click();
+   await page.getByLabel("这次用多少条已有答案学习？").fill("20");
+   if(await page.locator("#private-warning-consent").count())await page.locator("#private-warning-consent").check();
+   await page.getByRole("button",{name:"留存这个试验方案（不训练）"}).click();
+   await page.getByRole("button",{name:"确认自己的方案，开始本地训练"}).click();
+   await wait("第一次试验有了结果。");
+   const gettingNumeric=page.waitForEvent("download");await page.getByRole("button",{name:"下载我的模型（ZIP）"}).click();
+   const numericFile=await gettingNumeric;
+   const predictionCount=tablePredictions.length,fitCount=tableFits.length;
+   await page.getByLabel("第 1 条 · 温度（数值）").fill("101");
+   await page.getByLabel("我确认这些数值和类别的含义、单位与原资料一致。").check();
+   await page.getByRole("button",{name:"用这份模型判断新记录"}).click();
+   await page.getByText("模型给出了 1 个判断。",{exact:true}).waitFor();
+   const numericNative=JSON.parse(execFileSync(python,["-I","-c",
+      "import csv,sys,json,zipfile,tempfile;from pathlib import Path;from agentic_automl.numeric_run import predict_numeric;t=tempfile.TemporaryDirectory();root=Path(t.name);z=zipfile.ZipFile(sys.argv[1]);z.extractall(root);p=root/'fresh.csv';p.write_text('温度\\n101\\n',encoding='utf-8');print(json.dumps(predict_numeric(root,p)['predictions']));t.cleanup()",await numericFile.path()],{encoding:"utf8"}));
+   const numericRow=page.locator(".answer-row").filter({has:page.getByText("第 1 条记录",{exact:true})});
+   assert.equal(Number(await numericRow.locator("b").textContent()),numericNative[0]);
+   assert.equal(tablePredictions.length,predictionCount+1);assert.equal(tableFits.length,fitCount);
+   if(screenshots)await page.screenshot({path:path.join(screenshots,"mobile-private-numeric-predictions.png"),fullPage:true,animations:"disabled"});
    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
    assert(fs.existsSync(path.join(root,"desk.sqlite")));
    const remaining=fs.readdirSync(root).sort();assert.deepEqual(remaining,["desk.sqlite","desk.sqlite.trialplot"]);
@@ -428,9 +480,9 @@ print(json.dumps(photos))`],{encoding:"utf8"}));
      const walk=(p)=>fs.readdirSync(p,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(p,e.name)):[path.join(p,e.name)]);
      const prepared=walk(path.join(root,"desk.sqlite.trialplot"));
      const models=prepared.filter(p=>p.endsWith(".joblib"));
-     assert.equal(models.length,3);
+     assert.equal(models.length,4);
      const privateModels=models.filter(p=>p.includes("private-trial-"));
-     assert.equal(privateModels.length,2);
+     assert.equal(privateModels.length,3);
      const privateTable=privateModels.find(p=>path.basename(p)==="model.joblib"),privateText=privateModels.find(p=>path.basename(p)==="text-model.joblib");
      assert.equal(require('node:crypto').createHash('sha256').update(fs.readFileSync(privateText)).digest('hex'),textArchive.sha);
      assert.equal(execFileSync(python,["-I","-c","import hashlib,sys;print(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest())",privateTable],{encoding:"utf8"}).trim(),privateArchive.sha);
@@ -440,7 +492,7 @@ print(json.dumps(photos))`],{encoding:"utf8"}));
    }
    console.log(JSON.stringify({browser:browser.version(),desktop:{width:1280,height:900},mobile:dimensions,keyboard_first_focus:"goal-input",
      steps:["first idea","category","table","review","pause","reload","resume","stale other tab refused","reopen","resume","confirmed environment","source picker","source inputs","source answer declined","reload declined","reset review","three approvals","reload source ready"],
-     reduced_motion:true,minimum_button_height:Math.min(...buttons),page_errors:errors.length,external_requests:external.length,only_local_state:remaining,training_started:!!sourceFile,actual_source_prepared:!!sourceFile,actual_plan_saved:!!sourceFile,actual_model_downloaded:!!sourceFile,own_csv_roles_saved:true,own_csv_stale_refused:true,own_csv_checked_and_planned:true,own_csv_trained:true,own_csv_model_downloaded:true,discussion_ui_fixture_only:true,discussion_text_inert:true,discussion_owner_reply_saved:true,discussion_stale_reply_refused:true,earlier_owner_note_restored:true,private_text_audited_and_planned_without_auto_training:true,private_text_trained_and_downloaded:true,text_prediction_native_match_and_no_retrain:true,text_prediction_cleared_on_refresh:true,text_decision_geometry:layout,text_evidence_free_of_writes:true,image_preflight_one_explicit_request:true,image_report_cleared_on_refresh:true,image_plan_required_explicit_conflict_exclusion:true,image_plan_per_class_counts:true,image_fit_one_explicit_request:true,image_verified_zip:true,image_prediction_explicit_and_no_retrain:true,image_prediction_reused_image_refused:true},null,2));
+     reduced_motion:true,minimum_button_height:Math.min(...buttons),page_errors:errors.length,external_requests:external.length,only_local_state:remaining,training_started:!!sourceFile,actual_source_prepared:!!sourceFile,actual_plan_saved:!!sourceFile,actual_model_downloaded:!!sourceFile,own_csv_roles_saved:true,own_csv_stale_refused:true,own_csv_checked_and_planned:true,own_csv_trained:true,own_csv_model_downloaded:true,table_prediction_units_required:true,table_prediction_native_equal_no_retrain:true,table_prediction_refresh_clears:true,numeric_prediction_native_equal:true,discussion_ui_fixture_only:true,discussion_text_inert:true,discussion_owner_reply_saved:true,discussion_stale_reply_refused:true,earlier_owner_note_restored:true,private_text_audited_and_planned_without_auto_training:true,private_text_trained_and_downloaded:true,text_prediction_native_match_and_no_retrain:true,text_prediction_cleared_on_refresh:true,text_decision_geometry:layout,text_evidence_free_of_writes:true,image_preflight_one_explicit_request:true,image_report_cleared_on_refresh:true,image_plan_required_explicit_conflict_exclusion:true,image_plan_per_class_counts:true,image_fit_one_explicit_request:true,image_verified_zip:true,image_prediction_explicit_and_no_retrain:true,image_prediction_reused_image_refused:true},null,2));
  }finally{
    if(browser)await browser.close();
    server.kill();await new Promise(r=>{if(server.exitCode!==null)r();else {server.once("exit",r);setTimeout(r,2000)}});

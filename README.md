@@ -216,3 +216,12 @@ audited text, are refused; exact normalization does not establish source or
 semantic independence. Only the predicted owner-defined labels are displayed
 after the explicit action; text is not added to the stored training table or sent
 elsewhere, and there is no fitting or accuracy claim during prediction.
+
+Completed private table classifiers and numerical predictors support direct
+measurement entry on the local desk (up to 64 columns and 32 records). Use the
+saved feature names, order, numeric/category types and original measurement
+units; the owner explicitly confirms those units because TrialPlot cannot infer
+or convert them. Native parsing rejects incompatible cells, reused audited
+inputs and duplicates; unknown fitted categories are disclosed without echoing
+the raw values. Results are the exact current model's predictions, not accuracy
+scores. New records stay in memory and are not written or used for training.

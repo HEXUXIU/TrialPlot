@@ -23,13 +23,13 @@ MAX_BYTES = 32 * 1024
 _SLOT = threading.BoundedSemaphore(1)
 
 
-def _selection(path, data):
+def _selection(path,data,kind="text-classification"):
     with closing(_open(path,write=False)) as db:
         db.execute("BEGIN")
         rev,card,raw=_current(db,data["revision"],data["private_revision"])
         saved=_row(db,rev,card)
         row=_execution(db,data["plan_revision"])
-        if (card["kind"]!="text-classification" or not saved or saved["plan_revision"]!=data["plan_revision"]
+        if (card["kind"]!=kind or not saved or saved["plan_revision"]!=data["plan_revision"]
                 or saved["plan_sha256"]!=data["plan_sha256"] or not row or row[:2]!=(data["plan_sha256"],"complete")):
             raise ValueError("review the current completed text proposal")
         return card,raw
