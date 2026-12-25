@@ -1,4 +1,5 @@
 """Small reviewed public-source registry. No search, upload, or model fitting."""
+from contextlib import nullcontext
 import csv
 from decimal import Decimal, InvalidOperation
 from datetime import datetime,timedelta
@@ -251,7 +252,7 @@ def _convert(source,target,raw):
     return out.getvalue().encode("utf-8")
 
 
-def prepare_public_data(source,target,output,*,confirmed_candidate_sha256,allow_public_data=False,source_file=None,download=_download,review_raw=None):
+def prepare_public_data(source,target,output,*,confirmed_candidate_sha256,allow_public_data=False,source_file=None,download=_download,review_raw=None,publish_guard=nullcontext):
     item=candidate(source,target)
     if confirmed_candidate_sha256!=item["candidate_sha256"]:
         raise ValueError("candidate changed; review the exact source and answer before preparing data")
@@ -277,7 +278,9 @@ def prepare_public_data(source,target,output,*,confirmed_candidate_sha256,allow_
                        if item.get("group_column") else "Only the listed inputs and one selected answer are present; no model, split, or approval to train."))
     if review_raw is not None:
         receipt["source_review_sha256"]=_digest(review_raw)
-    with new_run(output) as tmp:
+    # A coordinator may supply a short revision guard around local publication.
+    # No data transfer or conversion occurs while that guard is held.
+    with publish_guard(), new_run(output) as tmp:
         (tmp/"data.csv").write_bytes(table)
         if review_raw is not None:
             (tmp/"source-review.json").write_bytes(review_raw)

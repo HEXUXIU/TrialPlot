@@ -514,8 +514,9 @@ the idea and source review are retained in the same explicitly designated
 private plaintext SQLite file. Source revisions are not authentication
 or permission to acquire data, and no acquisition/model fitting is
 implemented by these commands. The separately confirmed
-[public-source preparation](public-data.md) still exists; binding that
-step to the current desk revision is a separate integration.
+[public-source preparation](public-data.md) still exists. Use the
+current-desk preparation below to bind a new preparation to both active
+revisions.
 
 An actual installed wheel completed the same thirteen separate
 offline process steps on Python 3.12 and 3.10 (socket operations blocked).
@@ -528,3 +529,60 @@ source/revision/desk tests pass in each Python version. See the
 [installed receipt](results/desk-source-installed-2026-12-25.json)
 and `scripts/smoke_desk_source.py`. These are scripted confirmations,
 not a human user study or live graphical interface.
+
+### Prepare a source from the current desk, not from a copied old card
+
+A complete source discussion is still only a draft. After the person
+explicitly agrees to prepare that exact current source, use both
+revision tokens from the open desk and choose one acquisition method:
+
+```sh
+agentic-automl prepare-desk-public-data --state-file desk.sqlite \
+  --confirmed-revision CURRENT_IDEA_REVISION \
+  --confirmed-source-revision CURRENT_SOURCE_REVISION \
+  --source-file downloaded-reviewed-source.zip --output prepared-data
+```
+
+Use `--allow-public-data` **instead of** `--source-file` only when the
+person wants the fixed reviewed public archive fetched. The command
+does not send the goal to a search service. It reuses the existing
+bounded download/verified local source, conversion, license/citation,
+and pinned source-review bundle format. The idea and source tokens
+are not authentication and never confer training permission. No
+draft model, new sample request, or retry begins automatically.
+
+An unresolved or refused discussion, changed idea, expired source
+revision, corrupt input, or existing output location stops before
+preparation. If the idea or source changes while data is being
+acquired/converted, the transfer may already have occurred, but no
+bundle is published for that stale decision. The final local output
+creation and rename are guarded by checking both revisions under a
+short SQLite writer lock shared by cooperating desk commands; no
+network transfer or conversion holds the lock. It does not prevent
+an external program from modifying files or a user from subsequently
+revising the idea. The export is a historical snapshot and not a live
+board status or blanket approval.
+
+The bundle can be independently verified with `check-public-bundle`
+and used for a separately reviewed trial or forecast draft as before.
+Later steps are not yet bound to the active desk, and still require
+their own review.
+
+**Installed evidence:** the same wheel on Python 3.12 and 3.10 executed
+ten separate offline processes using the actual pinned 604,298-byte
+Seoul archive. An unresolved source and a stale source token both
+refused preparation without output. The current reviewed source
+produced the real 8,760-hour CSV
+(`626385db0b8c1d1b6481f80f0dc98c872513416612733bfdfe2c4082c142a8ab`),
+source manifest and source review. All three files were byte-for-byte
+identical to the existing separately reviewed preparation and to the
+other Python version. The original desk database was byte unchanged.
+The existing rolling forecast draft accepted the original idea and
+the verified bundle with explicit time boundaries and historical lags;
+its model output folder was absent. Seven new tests include actual
+simulated transfer callbacks that revise the idea, change source
+choices, or revert them during acquisition; each prevents publication.
+Thirty existing related tests also pass per Python version.
+[Installed receipt](results/desk-prepare-installed-2026-12-25.json) and
+`scripts/smoke_desk_prepare.py`. The example is scripted and uses
+a local file, not a new live download, user study, or training run.

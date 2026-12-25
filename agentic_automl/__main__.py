@@ -101,6 +101,14 @@ def main():
     review_access=prep_review.add_mutually_exclusive_group(required=True)
     review_access.add_argument("--allow-public-data",action="store_true")
     review_access.add_argument("--source-file",type=Path)
+    desk_prepare=sub.add_parser("prepare-desk-public-data",help="prepare only the explicitly confirmed current local desk's source")
+    desk_prepare.add_argument("--state-file",type=Path,required=True)
+    desk_prepare.add_argument("--confirmed-revision",required=True)
+    desk_prepare.add_argument("--confirmed-source-revision",required=True)
+    desk_prepare.add_argument("--output",type=Path,required=True)
+    desk_access=desk_prepare.add_mutually_exclusive_group(required=True)
+    desk_access.add_argument("--allow-public-data",action="store_true")
+    desk_access.add_argument("--source-file",type=Path)
     public=sub.add_parser("prepare-public-data",help="prepare one explicitly reviewed public dataset as a local CSV")
     public.add_argument("--source",required=True)
     public.add_argument("--target",required=True)
@@ -639,6 +647,11 @@ def main():
             from .source_review import prepare_reviewed_public_data
             result=prepare_reviewed_public_data(a.review,a.output,confirmed_review_sha256=a.confirmed_review_sha256,
                                                allow_public_data=a.allow_public_data,source_file=a.source_file)
+        elif a.command == "prepare-desk-public-data":
+            from .desk_prepare import prepare_desk_public_data
+            result=prepare_desk_public_data(a.state_file,a.output,
+                confirmed_revision=a.confirmed_revision,confirmed_source_revision=a.confirmed_source_revision,
+                allow_public_data=a.allow_public_data,source_file=a.source_file)
         elif a.command == "prepare-public-data":
             from .public_data import prepare_public_data
             result=prepare_public_data(a.source,a.target,a.output,

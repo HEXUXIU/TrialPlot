@@ -1,0 +1,136 @@
+{
+  "all_nonversion_results_equal": true,
+  "runs": [
+    {
+      "bundle_files": {
+        "data.csv": "626385db0b8c1d1b6481f80f0dc98c872513416612733bfdfe2c4082c142a8ab",
+        "source-manifest.json": "a2c9f9cd0393a35b8857b26e715f16d122da5b9480f5ea881e7549e1a2444793",
+        "source-review.json": "ee8c7a8e63131bf7d2d4e9e923ea26d9b1a7e205e95f0738645f6edd16c359d9"
+      },
+      "desk_database_unchanged_by_preparation": true,
+      "independent_existing_preparation_byte_equal": true,
+      "model_output_absent": true,
+      "python": "3.12.16",
+      "reviewed_goal_sha256": "d8058710d1f5f1d7c133f6315ec66a81ebd5d47ecfd9a31e12823fc0b988b2ac",
+      "rows": 8760,
+      "scenario": "invented_goal_actual_pinned_public_archive",
+      "source_sha256": "139e9908f0a3544bb222386855c9ce107e96467306bb8e4ce936aab59e7baac4",
+      "stages": [
+        {
+          "command": "draft-intent",
+          "state": "route_proposed",
+          "status": 0
+        },
+        {
+          "command": "save-desk",
+          "state": "revision_recorded",
+          "status": 0
+        },
+        {
+          "command": "save-desk-source",
+          "state": "source_discussion_saved",
+          "status": 0
+        },
+        {
+          "command": "prepare-desk-public-data",
+          "status": 2
+        },
+        {
+          "command": "save-desk-source",
+          "state": "source_discussion_saved",
+          "status": 0
+        },
+        {
+          "command": "prepare-desk-public-data",
+          "status": 2
+        },
+        {
+          "command": "prepare-desk-public-data",
+          "state": "public_data_prepared",
+          "status": 0
+        },
+        {
+          "command": "check-public-bundle",
+          "state": "public_bundle_verified",
+          "status": 0
+        },
+        {
+          "command": "prepare-reviewed-public-data",
+          "state": "public_data_prepared",
+          "status": 0
+        },
+        {
+          "command": "draft-public-forecast",
+          "state": "public_forecast_draft_not_started",
+          "status": 0
+        }
+      ]
+    },
+    {
+      "bundle_files": {
+        "data.csv": "626385db0b8c1d1b6481f80f0dc98c872513416612733bfdfe2c4082c142a8ab",
+        "source-manifest.json": "a2c9f9cd0393a35b8857b26e715f16d122da5b9480f5ea881e7549e1a2444793",
+        "source-review.json": "ee8c7a8e63131bf7d2d4e9e923ea26d9b1a7e205e95f0738645f6edd16c359d9"
+      },
+      "desk_database_unchanged_by_preparation": true,
+      "independent_existing_preparation_byte_equal": true,
+      "model_output_absent": true,
+      "python": "3.10.22",
+      "reviewed_goal_sha256": "d8058710d1f5f1d7c133f6315ec66a81ebd5d47ecfd9a31e12823fc0b988b2ac",
+      "rows": 8760,
+      "scenario": "invented_goal_actual_pinned_public_archive",
+      "source_sha256": "139e9908f0a3544bb222386855c9ce107e96467306bb8e4ce936aab59e7baac4",
+      "stages": [
+        {
+          "command": "draft-intent",
+          "state": "route_proposed",
+          "status": 0
+        },
+        {
+          "command": "save-desk",
+          "state": "revision_recorded",
+          "status": 0
+        },
+        {
+          "command": "save-desk-source",
+          "state": "source_discussion_saved",
+          "status": 0
+        },
+        {
+          "command": "prepare-desk-public-data",
+          "status": 2
+        },
+        {
+          "command": "save-desk-source",
+          "state": "source_discussion_saved",
+          "status": 0
+        },
+        {
+          "command": "prepare-desk-public-data",
+          "status": 2
+        },
+        {
+          "command": "prepare-desk-public-data",
+          "state": "public_data_prepared",
+          "status": 0
+        },
+        {
+          "command": "check-public-bundle",
+          "state": "public_bundle_verified",
+          "status": 0
+        },
+        {
+          "command": "prepare-reviewed-public-data",
+          "state": "public_data_prepared",
+          "status": 0
+        },
+        {
+          "command": "draft-public-forecast",
+          "state": "public_forecast_draft_not_started",
+          "status": 0
+        }
+      ]
+    }
+  ],
+  "wheel_sha256": "27cf63d3750108800150c317ed50248caaeaa9b812a95b6d7a9a231a19db31a2"
+}
