@@ -321,3 +321,108 @@ SHA-256 `923d3258ae61c1b7d7bef4da9a0549d0d01a2f4e4e1b6bd6a2026644a7d7d748`.
 python scripts/smoke_public_energy_suggest.py \
   --backend /path/to/llama-completion --model /path/to/Qwen3.gguf
 ```
+
+## Guided source discussion: keep the original idea
+
+A local model's valid candidate is not a suitability judgment. In the
+building-energy probe it chose simulated load for actual electricity
+bills and chose cooling when the person was undecided. The coordinator
+can now use a small, local **discussion draft** to preserve the exact
+original idea while considering a candidate. It exposes the candidate's
+complete reviewed metadata and asks about three things, one at a time:
+
+1. Will the intended model receive these kinds of measurements?
+2. Is the recorded answer the exact thing the person wants answered?
+3. Given the limitations, can the records support the required check?
+
+A `no` on any dimension preserves the idea, ends this candidate's
+preparation route, and leaves other sources or separate new ideas open
+for discussion. An unknown leaves one question pending. The three
+answers should come from the person, not a model's approximation of
+what the person might mean. Even three `yes` answers make only a
+draft ready for a distinct preparation decision; they do not grant
+training permission.
+
+```sh
+agentic-automl draft-source-review --goal "Estimate simulated heating load from building design parameters" \
+  --source building-energy --target heating_load --language en > review.json
+```
+
+After discussing the first question, regenerate with the person's
+explicit answer (for example `--inputs yes`), then the next. When all
+three have actually been answered and the exact draft is reviewed:
+
+```sh
+agentic-automl draft-source-review --goal "Estimate simulated heating load from building design parameters" \
+  --source building-energy --target heating_load --language en \
+  --inputs yes --answer yes --evaluation yes > review.json
+sha256sum review.json
+agentic-automl prepare-reviewed-public-data --review review.json \
+  --confirmed-review-sha256 REVIEWED_DIGEST --source-file /path/to/pinned-energy.csv \
+  --output guided-heat
+```
+
+Use `--allow-public-data` instead of a local source file only if the
+person explicitly chooses the fixed public download. The preparation
+command rebuilds the entire discussion draft, verifies the hash,
+candidate and ready state **before** opening a source or making a
+network request. The prepared bundle includes `source-review.json`
+and its SHA-256 in the manifest. The public trial draft must use the
+same exact original idea; a different question requires a separately
+reviewed source. Only the separately confirmed trial can fit a model,
+and the final guided trial preserves the exact source discussion file.
+The local goal text and review may be sensitive; inspect before sharing.
+
+The older direct, explicitly selected `prepare-public-data` remains
+available for a caller with its own source review workflow. The guided
+route is deliberately distinct. These local fingerprints detect stale
+or inconsistent draft/bundle contents, **not** whether a person really
+answered, whether a model has understood the task, or whether someone
+with write access deliberately recreated a different manifest. There
+is no authentication, consent log, cross-project mutable board, or
+automated UI in this feature. The [static desktop/mobile design](design/README.md#the-original-question-stays-on-the-table--source-mismatch)
+remains unimplemented.
+
+### Installed walkthrough with actual local suggestions
+
+The pinned Qwen3-4B Q4_K_M backend was run twice on three invented goals.
+Its source choices repeated exactly, including the two known mistakes.
+Scripted demonstration decisions then exercised the review route:
+
+- Actual electricity bills independently validated on measured buildings:
+  model suggested simulated heating; explicit answer/validation mismatch
+  refused preparation, preserving the original goal.
+- Undecided heating or cooling: model suggested cooling; the unresolved
+  answer left one discussion question, refused preparation. The second
+  walkthrough explicitly requested Simplified Chinese for this prompt.
+- Estimate simulated heating load: model suggested the matching source;
+  separate scripted choices and confirmation prepared the exact snapshot,
+  blocked changing the trial to actual bills, rejected stale source and
+  training confirmations, then ran the separately reviewed grouped trial.
+  Model SHA-256
+  `08ae454286fb6148d8c9a2ad2ecf7da1f2be93c7c1e7cd710e22d077238f4bd3`,
+  split arrays and review scores matched direct execution exactly; review
+  MAE 4.3174 on 128 records, all overestimated. The review file remained
+  byte-identical in the prepared bundle and final trial.
+
+This is not the local model learning to recognize the two mistakes.
+It is a demonstration that the explicit, scripted source decisions
+prevented unwanted preparation even when the model got the goal wrong.
+No real participant interaction, additional measurement, field validation
+or agentic SOTA evidence. The old direct Raisin/Slump installed handoff
+reproduced its prior receipt SHA-256
+`95fc67612afdc8363027d42b315e955487ba38a3c4b53da1911c1f2e63d320e9`.
+
+```sh
+python scripts/smoke_source_review.py --source /path/to/pinned-energy.csv \
+  --backend /path/to/llama-completion --model /path/to/Qwen3.gguf
+```
+
+[Walkthrough receipt](results/source-review-development-2026-12-25.json)
+SHA-256 `98849c173d8effff37ea4c33bca4237c8566045ea515d035892de5bd593c0014`.
+Tested wheel `8a6b08b8cde84380102413ecf95a487d1884e8fa30cc28ae29160b2478959455`.
+The four focused tests cover all 27 answer combinations, one pending
+question, mismatch refusal, stale/edited/duplicate-field draft refusal,
+and missing/changed discussion file or changed research goal.
+
+Full product regression: 460 tests passed on the same source tree.

@@ -1,5 +1,6 @@
 """Verified public-source handoff to the normal, separately approved local trial."""
 import json
+import os
 from pathlib import Path
 import tempfile
 
@@ -38,9 +39,20 @@ def check_public_bundle(bundle):
     data=_local(bundle/"data.csv",MAX_LOCAL_BYTES)
     if _digest(data)!=pin:
         raise ValueError("prepared data differs from the independently pinned public CSV")
-    return dict(state="public_bundle_verified",candidate=expected,csv_sha256=pin,
+    result=dict(state="public_bundle_verified",candidate=expected,csv_sha256=pin,
                 manifest_sha256=_digest(raw),training_started=False,owner_review_required=True,
                 note="Exact registered table and candidate metadata match. Acquisition method and human approval are not authenticated.")
+    review_path=bundle/"source-review.json"
+    if "source_review_sha256" in record or os.path.lexists(review_path):
+        from .source_review import MAX_REVIEW_BYTES,verified_source_review
+        review_raw=_local(review_path,MAX_REVIEW_BYTES)
+        if _digest(review_raw)!=record.get("source_review_sha256"):
+            raise ValueError("prepared source discussion fingerprint differs")
+        review=verified_source_review(review_raw,require_ready=True)
+        if not _same_json(review["source_candidate"],expected):
+            raise ValueError("prepared source discussion refers to a different candidate")
+        result.update(source_review_sha256=_digest(review_raw),reviewed_goal_sha256=review["goal_sha256"])
+    return result
 
 
 def draft_public_trial(bundle,goal,budget,output,*,seed=17):
@@ -58,6 +70,8 @@ def draft_public_trial(bundle,goal,budget,output,*,seed=17):
         raise ValueError("choose an output folder separate from the prepared public data")
     validate_new_run_path(output)
     check=check_public_bundle(bundle)
+    if "reviewed_goal_sha256" in check and check["reviewed_goal_sha256"]!=_digest(goal.encode("utf-8")):
+        raise ValueError("the research idea differs from the source discussion; preserve the original idea or review a separate source")
     c=check["candidate"];path=bundle/"data.csv"
     if c["kind"]=="table-classification":
         proposal=draft_csv_plan(path,goal,c["answer_column"],output/"model",budget=budget,seed=seed)
@@ -94,6 +108,12 @@ def run_public_trial(bundle,draft_path,*,confirmed_draft_sha256):
         raise ValueError("source, goal, budget, or proposal changed; review a new draft")
     check=replay["source_check"];c=check["candidate"];p=replay["proposal"]
     path=bundle.absolute()/"data.csv";budget=replay["budget"];seed=replay["seed"]
+    review_raw=None
+    if "source_review_sha256" in check:
+        from .source_review import MAX_REVIEW_BYTES
+        review_raw=_local(bundle/"source-review.json",MAX_REVIEW_BYTES)
+        if _digest(review_raw)!=check["source_review_sha256"]:
+            raise ValueError("source discussion changed before the reviewed trial; no training started")
     with new_run(output) as tmp:
         inner=tmp/"model"
         if c["kind"]=="table-classification":
@@ -113,5 +133,7 @@ def run_public_trial(bundle,draft_path,*,confirmed_draft_sha256):
                      confirmed_draft_sha256=confirmed_draft_sha256,model_folder="model",
                      model_report_sha256=_digest((inner/"report.json").read_bytes()))
         (tmp/"public-trial-draft.json").write_bytes(raw)
+        if review_raw is not None:
+            (tmp/"source-review.json").write_bytes(review_raw)
         (tmp/"public-trial-receipt.json").write_text(json.dumps(receipt,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     return dict(**receipt,report=report)

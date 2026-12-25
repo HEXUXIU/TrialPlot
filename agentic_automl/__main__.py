@@ -45,6 +45,21 @@ def main():
     public_suggest.add_argument("--backend",type=Path,required=True)
     public_suggest.add_argument("--model",type=Path,required=True)
     public_suggest.add_argument("--trust-local-backend",action="store_true",required=True)
+    review_source=sub.add_parser("draft-source-review",help="discuss source suitability one question at a time without acquiring data")
+    review_source.add_argument("--goal",required=True)
+    review_source.add_argument("--source",required=True)
+    review_source.add_argument("--target",required=True)
+    from .source_review import CHOICES
+    for axis in ("inputs","answer","evaluation"):
+        review_source.add_argument("--"+axis,choices=CHOICES,default="unknown")
+    review_source.add_argument("--language",choices=("en","zh"),default="en")
+    prep_review=sub.add_parser("prepare-reviewed-public-data",help="prepare the candidate in an explicitly confirmed source review")
+    prep_review.add_argument("--review",type=Path,required=True)
+    prep_review.add_argument("--confirmed-review-sha256",required=True)
+    prep_review.add_argument("--output",type=Path,required=True)
+    review_access=prep_review.add_mutually_exclusive_group(required=True)
+    review_access.add_argument("--allow-public-data",action="store_true")
+    review_access.add_argument("--source-file",type=Path)
     public=sub.add_parser("prepare-public-data",help="prepare one explicitly reviewed public dataset as a local CSV")
     public.add_argument("--source",required=True)
     public.add_argument("--target",required=True)
@@ -518,6 +533,14 @@ def main():
         elif a.command == "suggest-public-source":
             from .local_public_source import suggest_public_source
             result=suggest_public_source(a.goal,a.backend,a.model)
+        elif a.command == "draft-source-review":
+            from .source_review import draft_source_review
+            result=draft_source_review(a.goal,a.source,a.target,inputs=a.inputs,answer=a.answer,
+                                       evaluation=a.evaluation,language=a.language)
+        elif a.command == "prepare-reviewed-public-data":
+            from .source_review import prepare_reviewed_public_data
+            result=prepare_reviewed_public_data(a.review,a.output,confirmed_review_sha256=a.confirmed_review_sha256,
+                                               allow_public_data=a.allow_public_data,source_file=a.source_file)
         elif a.command == "prepare-public-data":
             from .public_data import prepare_public_data
             result=prepare_public_data(a.source,a.target,a.output,

@@ -161,12 +161,17 @@ def _convert(source,target,raw):
     return out.getvalue().encode("utf-8")
 
 
-def prepare_public_data(source,target,output,*,confirmed_candidate_sha256,allow_public_data=False,source_file=None,download=_download):
+def prepare_public_data(source,target,output,*,confirmed_candidate_sha256,allow_public_data=False,source_file=None,download=_download,review_raw=None):
     item=candidate(source,target)
     if confirmed_candidate_sha256!=item["candidate_sha256"]:
         raise ValueError("candidate changed; review the exact source and answer before preparing data")
     if type(allow_public_data) is not bool or allow_public_data==(source_file is not None):
         raise ValueError("choose either explicit public download or a matching local source file")
+    if review_raw is not None:
+        from .source_review import verified_source_review
+        review=verified_source_review(review_raw,require_ready=True)
+        if review["source_candidate"]!=item:
+            raise ValueError("source discussion and selected candidate differ")
     # Reuse the existing output-path contract; no overwrite and no training.
     from .core import new_run,validate_new_run_path
     validate_new_run_path(output)
@@ -178,7 +183,11 @@ def prepare_public_data(source,target,output,*,confirmed_candidate_sha256,allow_
                  owner_review_required=True,
                  note=("Listed inputs, one selected answer, and a non-predictor base-shape group are present; no model, split, or approval to train."
                        if item.get("group_column") else "Only the listed inputs and one selected answer are present; no model, split, or approval to train."))
+    if review_raw is not None:
+        receipt["source_review_sha256"]=_digest(review_raw)
     with new_run(output) as tmp:
         (tmp/"data.csv").write_bytes(table)
+        if review_raw is not None:
+            (tmp/"source-review.json").write_bytes(review_raw)
         (tmp/"source-manifest.json").write_text(json.dumps(receipt,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     return receipt
