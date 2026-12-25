@@ -1,0 +1,18 @@
+{
+  "all_five_routes_have_reviewed_choices": {
+    "category-table": 1,
+    "number-table": 6,
+    "forecast-time-series": 1,
+    "text-classification": 1,
+    "image-classification": 1
+  },
+  "text_source_sha256": "afc26626d710899948693e1a61405dce197f57ffa719fa1130d346b4cc095343",
+  "text_rows": 3000,
+  "text_normalized_distinct": 2979,
+  "text_explicit_import_and_native_audit": true,
+  "image_source_sha256": "87ff0c9e40dc7e2c0e34e7257799c2e3f3aec1a016363bb11cad869ec428a826",
+  "image_rows": 40,
+  "image_native_audit_equal": true,
+  "unconfirmed_wrong_archive_and_stale_refused": true,
+  "preflight_does_not_persist_auto_train_or_download": true
+}

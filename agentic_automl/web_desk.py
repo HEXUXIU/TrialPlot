@@ -44,12 +44,14 @@ def _with_candidates(report):
     route=(report.get("idea") or {}).get("route")
     kind=ROUTE_KIND.get(route)
     report["source_choices"]=[c for c in public_candidates()["candidates"] if c["kind"]==kind] if kind else []
+    from .starter_data import choices
+    report["starter_choices"]=choices(route)
     return report
 
 
 def _empty():
     return dict(state="empty_desk",idea=None,revision=None,question=None,
-                current_source=None,private_source=None,source_choices=[],prepared_data=None,trial_plan=None,data_preparing=False,training_started=False,training_permission=False)
+                current_source=None,private_source=None,source_choices=[],starter_choices=[],prepared_data=None,trial_plan=None,data_preparing=False,training_started=False,training_permission=False)
 
 
 class Desk:
@@ -59,6 +61,8 @@ class Desk:
         self.work=self.path.parent/(self.path.name+".trialplot")
         self.prepare_lock=threading.Lock()
         self.readiness_lock=threading.Lock()
+        self.starter_revision=None
+        self.starter_lock=threading.Lock()
         self.image_review_ticket=None
         self.image_plan_ticket=None
         self.image_finished=None
@@ -237,10 +241,29 @@ class Desk:
             draft=draft_intent(data["goal"],language="zh")
             record_revision(self.path,_raw(draft),create=idea is None,
                             expected_revision=revision,save_draft=True)
-            self.image_review_revision=None;self.image_review_ticket=None;self.image_plan_ticket=None;self.image_finished=None
+            self.image_review_revision=None;self.image_review_ticket=None;self.image_plan_ticket=None;self.image_finished=None;self.starter_revision=None
             return self.read()
         if idea is None:
             raise ValueError("先把你的想法留在研究桌上。")
+        if action=="starter-prepare":
+            if not self.starter_lock.acquire(blocking=False):raise ValueError("starter preparation busy")
+            try:
+                from .starter_data import CATALOG,prepare_text,prepare_images
+                key=data.get("starter")
+                if (key not in CATALOG or self.starter_revision!=revision or CATALOG[key]["route"]!=idea["route"]
+                        or data.get("practice_only") is not True or current["state"]!="idea_review_needed"):
+                    raise ValueError("choose the confirmed practice source first")
+                required={"revision","starter","practice_only"}
+                if key=="sentiment-practice":
+                    if set(data)!=required|{"content_base64"}:raise ValueError("choose the reviewed archive")
+                    report=prepare_text(data["content_base64"])
+                else:
+                    if set(data)!=required:raise ValueError("choose bundled digits explicitly")
+                    report=prepare_images()
+                if self.read()["revision"]!=revision or self.starter_revision!=revision:
+                    raise ValueError("idea changed during preparation")
+                return {"revision":revision,"starter_prepared":report}
+            finally:self.starter_lock.release()
         if action in ("private-forecast-preview","private-forecast-predict"):
             private=current.get("private_source");trial=private.get("trial") if private else None
             execution=trial.get("execution") if trial else None
@@ -330,6 +353,8 @@ class Desk:
             if current["state"]!="idea_review_needed":
                 raise ValueError("先完成当前想法的讨论。")
             reviewed=self.decorate(open_desk(self.path,revision,language="zh"))
+            if reviewed["state"]=="sample_review_needed" and idea["route"] in ("text-classification","image-classification"):
+                self.starter_revision=revision
             if reviewed["state"]=="sample_review_needed" and idea["route"]=="image-classification":
                 self.image_review_revision=revision
                 self.image_review_ticket=None;self.image_plan_ticket=None;self.image_finished=None
@@ -425,7 +450,7 @@ class Desk:
             raise ValueError("这个选择与当前研究桌不符。")
         draft=draft_intent(idea["goal"],language="zh",pause=pause,**choices)
         record_revision(self.path,_raw(draft),expected_revision=revision,save_draft=True)
-        self.image_review_revision=None;self.image_review_ticket=None;self.image_plan_ticket=None;self.image_finished=None
+        self.image_review_revision=None;self.image_review_ticket=None;self.image_plan_ticket=None;self.image_finished=None;self.starter_revision=None
         return self.read()
 
 
@@ -517,11 +542,11 @@ class Handler(BaseHTTPRequestHandler):
         if not self.api(write=True):
             self.json(403,{"error":"请从本机研究桌重新打开页面。"});return
         if self.path not in ("/api/idea","/api/answer","/api/pause","/api/resume","/api/confirm",
-                             "/api/source-select","/api/source-answer","/api/source-reset","/api/source-prepare","/api/trial-plan","/api/trial-run","/api/model-download","/api/private-import","/api/private-roles","/api/private-audit","/api/private-plan","/api/private-run","/api/private-image-check","/api/private-image-plan","/api/private-image-run","/api/private-image-predict","/api/private-text-predict","/api/private-table-predict","/api/private-forecast-preview","/api/private-forecast-predict","/api/discuss","/api/discuss-reply"):
+                             "/api/source-select","/api/source-answer","/api/source-reset","/api/source-prepare","/api/trial-plan","/api/trial-run","/api/model-download","/api/private-import","/api/private-roles","/api/private-audit","/api/private-plan","/api/private-run","/api/private-image-check","/api/private-image-plan","/api/private-image-run","/api/private-image-predict","/api/private-text-predict","/api/private-table-predict","/api/private-forecast-preview","/api/private-forecast-predict","/api/starter-prepare","/api/discuss","/api/discuss-reply"):
             self.json(404,{"error":"这里没有这个操作。"});return
         try:
             length=int(self.headers.get("Content-Length","-1"))
-            limit=MAX_PRIVATE_BODY if self.path=="/api/private-import" else MAX_SOURCE_BODY if self.path=="/api/source-prepare" else MAX_BODY
+            limit=MAX_PRIVATE_BODY if self.path in ("/api/private-import","/api/starter-prepare") else MAX_SOURCE_BODY if self.path=="/api/source-prepare" else MAX_BODY
             if self.path in ("/api/private-image-check","/api/private-image-plan","/api/private-image-run","/api/private-image-predict"):
                 from .web_image import BODY_LIMIT
                 limit=BODY_LIMIT
@@ -547,6 +572,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.json(409,{"error":"这次资料准备没有完成。请核对当前选择、原档或网络，再重新查看；不会自动重试或训练。"})
             elif self.path in ("/api/private-import","/api/private-roles","/api/private-audit","/api/private-plan"):
                 self.json(409,{"error":"未保存这次选择。请核对当前版本、UTF-8 CSV表头和列用途；不会训练或传到外部。"})
+            elif self.path=="/api/starter-prepare":
+                self.json(409,{"error":"未能核对这份练习数据。请确认当前想法、示例选择以及原档或已安装示例数据的指纹。不会自动下载、保存或训练。"})
             elif self.path in ("/api/private-forecast-preview","/api/private-forecast-predict"):
                 self.json(409,{"error":"没有完成预测。请核对时间在原记录之后、符合原间隔，并且所需的过去观测真实齐全、单位一致。只支持一次向前预测，不会递归猜测或重训。"})
             elif self.path=="/api/private-table-predict":

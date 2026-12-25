@@ -240,3 +240,17 @@ explicitly with a same-unit and actually-observed confirmation. No future
 exogenous data, recursive estimate, multi-step horizon, inferred unit conversion,
 raw-input storage, or new fit is supported. The output is one model estimate,
 not an uncertainty interval or an accuracy promise.
+
+If you do not have samples yet, the local desk now offers two reviewed
+practice-only sources for the previously uncovered text and picture workflows.
+The English sentiment example is [UCI Sentiment Labelled Sentences](https://doi.org/10.24432/C57604)
+(CC BY 4.0). Choose the exact manually downloaded archive, verify its pinned hash
+and three text members, then explicitly keep the converted local table. Set
+文字 as text, 类别 as answer, 来源 as collection, ignore 资料出处 (the embedded attribution), and choose your review design.
+Retain the displayed source citation and licence if sharing derived work.
+The picture example uses the [UCI optical digits](https://doi.org/10.24432/C50P49)
+buffer distributed with [scikit-learn load_digits](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html).
+Check its canonical source hash, select a 40-image 0/1 practice subset, then
+explicitly put the verified PNGs into the two image groups. No external
+download, training, semantic task matching or independent-source guarantee
+is implied. All five web workflows now have a reviewed practice-data path.

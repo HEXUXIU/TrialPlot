@@ -43,7 +43,7 @@ function drawBoard(){
 }
 function readinessCard(){
   const card=el("section","card"),fold=el("details","source-detail"),out=el("div","note");out.hidden=true;out.setAttribute("aria-live","polite");
-  fold.append(el("summary",null,"先看看这台电脑是否准备好了（可选）"),el("p","small","不用急着配置。这个检查不训练、不安装软件、不接触个人文件或网络，也不需要账号。"));
+  fold.append(el("summary",null,"先看看这台电脑是否准备好了（可选）"),el("p","small","不用急着配置。这个检查不训练、不安装软件、不读取私有样本或连接网络，也不需要账号。若已指定本地讨论模型，只核对它的文件头。"));
   const check=button("检查本机环境","primary",async()=>{
     if(busy)return;lock(true);out.hidden=true;message("");
     try{
@@ -84,8 +84,9 @@ function privateToken(){return state.private_source?.private_revision||null}
 function sourceName(c){return sourceNames[c.source]||c.name}
 function targetName(c){return targetNames[c.answer_column]||c.answer_column}
 function sourceSelect(){
-  const card=el("section","card");card.append(el("div","eyebrow","一起找资料 · 待选择"),el("h2",null,"有没有合适的资料？"),el("p","small",state.idea?.route==="text-classification"?"可以先核对自己的文字样本。这里还没有接入公开文字来源；你确认方案后才会在本机训练。":"下面是试田已核验的公开来源，并不表示与你的想法匹配。只选你想看看的一份，不会下载。"));
+  const card=el("section","card");card.append(el("div","eyebrow","一起找资料 · 待选择"),el("h2",null,"有没有合适的资料？"),el("p","small",state.idea?.route==="text-classification"?"可以先核对自己的文字样本；如果现在没有，也可以看看有明确来源的练习资料。你确认方案后才会在本机训练。":"下面是试田已核验的公开来源，并不表示与你的想法匹配。只选你想看看的一份，不会下载。"));
   card.append(privatePicker());
+  if(state.idea?.route==="text-classification"&&!state.private_source&&!state.current_source)card.append(textStarter());
   const list=el("div","source-list");
   for(const c of state.source_choices||[]){
     const row=button("","source-option",()=>act("source-select",{source_revision:sourceToken(),private_revision:privateToken(),source:c.source,target:c.answer_column}));
@@ -102,6 +103,70 @@ async function fileBase64(file){
   for(let i=0;i<bytes.length;i+=8192)parts.push(String.fromCharCode(...bytes.subarray(i,i+8192)));
   return btoa(parts.join(""))
 }
+function starterDetails(c){
+  const wrap=el("details","source-detail"),link=el("a",null,"打开官方数据说明");
+  link.href=c.official_url;link.target="_blank";link.rel="noopener noreferrer";
+  wrap.append(el("summary",null,"来源、许可与指纹"),el("p","small",c.citation),el("p","small",c.doi+" · "+c.license),link,
+              el("p","small fingerprint",c.source_sha256),el("p","small",c.hash_scope||"指纹对应官方压缩原档。"));
+  return wrap
+}
+function practiceConsent(){
+  const label=el("label","plan-check"),input=el("input");input.type="checkbox";
+  label.append(input,el("span",null,"我知道这只是一个练习例子，不代表我的原始研究项目。"));return [label,input]
+}
+function bytesFrom64(s){return Uint8Array.from(atob(s),x=>x.charCodeAt(0))}
+function textStarter(){
+  const pane=el("section","source-detail"),c=(state.starter_choices||[]).find(x=>x.id==="sentiment-practice");
+  if(!c)return pane;
+  const link=el("a",null,"自己下载已核验 UCI 原档");link.href=c.archive_url;link.target="_blank";link.rel="noopener noreferrer";
+  const label=el("label","label","选择已下载的英文评论 ZIP 原档"),file=el("input","file-input");file.type="file";file.accept=".zip,application/zip";label.append(file);
+  const [consentBox,consent]=practiceConsent(),out=el("div","note");out.hidden=true;out.setAttribute("aria-live","polite");
+  const verify=button("只核对这份公开原档","primary",async()=>{
+    if(busy)return;
+    const selected=file.files[0];if(!consent.checked||!selected||selected.size!==c.source_bytes){message("请确认仅作练习，并选择大小匹配的官方 ZIP 原档。");return}
+    lock(true);file.disabled=true;consent.disabled=true;out.hidden=true;message("");
+    try{
+      const body=await request("/api/starter-prepare",{revision:state.revision,starter:c.id,practice_only:true,content_base64:await fileBase64(selected)}),r=body.starter_prepared;
+      if(r.source_sha256!==c.source_sha256||r.training_started!==false)throw new Error("原档来源或状态不一致。");
+      out.replaceChildren(el("b",null,"已核对 "+r.records+" 条英文评论，来自 "+r.source_count+" 个来源。"),
+        el("p",null,"归一化后有 "+r.normalized_distinct+" 条不同文字；还需要商定怎样处理重复记录和分组。"),
+        el("p","small","这个练习的列是：文字、类别、来源；“资料出处”是署名信息，训练时选择忽略。保存示例时，请保留上述许可与署名。并不会把你的原始研究换成这个任务。"),
+        button("把这份示例表格留在本机","primary",()=>{
+          if(!consent.checked||file.files[0]!==selected){message("请重新核对这份示例。");return}
+          importPrivate(new File([bytesFrom64(r.data_base64)],"uci-sentiment-practice.csv",{type:"text/csv"}))
+        }));
+      out.hidden=false
+    }catch(e){message(e.message)}finally{lock(false);file.disabled=false;consent.disabled=false}
+  });
+  for(const input of [file,consent])input.addEventListener("change",()=>{out.hidden=true;out.replaceChildren()});
+  pane.append(el("h3",null,"手头还没有文字样本？"),el("p",null,c.name+" · "+c.rows+" 条"),el("p",null,c.match),el("p","small",c.limits),starterDetails(c),
+              el("p","small","试田不会替你下载。可以自己打开官方链接，然后选择那份原档。"),link,label,consentBox,verify,out);return pane
+}
+function imageStarter(inputs){
+  const pane=el("section","source-detail"),c=(state.starter_choices||[]).find(x=>x.id==="digits-practice");if(!c)return pane;
+  const [box,consent]=practiceConsent(),out=el("div","note");out.hidden=true;
+  const verify=button("核对本机手写数字示例","primary",async()=>{
+    if(busy)return;
+    if(!consent.checked||inputs.length!==2||inputs.some(i=>i.files.length)){
+      message("请先确认这是练习例子，并保留两组空的图片选择。不会覆盖你选的照片。");return
+    }
+    lock(true);inputs.forEach(i=>i.disabled=true);consent.disabled=true;out.hidden=true;message("");
+    try{
+      const body=await request("/api/starter-prepare",{revision:state.revision,starter:c.id,practice_only:true}),r=body.starter_prepared;
+      if(r.source_sha256!==c.source_sha256||r.training_started!==false)throw new Error("示例指纹不一致。");
+      out.replaceChildren(el("b",null,"已核验 "+r.records+" 张 8×8 灰度图片。"),
+        el("p","small","第 1 类代表 0，第 2 类代表 1，各 20 张；点击下面按钮把练习图片放入两组，仍需按原流程核对、确认方案和训练。"),
+        button("把示例放进两组图片","primary",()=>{
+          if(!consent.checked||inputs.length!==2||inputs.some(i=>i.files.length)){message("两组已改变，不会覆盖。");return}
+          r.groups.forEach((g,i)=>{const transfer=new DataTransfer();g.forEach((v,j)=>transfer.items.add(new File([bytesFrom64(v)],"practice-"+(i+1)+"-"+(j+1)+".png",{type:"image/png"})));inputs[i].files=transfer.files;inputs[i].dispatchEvent(new Event("change",{bubbles:true}))});
+          message("已放入本机练习图片。原始想法不变，还没有训练。");
+        }));out.hidden=false
+    }catch(e){message(e.message)}finally{lock(false);inputs.forEach(i=>i.disabled=false);consent.disabled=false}
+  });
+  consent.addEventListener("change",()=>out.hidden=true);
+  pane.append(el("h3",null,"还没有自己的图片？"),el("p",null,c.name+" · "+c.rows+" 张"),el("p",null,c.match),el("p","small",c.limits),
+              starterDetails(c),el("p","small","这份小例子随本机机器学习组件提供；先检查真实数据指纹，不会联网。"),box,verify,out);return pane
+}
 function markImage(stage){imageStage=stage;drawBoard()}
 function imageReview(){
   const card=el("section","card"),fields=el("div","choices"),out=el("div","note"),inputs=[];
@@ -112,7 +177,7 @@ function imageReview(){
     input.type="file";input.accept="image/png,image/jpeg";input.multiple=true;
     inputs.push(input);label.append(input);fields.append(label)
   }
-  add();add();
+  add();add();card.insertBefore(imageStarter(inputs),fields);
   const more=button("再加一类","quiet",()=>{if(inputs.length<8){add();out.hidden=true;draftArea.hidden=true;markImage(0)}more.hidden=inputs.length>=8});
   const check=button("只核对这些图片","primary",async()=>{
     if(busy)return;
