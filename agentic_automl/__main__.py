@@ -40,6 +40,18 @@ def main():
     sub = p.add_subparsers(dest="command", required=True)
     sub.add_parser("catalog", help="list registered benchmark datasets")
     sub.add_parser("public-data-candidates",help="list reviewed public data sources and answer choices without downloading")
+    uci_catalog=sub.add_parser("fetch-uci-catalog",help="retrieve only the fixed public UCI dataset-name directory")
+    uci_catalog.add_argument("--allow-public-metadata",action="store_true",required=True)
+    uci_catalog.add_argument("--output",type=Path,required=True)
+    uci_search=sub.add_parser("search-uci-catalog",help="search downloaded public dataset names locally, not a verified data-source choice")
+    uci_search.add_argument("--catalog",type=Path,required=True)
+    uci_search.add_argument("--query",required=True)
+    uci_search.add_argument("--limit",type=int,default=10)
+    uci_detail=sub.add_parser("inspect-uci-metadata",help="retrieve metadata only for one selected public dataset ID")
+    uci_detail.add_argument("--catalog",type=Path,required=True)
+    uci_detail.add_argument("--id",type=int,required=True)
+    uci_detail.add_argument("--expected-catalog-sha256",required=True)
+    uci_detail.add_argument("--allow-public-metadata",action="store_true",required=True)
     public_suggest=sub.add_parser("suggest-public-source",help="local model proposes one reviewed source or defers; no download or training")
     public_suggest.add_argument("--goal",required=True)
     public_suggest.add_argument("--backend",type=Path,required=True)
@@ -530,6 +542,16 @@ def main():
         elif a.command == "public-data-candidates":
             from .public_data import public_candidates
             result=public_candidates()
+        elif a.command == "fetch-uci-catalog":
+            from .uci_discovery import fetch_catalog
+            result=fetch_catalog(a.output,allow_public_metadata=a.allow_public_metadata)
+        elif a.command == "search-uci-catalog":
+            from .uci_discovery import search_catalog
+            result=search_catalog(a.catalog,a.query,limit=a.limit)
+        elif a.command == "inspect-uci-metadata":
+            from .uci_discovery import inspect_metadata
+            result=inspect_metadata(a.catalog,a.id,expected_catalog_sha256=a.expected_catalog_sha256,
+                                    allow_public_metadata=a.allow_public_metadata)
         elif a.command == "suggest-public-source":
             from .local_public_source import suggest_public_source
             result=suggest_public_source(a.goal,a.backend,a.model)
