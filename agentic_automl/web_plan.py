@@ -52,10 +52,23 @@ def _counts(draft):
                 validation=p["validation_records"], review=p["review_records"])
 
 
+def marker_path(draft):
+    output=Path(draft["native_draft"]["output"])
+    return output.parent/(output.name+".execution.json")
+
+
 def current_plan(desk, bundle):
     raw, draft = _read(bundle.parent/"plan.json", bundle)
     if raw is None:
         return None
+    marker=marker_path(draft)
+    if marker.exists() or marker.is_symlink():
+        from .web_run import read_run
+        from .desk_trial import _snapshot
+        latest,_=_snapshot(desk,draft["desk_revision"],draft["desk_source_revision"])
+        if _digest(latest)!=draft["native_draft"]["source_check"]["source_review_sha256"]:
+            raise ValueError("source review changed")
+        return dict(sha256=_digest(raw),kind=draft["kind"],**_counts(draft),**read_run(raw,draft))
     checked = replay_desk_trial(desk, draft)
     return dict(state="plan_ready_not_started", sha256=_digest(raw), kind=checked["kind"],
                 **_counts(checked))
@@ -69,6 +82,9 @@ def save_plan(desk, bundle, revision, source_revision, previous, choices):
     if (None if raw is None else _digest(raw)) != previous:
         raise ValueError("proposal has changed")
     if old is not None:
+        m=marker_path(old)
+        if m.exists() or m.is_symlink():
+            raise ValueError("submitted proposal cannot be overwritten")
         replay_desk_trial(desk, old)
     output = bundle.parent/("trial-"+secrets.token_hex(16))
     draft = draft_desk_trial(desk, bundle, output, expected_revision=revision,
@@ -85,6 +101,8 @@ def save_plan(desk, bundle, revision, source_revision, previous, choices):
             current,_ = _read(path, bundle)
             if current != raw:
                 raise ValueError("proposal changed before publication")
+            if old is not None and (m.exists() or m.is_symlink()):
+                raise ValueError("submitted proposal cannot be overwritten")
             with tempfile.NamedTemporaryFile(dir=bundle.parent, prefix=".plan-", delete=False) as tmp:
                 temp = Path(tmp.name)
                 try:

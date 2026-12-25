@@ -108,6 +108,18 @@ async function main(){
      await page.getByRole("button",{name:"看看这份试验方案"}).click();
      await page.getByText("90 条",{exact:true}).waitFor();
      if(screenshots)await page.screenshot({path:path.join(screenshots,"desktop-plan-ready.png"),animations:"disabled"});
+     const duplicate=await context.newPage();await duplicate.goto(origin);
+     await duplicate.getByText("90 条",{exact:true}).waitFor();
+     await page.getByRole("button",{name:"确认方案，开始本地训练"}).click();
+     await duplicate.getByRole("button",{name:"确认方案，开始本地训练"}).click();
+     await duplicate.getByRole("button",{name:"重新查看研究桌"}).waitFor();
+     await duplicate.close();
+     await page.reload();
+     await page.getByRole("heading",{name:"第一次试验有了结果。"}).waitFor({timeout:120000});
+     await page.getByText("模型已经保存在本机",{exact:true}).waitFor();
+     await page.reload();
+     await page.getByRole("heading",{name:"第一次试验有了结果。"}).waitFor();
+     if(screenshots)await page.screenshot({path:path.join(screenshots,"desktop-result.png"),animations:"disabled"});
    }
    await page.setViewportSize({width:360,height:800});
    await page.emulateMedia({reducedMotion:"reduce"});
@@ -123,12 +135,14 @@ async function main(){
    if(sourceFile){
      const walk=(p)=>fs.readdirSync(p,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(p,e.name)):[path.join(p,e.name)]);
      const prepared=walk(path.join(root,"desk.sqlite.trialplot"));
-     assert.equal(prepared.length,4);
-     assert(!prepared.some(p=>p.endsWith(".joblib")));
+     const models=prepared.filter(p=>p.endsWith(".joblib"));
+     assert.equal(models.length,1);
+     assert(prepared.some(p=>p.endsWith("desk-trial-receipt.json")));
+     assert(prepared.some(p=>p.endsWith(".execution.json")));
    }
    console.log(JSON.stringify({browser:browser.version(),desktop:{width:1280,height:900},mobile:dimensions,keyboard_first_focus:"goal-input",
      steps:["first idea","category","table","review","pause","reload","resume","stale other tab refused","reopen","resume","confirmed environment","source picker","source inputs","source answer declined","reload declined","reset review","three approvals","reload source ready"],
-     reduced_motion:true,minimum_button_height:Math.min(...buttons),page_errors:errors.length,external_requests:external.length,only_local_state:remaining,training_started:false,actual_source_prepared:!!sourceFile,actual_plan_saved:!!sourceFile},null,2));
+     reduced_motion:true,minimum_button_height:Math.min(...buttons),page_errors:errors.length,external_requests:external.length,only_local_state:remaining,training_started:!!sourceFile,actual_source_prepared:!!sourceFile,actual_plan_saved:!!sourceFile},null,2));
  }finally{
    if(browser)await browser.close();
    server.kill();await new Promise(r=>{if(server.exitCode!==null)r();else {server.once("exit",r);setTimeout(r,2000)}});

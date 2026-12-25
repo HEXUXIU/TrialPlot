@@ -17,6 +17,7 @@ from .public_data import public_candidates
 from .desk_prepare import prepare_desk_public_data
 from .public_trial import check_public_bundle
 from .web_plan import current_plan,save_plan
+from .web_run import submit_run
 
 MAX_BODY=64*1024
 MAX_SOURCE_BODY=1024*1024
@@ -75,6 +76,11 @@ class Desk:
                         report["trial_plan"]=current_plan(self.path,bundle)
                     except (ValueError,OSError,TypeError,KeyError):
                         report["trial_plan"]={"state":"plan_needs_review"}
+                    plan_state=(report["trial_plan"] or {}).get("state")
+                    if plan_state=="run_complete":
+                        report["training_started"]=True
+                    elif plan_state in ("run_submitted","run_not_verified","plan_needs_review"):
+                        report["training_started"]=None  # do not claim fit/no fit without verified evidence
         return report
 
     def prepare(self,current,data):
@@ -137,6 +143,17 @@ class Desk:
                   current["revision"],active["source_revision"],data["previous_plan"],choices)
         return self.read()
 
+    def run(self,current,data):
+        active=current.get("current_source")
+        plan=current.get("trial_plan")
+        if (set(data)!={"revision","source_revision","plan_sha256"}
+                or not active or not plan or plan["state"]!="plan_ready_not_started"
+                or data["source_revision"]!=active["source_revision"] or data["plan_sha256"]!=plan["sha256"]):
+            raise ValueError("重新核对当前方案。")
+        submit_run(self.path,self.bundle_path(current["revision"],active["source_revision"]),
+                   current["revision"],active["source_revision"],data["plan_sha256"])
+        return self.read()
+
     def read(self):
         if not self.path.exists() and not self.path.is_symlink():
             return _empty()
@@ -165,6 +182,8 @@ class Desk:
             return self.prepare(current,data)
         if action=="trial-plan":
             return self.plan(current,data)
+        if action=="trial-run":
+            return self.run(current,data)
         active=current.get("current_source")
         active_token=active["source_revision"] if active else None
         if action=="source-select" and set(data)=={"revision","source_revision","source","target"}:
@@ -270,7 +289,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self.api(write=True):
             self.json(403,{"error":"请从本机研究桌重新打开页面。"});return
         if self.path not in ("/api/idea","/api/answer","/api/pause","/api/resume","/api/confirm",
-                             "/api/source-select","/api/source-answer","/api/source-reset","/api/source-prepare","/api/trial-plan"):
+                             "/api/source-select","/api/source-answer","/api/source-reset","/api/source-prepare","/api/trial-plan","/api/trial-run"):
             self.json(404,{"error":"这里没有这个操作。"});return
         try:
             length=int(self.headers.get("Content-Length","-1"))
@@ -292,6 +311,8 @@ class Handler(BaseHTTPRequestHandler):
         except (ValueError,TypeError,UnicodeError,RecursionError,OSError,sqlite3.Error):
             if self.path=="/api/source-prepare":
                 self.json(409,{"error":"这次资料准备没有完成。请核对当前选择、原档或网络，再重新查看；不会自动重试或训练。"})
+            elif self.path=="/api/trial-run":
+                self.json(409,{"error":"这次训练确认没有完成或已被记录。请重新查看研究桌；不会自动重复提交。"})
             elif self.path=="/api/trial-plan":
                 self.json(409,{"error":"方案尚未保存。请核对样本数量、时间范围或当前版本，再重新查看。不会开始训练。"})
             else:

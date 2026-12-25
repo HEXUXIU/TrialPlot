@@ -4,6 +4,7 @@ on:
     paths:
       - 'agentic_automl/web_desk.py'
       - 'agentic_automl/web_plan.py'
+      - 'agentic_automl/web_run.py'
       - 'agentic_automl/web_assets/**'
       - 'agentic_automl/idea_revision.py'
       - 'agentic_automl/desk_*.py'
@@ -16,6 +17,7 @@ on:
     paths:
       - 'agentic_automl/web_desk.py'
       - 'agentic_automl/web_plan.py'
+      - 'agentic_automl/web_run.py'
       - 'agentic_automl/web_assets/**'
       - 'agentic_automl/idea_revision.py'
       - 'agentic_automl/desk_*.py'

@@ -17,7 +17,7 @@ async function request(path,payload){
 async function load(){try{state=await request("/api/desk");message("");render()}catch(e){message("暂时无法打开研究桌。请确认本机程序仍在运行，再刷新。");area.replaceChildren(button("重新连接","primary",load));area.setAttribute("aria-busy","false")}}
 async function act(action,extra={}){
   if(busy||!state)return;
-  lock(true);message(action==="source-prepare"?"正在准备这份资料。可以稍后重新查看；不会自动训练。":"");
+  lock(true);message(action==="source-prepare"?"正在准备这份资料。可以稍后重新查看；不会自动训练。":action==="trial-run"?"正在记录你确认的训练方案。":"");
   try{state=await request("/api/"+action,{revision:state.revision,...extra});choosingSource=false;sourceLater=false;editingPlan=false;message("");render();const next=area.querySelector("h2,textarea");if(next){if(next.tagName==="H2")next.tabIndex=-1;next.focus({preventScroll:true})}}
   catch(e){message((e.message||"操作未完成")+" 不会自动重试。");lock(false);if(!area.querySelector("#refresh")){const b=button("重新查看研究桌","quiet",load);b.id="refresh";area.append(b)}}
   finally{lock(false)}
@@ -27,9 +27,11 @@ function drawBoard(){
   const names=["想法","资料与样本","试验与训练","结果与复核"];
   const sourceStatus=prepared?"资料已准备":state?.data_preparing?"正在准备资料":source?(source.state==="source_review_ready"?"资料已核对":source.state==="source_does_not_match"?"可以看别的资料":"一起核对资料"):confirmed?"等待样本核对":"等想法清楚";
   const statuses=[st==="empty_desk"?"还没记录":st==="paused"?"已留在这里":confirmed?"已确认":st==="research_open"?"继续探索":"正在讨论",sourceStatus,"尚未开始","尚未开始"];
-  if(prepared)statuses[2]=state.trial_plan?.state==="plan_ready_not_started"?"方案已留存 · 未训练":state.trial_plan?"方案需要核对":"等待试验方案";
-  document.querySelector("#mobile-stage").textContent=prepared?"03 · "+statuses[2]:confirmed?"02 · "+sourceStatus:"01 · "+statuses[0];
-  board.replaceChildren(...names.map((name,i)=>{const li=el("li",i===(prepared?2:confirmed?1:0)?"current":"");li.append(el("span","step-no",String(i+1).padStart(2,"0")));const d=el("div");d.append(el("span","step-name",name),el("span","step-state",statuses[i]));li.append(d);return li}))
+  const ps=state?.trial_plan?.state;
+  if(prepared)statuses[2]=ps==="run_complete"?"已训练":ps==="run_submitted"?"已确认 · 等待结果":ps==="run_not_verified"?"结果还未核实":ps==="plan_ready_not_started"?"方案已留存 · 未训练":ps?"方案需要核对":"等待试验方案";
+  if(ps==="run_complete")statuses[3]="实测结果与本地模型";
+  document.querySelector("#mobile-stage").textContent=ps==="run_complete"?"04 · "+statuses[3]:prepared?"03 · "+statuses[2]:confirmed?"02 · "+sourceStatus:"01 · "+statuses[0];
+  board.replaceChildren(...names.map((name,i)=>{const li=el("li",i===(ps==="run_complete"?3:prepared?2:confirmed?1:0)?"current":"");li.append(el("span","step-no",String(i+1).padStart(2,"0")));const d=el("div");d.append(el("span","step-name",name),el("span","step-state",statuses[i]));li.append(d);return li}))
 }
 function editor(cancel){
   const card=el("form","card");const label=el("label","label","用你自己的话写下想法");label.htmlFor="goal-input";
@@ -96,6 +98,29 @@ function planCard(){
     card.append(el("h2",null,"原方案需要重新核对。"),el("p","note","保留了原文件，不会自动覆盖或开始训练。"));return card
   }
   const forecast=c.kind==="rolling-forecast";
+  if(plan?.state==="run_submitted"||plan?.state==="run_not_verified"){
+    card.append(el("h2",null,plan.state==="run_submitted"?"训练方案已确认。":"这次结果尚未核实。"),
+      el("p","note",plan.state==="run_submitted"?"本机已记录这次训练确认。你可以关掉这个页面，稍后回来查看。如果本机程序退出，试验可能中断，不会自动重跑。修改当前想法或资料后，这次结果不会再作为当前试验出现，已开始的计算可能继续。":"没有可核验的完整结果。保留原方案与记录，不会自动重跑。"),
+      button("重新查看进度","quiet",load));return card
+  }
+  if(plan?.state==="run_complete"){
+    const r=plan.result,m=r.metrics;
+    card.append(el("h2",null,"第一次试验有了结果。"),el("p","small","预留到最后的 "+r.review_records.toLocaleString("zh-CN")+" 条记录上的结果，不代表未来一定准确。"));
+    const counts=el("div","answers");
+    const pct=n=>(n*100).toFixed(1)+"%";
+    const num=n=>n.toLocaleString("zh-CN",{maximumFractionDigits:4});
+    const values=plan.kind==="table-classification"?[["正确判断比例",pct(m.accuracy)],["各类平均正确率",pct(m.balanced_accuracy)],["简单参照 · 各类平均正确率",pct(m.reference_balanced_accuracy)]]:
+      [["平均偏差大小",num(m.mae)],["大偏差更敏感的误差",num(m.rmse)],["总猜典型值的平均偏差",num(m.reference_mae)]];
+    for(const [lag,v] of Object.entries(m.past_observation_mae||{}))values.push([lag+" 小时前观测作预测 · 平均偏差",num(v)]);
+    for(const [label,value] of values){
+      const row=el("div","answer-row");row.append(el("span","small",label),el("b",null,value));counts.append(row)
+    }
+    const beats=plan.kind==="table-classification"?m.balanced_accuracy>m.reference_balanced_accuracy:m.mae<Math.min(m.reference_mae,...Object.values(m.past_observation_mae||{}));
+    card.append(counts,el("p","note",beats?"这次比展示的所有简单参照好，但还需要用新资料检查。":"这次没有优于表现最好的简单参照。它仍是一个值得保留的试验结果，不会自动重训。"),
+      el("h3",null,"模型已经保存在本机"),el("p","small","文件指纹和试验报告已核对。只加载你自己生成、信任的模型文件。"),
+      el("p","fingerprint small",r.model_folder),el("p","small",r.model_file+" · "+r.model_bytes.toLocaleString("zh-CN")+" 字节"));
+    const details=el("details","source-detail");details.append(el("summary",null,"查看模型文件指纹"),el("p","small fingerprint",r.model_sha256));card.append(details);return card
+  }
   if(plan&&!editingPlan){
     card.append(el("h2",null,"试验方案已经留在这里。"),el("p","small","这只是待核对的方案，还没有训练。你可以随时回来。"));
     const counts=el("div","answers");
@@ -108,7 +133,7 @@ function planCard(){
       }
     }
     card.append(counts,el("p","note",forecast?"最后检查期间，只能使用预测当时已知的旧观测，不拿最后检查的答案重新训练。记录数量不保证预测准确。":"最后检查的记录不会用于拟合或选择方案。记录数量并不保证适合你的想法，也不保证预测准确。"));
-    const a=el("div","actions");a.append(button("修改试验方案","quiet",()=>{editingPlan=true;render();area.querySelector("#plan-form input")?.focus()}));card.append(a);return card
+    const a=el("div","actions");a.append(button("修改试验方案","quiet",()=>{editingPlan=true;render();area.querySelector("#plan-form input")?.focus()}),button("确认方案，开始本地训练","primary",()=>act("trial-run",{source_revision:sourceToken(),plan_sha256:plan.sha256})));card.append(a);return card
   }
   card.append(el("h2",null,"我们怎样做第一次试验？"),el("p","small",forecast?"每次只预测下一次观测；先商定哪些旧记录当时可以拿到，以及怎样按时间检查。":"选出多少已有答案让模型学习。另留两批记录，一批比较不同方案，一批最后才检查。"));
   const form=el("form","plan-form");form.id="plan-form";
@@ -212,3 +237,13 @@ function render(){
   card.append(actions);area.append(card)
 }
 load();
+setInterval(async()=>{
+  if(busy||document.hidden||choosingSource||sourceLater||editingPlan||area.querySelector("#goal-input")||state?.trial_plan?.state!=="run_submitted")return;
+  const old=state;
+  try{
+    const next=await request("/api/desk");
+    if(state!==old||busy||choosingSource||sourceLater||editingPlan||area.querySelector("#goal-input"))return;
+    if(next.revision!==old.revision||next.trial_plan?.sha256!==old.trial_plan.sha256
+       ||next.trial_plan?.state!=="run_submitted"){state=next;render()}
+  }catch(e){/* No retry of the operation; opening the board later reads its durable status. */}
+},4000);

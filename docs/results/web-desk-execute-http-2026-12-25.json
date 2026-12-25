@@ -1,0 +1,230 @@
+{
+  "tested_backend_wheel_sha256": "97c2344fb463a6f42ed608e2da73219c7acd7bb75288f215b04b5662ec0d0978",
+  "subsequent_ui_only_change": "Clarified stale edits and compare to strongest simple reference; JavaScript syntax checked, browser CI pending. Backend unchanged.",
+  "real_http_runs": [
+    {
+      "python": "3.12.16",
+      "cases": [
+        {
+          "source": "raisin",
+          "kind": "table-classification",
+          "counts": {
+            "training": 80,
+            "training_pool": 540,
+            "validation": 180,
+            "review": 180
+          },
+          "choices": {
+            "budget": 80
+          },
+          "source_csv_sha256": "47d7b6ae8b3b89d2349f3794a446e0196b3f9f140917920280273ded3f44dc83",
+          "reopened": true,
+          "old_plan_inactive": true,
+          "training_started": true,
+          "result": {
+            "metrics": {
+              "accuracy": 0.85,
+              "balanced_accuracy": 0.85,
+              "reference_balanced_accuracy": 0.5
+            },
+            "model_sha256": "6dcff27dc59ceed15bb219a84cb7aa81b15873b381d76dc40ce67cf63d76c0ed",
+            "model_bytes": 5917,
+            "model_file": "model.joblib",
+            "manifest_file": "model-manifest.json",
+            "review_records": 180
+          },
+          "same_model_bytes_as_prior_independent_native_cli": true
+        },
+        {
+          "source": "building-energy",
+          "kind": "numeric-prediction",
+          "counts": {
+            "training": 80,
+            "training_pool": 512,
+            "validation": 128,
+            "review": 128
+          },
+          "choices": {
+            "budget": 80
+          },
+          "source_csv_sha256": "fe0016aa309d6895cf248d5cdb76ec910c5ec0efb3b0208e9fc4ad8d0b083200",
+          "reopened": true,
+          "old_plan_inactive": true,
+          "training_started": true,
+          "result": {
+            "metrics": {
+              "mae": 4.317389968787005,
+              "rmse": 4.842904686892434,
+              "reference_mae": 14.034453124999999
+            },
+            "model_sha256": "08ae454286fb6148d8c9a2ad2ecf7da1f2be93c7c1e7cd710e22d077238f4bd3",
+            "model_bytes": 1040,
+            "model_file": "numeric-model.joblib",
+            "manifest_file": "numeric-manifest.json",
+            "review_records": 128
+          },
+          "same_model_bytes_as_prior_independent_native_cli": true
+        },
+        {
+          "source": "seoul-bike-hours",
+          "kind": "rolling-forecast",
+          "counts": {
+            "training": 5664,
+            "training_pool": 5664,
+            "validation": 1464,
+            "review": 1464
+          },
+          "choices": {
+            "validation_start": "2018-08-01T00:00",
+            "review_start": "2018-10-01T00:00",
+            "lag_steps": [
+              1,
+              24,
+              168
+            ],
+            "use_all_eligible_history": true
+          },
+          "source_csv_sha256": "626385db0b8c1d1b6481f80f0dc98c872513416612733bfdfe2c4082c142a8ab",
+          "reopened": true,
+          "old_plan_inactive": true,
+          "training_started": true,
+          "result": {
+            "metrics": {
+              "mae": 97.72867571721312,
+              "rmse": 155.28495810892883,
+              "reference_mae": 546.9125683060109,
+              "past_observation_mae": {
+                "1": 200.31420765027323,
+                "24": 359.3408469945355,
+                "168": 378.6912568306011
+              }
+            },
+            "model_sha256": "e59d860053df1f6145352880310f9cba021a8521706984b10c9f5d4e293567c0",
+            "model_bytes": 5086908,
+            "model_file": "forecast-model.joblib",
+            "manifest_file": "forecast-manifest.json",
+            "review_records": 1464
+          },
+          "same_model_bytes_as_prior_independent_native_cli": true
+        }
+      ]
+    },
+    {
+      "python": "3.10.22",
+      "cases": [
+        {
+          "source": "raisin",
+          "kind": "table-classification",
+          "counts": {
+            "training": 80,
+            "training_pool": 540,
+            "validation": 180,
+            "review": 180
+          },
+          "choices": {
+            "budget": 80
+          },
+          "source_csv_sha256": "47d7b6ae8b3b89d2349f3794a446e0196b3f9f140917920280273ded3f44dc83",
+          "reopened": true,
+          "old_plan_inactive": true,
+          "training_started": true,
+          "result": {
+            "metrics": {
+              "accuracy": 0.85,
+              "balanced_accuracy": 0.85,
+              "reference_balanced_accuracy": 0.5
+            },
+            "model_sha256": "20e219766edf3913d041dbe583a95924c551809f81f0446ee4de8e5fdf4302f2",
+            "model_bytes": 5949,
+            "model_file": "model.joblib",
+            "manifest_file": "model-manifest.json",
+            "review_records": 180
+          },
+          "same_model_bytes_as_prior_independent_native_cli": true
+        },
+        {
+          "source": "building-energy",
+          "kind": "numeric-prediction",
+          "counts": {
+            "training": 80,
+            "training_pool": 512,
+            "validation": 128,
+            "review": 128
+          },
+          "choices": {
+            "budget": 80
+          },
+          "source_csv_sha256": "fe0016aa309d6895cf248d5cdb76ec910c5ec0efb3b0208e9fc4ad8d0b083200",
+          "reopened": true,
+          "old_plan_inactive": true,
+          "training_started": true,
+          "result": {
+            "metrics": {
+              "mae": 4.317389968787005,
+              "rmse": 4.842904686892434,
+              "reference_mae": 14.034453124999999
+            },
+            "model_sha256": "da523369ed9c629efdb5e7533d0fb2db897e96f664075ff366c26a16c1e3587a",
+            "model_bytes": 1047,
+            "model_file": "numeric-model.joblib",
+            "manifest_file": "numeric-manifest.json",
+            "review_records": 128
+          },
+          "same_model_bytes_as_prior_independent_native_cli": true
+        },
+        {
+          "source": "seoul-bike-hours",
+          "kind": "rolling-forecast",
+          "counts": {
+            "training": 5664,
+            "training_pool": 5664,
+            "validation": 1464,
+            "review": 1464
+          },
+          "choices": {
+            "validation_start": "2018-08-01T00:00",
+            "review_start": "2018-10-01T00:00",
+            "lag_steps": [
+              1,
+              24,
+              168
+            ],
+            "use_all_eligible_history": true
+          },
+          "source_csv_sha256": "626385db0b8c1d1b6481f80f0dc98c872513416612733bfdfe2c4082c142a8ab",
+          "reopened": true,
+          "old_plan_inactive": true,
+          "training_started": true,
+          "result": {
+            "metrics": {
+              "mae": 97.72867571721312,
+              "rmse": 155.28495810892883,
+              "reference_mae": 546.9125683060109,
+              "past_observation_mae": {
+                "1": 200.31420765027323,
+                "24": 359.3408469945355,
+                "168": 378.6912568306011
+              }
+            },
+            "model_sha256": "ee992f9c7101eda9e232946203b41bb1a1ce01c01cd36692385622a35cd36d31",
+            "model_bytes": 5086909,
+            "model_file": "forecast-model.joblib",
+            "manifest_file": "forecast-manifest.json",
+            "review_records": 1464
+          },
+          "same_model_bytes_as_prior_independent_native_cli": true
+        }
+      ]
+    }
+  ],
+  "same_metrics_across_python_versions": true,
+  "tests_per_python": {
+    "web_desk": 7,
+    "desk_run": 5
+  },
+  "duplicate_confirmation_refused": true,
+  "post_submission_plan_replacement_refused": true,
+  "fresh_server_restored_verified_result": true,
+  "tampered_model_refused": true,
+  "limits": "Scripted public examples; not new accuracy evidence or SOTA. Runs were fixed local native operations, no paid APIs or public service. Model bytes matched the independently run earlier CLI baseline within each environment; cross-version model bytes differ."
+}

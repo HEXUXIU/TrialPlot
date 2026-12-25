@@ -196,4 +196,52 @@ These are counts, not model scores. No model output created. Seven web and
 seven native desk proposal tests per Python, including two concurrent local
 instances writing the same previous proposal and a corrupted bundle path.
 [HTTP plan evidence](results/web-desk-plan-http-2026-12-25.json).
-Browser CI for this new plan card is pending, not yet an observed success.
+[Fourth actual Chromium CI](https://github.com/HEXUXIU/TrialPlot/actions/runs/51752523564) and CPU tests passed: real public data, plan 80 then explicit change to 90, stale second tab rejected and both plans restored on reload. Mobile 360px with no horizontal overflow, reduced motion and keyboard checks passed, no external requests or JS errors; screenshots hash-checked and visually inspected. [Browser evidence](results/web-desk-browser-ci-4-2026-12-25.json).
+
+
+## Confirm exactly once, train locally, see the verified result
+
+The proposal now offers an explicit second action to confirm the precise plan
+and start training. It sends only the current idea revision, source revision,
+and exact plan fingerprint. A durable local execution record is accepted under
+the same short SQLite writer lock as plan replacement. Two independent local
+server instances cannot accept the same plan twice, nor replace it after
+acceptance. Only then does a worker invoke the existing native training path;
+the browser can disconnect without resubmitting. An edited idea or source
+supersedes the current desk; the existing native publication guard prevents a
+stale final output. Work already underway may still consume computation.
+
+The quiet board displays submitted, verified result, or not verified. An
+interrupted local process may leave an accepted record with no verified output;
+the application does not guess that training succeeded, claim that it never
+started, or automatically retry. A failed worker retains a bounded diagnostic
+in the private execution record, not in remote logs. The pending card can be
+reopened manually and reads status quietly while visible. There is no external
+notification or new run on reload.
+
+After the actual native run, read the exact saved proposal, matching native
+draft and receipt, model report and manifest; verify the fixed model bytes and
+persist their fingerprints. On reopen these are checked again without
+deserializing Joblib. Modified output fails closed. The result card shows the
+reserved review metrics alongside simple references (including available past
+observations for forecast), and the local model folder/filename/checksum, not
+the promise of a future result. This is a local export, not browser file
+download or remote sharing. A fingerprint alone is not proof that an arbitrary
+model is safe to load; load only one's own trusted artifact. Iteration after a
+submitted plan still requires a newly reviewed source/idea; no silent retry.
+
+**Actual installed HTTP evidence** on Python 3.10 and 3.12: all three real
+public-source routes trained after explicit confirmation and saved model
+artifacts. Duplicate submit and plan replacement refused; new server restored
+the verified result; modifying one model byte refused the result until restored.
+Raisin achieved 85% class-balanced accuracy on 180 final records (constant
+reference 50%); Energy MAE 4.31739 on 128 final simulated cases (median reference
+14.03445); Seoul rolling MAE 97.72868 on 1464 hours (median 546.91257; one-hour
+lag reference 200.31421). All metrics match across Python versions. Each of six
+model artifacts was byte-identical within its Python environment to the earlier
+independently run native CLI control. These are reuse of the same three scripted
+public examples: not a newly independent benchmark win, nor a human usability
+study or SOTA claim. Seven web and five native execution tests passed per
+version; deterministic mock failure tests verify one acceptance across two
+server instances and no automatic retry. [Result evidence](results/web-desk-execute-http-2026-12-25.json).
+Actual Chromium run of this new training flow is pending.

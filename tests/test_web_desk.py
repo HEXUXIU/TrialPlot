@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import tempfile
 import threading
+import time
 import unittest
 from unittest.mock import patch
 from http.client import HTTPConnection
@@ -140,6 +141,42 @@ class DeskTest(unittest.TestCase):
             pp.write_bytes(before)
             self.assertEqual(self.desk.read()["trial_plan"],next_plan)
             self.assertFalse(list(Path(self.tmp.name).rglob("*.joblib")))
+            # Submit from two separate clients at the same moment; the single
+            # accepted worker is deliberately blocked, then fails. The durable
+            # status survives a fresh Desk and must not launch another run.
+            call={"revision":rev,"source_revision":token,"plan_sha256":next_plan["sha256"]}
+            begin=threading.Event();release=threading.Event();submit_barrier=threading.Barrier(2)
+            def fail(*a,**kw):
+                begin.set()
+                if not release.wait(10):raise RuntimeError("test timed out")
+                raise ValueError("deliberate test failure")
+            def submit(_):
+                submit_barrier.wait(timeout=5)
+                try:
+                    return Desk(self.path).act("trial-run",call)
+                except ValueError:
+                    return None
+            with patch("agentic_automl.web_run.run_desk_trial",side_effect=fail) as runner:
+                try:
+                    with ThreadPoolExecutor(max_workers=2) as pool:
+                        accepted=list(pool.map(submit,range(2)))
+                    self.assertEqual(sum(r is not None for r in accepted),1)
+                    self.assertTrue(begin.wait(5))
+                    self.assertEqual(Desk(self.path).read()["trial_plan"]["state"],"run_submitted")
+                    with self.assertRaises(ValueError):
+                        self.desk.act("trial-plan",{**args,"previous_plan":next_plan["sha256"],"budget":20})
+                    with self.assertRaises(ValueError):
+                        self.desk.act("trial-run",call)
+                finally:
+                    release.set()
+                for _ in range(100):
+                    if Desk(self.path).read()["trial_plan"]["state"]=="run_not_verified":break
+                    time.sleep(.05)
+                else:self.fail("failed status was not persisted")
+                self.assertEqual(runner.call_count,1)
+                with self.assertRaises(ValueError):
+                    Desk(self.path).act("trial-run",call)
+            self.assertIsNone(self.desk.read()["training_started"])
             self.desk.act("source-reset",{"revision":rev,"source_revision":token})
             self.assertIsNone(self.desk.read()["prepared_data"])
             self.assertIsNone(self.desk.read()["trial_plan"])
