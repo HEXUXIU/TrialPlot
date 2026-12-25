@@ -47,6 +47,14 @@ def main():
     uci_search.add_argument("--catalog",type=Path,required=True)
     uci_search.add_argument("--query",required=True)
     uci_search.add_argument("--limit",type=int,default=10)
+    uci_suggest=sub.add_parser("suggest-uci-search",help="local model proposes search words and searches saved public dataset names")
+    uci_suggest.add_argument("--catalog",type=Path,required=True)
+    uci_suggest.add_argument("--goal",required=True)
+    uci_suggest.add_argument("--backend",type=Path,required=True)
+    uci_suggest.add_argument("--model",type=Path,required=True)
+    uci_suggest.add_argument("--trust-local-backend",action="store_true",required=True)
+    uci_suggest.add_argument("--limit",type=int,default=10)
+    uci_suggest.add_argument("--include-partial",action="store_true",help="separately show possible title-word overlaps; may be unrelated")
     uci_detail=sub.add_parser("inspect-uci-metadata",help="retrieve metadata only for one selected public dataset ID")
     uci_detail.add_argument("--catalog",type=Path,required=True)
     uci_detail.add_argument("--id",type=int,required=True)
@@ -548,6 +556,9 @@ def main():
         elif a.command == "search-uci-catalog":
             from .uci_discovery import search_catalog
             result=search_catalog(a.catalog,a.query,limit=a.limit)
+        elif a.command == "suggest-uci-search":
+            from .uci_discovery import suggest_catalog
+            result=suggest_catalog(a.catalog,a.goal,a.backend,a.model,limit=a.limit,include_partial=a.include_partial)
         elif a.command == "inspect-uci-metadata":
             from .uci_discovery import inspect_metadata
             result=inspect_metadata(a.catalog,a.id,expected_catalog_sha256=a.expected_catalog_sha256,

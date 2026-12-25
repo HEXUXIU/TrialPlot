@@ -117,3 +117,90 @@ tests passed. Tests cover ID membership, no arbitrary URL projection,
 malformed/duplicate metadata, word boundaries, empty search,
 stale snapshot refusal and explicit public-metadata consent. No search
 quality, end-to-end autonomous discovery or SOTA claim.
+
+## From an idea to search words (optional local model)
+
+When the person does not know the English words used in dataset titles,
+an optional trusted local Qwen3 GGUF model can propose up to three
+search phrases. TrialPlot searches the actual saved catalog for those
+literal phrases and keeps the person's original goal unchanged. It
+does not accept IDs or links from the model or follow a model-supplied
+instruction. The model receives the idea, not the entire catalog, and
+runs as a normal trusted local executable (not an OS sandbox).
+
+```sh
+agentic-automl suggest-uci-search --catalog public-catalog \
+  --goal "想用葡萄干的形状测量值区分品种" \
+  --backend /path/to/trusted/llama-completion \
+  --model /path/to/qwen3.gguf --trust-local-backend --limit 5
+```
+
+Results show the actual search words, match count and matching titles,
+with each title's matched queries. Phrase order is the model's proposed
+order, then exact-title/shorter-name/ID order within each phrase.
+An ID appears at most once, even when matched by more than one phrase.
+The optional `--include-partial` flag separately lists titles that share
+at least one literal word, excluding all complete-phrase matches. The
+ranking is the number of matched distinct words, then the sum of integer
+inverse title-word frequencies, then shorter title and numeric ID. It
+shows the matched words; it is lexical overlap, not semantic search.
+Do not interpret the separate list as a recommended source.
+A failed, unusable or deferred reply never triggers any other search,
+a metadata-detail request or training. A useful-looking name still
+needs a separate decision about the data and its suitability. In
+particular, an energy consumption dataset is not necessarily a dataset
+of actual monetary bills. No additional provider requests are made by
+TrialPlot. The returned local report includes the person's exact
+original goal; review it before sharing.
+
+
+### Development evidence: the exact-query approach did not work
+
+On the same 690-name snapshot, ten authored English and Chinese ideas
+have preselected title leads (not verified suitability), and two
+others have no preselected lead. A pinned Qwen3-4B Q4_K_M using
+llama-completion b13504 was actually invoked twelve times. With
+the exact full phrase rule, neither the original sentence nor the
+model's proposed search phrases found a known lead in the top five:
+**0/10 versus 0/10**. The model translated raisins to grapes, and
+often added generic words to otherwise useful subjects. One earlier
+development call with a different prompt even produced grapefruit.
+The unspecified goal correctly deferred.
+
+Replaying the *same* recorded outputs with the optional partial
+title-word ranker found known leads for **6/10** (handwriting,
+mushroom, concrete, airfoil, wine and dry bean). This is a post-hoc
+development check, not a held-out improvement. It still missed
+raisins, building simulation, actual electricity usage and appliances;
+it returned potentially unrelated titles, including for the actual
+monetary-bill goal. A match only means a shared title word, and is
+not evidence of the right input or answer. No partial behavior is
+enabled by default and no candidate is selected by either search.
+
+[Actual model and lexical replay receipt](results/uci-query-development-2026-12-25.json).
+The model and executable SHA-256 values are included in the receipt.
+The model is local, not included in TrialPlot. This development probe
+can be reproduced with:
+
+```sh
+python scripts/smoke_uci_search_model.py --catalog /path/to/saved/catalog \
+  --backend /path/to/trusted/llama-completion --model /path/to/qwen3.gguf \
+  --include-partial --output query-receipt.json
+```
+
+Seven focused tests check literal ranking, deduplication, separate
+partial matches, explicit local model replies, malformed/deferred
+replies, unchanged snapshot and no hidden source selection. The
+existing public-source, guided source review and discussion tests
+also passed. This optional research aid does not establish
+end-to-end source selection, user satisfaction or competitive performance.
+
+In the final installed wheel, three actual local-model reruns
+(mushroom, actual bills, unspecified goal) reproduced the earlier
+phrases and the recorded lexical-overlap result exactly. The original
+nine-query literal search receipt remained byte-identical
+(`2045beb3048c1cf291d65eb2443e07cb0d21b5b495995cf87fe0eb2f9521f858`).
+Python sockets were denied during the installed CLI walkthroughs
+(not an OS sandbox for the trusted model process). Final wheel
+SHA-256 `820787c17034648d70e5ecaeac7ccc8549093cf41f278c43b4acf8c4121b3a00`;
+receipt SHA-256 `80fda4b001cddaf970f4ab5d4e7eaf219268a7db3722f17aa4f5503eb55f2188`.

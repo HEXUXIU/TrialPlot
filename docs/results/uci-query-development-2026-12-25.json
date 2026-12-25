@@ -1,0 +1,518 @@
+{
+  "actual_final_wheel_repeat_cases": [
+    "mushroom",
+    "actual-bills",
+    "unspecified"
+  ],
+  "backend_sha256": "3b6bb9bc57d086af53a81d1a54bd1c1adc63b72a4cdc70811b2f5cf2c3d88a8a",
+  "catalog_sha256": "d9165782edd79cb090384867c9ccbc4d295057e88f007dd8813570186b2fd693",
+  "eligible": 10,
+  "initial_prompt_dev_miss": "grapefruit shape data / grapefruit form measurements / grapefruit morphology data; prior prompt, zero title matches",
+  "installed_final_wheel_sha256": "820787c17034648d70e5ecaeac7ccc8549093cf41f278c43b4acf8c4121b3a00",
+  "literal_hits": 0,
+  "model_hits": 0,
+  "model_sha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+  "original_wheel_sha256": "56707d36a939b051988cfcfb29000ffa9f0815ceec831a330d093dc8561a9d9b",
+  "partial_hits": 6,
+  "partial_method": "post-hoc lexical replay on same recorded outputs; no new model calls; not independent",
+  "records": [
+    {
+      "case": "raisin-shape",
+      "goal": "想用葡萄干的形状测量值区分品种",
+      "known_title_leads": [
+        850
+      ],
+      "literal_hit": false,
+      "literal_ids": [],
+      "model_hit": false,
+      "partial_hit": false,
+      "partial_ids": [
+        293,
+        273,
+        64,
+        450,
+        386
+      ],
+      "partial_total_matches": 67,
+      "partial_words": [
+        [
+          "analysis",
+          "data"
+        ],
+        [
+          "measurement"
+        ],
+        [
+          "analysis"
+        ],
+        [
+          "analysis"
+        ],
+        [
+          "analysis"
+        ]
+      ],
+      "proposed_ids": [],
+      "proposed_queries": [
+        "grape shape measurement",
+        "grape form analysis",
+        "grape morphology data"
+      ],
+      "suggestion_status": "suggestion_ready",
+      "total_matches": 0
+    },
+    {
+      "case": "building-simulation",
+      "goal": "建筑模拟采暖和制冷用量",
+      "known_title_leads": [
+        242
+      ],
+      "literal_hit": false,
+      "literal_ids": [],
+      "model_hit": false,
+      "partial_hit": false,
+      "partial_ids": [
+        437,
+        156
+      ],
+      "partial_total_matches": 2,
+      "partial_words": [
+        [
+          "building"
+        ],
+        [
+          "building"
+        ]
+      ],
+      "proposed_ids": [],
+      "proposed_queries": [
+        "building heating andcoolingload",
+        "building heating andcoolingdemand",
+        "building heating andcoolingusage"
+      ],
+      "suggestion_status": "suggestion_ready",
+      "total_matches": 0
+    },
+    {
+      "case": "electricity-usage",
+      "goal": "Measure actual electricity usage over time",
+      "known_title_leads": [
+        321,
+        290
+      ],
+      "literal_hit": false,
+      "literal_ids": [],
+      "model_hit": false,
+      "partial_hit": false,
+      "partial_ids": [
+        235,
+        849,
+        851,
+        382,
+        577
+      ],
+      "partial_total_matches": 22,
+      "partial_words": [
+        [
+          "consumption",
+          "power"
+        ],
+        [
+          "consumption",
+          "power"
+        ],
+        [
+          "consumption",
+          "energy"
+        ],
+        [
+          "tracking"
+        ],
+        [
+          "usage"
+        ]
+      ],
+      "proposed_ids": [],
+      "proposed_queries": [
+        "electricity usage timeline",
+        "power consumption tracking",
+        "energy usage monitoring"
+      ],
+      "suggestion_status": "suggestion_ready",
+      "total_matches": 0
+    },
+    {
+      "case": "handwriting",
+      "goal": "识别手写数字",
+      "known_title_leads": [
+        80,
+        81,
+        178,
+        683
+      ],
+      "literal_hit": false,
+      "literal_ids": [],
+      "model_hit": false,
+      "partial_hit": true,
+      "partial_ids": [
+        366,
+        178,
+        80,
+        81,
+        195
+      ],
+      "partial_total_matches": 41,
+      "partial_words": [
+        [
+          "recognition",
+          "system"
+        ],
+        [
+          "digit",
+          "handwritten"
+        ],
+        [
+          "handwritten",
+          "recognition"
+        ],
+        [
+          "handwritten",
+          "recognition"
+        ],
+        [
+          "digit"
+        ]
+      ],
+      "proposed_ids": [],
+      "proposed_queries": [
+        "handwritten digit recognition",
+        "handwritten number classification",
+        "digit identification system"
+      ],
+      "suggestion_status": "suggestion_ready",
+      "total_matches": 0
+    },
+    {
+      "case": "mushroom",
+      "goal": "Identify edible and inedible mushrooms",
+      "known_title_leads": [
+        73,
+        848
+      ],
+      "literal_hit": false,
+      "literal_ids": [],
+      "model_hit": false,
+      "partial_hit": true,
+      "partial_ids": [
+        73,
+        848,
+        42,
+        199,
+        286
+      ],
+      "partial_total_matches": 17,
+      "partial_words": [
+        [
+          "mushroom"
+        ],
+        [
+          "mushroom"
+        ],
+        [
+          "identification"
+        ],
+        [
+          "identification"
+        ],
+        [
+          "identification"
+        ]
+      ],
+      "proposed_ids": [],
+      "proposed_queries": [
+        "mushroom classification",
+        "mushroom identification",
+        "mushroom taxonomy"
+      ],
+      "suggestion_status": "suggestion_ready",
+      "total_matches": 0
+    },
+    {
+      "case": "concrete",
+      "goal": "预测混凝土的抗压强度",
+      "known_title_leads": [
+        165
+      ],
+      "literal_hit": false,
+      "literal_ids": [],
+      "model_hit": false,
+      "partial_hit": true,
+      "partial_ids": [
+        165,
+        514,
+        340,
+        182,
+        750
+      ],
+      "partial_total_matches": 20,
+      "partial_words": [
+        [
+          "concrete",
+          "strength"
+        ],
+        [
+          "forecast",
+          "prediction"
+        ],
+        [
+          "pressure"
+        ],
+        [
+          "concrete"
+        ],
+        [
+          "prediction"
+        ]
+      ],
+      "proposed_ids": [],
+      "proposed_queries": [
+        "concrete strength prediction",
+        "concrete compression forecast",
+        "concrete pressure prediction"
+      ],
+      "suggestion_status": "suggestion_ready",
+      "total_matches": 0
+    },
+    {
+      "case": "airfoil",
+      "goal": "想研究翼型风洞噪声",
+      "known_title_leads": [
+        291
+      ],
+      "literal_hit": false,
+      "literal_ids": [],
+      "model_hit": false,
+      "partial_hit": true,
+      "partial_ids": [
+        291,
+        1175,
+        35
+      ],
+      "partial_total_matches": 3,
+      "partial_words": [
+        [
+          "airfoil",
+          "noise"
+        ],
+        [
+          "generation"
+        ],
+        [
+          "generation"
+        ]
+      ],
+      "proposed_ids": [],
+      "proposed_queries": [
+        "airfoil wind tunnelnoise",
+        "airfoil noise generation",
+        "wind tunnel noisesource"
+      ],
+      "suggestion_status": "suggestion_ready",
+      "total_matches": 0
+    },
+    {
+      "case": "wine",
+      "goal": "Estimate wine quality from laboratory measurements",
+      "known_title_leads": [
+        186
+      ],
+      "literal_hit": false,
+      "literal_ids": [],
+      "model_hit": false,
+      "partial_hit": true,
+      "partial_ids": [
+        186,
+        384,
+        109,
+        393,
+        64
+      ],
+      "partial_total_matches": 14,
+      "partial_words": [
+        [
+          "quality",
+          "wine"
+        ],
+        [
+          "assessment",
+          "quality"
+        ],
+        [
+          "wine"
+        ],
+        [
+          "assessment"
+        ],
+        [
+          "analysis"
+        ]
+      ],
+      "proposed_ids": [],
+      "proposed_queries": [
+        "wine quality laboratory",
+        "wine quality analysis",
+        "wine quality assessment"
+      ],
+      "suggestion_status": "suggestion_ready",
+      "total_matches": 0
+    },
+    {
+      "case": "dry-bean",
+      "goal": "从干豆的形态区分品种",
+      "known_title_leads": [
+        602
+      ],
+      "literal_hit": false,
+      "literal_ids": [],
+      "model_hit": false,
+      "partial_hit": true,
+      "partial_ids": [
+        602,
+        42,
+        199,
+        286,
+        456
+      ],
+      "partial_total_matches": 21,
+      "partial_words": [
+        [
+          "bean"
+        ],
+        [
+          "identification"
+        ],
+        [
+          "identification"
+        ],
+        [
+          "identification"
+        ],
+        [
+          "identification"
+        ]
+      ],
+      "proposed_ids": [],
+      "proposed_queries": [
+        "bean morphology classification",
+        "bean variety identification",
+        "bean shape analysis"
+      ],
+      "suggestion_status": "suggestion_ready",
+      "total_matches": 0
+    },
+    {
+      "case": "appliance",
+      "goal": "Predict appliances' electricity consumption",
+      "known_title_leads": [
+        374
+      ],
+      "literal_hit": false,
+      "literal_ids": [],
+      "model_hit": false,
+      "partial_hit": false,
+      "partial_ids": [
+        851,
+        471,
+        514,
+        1158,
+        577
+      ],
+      "partial_total_matches": 18,
+      "partial_words": [
+        [
+          "consumption",
+          "energy"
+        ],
+        [
+          "grid"
+        ],
+        [
+          "forecast"
+        ],
+        [
+          "smart"
+        ],
+        [
+          "usage"
+        ]
+      ],
+      "proposed_ids": [],
+      "proposed_queries": [
+        "appliance energy usage",
+        "electricity consumption forecast",
+        "smart grid energyprediction"
+      ],
+      "suggestion_status": "suggestion_ready",
+      "total_matches": 0
+    },
+    {
+      "case": "actual-bills",
+      "goal": "预测建筑真实电费账单金额",
+      "known_title_leads": [],
+      "literal_hit": null,
+      "literal_ids": [],
+      "model_hit": null,
+      "partial_hit": null,
+      "partial_ids": [
+        235,
+        601,
+        437,
+        156,
+        608
+      ],
+      "partial_total_matches": 17,
+      "partial_words": [
+        [
+          "electric"
+        ],
+        [
+          "predictive"
+        ],
+        [
+          "building"
+        ],
+        [
+          "building"
+        ],
+        [
+          "forecasting"
+        ]
+      ],
+      "proposed_ids": [],
+      "proposed_queries": [
+        "predictive building energy",
+        "building cost forecasting",
+        "electric bill estimation"
+      ],
+      "suggestion_status": "suggestion_ready",
+      "total_matches": 0
+    },
+    {
+      "case": "unspecified",
+      "goal": "我还没有决定要研究什么",
+      "known_title_leads": [],
+      "literal_hit": null,
+      "literal_ids": [],
+      "model_hit": null,
+      "partial_hit": null,
+      "partial_ids": [],
+      "partial_total_matches": 0,
+      "partial_words": [],
+      "proposed_ids": [],
+      "proposed_queries": [],
+      "suggestion_status": "deferred",
+      "total_matches": 0
+    }
+  ],
+  "scope": "authored development title-lead retrieval only; no suitability, license, independent evaluation, dataset download or training"
+}

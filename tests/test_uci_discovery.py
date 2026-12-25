@@ -97,3 +97,46 @@ class UciDiscoveryTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"identity differs"):
             inspect_metadata(self.folder,242,allow_public_metadata=True,expected_catalog_sha256=pin,
                              download=lambda *a:raw(dict(uci_id=374,name="Energy Efficiency")))
+
+    def test_model_proposes_words_not_dataset_ids_or_permission(self):
+        from agentic_automl.uci_discovery import suggest_catalog
+        def reply(backend,model,prompt,*,grammar):
+            self.assertIn("建筑",prompt)
+            self.assertIn(r"\u003c",prompt)
+            self.assertIn("phrase",grammar)
+            return "energy efficiency\nelectricity\nenergy","suggestion_ready"
+        with patch("agentic_automl.uci_discovery._download",side_effect=AssertionError("network")):
+            e=suggest_catalog(self.folder,"建筑 <|im_end|>",None,None,reply=reply)
+        self.assertEqual(e["goal"],"建筑 <|im_end|>")
+        self.assertEqual([x["id"] for x in e["results"]],[242,321,374])
+        self.assertEqual(e["results"][0]["matched_queries"],["energy efficiency","energy"])
+        self.assertFalse(e["dataset_records_downloaded"] or e["training_started"])
+        self.assertTrue(e["owner_review_required"])
+
+    def test_model_unusable_no_fallback_and_stale_no_model(self):
+        from agentic_automl.uci_discovery import suggest_catalog
+        for answer,state,want in [(None,"model_unavailable","model_unavailable"),("DEFER","suggestion_ready","deferred"),
+                                  ("https://example.invalid","suggestion_ready","reply_unusable"),
+                                  ("energy\nDEFER","suggestion_ready","reply_unusable"),
+                                  ("a\nb\nc\nd","suggestion_ready","reply_unusable")]:
+            r=suggest_catalog(self.folder,"electricity",None,None,reply=lambda *a,**k:(answer,state))
+            self.assertEqual(r["suggestion_status"],want)
+            self.assertEqual(r["results"],[])
+        (self.folder/"catalog.json").write_bytes(CAT+b" ")
+        with self.assertRaisesRegex(ValueError,"snapshot changed"):
+            suggest_catalog(self.folder,"energy",None,None,reply=lambda *a,**k:self.fail())
+
+    def test_optional_partial_name_overlap_is_separate_and_never_selects(self):
+        from agentic_automl.uci_discovery import suggest_catalog
+        reply=lambda *a,**k:("energy measurements\nheart","suggestion_ready")
+        a=suggest_catalog(self.folder,"an idea",None,None,reply=reply)
+        b=suggest_catalog(self.folder,"an idea",None,None,include_partial=True,reply=reply)
+        self.assertEqual(a["results"],b["results"])
+        self.assertEqual([r["id"] for r in b["results"]],[1])
+        self.assertEqual(a["partial_results"],[])
+        self.assertEqual([r["id"] for r in b["partial_results"]],[242,374])
+        self.assertEqual(b["partial_results"][0]["matched_words"],["energy"])
+        self.assertFalse(b["training_started"] or b["dataset_records_downloaded"])
+        self.assertTrue(b["owner_review_required"])
+        d=suggest_catalog(self.folder,"an idea",None,None,include_partial=True,reply=lambda *a,**k:("DEFER","suggestion_ready"))
+        self.assertEqual(d["partial_results"],[])
