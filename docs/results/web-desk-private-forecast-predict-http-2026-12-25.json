@@ -1,0 +1,38 @@
+{
+  "audited_records": 8736,
+  "chronological_future_records_reserved": 24,
+  "forecasts": [
+    {
+      "at": "2018-11-30T00:00",
+      "missing_actuals_supplied": 0,
+      "native_prediction": 403.5625
+    },
+    {
+      "at": "2018-11-30T01:00",
+      "missing_actuals_supplied": 1,
+      "native_prediction": 392.0625
+    },
+    {
+      "at": "2018-11-30T12:00",
+      "missing_actuals_supplied": 1,
+      "native_prediction": 624.0625
+    },
+    {
+      "at": "2018-11-30T23:00",
+      "missing_actuals_supplied": 1,
+      "native_prediction": 544.75
+    }
+  ],
+  "four_native_predictions_exact": true,
+  "heldout_review_mae": 98.29086371527778,
+  "new_actuals_not_persisted": true,
+  "old_offgrid_missing_unconfirmed_tampered_refused": true,
+  "replay_and_restart_equal": true,
+  "retrained": false,
+  "review": 1440,
+  "rolling_one_step_actuals_not_multistep": true,
+  "same_model_sha256": "1c42ef668b1c7156adaa84e1d641203b28d70af95d5942b35754d9f39b9af4b4",
+  "source_sha256": "626385db0b8c1d1b6481f80f0dc98c872513416612733bfdfe2c4082c142a8ab",
+  "training": 5664,
+  "validation": 1464
+}

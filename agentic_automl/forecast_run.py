@@ -171,16 +171,21 @@ def predict_forecast(bundle,at,history=None):
             raise ValueError("history lacks one or more exact past answers; no prediction was made")
     elif history is not None:
         raise ValueError("this forecast does not require a history file")
+    result=_predict_one(manifest,config,raw,t,answers)
+    return {"at":at,"prediction":result,"history_sha256":history_sha,
+            "note":"One prediction from supplied earlier observations, assuming they are genuinely available. "
+                   "No recursive future prediction or new training."}
+
+def _predict_one(manifest,config,raw,t,answers):
     model=_load_checked(manifest,config,raw)
     import numpy as np
     from threadpoolctl import threadpool_limits
     with threadpool_limits(limits=1):
-        result=np.asarray(model.predict([_features(t,answers,step,lags)]),dtype=float)
+        result=np.asarray(model.predict([_features(t,answers,config["step_minutes"],config["lag_steps"])]),dtype=float)
     if result.shape!=(1,) or not np.isfinite(result).all():
         raise ValueError("forecast model produced an invalid number")
-    return {"at":at,"prediction":float(result[0]),"history_sha256":history_sha,
-            "note":"One prediction from supplied earlier observations, assuming they are genuinely available. "
-                   "No recursive future prediction or new training."}
+    return float(result[0])
+
 
 def check_forecast_model(bundle,original,path):
     """Score new recorded times with the frozen model, never refit."""

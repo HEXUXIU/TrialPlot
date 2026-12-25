@@ -31,6 +31,10 @@ def _read_series(path, time_column, target, time_basis):
         raise ValueError("CSV must be a local file")
     with path.open("rb") as f:
         raw = read_bounded(f, MAX_CSV_BYTES, "forecast CSV exceeds the local file size limit")
+    return _parse_series(raw,time_column,target,time_basis)
+
+
+def _parse_series(raw,time_column,target,time_basis):
     positions, answers = {}, {}
     descending = 0
     previous = None

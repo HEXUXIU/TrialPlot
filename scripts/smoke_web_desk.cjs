@@ -473,6 +473,51 @@ print(json.dumps(photos))`],{encoding:"utf8"}));
    assert.equal(Number(await numericRow.locator("b").textContent()),numericNative[0]);
    assert.equal(tablePredictions.length,predictionCount+1);assert.equal(tableFits.length,fitCount);
    if(screenshots)await page.screenshot({path:path.join(screenshots,"mobile-private-numeric-predictions.png"),fullPage:true,animations:"disabled"});
+   await page.getByRole("button",{name:"修改",exact:true}).click();
+   await page.getByLabel("用你自己的话写下想法").fill("我想估计下一小时观察量。");
+   await page.getByRole("button",{name:"保存新想法"}).click();
+   await page.getByRole("button",{name:"预测未来观测"}).click();
+   await page.getByRole("button",{name:"按时间记录的历史观测"}).click();
+   await page.getByRole("button",{name:"下一次观测",exact:true}).click();
+   await page.getByRole("button",{name:"会",exact:true}).click();
+   await page.getByRole("button",{name:"确认想法"}).click();
+   const stamp=i=>new Date(Date.UTC(2024,0,1,i)).toISOString().slice(0,16);
+   const count=i=>10+2*(i%24)+Math.floor(i/24);
+   await page.getByLabel("选择自己的 CSV 文件").setInputFiles({name:"forecast.csv",mimeType:"text/csv",buffer:Buffer.from("时间,观测量\n"+Array.from({length:120},(_,i)=>[stamp(i),count(i)].join(",")).join("\n")+"\n")});
+   await page.getByRole("button",{name:"将这份表格留在本机"}).click();
+   await page.getByLabel("时间",{exact:true}).selectOption("time");await page.getByLabel("观测量",{exact:true}).selectOption("answer");
+   await page.locator("#private-input-review").check();await page.locator("#private-group-review").check();await page.getByRole("button",{name:"保存列用途"}).click();
+   await page.locator("#private-time-basis").selectOption("local-label");await page.locator("#private-step").fill("60");
+   await page.locator("#private-validation-start").fill(stamp(48));await page.locator("#private-review-start").fill(stamp(72));
+   await page.locator("#private-history").selectOption("lags");await page.locator("#private-lags").fill("1,24");await page.getByRole("button",{name:"检查这份时间表"}).click();
+   await page.locator("#private-history-consent").check();await page.getByRole("button",{name:"留存这个试验方案（不训练）"}).click();
+   await page.getByRole("button",{name:"确认自己的方案，开始本地训练"}).click();await wait("第一次试验有了结果。");
+   const gettingForecast=page.waitForEvent("download");await page.getByRole("button",{name:"下载我的模型（ZIP）"}).click();const forecastFile=await gettingForecast;
+   const forecastRequests=[];page.on("request",r=>{if(r.url().endsWith("/api/private-forecast-predict"))forecastRequests.push(r.postData())});
+   const oldFitCount=tableFits.length;
+   await page.getByRole("button",{name:"看看下一次预测需要什么"}).click();
+   const at=page.getByLabel("想预测的下一次观测时间");await at.waitFor();assert.equal(await at.inputValue(),stamp(120));
+   const singleForecast=page.getByRole("button",{name:"只预测下一次观测"});
+   await singleForecast.click();assert.deepEqual(forecastRequests,[]);
+   const confirmActual=()=>page.getByLabel("我确认这些都是预测时已经获得的真实观测，不是猜测或模型预测值。").check();
+   const confirmUnits=()=>page.getByLabel("我确认观测的含义、单位和原资料一致。").check();
+   await confirmActual();await confirmUnits();await singleForecast.click();
+   await page.getByText("下一次观测的预测",{exact:true}).waitFor();
+   async function forecastNative(target,lags){
+     return JSON.parse(execFileSync(python,["-I","-c",
+       "import csv,sys,json,zipfile,tempfile;from pathlib import Path;from agentic_automl.forecast_run import predict_forecast;t=tempfile.TemporaryDirectory();root=Path(t.name);z=zipfile.ZipFile(sys.argv[1]);z.extractall(root);p=root/'actual.csv';f=p.open('w',newline='',encoding='utf-8');csv.writer(f).writerows([['时间','观测量'],*json.loads(sys.argv[3])]);f.close();print(json.dumps(predict_forecast(root,sys.argv[2],p)['prediction']));t.cleanup()",await forecastFile.path(),target,JSON.stringify(lags)],{encoding:"utf8"}))
+   }
+   const valueForecast=()=>page.getByText("下一次观测的预测",{exact:true}).locator("..").locator("p.goal").textContent();
+   assert.equal(Number(await valueForecast()),await forecastNative(stamp(120),[[stamp(96),count(96)],[stamp(119),count(119)]]));
+   await at.fill("2024-01-06T00:30");await page.getByRole("button",{name:"核对这个时点需要的观测"}).click();await page.getByText(/没有完成预测。请核对时间/).waitFor();
+   await at.fill(stamp(121));await page.getByRole("button",{name:"核对这个时点需要的观测"}).click();
+   const newObserved=page.getByLabel(stamp(120)+" · 模型所需历史观测");await newObserved.waitFor();
+   await confirmActual();await confirmUnits();await singleForecast.click();assert.equal(forecastRequests.length,1);
+   await newObserved.fill(String(count(120)));await singleForecast.click();
+   await page.getByText("下一次观测的预测",{exact:true}).waitFor();
+   assert.equal(Number(await valueForecast()),await forecastNative(stamp(121),[[stamp(97),count(97)],[stamp(120),count(120)]]));
+   assert.equal(forecastRequests.length,2);assert.equal(tableFits.length,oldFitCount);
+   if(screenshots)await page.screenshot({path:path.join(screenshots,"mobile-private-forecast-result.png"),fullPage:true,animations:"disabled"});
    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
    assert(fs.existsSync(path.join(root,"desk.sqlite")));
    const remaining=fs.readdirSync(root).sort();assert.deepEqual(remaining,["desk.sqlite","desk.sqlite.trialplot"]);
@@ -480,9 +525,9 @@ print(json.dumps(photos))`],{encoding:"utf8"}));
      const walk=(p)=>fs.readdirSync(p,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(p,e.name)):[path.join(p,e.name)]);
      const prepared=walk(path.join(root,"desk.sqlite.trialplot"));
      const models=prepared.filter(p=>p.endsWith(".joblib"));
-     assert.equal(models.length,4);
+     assert.equal(models.length,5);
      const privateModels=models.filter(p=>p.includes("private-trial-"));
-     assert.equal(privateModels.length,3);
+     assert.equal(privateModels.length,4);
      const privateTable=privateModels.find(p=>path.basename(p)==="model.joblib"),privateText=privateModels.find(p=>path.basename(p)==="text-model.joblib");
      assert.equal(require('node:crypto').createHash('sha256').update(fs.readFileSync(privateText)).digest('hex'),textArchive.sha);
      assert.equal(execFileSync(python,["-I","-c","import hashlib,sys;print(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest())",privateTable],{encoding:"utf8"}).trim(),privateArchive.sha);
@@ -492,7 +537,7 @@ print(json.dumps(photos))`],{encoding:"utf8"}));
    }
    console.log(JSON.stringify({browser:browser.version(),desktop:{width:1280,height:900},mobile:dimensions,keyboard_first_focus:"goal-input",
      steps:["first idea","category","table","review","pause","reload","resume","stale other tab refused","reopen","resume","confirmed environment","source picker","source inputs","source answer declined","reload declined","reset review","three approvals","reload source ready"],
-     reduced_motion:true,minimum_button_height:Math.min(...buttons),page_errors:errors.length,external_requests:external.length,only_local_state:remaining,training_started:!!sourceFile,actual_source_prepared:!!sourceFile,actual_plan_saved:!!sourceFile,actual_model_downloaded:!!sourceFile,own_csv_roles_saved:true,own_csv_stale_refused:true,own_csv_checked_and_planned:true,own_csv_trained:true,own_csv_model_downloaded:true,table_prediction_units_required:true,table_prediction_native_equal_no_retrain:true,table_prediction_refresh_clears:true,numeric_prediction_native_equal:true,discussion_ui_fixture_only:true,discussion_text_inert:true,discussion_owner_reply_saved:true,discussion_stale_reply_refused:true,earlier_owner_note_restored:true,private_text_audited_and_planned_without_auto_training:true,private_text_trained_and_downloaded:true,text_prediction_native_match_and_no_retrain:true,text_prediction_cleared_on_refresh:true,text_decision_geometry:layout,text_evidence_free_of_writes:true,image_preflight_one_explicit_request:true,image_report_cleared_on_refresh:true,image_plan_required_explicit_conflict_exclusion:true,image_plan_per_class_counts:true,image_fit_one_explicit_request:true,image_verified_zip:true,image_prediction_explicit_and_no_retrain:true,image_prediction_reused_image_refused:true},null,2));
+     reduced_motion:true,minimum_button_height:Math.min(...buttons),page_errors:errors.length,external_requests:external.length,only_local_state:remaining,training_started:!!sourceFile,actual_source_prepared:!!sourceFile,actual_plan_saved:!!sourceFile,actual_model_downloaded:!!sourceFile,own_csv_roles_saved:true,own_csv_stale_refused:true,own_csv_checked_and_planned:true,own_csv_trained:true,own_csv_model_downloaded:true,table_prediction_units_required:true,table_prediction_native_equal_no_retrain:true,table_prediction_refresh_clears:true,numeric_prediction_native_equal:true,forecast_native_rolling_actuals:true,forecast_offgrid_and_missing_actuals_refused:true,discussion_ui_fixture_only:true,discussion_text_inert:true,discussion_owner_reply_saved:true,discussion_stale_reply_refused:true,earlier_owner_note_restored:true,private_text_audited_and_planned_without_auto_training:true,private_text_trained_and_downloaded:true,text_prediction_native_match_and_no_retrain:true,text_prediction_cleared_on_refresh:true,text_decision_geometry:layout,text_evidence_free_of_writes:true,image_preflight_one_explicit_request:true,image_report_cleared_on_refresh:true,image_plan_required_explicit_conflict_exclusion:true,image_plan_per_class_counts:true,image_fit_one_explicit_request:true,image_verified_zip:true,image_prediction_explicit_and_no_retrain:true,image_prediction_reused_image_refused:true},null,2));
  }finally{
    if(browser)await browser.close();
    server.kill();await new Promise(r=>{if(server.exitCode!==null)r();else {server.once("exit",r);setTimeout(r,2000)}});

@@ -225,3 +225,15 @@ or convert them. Native parsing rejects incompatible cells, reused audited
 inputs and duplicates; unknown fitted categories are disclosed without echoing
 the raw values. Results are the exact current model's predictions, not accuracy
 scores. New records stay in memory and are not written or used for training.
+
+Completed private rolling forecasts can be used directly in the local desk.
+**看看下一次预测需要什么** previews the first timestamp after the original
+audit; the owner can choose a later timestamp on the same saved grid and review
+the exact prior observations that would be required. Values already in the
+audited source are used without displaying or changing them. For later rolling
+steps the immediately preceding observation must also be genuinely available,
+even when lag one is not a fitted feature. Missing observations are entered
+explicitly with a same-unit and actually-observed confirmation. No future
+exogenous data, recursive estimate, multi-step horizon, inferred unit conversion,
+raw-input storage, or new fit is supported. The output is one model estimate,
+not an uncertainty interval or an accuracy promise.

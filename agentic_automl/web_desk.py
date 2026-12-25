@@ -240,6 +240,16 @@ class Desk:
             return self.read()
         if idea is None:
             raise ValueError("先把你的想法留在研究桌上。")
+        if action in ("private-forecast-preview","private-forecast-predict"):
+            private=current.get("private_source");trial=private.get("trial") if private else None
+            execution=trial.get("execution") if trial else None
+            if (not private or private["kind"]!="rolling-forecast"
+                    or not execution or execution["state"]!="run_complete"
+                    or data.get("model_sha256")!=execution["result"]["model_sha256"]):
+                raise ValueError("review current completed forecast model")
+            from .web_forecast import evaluate
+            run=action=="private-forecast-predict"
+            return {"revision":revision,("forecast_prediction" if run else "forecast_preview"):evaluate(self.path,data,run=run)}
         if action=="private-table-predict":
             private=current.get("private_source");trial=private.get("trial") if private else None
             execution=trial.get("execution") if trial else None
@@ -493,7 +503,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self.api(write=True):
             self.json(403,{"error":"请从本机研究桌重新打开页面。"});return
         if self.path not in ("/api/idea","/api/answer","/api/pause","/api/resume","/api/confirm",
-                             "/api/source-select","/api/source-answer","/api/source-reset","/api/source-prepare","/api/trial-plan","/api/trial-run","/api/model-download","/api/private-import","/api/private-roles","/api/private-audit","/api/private-plan","/api/private-run","/api/private-image-check","/api/private-image-plan","/api/private-image-run","/api/private-image-predict","/api/private-text-predict","/api/private-table-predict","/api/discuss","/api/discuss-reply"):
+                             "/api/source-select","/api/source-answer","/api/source-reset","/api/source-prepare","/api/trial-plan","/api/trial-run","/api/model-download","/api/private-import","/api/private-roles","/api/private-audit","/api/private-plan","/api/private-run","/api/private-image-check","/api/private-image-plan","/api/private-image-run","/api/private-image-predict","/api/private-text-predict","/api/private-table-predict","/api/private-forecast-preview","/api/private-forecast-predict","/api/discuss","/api/discuss-reply"):
             self.json(404,{"error":"这里没有这个操作。"});return
         try:
             length=int(self.headers.get("Content-Length","-1"))
@@ -523,6 +533,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.json(409,{"error":"这次资料准备没有完成。请核对当前选择、原档或网络，再重新查看；不会自动重试或训练。"})
             elif self.path in ("/api/private-import","/api/private-roles","/api/private-audit","/api/private-plan"):
                 self.json(409,{"error":"未保存这次选择。请核对当前版本、UTF-8 CSV表头和列用途；不会训练或传到外部。"})
+            elif self.path in ("/api/private-forecast-preview","/api/private-forecast-predict"):
+                self.json(409,{"error":"没有完成预测。请核对时间在原记录之后、符合原间隔，并且所需的过去观测真实齐全、单位一致。只支持一次向前预测，不会递归猜测或重训。"})
             elif self.path=="/api/private-table-predict":
                 self.json(409,{"error":"未完成判断。请核对当前模型、原资料列名及顺序、数值与类别类型、相同单位，以及是否重复使用了旧记录。没有重新训练。"})
             elif self.path=="/api/private-text-predict":

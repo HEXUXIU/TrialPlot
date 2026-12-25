@@ -511,6 +511,52 @@ function tablePredictor(plan){
   });
   const actions=el("div","actions");actions.append(more,remove,go);pane.append(fields,unitLabel,actions,out);return pane
 }
+function forecastPredictor(plan){
+  const pane=el("section","source-detail"),form=el("section","choices"),history=el("div","note"),out=el("div","note");
+  form.hidden=true;history.hidden=true;out.hidden=true;out.setAttribute("aria-live","polite");
+  const timeLabel=el("label","label","想预测的下一次观测时间"),time=el("input","file-input");time.type="text";time.maxLength=20;timeLabel.append(time);
+  function selection(){
+    const p=state?.private_source,t=p?.trial,r=t?.execution?.result;
+    if(!r||t.plan_sha256!==plan.sha256||t.plan_revision!==plan.plan_revision||r.model_sha256!==plan.result.model_sha256)throw new Error("请重新查看当前模型。");
+    return {revision:state.revision,private_revision:p.private_revision,plan_revision:plan.plan_revision,plan_sha256:plan.sha256,model_sha256:r.model_sha256}
+  }
+  const previewButton=button("核对这个时点需要的观测","primary",()=>prepare(time.value));
+  form.append(timeLabel,previewButton);
+  time.addEventListener("input",()=>{history.hidden=true;out.hidden=true;history.replaceChildren();out.replaceChildren()});
+  async function prepare(at){
+    if(busy)return;
+    lock(true);time.disabled=true;history.hidden=true;out.hidden=true;message("");
+    try{
+      const base=selection(),body=await request("/api/private-forecast-preview",{...base,at}),p=body.forecast_preview;
+      time.value=p.at;form.hidden=false;
+      history.replaceChildren(el("h3",null,"这一步需要的真实观测"),el("p",null,"预测："+p.at+" · 间隔 "+p.step_minutes+" 分钟。"),
+        el("p","small","原记录最后时间 "+p.last_audited_at+"；需要已经真实观测到 "+p.observed_through+"。"+(p.time_basis==="utc"?"UTC 时间须带 Z。":"使用原表的当地时间标签，不自动换算时区。")));
+      const entries=[];
+      for(const item of p.history){
+        const label=el("label","label",item.time+(item.required_by_model?" · 模型所需历史观测":" · 确认这是最近一次真实观测"));
+        if(item.available_in_audited_table){label.append(el("span","note","已在原记录中；使用原记录，不改动或显示数值。"));history.append(label)}
+        else{const input=el("input","file-input");input.type="text";input.inputMode="decimal";input.maxLength=128;input.placeholder="只填真实观测值";label.append(input);history.append(label);entries.push([item.time,input]);input.addEventListener("input",()=>out.hidden=true)}
+      }
+      function consent(copy){const label=el("label","plan-check"),input=el("input");input.type="checkbox";label.append(input,el("span",null,copy));history.append(label);input.addEventListener("change",()=>out.hidden=true);return input}
+      const observed=consent("我确认这些都是预测时已经获得的真实观测，不是猜测或模型预测值。");
+      const units=consent("我确认观测的含义、单位和原资料一致。");
+      const go=button("只预测下一次观测","primary",async()=>{
+        if(busy)return;
+        if(!observed.checked||!units.checked||entries.some(([,input])=>!input.value.trim())){message("请先填写齐全真实观测并核对单位。");return}
+        lock(true);time.disabled=true;observed.disabled=true;units.disabled=true;entries.forEach(([,i])=>i.disabled=true);out.hidden=true;message("");
+        try{
+          const body=await request("/api/private-forecast-predict",{...selection(),at:p.at,preview_sha256:p.preview_sha256,
+            observations:entries.map(([time,input])=>({time,value:input.value})),actual_observed:true,same_units:true}),r=body.forecast_prediction;
+          if(r.model_sha256!==p.model_sha256||r.preview_sha256!==p.preview_sha256||r.retrained!==false)throw new Error("模型或预测时点不一致。");
+          out.replaceChildren(el("b",null,"下一次观测的预测"),el("p",null,r.at),el("p","goal",String(r.prediction)),
+            el("p","small","原答案字段："+p.target_column+"，单位与原表一致。这个估计没有置信区间，不代表未来一定准确。只预测这一步，没有把估计值当成后续真实观测，也没有重新训练。"));out.hidden=false
+        }catch(e){message(e.message)}finally{lock(false);time.disabled=false;observed.disabled=false;units.disabled=false;entries.forEach(([,i])=>i.disabled=false)}
+      });
+      history.append(go);history.hidden=false
+    }catch(e){message(e.message)}finally{lock(false);time.disabled=false}
+  }
+  pane.append(el("h3",null,"预测下一次真实观测"),el("p","small","这是一次向前的滚动预测，不是多步未来曲线。模型只使用原先确认的日期、时间和过去观测，不使用或猜测天气等未来外部信息。"),button("看看下一次预测需要什么","primary",()=>prepare(null)),form,history,out);return pane
+}
 function resultCard(card,plan,privateSource=false){
     const r=plan.result,m=r.metrics;
     card.append(el("h2",null,"第一次试验有了结果。"),el("p","small","预留到最后的 "+r.review_records.toLocaleString("zh-CN")+" 条记录上的结果，不代表未来一定准确。"));
@@ -532,7 +578,8 @@ function resultCard(card,plan,privateSource=false){
     const a=el("div","actions");a.append(button("下载我的模型（ZIP）","primary",()=>downloadModel(plan,privateSource)));card.append(a);
     card.append(el("p","small","包含模型、清单和使用说明，不含原始资料或试验报告。模型可能保留训练派生的信息，分享前请核对。"));
     const details=el("details","source-detail");details.append(el("summary",null,"查看本机位置和文件指纹"),el("p","small fingerprint",r.model_folder),el("p","small fingerprint",r.model_sha256));card.append(details);if(privateSource&&plan.kind==="text-classification")card.append(textPredictor(plan));
-    if(privateSource&&["table-classification","numeric-prediction"].includes(plan.kind))card.append(tablePredictor(plan));return card
+    if(privateSource&&["table-classification","numeric-prediction"].includes(plan.kind))card.append(tablePredictor(plan));
+    if(privateSource&&plan.kind==="rolling-forecast")card.append(forecastPredictor(plan));return card
   }
 function planCard(){
   const card=el("section","card"),plan=state.trial_plan,c=state.current_source.review.source_candidate;
