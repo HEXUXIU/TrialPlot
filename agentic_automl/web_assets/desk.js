@@ -1,7 +1,7 @@
 "use strict";
 const token=document.querySelector('meta[name="desk-token"]').content;
 const area=document.querySelector("#workspace"), status=document.querySelector("#status"), board=document.querySelector("#board-list");
-let state=null,busy=false,choosingSource=false,sourceLater=false;
+let state=null,busy=false,choosingSource=false,sourceLater=false,editingPlan=false;
 const labels={answer_kind:"想要的答案",input_kind:"模型能看到的信息",forecast_horizon:"预测范围",past_observations:"之前的观测",audio_scope:"录音任务",numeric_answers:"测量答案"};
 const values={category:"判断属于哪一类",number:"数值",forecast:"未来观测",table:"表格",text:"文字",image:"图片",audio:"录音","time-series":"历史观测",next:"下一次观测",multiple:"未来一整段",available:"能及时取得",unavailable:"拿不到","whole-clip-category":"整段声音的类别",recorded:"已有数值答案",blank:"尚未测量",planned:"已有测量方案",mixed:"部分已测量",supplement:"补充测量","supplement-planned":"已有补测方案",other:"别的想法",unknown:"还没想定"};
 function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
@@ -18,7 +18,7 @@ async function load(){try{state=await request("/api/desk");message("");render()}
 async function act(action,extra={}){
   if(busy||!state)return;
   lock(true);message(action==="source-prepare"?"正在准备这份资料。可以稍后重新查看；不会自动训练。":"");
-  try{state=await request("/api/"+action,{revision:state.revision,...extra});choosingSource=false;sourceLater=false;message("");render();const next=area.querySelector("h2,textarea");if(next){if(next.tagName==="H2")next.tabIndex=-1;next.focus({preventScroll:true})}}
+  try{state=await request("/api/"+action,{revision:state.revision,...extra});choosingSource=false;sourceLater=false;editingPlan=false;message("");render();const next=area.querySelector("h2,textarea");if(next){if(next.tagName==="H2")next.tabIndex=-1;next.focus({preventScroll:true})}}
   catch(e){message((e.message||"操作未完成")+" 不会自动重试。");lock(false);if(!area.querySelector("#refresh")){const b=button("重新查看研究桌","quiet",load);b.id="refresh";area.append(b)}}
   finally{lock(false)}
 }
@@ -27,8 +27,8 @@ function drawBoard(){
   const names=["想法","资料与样本","试验与训练","结果与复核"];
   const sourceStatus=prepared?"资料已准备":state?.data_preparing?"正在准备资料":source?(source.state==="source_review_ready"?"资料已核对":source.state==="source_does_not_match"?"可以看别的资料":"一起核对资料"):confirmed?"等待样本核对":"等想法清楚";
   const statuses=[st==="empty_desk"?"还没记录":st==="paused"?"已留在这里":confirmed?"已确认":st==="research_open"?"继续探索":"正在讨论",sourceStatus,"尚未开始","尚未开始"];
-  if(prepared)statuses[2]="等待试验方案";
-  document.querySelector("#mobile-stage").textContent=prepared?"03 · 等待试验方案":confirmed?"02 · "+sourceStatus:"01 · "+statuses[0];
+  if(prepared)statuses[2]=state.trial_plan?.state==="plan_ready_not_started"?"方案已留存 · 未训练":state.trial_plan?"方案需要核对":"等待试验方案";
+  document.querySelector("#mobile-stage").textContent=prepared?"03 · "+statuses[2]:confirmed?"02 · "+sourceStatus:"01 · "+statuses[0];
   board.replaceChildren(...names.map((name,i)=>{const li=el("li",i===(prepared?2:confirmed?1:0)?"current":"");li.append(el("span","step-no",String(i+1).padStart(2,"0")));const d=el("div");d.append(el("span","step-name",name),el("span","step-state",statuses[i]));li.append(d);return li}))
 }
 function editor(cancel){
@@ -89,6 +89,65 @@ function preparationPane(c){
   const row=el("div","actions");row.append(button("使用这个本地原档","primary",()=>prepareLocal(input.files?.[0],c)),button("下载并准备公开原档","choice",()=>act("source-prepare",{source_revision:sourceToken(),mode:"download"})));
   pane.append(row);return pane
 }
+function planCard(){
+  const card=el("section","card"),plan=state.trial_plan,c=state.current_source.review.source_candidate;
+  card.append(el("div","eyebrow","试验与训练 · 先商量"));
+  if(plan?.state==="plan_needs_review"){
+    card.append(el("h2",null,"原方案需要重新核对。"),el("p","note","保留了原文件，不会自动覆盖或开始训练。"));return card
+  }
+  const forecast=c.kind==="rolling-forecast";
+  if(plan&&!editingPlan){
+    card.append(el("h2",null,"试验方案已经留在这里。"),el("p","small","这只是待核对的方案，还没有训练。你可以随时回来。"));
+    const counts=el("div","answers");
+    for(const [label,value] of [["用于训练",plan.training],["可供训练的记录",plan.training_pool],["用于选择方案",plan.validation],["留到最后检查",plan.review]]){
+      const row=el("div","answer-row");row.append(el("span","small",label),el("b",null,value.toLocaleString("zh-CN")+" 条"));counts.append(row)
+    }
+    if(forecast){
+      for(const [label,value] of [["选择方案从",plan.validation_start],["最后检查从",plan.review_start],["使用的早期观测",plan.lag_steps.length?plan.lag_steps.join("、")+" 步前":"只用时间信息"],["缺少早期观测",String(plan.missing_history)+" 条"]]){
+        const row=el("div","answer-row");row.append(el("span","small",label),el("b",null,value));counts.append(row)
+      }
+    }
+    card.append(counts,el("p","note",forecast?"最后检查期间，只能使用预测当时已知的旧观测，不拿最后检查的答案重新训练。记录数量不保证预测准确。":"最后检查的记录不会用于拟合或选择方案。记录数量并不保证适合你的想法，也不保证预测准确。"));
+    const a=el("div","actions");a.append(button("修改试验方案","quiet",()=>{editingPlan=true;render();area.querySelector("#plan-form input")?.focus()}));card.append(a);return card
+  }
+  card.append(el("h2",null,"我们怎样做第一次试验？"),el("p","small",forecast?"每次只预测下一次观测；先商定哪些旧记录当时可以拿到，以及怎样按时间检查。":"选出多少已有答案让模型学习。另留两批记录，一批比较不同方案，一批最后才检查。"));
+  const form=el("form","plan-form");form.id="plan-form";
+  function field(id,caption,type,value){
+    const label=el("label","label",caption),input=el("input","plan-input");label.htmlFor=id;input.id=id;input.type=type;input.value=value??"";input.required=true;form.append(label,input);return input
+  }
+  let budget,validation,review,historyMode,lags,consent;
+  if(forecast){
+    validation=field("plan-validation","从何时开始比较方案（当地时间）","datetime-local",plan?.validation_start);
+    review=field("plan-review","从何时开始最后检查（当地时间）","datetime-local",plan?.review_start);
+    form.append(el("p","small","选择真实记录时间内的两个边界。训练只看第一个边界之前的记录。"));
+    const label=el("label","label","预测时能及时知道什么？");label.htmlFor="plan-history";
+    historyMode=el("select","plan-input");historyMode.id="plan-history";historyMode.required=true;
+    for(const [v,t] of [["","请选择"],["calendar","只知道日期和时间"],["lags","也能知道之前的真实观测"]]){
+      const o=el("option",null,t);o.value=v;historyMode.append(o)
+    }
+    historyMode.value=plan?(plan.lag_steps.length?"lags":"calendar"):"";form.append(label,historyMode);
+    lags=field("plan-lags","之前第几步（每步一小时，英文逗号分开）","text",plan?.lag_steps.join(",")||"");
+    lags.placeholder="例如 1,24,168";lags.required=historyMode.value==="lags";lags.disabled=historyMode.value!=="lags";
+    historyMode.addEventListener("change",()=>{lags.required=historyMode.value==="lags";lags.disabled=historyMode.value!=="lags"});
+    const check=el("label","plan-check");consent=el("input");consent.type="checkbox";consent.required=true;consent.checked=!!plan;
+    check.append(consent,el("span",null,"同意使用第一个边界前所有符合条件的记录来学习。"));form.append(check);
+  }else{
+    budget=field("plan-budget","这次最多用多少条已有答案学习？","number",plan?.training);budget.min="1";budget.max=String(c.rows);budget.step="1";
+    form.append(el("p","small","共有 "+c.rows.toLocaleString("zh-CN")+" 条原始记录；系统会先检查分组、可用数量与最后保留的记录，不会超出你的选择。"))
+  }
+  const actions=el("div","actions");
+  if(plan)actions.append(button("保留原方案","quiet",()=>{editingPlan=false;render()}));
+  const submit=el("button","primary","看看这份试验方案");submit.type="submit";actions.append(submit);form.append(actions);
+  form.addEventListener("submit",e=>{
+    e.preventDefault();
+    if(forecast){
+      const lagSteps=historyMode.value==="calendar"?[]:lags.value.split(",").map(s=>Number(s.trim()));
+      if(historyMode.value==="lags"&&(!lags.value.trim()||lagSteps.some(n=>!Number.isSafeInteger(n)||n<1))){message("请填写正整数的历史步数，用逗号分开。");return}
+      act("trial-plan",{source_revision:sourceToken(),previous_plan:plan?.sha256||null,validation_start:validation.value,review_start:review.value,lag_steps:lagSteps,use_all_eligible_history:consent.checked})
+    }else act("trial-plan",{source_revision:sourceToken(),previous_plan:plan?.sha256||null,budget:Number(budget.value)})
+  });
+  card.append(form);return card
+}
 function sourceCard(){
   const card=el("section","card"),active=state.current_source;
   if(sourceLater){
@@ -128,6 +187,7 @@ function render(){
   if(!idea){area.append(editor(false));return}
   const original=el("div","card"),meta=el("div","goal-meta");meta.append(el("span","small","你的原始想法"),button("修改","quiet",()=>{area.replaceChildren(editor(true));area.querySelector("textarea").focus()}));original.append(meta,el("p","goal",idea.goal));area.append(original);
   if((state.current_source||st==="sample_review_needed")&&(state.source_choices||[]).length){
+    if(state.prepared_data?.state==="prepared_and_verified"&&!choosingSource&&!sourceLater)area.append(planCard());
     area.append(sourceCard());return
   }
   const card=el("section","card"),actions=el("div","actions");

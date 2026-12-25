@@ -1,4 +1,5 @@
 import base64
+from concurrent.futures import ThreadPoolExecutor
 import csv
 import hashlib
 import io
@@ -100,8 +101,49 @@ class DeskTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.desk.act("source-prepare",opts)
             self.assertFalse(ready["training_started"])
+            args={"revision":rev,"source_revision":token,"previous_plan":None}
+            for invalid in (True,0,1000):
+                with self.assertRaises(ValueError):
+                    self.desk.act("trial-plan",{**args,"budget":invalid})
+            planned=self.desk.act("trial-plan",{**args,"budget":16})
+            plan=planned["trial_plan"]
+            self.assertEqual(plan["training"],16)
+            self.assertFalse(planned["training_started"])
+            self.assertFalse(planned["training_permission"])
+            self.assertEqual(Desk(self.path).read()["trial_plan"],plan)
+            with self.assertRaises(ValueError):
+                self.desk.act("trial-plan",{**args,"budget":17})
+            next_plan=self.desk.act("trial-plan",{**args,"previous_plan":plan["sha256"],"budget":17})["trial_plan"]
+            self.assertNotEqual(next_plan["sha256"],plan["sha256"])
+            # Two local server instances using the same desk: one new draft
+            # wins, the other is rejected rather than silently overwriting.
+            barrier=threading.Barrier(2)
+            def propose(budget):
+                barrier.wait(timeout=5)
+                try:
+                    return Desk(self.path).act("trial-plan",{**args,"previous_plan":next_plan["sha256"],"budget":budget})["trial_plan"]
+                except ValueError:
+                    return None
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                results=list(pool.map(propose,(18,19)))
+            self.assertEqual(sum(r is not None for r in results),1)
+            next_plan=next(r for r in results if r is not None)
+            self.assertEqual(Desk(self.path).read()["trial_plan"],next_plan)
+            pp=self.desk.bundle_path(rev,token).parent/"plan.json"
+            before=pp.read_bytes()
+            draft=json.loads(before)
+            draft["native_draft"]["bundle"]="/tmp/other"
+            pp.write_text(json.dumps(draft))
+            self.assertEqual(self.desk.read()["trial_plan"]["state"],"plan_needs_review")
+            with self.assertRaises(ValueError):
+                self.desk.act("trial-plan",{**args,"previous_plan":next_plan["sha256"],"budget":16})
+            pp.write_bytes(before)
+            self.assertEqual(self.desk.read()["trial_plan"],next_plan)
+            self.assertFalse(list(Path(self.tmp.name).rglob("*.joblib")))
             self.desk.act("source-reset",{"revision":rev,"source_revision":token})
             self.assertIsNone(self.desk.read()["prepared_data"])
+            self.assertIsNone(self.desk.read()["trial_plan"])
+            self.assertTrue(pp.exists())
             self.assertTrue(self.desk.bundle_path(rev,token).exists())
 
     def test_forecast_unsupported_keeps_original_goal(self):

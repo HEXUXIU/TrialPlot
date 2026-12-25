@@ -1,0 +1,325 @@
+{
+  "wheel_sha256": "4cde9c295fdc6e916faf613612792f8e5f595c71aa6456e41fba020aa499f6ee",
+  "actual_pinned_source_routes": [
+    {
+      "python": "3.12.16",
+      "cases": [
+        {
+          "source": "raisin",
+          "kind": "table-classification",
+          "counts": {
+            "training": 80,
+            "training_pool": 540,
+            "validation": 180,
+            "review": 180
+          },
+          "choices": {
+            "budget": 80
+          },
+          "source_csv_sha256": "47d7b6ae8b3b89d2349f3794a446e0196b3f9f140917920280273ded3f44dc83",
+          "reopened": true,
+          "old_plan_inactive": true,
+          "training_started": false
+        },
+        {
+          "source": "building-energy",
+          "kind": "numeric-prediction",
+          "counts": {
+            "training": 80,
+            "training_pool": 512,
+            "validation": 128,
+            "review": 128
+          },
+          "choices": {
+            "budget": 80
+          },
+          "source_csv_sha256": "fe0016aa309d6895cf248d5cdb76ec910c5ec0efb3b0208e9fc4ad8d0b083200",
+          "reopened": true,
+          "old_plan_inactive": true,
+          "training_started": false
+        },
+        {
+          "source": "seoul-bike-hours",
+          "kind": "rolling-forecast",
+          "counts": {
+            "training": 5664,
+            "training_pool": 5664,
+            "validation": 1464,
+            "review": 1464
+          },
+          "choices": {
+            "validation_start": "2018-08-01T00:00",
+            "review_start": "2018-10-01T00:00",
+            "lag_steps": [
+              1,
+              24,
+              168
+            ],
+            "use_all_eligible_history": true
+          },
+          "source_csv_sha256": "626385db0b8c1d1b6481f80f0dc98c872513416612733bfdfe2c4082c142a8ab",
+          "reopened": true,
+          "old_plan_inactive": true,
+          "training_started": false
+        }
+      ]
+    },
+    {
+      "python": "3.10.22",
+      "cases": [
+        {
+          "source": "raisin",
+          "kind": "table-classification",
+          "counts": {
+            "training": 80,
+            "training_pool": 540,
+            "validation": 180,
+            "review": 180
+          },
+          "choices": {
+            "budget": 80
+          },
+          "source_csv_sha256": "47d7b6ae8b3b89d2349f3794a446e0196b3f9f140917920280273ded3f44dc83",
+          "reopened": true,
+          "old_plan_inactive": true,
+          "training_started": false
+        },
+        {
+          "source": "building-energy",
+          "kind": "numeric-prediction",
+          "counts": {
+            "training": 80,
+            "training_pool": 512,
+            "validation": 128,
+            "review": 128
+          },
+          "choices": {
+            "budget": 80
+          },
+          "source_csv_sha256": "fe0016aa309d6895cf248d5cdb76ec910c5ec0efb3b0208e9fc4ad8d0b083200",
+          "reopened": true,
+          "old_plan_inactive": true,
+          "training_started": false
+        },
+        {
+          "source": "seoul-bike-hours",
+          "kind": "rolling-forecast",
+          "counts": {
+            "training": 5664,
+            "training_pool": 5664,
+            "validation": 1464,
+            "review": 1464
+          },
+          "choices": {
+            "validation_start": "2018-08-01T00:00",
+            "review_start": "2018-10-01T00:00",
+            "lag_steps": [
+              1,
+              24,
+              168
+            ],
+            "use_all_eligible_history": true
+          },
+          "source_csv_sha256": "626385db0b8c1d1b6481f80f0dc98c872513416612733bfdfe2c4082c142a8ab",
+          "reopened": true,
+          "old_plan_inactive": true,
+          "training_started": false
+        }
+      ]
+    }
+  ],
+  "installed_http_plan_edit": [
+    {
+      "assets": {
+        "desk.css": "cc8ec1f5b767ecd7de39356464a0f2d7ff180356bfe46e9a9a601fa89aef44a3",
+        "desk.js": "5382dc55ccf38080130be4f225c5867b386b5364dcd8109fc23ee17d7c198124"
+      },
+      "only_state_file": false,
+      "prepared_data": {
+        "answer_column": "Class",
+        "csv_sha256": "47d7b6ae8b3b89d2349f3794a446e0196b3f9f140917920280273ded3f44dc83",
+        "rows": 900,
+        "source": "raisin",
+        "state": "prepared_and_verified"
+      },
+      "python": "3.12.16",
+      "source_review_state": "source_review_ready",
+      "source_rows": 900,
+      "source_states": [
+        [
+          "source_discussion_open",
+          "inputs"
+        ],
+        [
+          "source_discussion_open",
+          "answer"
+        ],
+        [
+          "source_does_not_match",
+          null
+        ],
+        [
+          "source_discussion_open",
+          "inputs"
+        ],
+        [
+          "source_discussion_open",
+          "answer"
+        ],
+        [
+          "source_discussion_open",
+          "evaluation"
+        ],
+        [
+          "source_review_ready",
+          null
+        ],
+        [
+          "source_review_ready",
+          null
+        ],
+        [
+          "source_review_ready",
+          null
+        ],
+        [
+          "source_review_ready",
+          null
+        ],
+        [
+          "source_review_ready",
+          null
+        ]
+      ],
+      "stale_refused": true,
+      "states": [
+        "empty_desk",
+        "discussion_open",
+        "discussion_open",
+        "idea_review_needed",
+        "paused",
+        "idea_review_needed",
+        "sample_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed"
+      ],
+      "training_started": false,
+      "trial_plan": {
+        "kind": "table-classification",
+        "review": 180,
+        "state": "plan_ready_not_started",
+        "training": 80,
+        "training_pool": 540,
+        "validation": 180
+      }
+    },
+    {
+      "assets": {
+        "desk.css": "cc8ec1f5b767ecd7de39356464a0f2d7ff180356bfe46e9a9a601fa89aef44a3",
+        "desk.js": "5382dc55ccf38080130be4f225c5867b386b5364dcd8109fc23ee17d7c198124"
+      },
+      "only_state_file": false,
+      "prepared_data": {
+        "answer_column": "Class",
+        "csv_sha256": "47d7b6ae8b3b89d2349f3794a446e0196b3f9f140917920280273ded3f44dc83",
+        "rows": 900,
+        "source": "raisin",
+        "state": "prepared_and_verified"
+      },
+      "python": "3.10.22",
+      "source_review_state": "source_review_ready",
+      "source_rows": 900,
+      "source_states": [
+        [
+          "source_discussion_open",
+          "inputs"
+        ],
+        [
+          "source_discussion_open",
+          "answer"
+        ],
+        [
+          "source_does_not_match",
+          null
+        ],
+        [
+          "source_discussion_open",
+          "inputs"
+        ],
+        [
+          "source_discussion_open",
+          "answer"
+        ],
+        [
+          "source_discussion_open",
+          "evaluation"
+        ],
+        [
+          "source_review_ready",
+          null
+        ],
+        [
+          "source_review_ready",
+          null
+        ],
+        [
+          "source_review_ready",
+          null
+        ],
+        [
+          "source_review_ready",
+          null
+        ],
+        [
+          "source_review_ready",
+          null
+        ]
+      ],
+      "stale_refused": true,
+      "states": [
+        "empty_desk",
+        "discussion_open",
+        "discussion_open",
+        "idea_review_needed",
+        "paused",
+        "idea_review_needed",
+        "sample_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed"
+      ],
+      "training_started": false,
+      "trial_plan": {
+        "kind": "table-classification",
+        "review": 180,
+        "state": "plan_ready_not_started",
+        "training": 80,
+        "training_pool": 540,
+        "validation": 180
+      }
+    }
+  ],
+  "tests_per_python": {
+    "web_desk": 7,
+    "desk_trial": 7
+  },
+  "browser_new_plan_pending": true,
+  "notes": "Exact actual public data, scripted choices. No model trained. Unique plan hash depends on local path and revision; omitted only from cross-environment summary."
+}

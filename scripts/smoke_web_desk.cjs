@@ -89,6 +89,25 @@ async function main(){
      await page.getByRole("heading",{name:"资料已经准备好了。"}).waitFor();
      await page.getByText("900 条记录 · 原始资料指纹已核对。下一步商定试验方案，不会自动训练。").waitFor();
      if(screenshots)await page.screenshot({path:path.join(screenshots,"desktop-data-prepared.png"),animations:"disabled"});
+     const stalePlan=await context.newPage();await stalePlan.goto(origin);
+     await stalePlan.getByRole("heading",{name:"我们怎样做第一次试验？"}).waitFor();
+     await page.getByLabel("这次最多用多少条已有答案学习？").fill("80");
+     await page.getByRole("button",{name:"看看这份试验方案"}).click();
+     await page.getByRole("heading",{name:"试验方案已经留在这里。"}).waitFor();
+     await page.getByText("80 条",{exact:true}).waitFor();
+     await stalePlan.getByLabel("这次最多用多少条已有答案学习？").fill("90");
+     await stalePlan.getByRole("button",{name:"看看这份试验方案"}).click();
+     await stalePlan.getByRole("button",{name:"重新查看研究桌"}).waitFor();
+     await stalePlan.getByRole("button",{name:"重新查看研究桌"}).click();
+     await stalePlan.getByText("80 条",{exact:true}).waitFor();
+     await stalePlan.close();
+     await page.reload();
+     await page.getByText("80 条",{exact:true}).waitFor();
+     await page.getByRole("button",{name:"修改试验方案"}).click();
+     await page.getByLabel("这次最多用多少条已有答案学习？").fill("90");
+     await page.getByRole("button",{name:"看看这份试验方案"}).click();
+     await page.getByText("90 条",{exact:true}).waitFor();
+     if(screenshots)await page.screenshot({path:path.join(screenshots,"desktop-plan-ready.png"),animations:"disabled"});
    }
    await page.setViewportSize({width:360,height:800});
    await page.emulateMedia({reducedMotion:"reduce"});
@@ -104,12 +123,12 @@ async function main(){
    if(sourceFile){
      const walk=(p)=>fs.readdirSync(p,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(p,e.name)):[path.join(p,e.name)]);
      const prepared=walk(path.join(root,"desk.sqlite.trialplot"));
-     assert.equal(prepared.length,3);
+     assert.equal(prepared.length,4);
      assert(!prepared.some(p=>p.endsWith(".joblib")));
    }
    console.log(JSON.stringify({browser:browser.version(),desktop:{width:1280,height:900},mobile:dimensions,keyboard_first_focus:"goal-input",
      steps:["first idea","category","table","review","pause","reload","resume","stale other tab refused","reopen","resume","confirmed environment","source picker","source inputs","source answer declined","reload declined","reset review","three approvals","reload source ready"],
-     reduced_motion:true,minimum_button_height:Math.min(...buttons),page_errors:errors.length,external_requests:external.length,only_local_state:remaining,training_started:false,actual_source_prepared:!!sourceFile},null,2));
+     reduced_motion:true,minimum_button_height:Math.min(...buttons),page_errors:errors.length,external_requests:external.length,only_local_state:remaining,training_started:false,actual_source_prepared:!!sourceFile,actual_plan_saved:!!sourceFile},null,2));
  }finally{
    if(browser)await browser.close();
    server.kill();await new Promise(r=>{if(server.exitCode!==null)r();else {server.once("exit",r);setTimeout(r,2000)}});

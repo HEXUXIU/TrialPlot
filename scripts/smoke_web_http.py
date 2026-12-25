@@ -87,13 +87,28 @@ def smoke(python,source_file=None):
                 assert state["prepared_data"]["csv_sha256"]=="47d7b6ae8b3b89d2349f3794a446e0196b3f9f140917920280273ded3f44dc83"
                 req("POST","/api/source-prepare",json.dumps({**opts,"content_base64":base64.b64encode(raw).decode()}),status=409)
                 prepared=True
+                proposal={"revision":state["revision"],"source_revision":opts["source_revision"],"previous_plan":None}
+                for invalid in (0,1000,True):
+                    req("POST","/api/trial-plan",json.dumps({**proposal,"budget":invalid}),status=409)
+                act("trial-plan",source_revision=opts["source_revision"],previous_plan=None,budget=80)
+                first=state["trial_plan"]
+                assert (first["training"],first["training_pool"],first["validation"],first["review"])==(80,540,180,180),first
+                assert json.loads(req("GET","/api/desk"))["trial_plan"]==first
+                req("POST","/api/trial-plan",json.dumps({**proposal,"budget":90}),status=409)
+                act("trial-plan",source_revision=opts["source_revision"],previous_plan=first["sha256"],budget=90)
+                second=state["trial_plan"]
+                assert second["training"]==90 and second["sha256"]!=first["sha256"]
+                req("POST","/api/trial-plan",json.dumps({**proposal,"previous_plan":first["sha256"],"budget":80}),status=409)
+                act("trial-plan",source_revision=opts["source_revision"],previous_plan=second["sha256"],budget=80)
+                assert state["trial_plan"]["sha256"] not in (first["sha256"],second["sha256"])
+                assert json.loads(req("GET","/api/desk"))["trial_plan"]==state["trial_plan"]
                 assert list(root.glob("desk.sqlite.trialplot/*/*/data/data.csv"))
                 assert not list(root.rglob("*.joblib"))
             else:
                 assert list(root.iterdir())==[db]
             version=subprocess.check_output([python,"-I","-c","import sys; print(sys.version.split()[0])"],text=True).strip()
             return {"python":version,"states":states,"assets":assets,"stale_refused":True,
-                    "only_state_file":not prepared,"prepared_data":state.get("prepared_data"),"training_started":False,"source_states":source_states,"source_review_state":state["current_source"]["review"]["state"],"source_rows":state["current_source"]["review"]["source_candidate"]["rows"]}
+                    "only_state_file":not prepared,"prepared_data":state.get("prepared_data"),"trial_plan":state.get("trial_plan"),"training_started":False,"source_states":source_states,"source_review_state":state["current_source"]["review"]["state"],"source_rows":state["current_source"]["review"]["source_candidate"]["rows"]}
         finally:
             proc.terminate()
             try:proc.wait(5)

@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'agentic_automl/web_desk.py'
+      - 'agentic_automl/web_plan.py'
       - 'agentic_automl/web_assets/**'
       - 'agentic_automl/idea_revision.py'
       - 'agentic_automl/desk_*.py'
@@ -14,6 +15,7 @@ on:
   pull_request:
     paths:
       - 'agentic_automl/web_desk.py'
+      - 'agentic_automl/web_plan.py'
       - 'agentic_automl/web_assets/**'
       - 'agentic_automl/idea_revision.py'
       - 'agentic_automl/desk_*.py'

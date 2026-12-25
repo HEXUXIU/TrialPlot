@@ -16,6 +16,7 @@ from .desk_source import ROUTE_KIND,save_desk_source
 from .public_data import public_candidates
 from .desk_prepare import prepare_desk_public_data
 from .public_trial import check_public_bundle
+from .web_plan import current_plan,save_plan
 
 MAX_BODY=64*1024
 MAX_SOURCE_BODY=1024*1024
@@ -37,7 +38,7 @@ def _with_candidates(report):
 
 def _empty():
     return dict(state="empty_desk",idea=None,revision=None,question=None,
-                current_source=None,source_choices=[],prepared_data=None,data_preparing=False,training_started=False,training_permission=False)
+                current_source=None,source_choices=[],prepared_data=None,trial_plan=None,data_preparing=False,training_started=False,training_permission=False)
 
 
 class Desk:
@@ -52,6 +53,7 @@ class Desk:
     def decorate(self,report):
         report=_with_candidates(report)
         report["prepared_data"]=None
+        report["trial_plan"]=None
         report["data_preparing"]=self.prepare_lock.locked()
         active=report.get("current_source")
         if active and active["review"]["state"]=="source_review_ready":
@@ -68,6 +70,11 @@ class Desk:
                         answer_column=check["candidate"]["answer_column"])
                 except (ValueError,OSError):
                     report["prepared_data"]={"state":"prepared_needs_review"}
+                if report["prepared_data"]["state"]=="prepared_and_verified":
+                    try:
+                        report["trial_plan"]=current_plan(self.path,bundle)
+                    except (ValueError,OSError,TypeError,KeyError):
+                        report["trial_plan"]={"state":"plan_needs_review"}
         return report
 
     def prepare(self,current,data):
@@ -106,6 +113,30 @@ class Desk:
             self.prepare_lock.release()
         return self.read()
 
+    def plan(self,current,data):
+        active=current.get("current_source")
+        prepared=current.get("prepared_data")
+        if (not active or not prepared or prepared["state"]!="prepared_and_verified"
+                or data.get("source_revision")!=active["source_revision"]):
+            raise ValueError("先核对并准备当前资料。")
+        old=current.get("trial_plan")
+        if old and old["state"]!="plan_ready_not_started":
+            raise ValueError("原方案需要重新核对，不会自动覆盖。")
+        if data.get("previous_plan")!=(old["sha256"] if old else None):
+            raise ValueError("方案已经更新。")
+        common={"revision","source_revision","previous_plan"}
+        kind=active["review"]["source_candidate"]["kind"]
+        if kind=="rolling-forecast":
+            keys={"validation_start","review_start","lag_steps","use_all_eligible_history"}
+        else:
+            keys={"budget"}
+        if set(data)!=common|keys:
+            raise ValueError("请明确每一项试验选择。")
+        choices={k:data[k] for k in keys}
+        save_plan(self.path,self.bundle_path(current["revision"],active["source_revision"]),
+                  current["revision"],active["source_revision"],data["previous_plan"],choices)
+        return self.read()
+
     def read(self):
         if not self.path.exists() and not self.path.is_symlink():
             return _empty()
@@ -132,6 +163,8 @@ class Desk:
             return self.decorate(open_desk(self.path,revision,language="zh"))
         if action=="source-prepare":
             return self.prepare(current,data)
+        if action=="trial-plan":
+            return self.plan(current,data)
         active=current.get("current_source")
         active_token=active["source_revision"] if active else None
         if action=="source-select" and set(data)=={"revision","source_revision","source","target"}:
@@ -237,7 +270,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self.api(write=True):
             self.json(403,{"error":"请从本机研究桌重新打开页面。"});return
         if self.path not in ("/api/idea","/api/answer","/api/pause","/api/resume","/api/confirm",
-                             "/api/source-select","/api/source-answer","/api/source-reset","/api/source-prepare"):
+                             "/api/source-select","/api/source-answer","/api/source-reset","/api/source-prepare","/api/trial-plan"):
             self.json(404,{"error":"这里没有这个操作。"});return
         try:
             length=int(self.headers.get("Content-Length","-1"))
@@ -259,6 +292,8 @@ class Handler(BaseHTTPRequestHandler):
         except (ValueError,TypeError,UnicodeError,RecursionError,OSError,sqlite3.Error):
             if self.path=="/api/source-prepare":
                 self.json(409,{"error":"这次资料准备没有完成。请核对当前选择、原档或网络，再重新查看；不会自动重试或训练。"})
+            elif self.path=="/api/trial-plan":
+                self.json(409,{"error":"方案尚未保存。请核对样本数量、时间范围或当前版本，再重新查看。不会开始训练。"})
             else:
                 self.json(409,{"error":"这次选择没有保存。先刷新研究桌，核对当前内容再继续。"})
 

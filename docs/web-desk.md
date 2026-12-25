@@ -148,8 +148,52 @@ A second prepare was refused; reopening verified the same table.
 No model file was created. Both versions agreed on all non-version
 receipt fields. Seven web tests and seven desk preparation tests passed
 per Python. [HTTP preparation evidence](results/web-desk-prepare-http-2026-12-25.json).
-The next CI extends the actual browser test with an independently
-checksum-verified public fixture and explicit local file selection;
-the new browser result is pending. This is still a controlled reviewed
+The third [actual browser CI](https://github.com/HEXUXIU/TrialPlot/actions/runs/51750341889) passed with the independently checksum-verified UCI public fixture and explicit local file selection. The browser saved and reloaded 900 records, with no model created, no horizontal overflow at 360px, no page errors or external browser requests; desktop and mobile screenshots were hash-verified and visually inspected. [Evidence](results/web-desk-browser-ci-3-2026-12-25.json). This is still a controlled reviewed
 public-source path, not arbitrary user uploads, automatic acquisition,
 or an implemented browser training/export experience.
+
+
+## Leave an exact experiment proposal on the desk
+
+The prepared data card now opens a separate trial proposal. Classification and
+numeric prediction need a whole-number answer budget chosen by the person, not
+a hidden default. One-step rolling forecast requires two explicit chronological
+boundaries, a calendar-only or known previous-observation choice, and agreement
+to use all eligible earlier training records. No default dates, lag choices or
+training permission. The displayed counts come from the already-tested native
+draft, not estimates from the number of source rows. The final batch is not
+used to fit or select a model; prior outcomes in a rolling forecast are usable
+only when actually known at the prediction time. Counts are not proof of accuracy.
+
+The local server stores an exact native proposal envelope beside the verified
+bundle for the current idea/source, in a sibling file `plan.json`. The model
+output directory is chosen by the server and unique to the proposal. The UI
+does not submit server file paths, shell commands, or generated training code.
+The server replays the saved native proposal before displaying the plan; a
+damaged or inconsistent file stays untouched and requires review. A replacement
+is explicit and requires the previous exact proposal hash, plus both existing
+revision tokens. A short SQLite writer lock serializes the final compare and
+atomic save against cooperating desk edits, including separate local server
+instances. Reconfirming the same inputs later has a fresh proposal fingerprint.
+Changing the idea/source leaves the old folder intact but inactive.
+
+The browser displays actual training, validation, and final-review record counts,
+plus exact time boundaries and lag choices for forecast. Editing a saved plan
+does not train anything. Relaunching the local server shows the same proposal.
+The browser test now covers a second stale tab, explicit edit, reload, and an
+updated quiet stage. The next step is a separately approved local run, with
+result and model export, not automatic training just because a draft exists.
+The plan file is local plaintext (contains the person's original idea and local
+paths). This feature is not multi-user or a service; do not expose it publicly.
+
+**Evidence:** actual three public-source HTTP proposals via installed Python
+3.10 and 3.12, each source with independent server restart, missing/invalid
+decision refusal, stale proposal refusal and source reset. Raisin 80 of 540
+training records / 180 validation / 180 final; simulated Energy 80 of 512 /
+128 / 128; Seoul 5664 eligible train / 1464 validation / 1464 final, using
+1/24/168-hour observations with the August and October 2018 boundaries.
+These are counts, not model scores. No model output created. Seven web and
+seven native desk proposal tests per Python, including two concurrent local
+instances writing the same previous proposal and a corrupted bundle path.
+[HTTP plan evidence](results/web-desk-plan-http-2026-12-25.json).
+Browser CI for this new plan card is pending, not yet an observed success.
