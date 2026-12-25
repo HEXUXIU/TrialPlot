@@ -98,3 +98,77 @@ receipts, including both model fingerprints. Receipt SHA-256
 `08507bbe028a9ac74e337757b04578d0894d833c609a1e69e069c0ac8c5ff423`;
 tested wheel SHA-256
 `80d8fee2bd3ed6f3a2af971e07bd2e214a4932a5e4210ffb32fa1c2a25dd799b`.
+
+## A shorter handoff from data to a reviewed trial
+
+For a table prepared by the public-source command above, the coordinator
+can preserve source attribution, target, exact bytes, label budget and
+output folder in a single trial draft. No other source, target or
+learner settings are silently inferred from text.
+
+```sh
+agentic-automl check-public-bundle --bundle raisins
+agentic-automl draft-public-trial --bundle raisins \
+  --goal "Compare measured raisin varieties" --budget 80 \
+  --output runs/raisin-study > trial.json
+```
+
+The read-only check independently pins the normalized CSV digest for
+each reviewed source/target, so editing both the CSV and its local
+manifest does not make altered data a registered snapshot. It cannot
+authenticate how the file was obtained or a person's actual consent.
+The draft uses the existing classification or numerical preflight and
+proposed settings; it does not start training. The folder must be
+separate from the source. Source suitability and independence of
+samples are still decisions for the person, not guaranteed by hashes.
+
+Only after the person **explicitly confirms this exact draft** and the
+training budget, use the digest of that reviewed file:
+
+```sh
+sha256sum trial.json
+agentic-automl run-public-trial --bundle raisins --draft trial.json \
+  --confirmed-draft-sha256 REVIEWED_DIGEST
+```
+
+The digest is a repeatable snapshot identifier, not consent in itself.
+The executor rebuilds the draft from the fixed source and explicit
+goal/budget before fitting, rejects stale confirmation, changed
+metadata, altered settings or existing output, and uses the ordinary
+classifier or numeric executor. It does not execute arbitrary strings
+from the draft. The output has `model/` (the ordinary model bundle),
+`public-trial-draft.json` (reviewed bytes), and
+`public-trial-receipt.json` with the source and report fingerprints.
+The draft may contain a private goal and local paths; review before
+sharing. No additional request to the public data provider is made.
+
+## Verified handoff demonstration
+
+Two installed-package runs on the same public snapshots explicitly
+approved the **demo** training only after drafting. Both classification
+(Raisin, 80 training answers) and numerical (slump, 40 training
+answers) refused a stale confirmation before fitting. The direct
+executor with the same draft settings had byte-identical model files,
+equal split arrays and identical review scores. Raisin balanced
+accuracy was 85% on 180 rows; slump review MAE was 5.30 cm on 20 rows.
+The earlier 87.78% Raisin result used different batch/candidate
+settings, so it is not an apples-to-apples ranking. No extra
+annotation was acquired, no independent physical validation was
+performed and no general quality improvement is claimed.
+
+```sh
+python /path/to/TrialPlot/scripts/smoke_public_trial.py \
+  --raisin /path/to/verified/raisin.csv --slump /path/to/verified/slump.zip
+```
+
+[Full handoff result](results/public-trial-development-2026-12-25.json),
+SHA-256 `95fc67612afdc8363027d42b315e955487ba38a3c4b53da1911c1f2e63d320e9`.
+Tested wheel SHA-256
+`6599bed70ffd57eec4f66ab8f7f00c094a26e4662a26498866b68bb1c99c8d3d`.
+Four dedicated tests include rewritten source manifest, changed nested
+proposal, stale approval, nested/existing destination and no-fit
+checks. This remains one bounded local workflow, not a general
+autonomous research agent.
+
+Two independent installed-wheel walkthroughs reproduced the complete
+handoff receipt byte for byte, including the model hashes and scores.

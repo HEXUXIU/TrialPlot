@@ -48,6 +48,18 @@ def main():
     access=public.add_mutually_exclusive_group(required=True)
     access.add_argument("--allow-public-data",action="store_true")
     access.add_argument("--source-file",type=Path)
+    pub_check=sub.add_parser("check-public-bundle",help="verify fixed source candidate and exact prepared public CSV without fitting")
+    pub_check.add_argument("--bundle",type=Path,required=True)
+    pub_draft=sub.add_parser("draft-public-trial",help="draft a separate reviewed training plan for a verified public source")
+    pub_draft.add_argument("--bundle",type=Path,required=True)
+    pub_draft.add_argument("--goal",required=True)
+    pub_draft.add_argument("--budget",type=int,required=True)
+    pub_draft.add_argument("--output",type=Path,required=True)
+    pub_draft.add_argument("--seed",type=int,default=17)
+    pub_run=sub.add_parser("run-public-trial",help="train from a separately confirmed exact public trial draft")
+    pub_run.add_argument("--bundle",type=Path,required=True)
+    pub_run.add_argument("--draft",type=Path,required=True)
+    pub_run.add_argument("--confirmed-draft-sha256",required=True)
     from .intent import ANSWER_KINDS,INPUT_KINDS,HORIZONS,PAST,AUDIO_SCOPES,NUMERIC_ANSWERS
     intent=sub.add_parser("draft-intent",help="review proposed goal dimensions before using any data or training")
     intent.add_argument("--goal",required=True,help="person's original idea, may contain private text")
@@ -503,6 +515,15 @@ def main():
             result=prepare_public_data(a.source,a.target,a.output,
                     confirmed_candidate_sha256=a.confirmed_candidate_sha256,
                     allow_public_data=a.allow_public_data,source_file=a.source_file)
+        elif a.command == "check-public-bundle":
+            from .public_trial import check_public_bundle
+            result=check_public_bundle(a.bundle)
+        elif a.command == "draft-public-trial":
+            from .public_trial import draft_public_trial
+            result=draft_public_trial(a.bundle,a.goal,a.budget,a.output,seed=a.seed)
+        elif a.command == "run-public-trial":
+            from .public_trial import run_public_trial
+            result=run_public_trial(a.bundle,a.draft,confirmed_draft_sha256=a.confirmed_draft_sha256)
         elif a.command == "draft-intent":
             from .intent import draft_intent
             result=draft_intent(a.goal,a.answer_kind,a.input_kind,a.forecast_horizon,a.past_observations,a.language,pause=a.pause,audio_scope=a.audio_scope,numeric_answers=a.numeric_answers)
