@@ -24,10 +24,14 @@ POLICIES = ("uniform", "centers", "geometry_balanced")
 
 def read_archive(path):
     # Pinned real source; the workbook has trailing formatted but empty cells.
-    import openpyxl
     raw = path.read_bytes()
     if hashlib.sha256(raw).hexdigest() != SHA256:
         raise ValueError("unexpected Energy Efficiency archive checksum")
+    # This research-only dependency is not needed to reject an unknown archive.
+    try:
+        import openpyxl
+    except ImportError:
+        raise ValueError("install openpyxl to read the pinned research workbook") from None
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
         book = openpyxl.load_workbook(io.BytesIO(z.read("ENB2012_data.xlsx")),
                                       read_only=True, data_only=True)

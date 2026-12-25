@@ -1,4 +1,6 @@
 import unittest
+from unittest.mock import patch
+import builtins
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -39,7 +41,13 @@ class EnergyRegressionTest(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             p = Path(tmp) / "unknown.zip"
             p.write_bytes(b"not the pinned archive")
-            with self.assertRaisesRegex(ValueError, "checksum"):
-                read_archive(p)
+            original_import = builtins.__import__
+            def no_workbook(name, *args, **kwargs):
+                if name == "openpyxl":
+                    raise AssertionError("unverified archive must not import workbook parser")
+                return original_import(name, *args, **kwargs)
+            with patch("builtins.__import__", side_effect=no_workbook):
+                with self.assertRaisesRegex(ValueError, "checksum"):
+                    read_archive(p)
         with self.assertRaisesRegex(ValueError, "budget"):
             choices(np.arange(4).reshape(2, 2), [0, 1], 3, 17)
