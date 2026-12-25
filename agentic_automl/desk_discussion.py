@@ -21,6 +21,11 @@ TURN_SCHEMA="""CREATE TABLE IF NOT EXISTS trialplot_discussion_turn_v1 (
     status TEXT NOT NULL CHECK(status IN ('submitted','complete','unavailable')),
     suggestion TEXT, outcome TEXT, PRIMARY KEY(revision,turn)
 )"""
+GOAL_SCHEMA="""CREATE TABLE IF NOT EXISTS trialplot_discussion_goal_v1 (
+    revision TEXT PRIMARY KEY, goal_sha256 TEXT NOT NULL,
+    question TEXT NOT NULL
+)"""
+MAX_OWNER_NOTES=12
 OUTCOMES={"suggestion_ready","model_unavailable","reply_incomplete","reply_unusable","extra_question_not_shown","context_unavailable","model_timed_out","backend_failed"}
 
 
@@ -63,18 +68,46 @@ def _turns(db,revision,sha):
     return out
 
 
+def _bind_goal(db,revision,idea):
+    db.execute(GOAL_SCHEMA)
+    db.execute("CREATE INDEX IF NOT EXISTS trialplot_discussion_goal_hash ON trialplot_discussion_goal_v1(goal_sha256)")
+    q=(idea.get("question") or {}).get("question","原始想法")
+    fields=(idea["goal_sha256"],q)
+    db.execute("INSERT OR IGNORE INTO trialplot_discussion_goal_v1 VALUES(?,?,?)",(revision,*fields))
+    saved=db.execute("SELECT goal_sha256,question FROM trialplot_discussion_goal_v1 WHERE revision=?",(revision,)).fetchone()
+    if saved!=fields:raise ValueError("discussion goal changed")
+
+
+def _owner_notes(db,revision,idea):
+    if not _exists(db,"trialplot_discussion_goal_v1") or not _exists(db,"trialplot_discussion_turn_v1"):
+        return dict(owner_notes=[],earlier_notes_exist=False)
+    rows=db.execute("""SELECT g.question,t.user_text FROM trialplot_discussion_goal_v1 g
+        JOIN trialplot_discussion_turn_v1 t ON t.revision=g.revision
+        JOIN trialplot_discussion_v1 d ON d.revision=t.revision AND d.idea_sha256=t.idea_sha256
+        WHERE g.goal_sha256=? AND g.revision<>?
+        ORDER BY g.rowid DESC,t.turn DESC LIMIT ?""",
+        (idea["goal_sha256"],revision,MAX_OWNER_NOTES+1)).fetchall()
+    notes=[]
+    for q,user in reversed(rows[:MAX_OWNER_NOTES]):
+        if not isinstance(q,str) or not 1<=len(q.encode("utf-8"))<=512:raise ValueError("invalid historical note")
+        notes.append(dict(question=q,user_text=_user_text(user)))
+    return dict(owner_notes=notes,earlier_notes_exist=len(rows)>MAX_OWNER_NOTES)
+
+
 def get_discussion(path,revision,configured):
     with closing(_open(path,write=False)) as db:
         db.execute("BEGIN")
         rev,sha=_current(db)
         if rev!=revision:raise ValueError("current idea changed")
+        idea=_verified_intent(_desk_raw(db,sha),"zh")
+        notes=_owner_notes(db,revision,idea)
         row=_record(db,revision)
-        if row is None:return dict(configured=configured,state="not_requested",turns=[],max_turns=MAX_TURNS)
+        if row is None:return dict(configured=configured,state="not_requested",turns=[],max_turns=MAX_TURNS,**notes)
         _valid(row,sha)
         turns=_turns(db,revision,sha)
         if row[1]=="submitted" and turns:raise ValueError("discussion sequence is inconsistent")
         return dict(configured=configured,state=turns[-1]["state"] if turns else row[1],
-                    base_state=row[1],suggestion=row[2],outcome=row[3],turns=turns,max_turns=MAX_TURNS)
+                    base_state=row[1],suggestion=row[2],outcome=row[3],turns=turns,max_turns=MAX_TURNS,**notes)
 
 
 def _run(path,revision,sha,raw,backend,model,threads,finish,turns=None):
@@ -109,6 +142,7 @@ def submit_discussion(path, revision, backend, model, threads=2):
         raw=_desk_raw(db,sha)
         idea=_verified_intent(raw,"zh")
         if idea["state"]=="intent_paused":raise ValueError("resume the idea first")
+        _bind_goal(db,rev,idea)
         db.execute(SCHEMA)
         db.execute("INSERT INTO trialplot_discussion_v1 VALUES(?,?,'submitted',NULL,NULL)",(rev,sha))
 
@@ -147,6 +181,7 @@ def submit_discussion_reply(path,revision,expected_turn,text,backend,model,threa
         if initial is None:
             db.execute(SCHEMA)
             db.execute("INSERT INTO trialplot_discussion_v1 VALUES(?,?,'unavailable',NULL,'owner_started_dialogue')",(rev,sha))
+        _bind_goal(db,rev,idea)
         turn=expected_turn+1
         db.execute(TURN_SCHEMA)
         db.execute("INSERT INTO trialplot_discussion_turn_v1 VALUES(?,?,?,?,'submitted',NULL,NULL)",(rev,turn,sha,text))

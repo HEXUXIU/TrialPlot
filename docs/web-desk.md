@@ -545,3 +545,47 @@ identical. Its second note largely repeated the first and failed to concretely
 address missing records; this does **not** establish equivalent quality.
 The product has not silently changed its model selection. Improving relevance
 and latency remains work, not a claim that discussion is finished.
+
+### Keep owner's earlier words visible
+
+When you explicitly save a new discussion turn, the desk also binds that
+revision to the fingerprint of the exact original idea and the question at
+that time. After choosing an answer, you can reopen the earlier **之前留下的补充**
+inside the original-idea card. It displays the owner's latest twelve
+historical notes with their earlier question, not a new model decision.
+Other original ideas cannot see these notes. A same-text return to an earlier
+idea may show its history, labeled historical. Previous notes are not
+automatically placed into any current model prompt, treated as permission, or
+used to train. Older records from before this explicit binding existed are
+not guessed into the history. No existing note is deleted.
+
+### Measured prompt experiment, not an accepted optimization
+
+The [paired Chinese discussion probe](results/discussion-relevance-probe-2026-12-25.json)
+tested a localized system prompt with the newest owner concern separated from
+historical context, against the prior exact prompt and same official
+Qwen3-0.6B Q8_0 model. Four invented cases (one known development case, three
+new exploratory cases), fixed 96-token generation cap, seed 43, two CPU
+threads, alternating order. All eight calls produced complete text, but
+neither prompt fully met any of the four predeclared concrete relevance
+criteria. The new prompt frequently paraphrased the owner rather than adding
+useful reasoning. The old prompt also invented a measurement assertion in one
+case. The shorter Chinese prompts happened to generate in less total elapsed
+time in this small concurrent-load probe; that is not a same-quality speed
+improvement. **The experimental prompt is not enabled in the product.** Its
+exact code, raw replies and adjudication remain reproducible for further
+research. A more substantial method, rather than merely shortening the prompt,
+is needed to reach useful discussion quality.
+
+The [previous real browser run](results/web-desk-browser-ci-12-2026-12-25.json)
+passed on desktop and mobile: actual training/download, persisted free text,
+refused stale submission, and inert owner/model HTML-like markup. Its model
+text is an explicitly fictional UI test fixture, not a model-quality test.
+
+[Installed owner history test](results/web-desk-owner-history-http-2026-12-25.json):
+two real local discussion turns with the same Qwen3 checkpoint on each of
+Python 3.10 and 3.12. Both owner messages survived the explicit choice of a
+new question, unrelated idea displayed no history, and old notes did not
+become model input or start training. The local model's same weak text was
+retained, separately from the history feature; changing concurrent CPU load
+means the new elapsed times are not a measured algorithmic improvement.

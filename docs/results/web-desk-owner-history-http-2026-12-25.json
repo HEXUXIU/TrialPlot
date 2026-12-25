@@ -1,0 +1,92 @@
+{
+  "wheel_sha256": "04fdecb7dbcaa2821682c3633b6b04ff08ac68d8f1610baf0bdfe1b8935745a1",
+  "model": "Qwen3-0.6B Q8_0",
+  "model_sha256": "9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031",
+  "actual_installed_http": {
+    "310": {
+      "receipt": {
+        "configured": true,
+        "state": "complete",
+        "base_state": "unavailable",
+        "suggestion": null,
+        "outcome": "owner_started_dialogue",
+        "turns": [
+          {
+            "turn": 1,
+            "user_text": "我关心未来24小时内超过警戒线的概率，而不是明天固定时点的水位。",
+            "state": "complete",
+            "suggestion": "根据模型预测明天是否容易发生洪水，需要明确最终给出的答案类型。如果希望模型预测未来24小时内超过警戒线的概率，可以进一步细化模型参数和评估指标。",
+            "outcome": "suggestion_ready"
+          },
+          {
+            "turn": 2,
+            "user_text": "而且历史记录缺了几天，我想先讨论怎样界定数据范围。暂时不要决定方案。",
+            "state": "complete",
+            "suggestion": "根据模型预测未来24小时内超过警戒线的概率，可以进一步细化参数和评估指标。数据范围的界定暂时不决定方案。",
+            "outcome": "suggestion_ready"
+          }
+        ],
+        "max_turns": 3,
+        "owner_notes": [],
+        "earlier_notes_exist": false
+      },
+      "elapsed_seconds": 27.70740680200106,
+      "multi_turn": true,
+      "model_bytes": 639446688,
+      "model_sha256": "9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031",
+      "fixed_question_unchanged": true,
+      "goal_unchanged": true,
+      "duplicate_rejected": true,
+      "old_revision_rejected": true,
+      "survived_restart": true,
+      "no_training": true,
+      "actual_model_attempted": true,
+      "historical_notes_restored": true,
+      "unrelated_goal_hides_history": true
+    },
+    "312": {
+      "receipt": {
+        "configured": true,
+        "state": "complete",
+        "base_state": "unavailable",
+        "suggestion": null,
+        "outcome": "owner_started_dialogue",
+        "turns": [
+          {
+            "turn": 1,
+            "user_text": "我关心未来24小时内超过警戒线的概率，而不是明天固定时点的水位。",
+            "state": "complete",
+            "suggestion": "根据模型预测明天是否容易发生洪水，需要明确最终给出的答案类型。如果希望模型预测未来24小时内超过警戒线的概率，可以进一步细化模型参数和评估指标。",
+            "outcome": "suggestion_ready"
+          },
+          {
+            "turn": 2,
+            "user_text": "而且历史记录缺了几天，我想先讨论怎样界定数据范围。暂时不要决定方案。",
+            "state": "complete",
+            "suggestion": "根据模型预测未来24小时内超过警戒线的概率，可以进一步细化参数和评估指标。数据范围的界定暂时不决定方案。",
+            "outcome": "suggestion_ready"
+          }
+        ],
+        "max_turns": 3,
+        "owner_notes": [],
+        "earlier_notes_exist": false
+      },
+      "elapsed_seconds": 19.42505057400558,
+      "multi_turn": true,
+      "model_bytes": 639446688,
+      "model_sha256": "9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031",
+      "fixed_question_unchanged": true,
+      "goal_unchanged": true,
+      "duplicate_rejected": true,
+      "old_revision_rejected": true,
+      "survived_restart": true,
+      "no_training": true,
+      "actual_model_attempted": true,
+      "historical_notes_restored": true,
+      "unrelated_goal_hides_history": true
+    }
+  },
+  "exact_notes_equal_across_versions": true,
+  "unit_tests_per_version": 41,
+  "scope": "Real local model notes and exact earlier owner-message recall after explicit choice. Different original goal has no old notes. The suggestions remain weak; no quality claim, no training or model switch."
+}

@@ -69,6 +69,13 @@ async function main(){
    await page.setViewportSize({width:1280,height:900});
    await page.getByRole("button",{name:"判断属于哪一类"}).click();
    await wait("模型给出答案时，手里有什么信息？");
+   await page.getByText("之前留下的补充 · 1 条",{exact:true}).click();
+   await page.locator(".earlier-owner-notes").getByText(ownerNote,{exact:true}).waitFor();
+   assert.equal(await page.locator(".earlier-owner-notes img").count(),0);
+   assert.equal(await page.locator(".discussion-turn").count(),1);
+   await page.getByText("之前留下的补充 · 1 条",{exact:true}).click();
+   if(screenshots)await page.screenshot({path:path.join(screenshots,"desktop-earlier-notes-closed.png"),fullPage:true,animations:"disabled"});
+
    await page.getByRole("button",{name:"表格里的测量值"}).click();
    await wait("我们先核对这个想法");
    assert.equal(await page.locator(".goal").textContent(),goal);
@@ -253,7 +260,7 @@ async function main(){
    }
    console.log(JSON.stringify({browser:browser.version(),desktop:{width:1280,height:900},mobile:dimensions,keyboard_first_focus:"goal-input",
      steps:["first idea","category","table","review","pause","reload","resume","stale other tab refused","reopen","resume","confirmed environment","source picker","source inputs","source answer declined","reload declined","reset review","three approvals","reload source ready"],
-     reduced_motion:true,minimum_button_height:Math.min(...buttons),page_errors:errors.length,external_requests:external.length,only_local_state:remaining,training_started:!!sourceFile,actual_source_prepared:!!sourceFile,actual_plan_saved:!!sourceFile,actual_model_downloaded:!!sourceFile,own_csv_roles_saved:true,own_csv_stale_refused:true,own_csv_checked_and_planned:true,own_csv_trained:true,own_csv_model_downloaded:true,discussion_ui_fixture_only:true,discussion_text_inert:true,discussion_owner_reply_saved:true,discussion_stale_reply_refused:true},null,2));
+     reduced_motion:true,minimum_button_height:Math.min(...buttons),page_errors:errors.length,external_requests:external.length,only_local_state:remaining,training_started:!!sourceFile,actual_source_prepared:!!sourceFile,actual_plan_saved:!!sourceFile,actual_model_downloaded:!!sourceFile,own_csv_roles_saved:true,own_csv_stale_refused:true,own_csv_checked_and_planned:true,own_csv_trained:true,own_csv_model_downloaded:true,discussion_ui_fixture_only:true,discussion_text_inert:true,discussion_owner_reply_saved:true,discussion_stale_reply_refused:true,earlier_owner_note_restored:true},null,2));
  }finally{
    if(browser)await browser.close();
    server.kill();await new Promise(r=>{if(server.exitCode!==null)r();else {server.once("exit",r);setTimeout(r,2000)}});

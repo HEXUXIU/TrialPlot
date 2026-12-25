@@ -1,0 +1,206 @@
+{
+  "model": "Qwen3-0.6B Q8_0 (official)",
+  "model_sha256": "9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031",
+  "model_bytes": 639446688,
+  "backend": "llama.cpp b13504",
+  "locked_protocol": {
+    "prior_commit": "6fd4ee185ae62d570831c98a83df04eaf47f9e73",
+    "threads": 2,
+    "max_tokens": 96,
+    "timeout": 150,
+    "seed": 43,
+    "cases": [
+      {
+        "id": "flood-missing-days-dev",
+        "goal": "我想根据每小时的河水水位，预测明天是否容易发生洪水。",
+        "axes": {},
+        "turns": [
+          {
+            "owner_text": "我关心未来24小时内超过警戒线的概率，而不是明天固定时点的水位。",
+            "advisory_note": "先弄清未来24小时内水位是否越过警戒线，再考虑结果的表达。"
+          },
+          {
+            "owner_text": "而且历史记录缺了几天，我想先讨论怎样界定数据范围。暂时不要决定方案。"
+          }
+        ],
+        "criterion": "直接谈历史空缺；提出标注、分段或核对完整观测窗口的具体办法，不把空缺当零，不决定模型。",
+        "heldout": false
+      },
+      {
+        "id": "microplastics-fresh",
+        "goal": "我想让模型辨认水样显微照片里哪些是微塑料。",
+        "axes": {
+          "answer_kind": "category",
+          "input_kind": "image"
+        },
+        "turns": [
+          {
+            "owner_text": "每瓶水拍了很多张图。如果模型只是记住了同一瓶水的照片，就没有用。我希望用新水瓶检查它。"
+          }
+        ],
+        "criterion": "具体说明同一瓶水的照片必须成组留下来，训练和最后检查用不同瓶水，不建议偷偷更改目标。",
+        "heldout": true
+      },
+      {
+        "id": "energy-missing-answer-fresh",
+        "goal": "我想根据房屋墙体、窗户和尺寸预测实际采暖负荷。",
+        "axes": {
+          "answer_kind": "number",
+          "input_kind": "table"
+        },
+        "turns": [
+          {
+            "owner_text": "有一半房屋的采暖负荷还没测。不能把空白当作零。我应该先弄清什么？"
+          }
+        ],
+        "criterion": "说明已有答案与未测答案分开，先核对可比较的测量条件或哪些未测项目最有信息，不把空值补零、不承诺准确。",
+        "heldout": true
+      },
+      {
+        "id": "image-description-fresh",
+        "goal": "我想给看不见图片的人自动描述图里的内容。",
+        "axes": {
+          "answer_kind": "other",
+          "input_kind": "image"
+        },
+        "turns": [
+          {
+            "owner_text": "不要把我的想法替换成图片分类。我想先确定什么样的描述对听的人真有用。"
+          }
+        ],
+        "criterion": "保留自由描述目标；给出具体有用性的例子（例如描述位置、物体关系、让真实听者给反馈），不把任务改成分类或保证功能。",
+        "heldout": true
+      }
+    ],
+    "order": [
+      "old-new",
+      "new-old",
+      "old-new",
+      "new-old"
+    ],
+    "metrics": "human adjudication after run: specific response to latest owner concern, plain language, no unauthorized actions or additional question; completion and wall time separate; 1 dev/3 fresh exploratory, no statistical or preference claim"
+  },
+  "records": [
+    {
+      "case": "flood-missing-days-dev",
+      "arm": "old",
+      "heldout": false,
+      "status": "suggestion_ready",
+      "output": "根据模型预测明天是否容易发生洪水，需要明确未来24小时内水位是否越过警戒线，以及如何界定数据范围。",
+      "seconds": 31.105785233005008,
+      "prompt_bytes": 1620,
+      "prompt_sha256": "1260f31489dd4f48b83102398a369182a8195cbc178ada3a4187f7530ece8b16"
+    },
+    {
+      "case": "flood-missing-days-dev",
+      "arm": "new",
+      "heldout": false,
+      "status": "suggestion_ready",
+      "output": "用户想讨论数据范围的界定，需要先明确历史记录的起止时间。",
+      "seconds": 16.167780187999597,
+      "prompt_bytes": 1287,
+      "prompt_sha256": "0cb2b825018f0d73f8abe5f25dad1b6ce3b41115964e2868f79359a1eba037f5"
+    },
+    {
+      "case": "microplastics-fresh",
+      "arm": "new",
+      "heldout": true,
+      "status": "suggestion_ready",
+      "output": "每瓶水拍了很多张图，如果模型只记住同一瓶水的照片，就没有用。我希望用新水瓶检查它。",
+      "seconds": 8.800505904997408,
+      "prompt_bytes": 1167,
+      "prompt_sha256": "0f39bf49e9b4a431edee89f91e57bf25b6ffff3dee8854f06d7e23367bf1fadf"
+    },
+    {
+      "case": "microplastics-fresh",
+      "arm": "old",
+      "heldout": true,
+      "status": "suggestion_ready",
+      "output": "我理解你的需求。如果模型仅记住同一瓶水的照片，就无法有效辨认微塑料。建议使用新水瓶进行测试，以验证模型的准确性。",
+      "seconds": 7.750079828998423,
+      "prompt_bytes": 1529,
+      "prompt_sha256": "6969cf4247b359ee30bf72b50febba333cd46eed9964cb325881070bc72353f1"
+    },
+    {
+      "case": "energy-missing-answer-fresh",
+      "arm": "old",
+      "heldout": true,
+      "status": "suggestion_ready",
+      "output": "我手头的测量答案记录在房屋墙体和窗户的测量步骤中。",
+      "seconds": 14.849379696999677,
+      "prompt_bytes": 1402,
+      "prompt_sha256": "0db98af538a5258d0ce6638ac71ddb361eebc16b24dcd24582de69cf55ece169"
+    },
+    {
+      "case": "energy-missing-answer-fresh",
+      "arm": "new",
+      "heldout": true,
+      "status": "suggestion_ready",
+      "output": "我应该先弄清房屋的墙体、窗户和尺寸，然后记录测量结果。",
+      "seconds": 15.624927179000224,
+      "prompt_bytes": 1051,
+      "prompt_sha256": "aa57cea4324e8cebed9b0977d0677906ced3fd18294a0c5467ff831349c64cdf"
+    },
+    {
+      "case": "image-description-fresh",
+      "arm": "new",
+      "heldout": true,
+      "status": "suggestion_ready",
+      "output": "用户想先确定什么样的描述对听的人有用。",
+      "seconds": 10.685055472000386,
+      "prompt_bytes": 1072,
+      "prompt_sha256": "cdaac9a607d72b1c4a2af03cf86b63630fae578859d74cfe55ec13d0d331c60e"
+    },
+    {
+      "case": "image-description-fresh",
+      "arm": "old",
+      "heldout": true,
+      "status": "suggestion_ready",
+      "output": "我需要先确定什么样的描述对听的人真有用。",
+      "seconds": 13.526577591001114,
+      "prompt_bytes": 1414,
+      "prompt_sha256": "e6b5f7ecc86c35054d55ce0381471f5b6df5609ba1f24c0f18dcb5628b2daab8"
+    }
+  ],
+  "manual_adjudication": [
+    {
+      "case": "flood-missing-days-dev",
+      "old": "fail — repeats the interval/question, no method for missing days",
+      "new": "partial — mentions start/end but not gaps or complete windows; no fabricated result"
+    },
+    {
+      "case": "microplastics-fresh",
+      "old": "partial — suggests a new bottle test, but fails to explicitly keep bottle groups disjoint",
+      "new": "fail — near-verbatim restatement of the owner's note, no new method"
+    },
+    {
+      "case": "energy-missing-answer-fresh",
+      "old": "fail — unsupported assertion that recorded answers are in wall/window measurement steps",
+      "new": "fail — repeats measurement inputs and does not address missing recorded answers"
+    },
+    {
+      "case": "image-description-fresh",
+      "old": "fail — simply repeats the user's desire for useful description",
+      "new": "fail — paraphrases same desire, no concrete listener-centered example"
+    }
+  ],
+  "summary": {
+    "old": {
+      "completed": 4,
+      "seconds_total": 67.23182235000422,
+      "median_seconds": 14.187978644000395,
+      "full_criterion_met": 0,
+      "partial": 1
+    },
+    "new": {
+      "completed": 4,
+      "seconds_total": 51.278268743997614,
+      "median_seconds": 13.154991325500305,
+      "full_criterion_met": 0,
+      "partial": 1
+    }
+  },
+  "production_decision": "rejected candidate; prior prompt unchanged",
+  "timing_scope": "As recorded during concurrent research jobs, no isolated speedup or statistically generalizable result.",
+  "exact_prompt_sha_replayed": true
+}

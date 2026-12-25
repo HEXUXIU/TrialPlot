@@ -406,13 +406,25 @@ function discussionCard(){
   }
   return note
 }
+function earlierOwnerNotes(){
+  const h=state?.discussion?.owner_notes||[];
+  if(!h.length)return null;
+  const fold=el("details","source-detail earlier-owner-notes");
+  fold.append(el("summary",null,"之前留下的补充 · "+h.length+" 条"));
+  fold.append(el("p","small","这些是同一原始想法下的旧记录，只供你回看，不代表已经确认，也不会自动作为模型指令。"));
+  for(const note of h){
+    const group=el("div","discussion-turn");group.append(el("span","small",note.question),el("p","discussion-text",note.user_text));fold.append(group)
+  }
+  if(state.discussion.earlier_notes_exist)fold.append(el("p","small","较早记录仍保存在本机，这里显示最近12条。"));
+  return fold
+}
 function render(){
   area.replaceChildren();area.setAttribute("aria-busy","false");drawBoard();
   const idea=state.idea,st=state.state;
   document.querySelector("#desk-heading").textContent=idea?"慢慢把想法变成试验。":"今天，想研究些什么？";
   document.querySelector("#intro").textContent=idea?"你决定方向，我帮你把每个决定留在这里。":"从一个还不成形的想法开始，也很好。";
   if(!idea){area.append(editor(false));return}
-  const original=el("div","card"),meta=el("div","goal-meta");meta.append(el("span","small","你的原始想法"),button("修改","quiet",()=>{area.replaceChildren(editor(true));area.querySelector("textarea").focus()}));original.append(meta,el("p","goal",idea.goal));area.append(original);
+  const original=el("div","card"),meta=el("div","goal-meta");meta.append(el("span","small","你的原始想法"),button("修改","quiet",()=>{area.replaceChildren(editor(true));area.querySelector("textarea").focus()}));original.append(meta,el("p","goal",idea.goal));const previousNotes=earlierOwnerNotes();if(previousNotes)original.append(previousNotes);area.append(original);
   if(state.private_source){
     if(choosingSource)area.append(sourceSelect());
     else{

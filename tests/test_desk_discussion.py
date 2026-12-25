@@ -131,3 +131,16 @@ class DeskDiscussionTest(TestCase):
             self.assertTrue(entered.wait(5))
             with self.assertRaises(ValueError):self.desk.act("discuss-reply",{"revision":self.rev,"expected_turn":1,"text":"不要并行"})
             release.set();self.assertEqual(len(self.poll(self.desk)["discussion"]["turns"]),1)
+
+    def test_owner_note_history_is_read_only_and_only_same_exact_goal(self):
+        with patch("agentic_automl.desk_discussion._local_reply",return_value=("记下来。","suggestion_ready")):
+            self.desk.act("discuss-reply",{"revision":self.rev,"expected_turn":0,"text":"希望看完全不同的样本。"})
+            current=self.poll(self.desk)
+            self.assertEqual(current["discussion"]["owner_notes"],[])
+            changed=self.desk.act("answer",{"revision":self.rev,"field":"answer_kind","value":"category"})
+            self.assertEqual(changed["discussion"]["state"],"not_requested")
+            self.assertEqual(changed["discussion"]["owner_notes"],[{"question":current["question"]["question"],"user_text":"希望看完全不同的样本。"}])
+            self.assertFalse(changed["training_permission"])
+            edited=self.desk.act("idea",{"revision":changed["revision"],"goal":"完全不同的新想法"})
+            self.assertEqual(edited["discussion"]["owner_notes"],[])
+            self.assertFalse(edited["training_started"])

@@ -50,6 +50,11 @@ def main(python,backend,model,multi_turn=False):
             s=desk.request("POST","/api/answer",{"revision":rev,"field":"answer_kind","value":"forecast"})
             assert s["revision"]!=rev and s["discussion"]["state"]=="not_requested" and s["question"]["field"]=="input_kind"
             desk.request("POST","/api/discuss",{"revision":rev},status=409)
+            if multi_turn:
+                assert [n["user_text"] for n in s["discussion"]["owner_notes"]]==turns
+                assert s["discussion"]["turns"]==[] and s["discussion"].get("suggestion") is None
+                s=desk.request("POST","/api/idea",{"revision":s["revision"],"goal":"另一个完全不同的想法"})
+                assert s["discussion"]["owner_notes"]==[]
             assert not list(root.rglob("*.joblib"))
         finally:desk.close()
         h=hashlib.sha256()
@@ -58,7 +63,7 @@ def main(python,backend,model,multi_turn=False):
         model_sha=h.hexdigest()
         return dict(receipt=result,elapsed_seconds=elapsed,multi_turn=multi_turn,model_bytes=model.stat().st_size,model_sha256=model_sha,
                     fixed_question_unchanged=True,goal_unchanged=True,duplicate_rejected=True,old_revision_rejected=True,
-                    survived_restart=True,no_training=True,actual_model_attempted=True)
+                    survived_restart=True,no_training=True,actual_model_attempted=True,historical_notes_restored=multi_turn,unrelated_goal_hides_history=multi_turn)
 if __name__=="__main__":
     p=argparse.ArgumentParser();p.add_argument("--python",required=True);p.add_argument("--backend",type=Path,required=True);p.add_argument("--model",type=Path,required=True)
     p.add_argument("--multi-turn",action="store_true");a=p.parse_args();print(json.dumps(main(a.python,a.backend,a.model,a.multi_turn),ensure_ascii=False,indent=2))
