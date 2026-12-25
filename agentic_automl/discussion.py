@@ -40,7 +40,7 @@ def _prompt(draft, language):
     return f"<|im_start|>system\n{system}<|im_end|>\n<|im_start|>user\n{data}<|im_end|>\n<|im_start|>assistant\n"+PREFIX
 
 
-def _local_reply(backend, model, prompt):
+def _local_reply(backend, model, prompt, *, grammar=None):
     # Explicit trusted local paths only; no shell, tools, downloads or remote API.
     # The installed backend is trusted software, not an OS sandbox.
     exe, weights = Path(backend).resolve(), Path(model).resolve()
@@ -54,6 +54,12 @@ def _local_reply(backend, model, prompt):
         args=[str(exe),"--model",str(weights),"--threads","4","--threads-batch","4",
               "--ctx-size","2048","--seed","43","--temp","0","--n-predict",str(MAX_TOKENS),
               "--no-conversation","--no-display-prompt","--simple-io","--no-escape","--file",str(path)]
+        if grammar is not None:
+            # Grammar is supplied by the caller's trusted, fixed contract,
+            # never from the user or generated model text.
+            grammar_path=Path(tmp)/"reply.gbnf"
+            grammar_path.write_text(grammar,encoding="utf-8")
+            args.extend(["--grammar-file",str(grammar_path)])
         try:
             p=subprocess.run(args,stdin=subprocess.DEVNULL,capture_output=True,cwd=tmp,env=env,
                              timeout=TIMEOUT_SECONDS,check=False)

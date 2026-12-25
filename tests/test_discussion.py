@@ -83,6 +83,22 @@ class DiscussionTest(unittest.TestCase):
                     self.assertEqual(_local_reply(exe,weights,"Private prompt"),(None,outcome))
 
 
+    def test_fixed_grammar_is_optional_and_temporary(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp);exe=root/"backend";weights=root/"weights.gguf"
+            exe.touch();weights.touch()
+            seen=[]
+            def fake(args,**kw):
+                self.assertEqual(args.count("--grammar-file"),1)
+                grammar=Path(args[args.index("--grammar-file")+1])
+                self.assertEqual(grammar.parent,Path(kw["cwd"]))
+                self.assertEqual(grammar.read_text(),'root ::= "test"')
+                seen.append(grammar)
+                return SimpleNamespace(returncode=0,stdout=b"test [end of text]")
+            with patch("agentic_automl.discussion.subprocess.run",side_effect=fake):
+                self.assertEqual(_local_reply(exe,weights,"prompt",grammar='root ::= "test"'),("test","suggestion_ready"))
+            self.assertFalse(seen[0].exists())
+
     def test_overt_second_question_is_not_shown(self):
         data=raw(goal="Unresolved idea")
         r=discuss_local(data,"exe","model",reply=lambda *a:("What files do you have?","suggestion_ready"))
