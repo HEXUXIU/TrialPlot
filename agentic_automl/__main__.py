@@ -39,6 +39,15 @@ def main():
     p = argparse.ArgumentParser(prog="agentic-automl")
     sub = p.add_subparsers(dest="command", required=True)
     sub.add_parser("catalog", help="list registered benchmark datasets")
+    sub.add_parser("public-data-candidates",help="list reviewed public data sources and answer choices without downloading")
+    public=sub.add_parser("prepare-public-data",help="prepare one explicitly reviewed public dataset as a local CSV")
+    public.add_argument("--source",required=True)
+    public.add_argument("--target",required=True)
+    public.add_argument("--confirmed-candidate-sha256",required=True)
+    public.add_argument("--output",type=Path,required=True)
+    access=public.add_mutually_exclusive_group(required=True)
+    access.add_argument("--allow-public-data",action="store_true")
+    access.add_argument("--source-file",type=Path)
     from .intent import ANSWER_KINDS,INPUT_KINDS,HORIZONS,PAST,AUDIO_SCOPES,NUMERIC_ANSWERS
     intent=sub.add_parser("draft-intent",help="review proposed goal dimensions before using any data or training")
     intent.add_argument("--goal",required=True,help="person's original idea, may contain private text")
@@ -486,6 +495,14 @@ def main():
     try:
         if a.command == "catalog":
             result = CATALOG_DESCRIPTIONS
+        elif a.command == "public-data-candidates":
+            from .public_data import public_candidates
+            result=public_candidates()
+        elif a.command == "prepare-public-data":
+            from .public_data import prepare_public_data
+            result=prepare_public_data(a.source,a.target,a.output,
+                    confirmed_candidate_sha256=a.confirmed_candidate_sha256,
+                    allow_public_data=a.allow_public_data,source_file=a.source_file)
         elif a.command == "draft-intent":
             from .intent import draft_intent
             result=draft_intent(a.goal,a.answer_kind,a.input_kind,a.forecast_horizon,a.past_observations,a.language,pause=a.pause,audio_scope=a.audio_scope,numeric_answers=a.numeric_answers)
