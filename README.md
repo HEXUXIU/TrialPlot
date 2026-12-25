@@ -18,7 +18,9 @@ A conversation-led workspace is the product direction, not part of this preview.
 
 Before bringing files, [agree on what useful answer means](docs/intent-discussion.md).
 A read-only intent draft records proposed choices and identifies one missing
-question; it does not infer or authorize the task.
+question; it does not infer or authorize the task. Optionally, [save and reopen
+the current local idea](docs/intent-discussion.md#come-back-to-the-same-research-desk)
+without retaining a separate draft file.
 
 ### What you can make in this development branch
 

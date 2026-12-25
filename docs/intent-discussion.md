@@ -403,3 +403,64 @@ Qwen3-4B GGUF SHA-256 is
 `7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5`.
 The smoke harness blocks Python socket operations, not the trusted
 native executable at the operating-system level.
+
+### Come back to the same research desk
+
+If the person would like to reopen the full idea later without keeping
+track of a separate JSON file, explicitly **choose to save the idea locally**.
+The existing fingerprint-only mode above remains unchanged. The separate
+desk mode stores the full current draft (including the original idea in
+the person's words) as plaintext in a local SQLite file. Do not share,
+sync or commit that file. It is not encrypted or a secure deletion or
+authentication mechanism; old bytes may remain in storage or backups.
+Use a new path; there is no implicit upgrade of an earlier pointer.
+
+```sh
+agentic-automl save-desk --state-file desk.sqlite --intent-draft idea.json --create
+agentic-automl open-desk --state-file desk.sqlite --language zh
+```
+
+The second command works in a fresh process without the draft file.
+It returns the original goal, explicit proposed choices, one remaining
+question (if any), and current revision. It does not inspect other files,
+start a model, send a message or run training. A paused idea stays
+paused. The coordinator does not acquire permission merely by opening
+the desk. After actual agreement to this revision only, add
+`--confirmed-revision CURRENT_TOKEN` to check the local environment.
+The result may name the next read-only sample review; it is still not
+training permission.
+
+If the person changes their idea, create a revised intent draft and
+replace its saved current snapshot with the last reviewed revision:
+
+```sh
+agentic-automl save-desk --state-file desk.sqlite --intent-draft revised.json \
+  --expected-revision CURRENT_TOKEN
+```
+
+Both the current revision and draft content are replaced in one
+transaction. Expired confirmations and concurrent losing revisions
+are rejected. A → B → A does not revive the first A confirmation.
+If the saved content is missing, corrupt, mismatched or too large,
+the operation stops; there is no automatic repair, retry or fallback.
+The returned result omits a superseded idea if it detects a revision
+change during the read-only diagnostic. It is a snapshot, not a
+reservation against future revisions. No dataset, task execution,
+finished models or broader project history is stored by this first
+desk integration.
+
+**Installed evidence.** The same locally built wheel was installed in
+Python 3.12 and 3.10. Each of ten commands ran in a separate isolated
+Python process outside the repository with socket operations blocked:
+create a fictional rolling idea, save, reopen without the original
+draft, explicitly confirm and do the real read-only environment
+diagnostic, pause, reopen paused, resume, refuse old confirmation,
+and finally reopen ready for review. Both versions produced the same
+ten states and only the local SQLite file remained. Seven new tests
+plus seven existing revision and eight existing handoff tests pass
+in each version; these cover concurrent writes, stale confirmation,
+corrupt contents, and the unchanged fingerprint-only mode.
+See the [installation receipt](results/saved-desk-installed-2026-12-25.json)
+and `scripts/smoke_saved_desk.py`. Scripted confirmations and an
+invented idea, not a human usability study. The interactive research
+desk is still a separate design, not implemented by these commands.

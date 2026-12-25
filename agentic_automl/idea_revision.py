@@ -7,7 +7,7 @@ import secrets
 import sqlite3
 import stat
 
-from .handoff import _read_intent, _verified_intent, prepare_handoff
+from .handoff import MAX_INTENT_BYTES, _read_intent, _verified_intent, prepare_handoff
 
 SCHEMA = """
 CREATE TABLE trialplot_idea_v1 (
@@ -44,19 +44,33 @@ def _snapshot(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
-def record_revision(path, raw, *, create=False, expected_revision=None):
+def _has_desk(db):
+    return db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='trialplot_desk_v1'").fetchone() is not None
+
+
+def _desk_raw(db, fingerprint):
+    row = db.execute("SELECT length(draft), typeof(draft) FROM trialplot_desk_v1 WHERE singleton=1").fetchone()
+    if row is None or row[1]!="blob" or type(row[0]) is not int or not 1<=row[0]<=MAX_INTENT_BYTES:
+        raise ValueError("saved desk draft is missing or invalid")
+    raw = db.execute("SELECT draft FROM trialplot_desk_v1 WHERE singleton=1").fetchone()[0]
+    if _snapshot(raw)!=fingerprint:
+        raise ValueError("saved desk draft does not match the current revision")
+    return raw
+
+
+def record_revision(path, raw, *, create=False, expected_revision=None, save_draft=False):
     """Create or compare-and-swap a current draft fingerprint.
 
     An identical current snapshot is a no-op. A -> B -> A instead gets a
     new token, so confirmation issued for the first A is no longer current.
     """
     fingerprint = _snapshot(raw)
-    if type(create) is not bool or (create and expected_revision is not None) or (
+    if type(save_draft) is not bool or type(create) is not bool or (create and expected_revision is not None) or (
             not create and not _hex_digest(expected_revision)):
         raise ValueError("create a new idea state or specify its current revision")
     try:
         if create:
-            # Never overwrite an existing path. No goal text in this file.
+            # Never overwrite an existing path. Goal text is stored only in desk mode.
             fd = os.open(path, os.O_WRONLY|os.O_CREAT|os.O_EXCL, 0o600)
             os.close(fd)
         with closing(_open(path,write=True)) as db, db:
@@ -65,23 +79,32 @@ def record_revision(path, raw, *, create=False, expected_revision=None):
                 db.execute(SCHEMA)
                 revision = secrets.token_hex(32)
                 db.execute("INSERT INTO trialplot_idea_v1 VALUES(1,?,?)",(revision,fingerprint))
+                if save_draft:
+                    db.execute("CREATE TABLE trialplot_desk_v1 (singleton INTEGER PRIMARY KEY CHECK(singleton=1), draft BLOB NOT NULL)")
+                    db.execute("INSERT INTO trialplot_desk_v1 VALUES(1,?)",(raw,))
                 changed = True
             else:
                 old, old_fingerprint = _current(db)
+                if _has_desk(db)!=save_draft:
+                    raise ValueError("choose the matching saved desk or fingerprint-only idea mode")
                 if expected_revision!=old:
                     raise ValueError("idea changed; review its current revision before replacing it")
+                if save_draft:
+                    _desk_raw(db,old_fingerprint)
                 changed = fingerprint!=old_fingerprint
                 revision = secrets.token_hex(32) if changed else old
                 if changed:
                     db.execute("UPDATE trialplot_idea_v1 SET revision=?,draft_sha256=? WHERE singleton=1",
                                (revision,fingerprint))
+                    if save_draft:
+                        db.execute("UPDATE trialplot_desk_v1 SET draft=? WHERE singleton=1",(raw,))
     except sqlite3.Error:
         raise ValueError("could not record the local idea state; no earlier confirmation is assumed") from None
     return dict(state="revision_recorded", revision=revision, draft_sha256=fingerprint,
                 changed=changed, training_started=False, training_permission=False)
 
 
-def current_handoff(path, raw, confirmed_revision=None, *, language="en", environment=None):
+def current_handoff(path, raw, confirmed_revision=None, *, language="en", environment=None, snapshot_revision=None):
     fingerprint = _snapshot(raw)
     if language not in ("en","zh"):
         raise ValueError("choose en or zh")
@@ -96,7 +119,8 @@ def current_handoff(path, raw, confirmed_revision=None, *, language="en", enviro
                         training_permission=False,sample_review_required=True,
                         message=("想法已更新，之前的确认不再适用。等你核对当前版本。" if language=="zh"
                                  else "The idea has changed. Review the current version when ready."))
-        if fingerprint!=current_fingerprint or (confirmed_revision is not None and confirmed_revision!=revision):
+        if (fingerprint!=current_fingerprint or (confirmed_revision is not None and confirmed_revision!=revision)
+                or (snapshot_revision is not None and snapshot_revision!=revision)):
             return stale(revision,current_fingerprint)
         kwargs={} if environment is None else {"environment":environment}
         report=prepare_handoff(raw,fingerprint if confirmed_revision is not None else None,
@@ -121,3 +145,31 @@ def record_revision_from_file(path, draft_path, *, create=False, expected_revisi
 
 def current_handoff_from_file(path, draft_path, confirmed_revision=None, *, language="en"):
     return current_handoff(path,_read_intent(draft_path),confirmed_revision,language=language)
+
+
+def save_desk_from_file(path, draft_path, *, create=False, expected_revision=None):
+    """Explicit opt-in: store the current full idea, not just its fingerprint."""
+    return record_revision(path,_read_intent(draft_path),create=create,
+                           expected_revision=expected_revision,save_draft=True)
+
+
+def open_desk(path, confirmed_revision=None, *, language="en", environment=None):
+    """Resume an explicitly saved local draft; no file lookup or training."""
+    if language not in ("en","zh"):
+        raise ValueError("choose en or zh")
+    try:
+        with closing(_open(path,write=False)) as db:
+            db.execute("BEGIN")
+            revision,fingerprint=_current(db)
+            if not _has_desk(db):
+                raise ValueError("choose a saved desk; fingerprint-only idea state does not store the original text")
+            raw=_desk_raw(db,fingerprint)
+            db.rollback()
+        report=current_handoff(path,raw,confirmed_revision,language=language,
+                               environment=environment,snapshot_revision=revision)
+        # A superseding revision must not return a stale original idea or
+        # suggest its old route, even if a diagnostic had already run.
+        report["idea"]=None if report["state"]=="idea_changed" else _verified_intent(raw,language)
+        return report
+    except sqlite3.Error:
+        raise ValueError("could not reopen the saved desk; no training started") from None

@@ -169,6 +169,16 @@ def main():
     change=revision.add_mutually_exclusive_group(required=True)
     change.add_argument("--create",action="store_true",help="create a new local idea state; never overwrite")
     change.add_argument("--expected-revision",help="current revision before replacing the draft")
+    desk_save=sub.add_parser("save-desk",help="explicitly save the full current idea locally so it can be reopened later")
+    desk_save.add_argument("--state-file",type=Path,required=True)
+    desk_save.add_argument("--intent-draft",type=Path,required=True)
+    desk_change=desk_save.add_mutually_exclusive_group(required=True)
+    desk_change.add_argument("--create",action="store_true")
+    desk_change.add_argument("--expected-revision")
+    desk_open=sub.add_parser("open-desk",help="resume the saved local idea without its original draft file or starting any work")
+    desk_open.add_argument("--state-file",type=Path,required=True)
+    desk_open.add_argument("--confirmed-revision",help="exact reviewed revision; only run a read-only environment check")
+    desk_open.add_argument("--language",choices=("en","zh"),default="en")
     current=sub.add_parser("prepare-current-handoff",help="check only the current idea revision after actual owner review")
     current.add_argument("--state-file",type=Path,required=True)
     current.add_argument("--intent-draft",type=Path,required=True)
@@ -658,6 +668,12 @@ def main():
             from .idea_revision import record_revision_from_file
             result=record_revision_from_file(a.state_file,a.intent_draft,create=a.create,
                                              expected_revision=a.expected_revision)
+        elif a.command == "save-desk":
+            from .idea_revision import save_desk_from_file
+            result=save_desk_from_file(a.state_file,a.intent_draft,create=a.create,expected_revision=a.expected_revision)
+        elif a.command == "open-desk":
+            from .idea_revision import open_desk
+            result=open_desk(a.state_file,a.confirmed_revision,language=a.language)
         elif a.command == "prepare-current-handoff":
             from .idea_revision import current_handoff_from_file
             result=current_handoff_from_file(a.state_file,a.intent_draft,a.confirmed_revision,language=a.language)
@@ -994,7 +1010,7 @@ def main():
     except (OSError, ValueError, csv.Error) as exc:
         p.exit(2, f"error: {exc}\n")
     print(json.dumps(result, indent=2, ensure_ascii=False))
-    if a.command in ("prepare-handoff","prepare-current-handoff") and result["state"] in ("idea_changed","environment_needs_attention"):
+    if a.command in ("prepare-handoff","prepare-current-handoff","open-desk") and result["state"] in ("idea_changed","environment_needs_attention"):
         raise SystemExit(2)
     if a.command == "check-review-separation" and result["status"] != "no_exact_matches_found":
         raise SystemExit(2)

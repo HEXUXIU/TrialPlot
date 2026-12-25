@@ -1,0 +1,162 @@
+{
+  "all_transition_results_equal": true,
+  "runs": [
+    {
+      "only_state_file_remaining": true,
+      "original_goal_sha256": "aa24ecd957d8e2d3f341eca2bd5fc33b5c1b49c62041754276eb5dd695266c9d",
+      "python": "3.12.16",
+      "results": [
+        {
+          "command": "draft-intent",
+          "environment_checked": false,
+          "next_read_only_check": "check-forecast-data",
+          "state": "route_proposed",
+          "status": 0
+        },
+        {
+          "command": "save-desk",
+          "environment_checked": false,
+          "next_read_only_check": null,
+          "state": "revision_recorded",
+          "status": 0
+        },
+        {
+          "command": "open-desk",
+          "environment_checked": false,
+          "next_read_only_check": null,
+          "state": "idea_review_needed",
+          "status": 0
+        },
+        {
+          "command": "open-desk",
+          "environment_checked": true,
+          "next_read_only_check": "check-forecast-data",
+          "state": "sample_review_needed",
+          "status": 0
+        },
+        {
+          "command": "draft-intent",
+          "environment_checked": false,
+          "next_read_only_check": null,
+          "state": "intent_paused",
+          "status": 0
+        },
+        {
+          "command": "save-desk",
+          "environment_checked": false,
+          "next_read_only_check": null,
+          "state": "revision_recorded",
+          "status": 0
+        },
+        {
+          "command": "open-desk",
+          "environment_checked": false,
+          "next_read_only_check": null,
+          "state": "paused",
+          "status": 0
+        },
+        {
+          "command": "save-desk",
+          "environment_checked": false,
+          "next_read_only_check": null,
+          "state": "revision_recorded",
+          "status": 0
+        },
+        {
+          "command": "open-desk",
+          "environment_checked": false,
+          "next_read_only_check": null,
+          "state": "idea_changed",
+          "status": 2
+        },
+        {
+          "command": "open-desk",
+          "environment_checked": false,
+          "next_read_only_check": null,
+          "state": "idea_review_needed",
+          "status": 0
+        }
+      ],
+      "scenario": "invented_goal_actual_installed_processes"
+    },
+    {
+      "only_state_file_remaining": true,
+      "original_goal_sha256": "aa24ecd957d8e2d3f341eca2bd5fc33b5c1b49c62041754276eb5dd695266c9d",
+      "python": "3.10.22",
+      "results": [
+        {
+          "command": "draft-intent",
+          "environment_checked": false,
+          "next_read_only_check": "check-forecast-data",
+          "state": "route_proposed",
+          "status": 0
+        },
+        {
+          "command": "save-desk",
+          "environment_checked": false,
+          "next_read_only_check": null,
+          "state": "revision_recorded",
+          "status": 0
+        },
+        {
+          "command": "open-desk",
+          "environment_checked": false,
+          "next_read_only_check": null,
+          "state": "idea_review_needed",
+          "status": 0
+        },
+        {
+          "command": "open-desk",
+          "environment_checked": true,
+          "next_read_only_check": "check-forecast-data",
+          "state": "sample_review_needed",
+          "status": 0
+        },
+        {
+          "command": "draft-intent",
+          "environment_checked": false,
+          "next_read_only_check": null,
+          "state": "intent_paused",
+          "status": 0
+        },
+        {
+          "command": "save-desk",
+          "environment_checked": false,
+          "next_read_only_check": null,
+          "state": "revision_recorded",
+          "status": 0
+        },
+        {
+          "command": "open-desk",
+          "environment_checked": false,
+          "next_read_only_check": null,
+          "state": "paused",
+          "status": 0
+        },
+        {
+          "command": "save-desk",
+          "environment_checked": false,
+          "next_read_only_check": null,
+          "state": "revision_recorded",
+          "status": 0
+        },
+        {
+          "command": "open-desk",
+          "environment_checked": false,
+          "next_read_only_check": null,
+          "state": "idea_changed",
+          "status": 2
+        },
+        {
+          "command": "open-desk",
+          "environment_checked": false,
+          "next_read_only_check": null,
+          "state": "idea_review_needed",
+          "status": 0
+        }
+      ],
+      "scenario": "invented_goal_actual_installed_processes"
+    }
+  ],
+  "wheel_sha256": "0b7931e1506e4d2a60f4709fbdcf583dcca1a028b5eda36d1dbe828e89486224"
+}
