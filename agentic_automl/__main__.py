@@ -56,6 +56,13 @@ def main():
     discussion.add_argument("--model",type=Path,required=True,help="local Qwen3 GGUF checkpoint")
     discussion.add_argument("--trust-local-backend",action="store_true",required=True)
     discussion.add_argument("--language",choices=("en","zh"),default="en")
+    catalog_plan=sub.add_parser("propose-local-catalog",help="experimental local strategy proposal for an explicitly selected offline dataset")
+    from .options import OFFLINE_DATASETS
+    catalog_plan.add_argument("--goal",required=True)
+    catalog_plan.add_argument("--dataset",choices=OFFLINE_DATASETS,required=True)
+    catalog_plan.add_argument("--backend",type=Path,required=True)
+    catalog_plan.add_argument("--model",type=Path,required=True)
+    catalog_plan.add_argument("--trust-local-backend",action="store_true",required=True)
     handoff=sub.add_parser("prepare-handoff",help="review an idea snapshot and check its intended local environment only after confirmation")
     handoff.add_argument("--intent-draft",type=Path,required=True)
     handoff.add_argument("--confirmed-intent-sha256",help="exact draft byte fingerprint after the person reviews it; not training permission")
@@ -485,6 +492,9 @@ def main():
         elif a.command == "discuss-local":
             from .discussion import discuss_local_from_file
             result=discuss_local_from_file(a.intent_draft,a.backend,a.model,language=a.language)
+        elif a.command == "propose-local-catalog":
+            from .local_catalog_plan import propose_local_catalog
+            result=propose_local_catalog(a.goal,a.dataset,a.backend,a.model)
         elif a.command == "prepare-handoff":
             from .handoff import handoff_from_file
             result=handoff_from_file(a.intent_draft,a.confirmed_intent_sha256,language=a.language)
@@ -765,6 +775,12 @@ def main():
                 raise ValueError("goal must be 1–4096 characters")
             if a.plan:
                 plan = _read_plan(a.plan)
+                if a.csv is not None:
+                    raise ValueError("catalog plan cannot be combined with a different CSV source; review a CSV draft instead")
+                if a.dataset is not None and a.dataset != plan["dataset"]:
+                    raise ValueError("dataset differs from the reviewed catalog plan; review a new plan")
+                if a.strategy is not None and a.strategy != plan["strategy"]:
+                    raise ValueError("strategy differs from the reviewed catalog plan; review a new plan")
             elif not (a.dataset or a.csv):
                 from .core import from_goal
 

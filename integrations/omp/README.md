@@ -49,3 +49,18 @@ python -m agentic_automl run --goal "Train a digits classifier" --plan "$D/plan.
 ```
 
 This deliberately returns a fixed JSON plan, testing protocol, isolation configuration and plan handoff but not planner intelligence.
+
+### Network boundary
+
+Tool restrictions and an in-memory session are **not an outbound
+network restriction**. A December 25 attempt to repeat this integration
+with a real local model was stopped after a safety check flagged an
+unexpected non-loopback destination (`api.kilo.ai`) during the
+installation/smoke sequence. Static inspection found Kilo provider
+descriptors in the pinned dependency; this does not prove which code
+made a request or what was sent. No completed real-model OMP trial
+is claimed, and the flagged sequence was not retried. Inspect and
+explicitly constrain provider discovery and network access before
+using this SDK with private goals. The independent
+[local catalog adapter](../../docs/local-catalog-planner.md) does
+not run OMP or invoke external provider discovery.

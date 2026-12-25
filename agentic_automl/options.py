@@ -6,5 +6,6 @@ CATALOG_DESCRIPTIONS = {
     "wine": "Wine cultivar from laboratory measurements",
     "breast_cancer": "Wisconsin breast cancer classification research dataset",
 }
+OFFLINE_DATASETS = tuple(k for k in CATALOG_DESCRIPTIONS if k != "uci_seeds")
 STRATEGIES = ("entropy", "critic", "random")
 ESTIMATORS = ("logistic", "extra_trees", "rbf_svm", "hist_gradient")

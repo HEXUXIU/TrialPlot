@@ -34,3 +34,18 @@ class ExternalPlanTest(unittest.TestCase):
             plan = Path(temp) / "plan.json"
             plan.write_bytes(b'{"strategy":"entropy","dataset":"digits"}'.ljust(4096))
             self.assertEqual(_read_plan(plan), {"dataset": "digits", "strategy": "entropy"})
+
+
+    def test_reviewed_catalog_plan_refuses_source_or_strategy_overrides(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp);plan=root/"plan.json";output=root/"trial"
+            plan.write_text('{"strategy":"entropy","dataset":"digits"}')
+            for args,message in ((("--dataset","wine"),"dataset differs"),
+                                 (("--strategy","random"),"strategy differs"),
+                                 (("--csv",str(root/"unread.csv"),"--target","category"),"different CSV source")):
+                proc=cli("run","--goal","test","--plan",plan,"--output",output,
+                         "--budget",50,"--learners","logistic",*args)
+                self.assertEqual(proc.returncode,2,proc.stderr)
+                self.assertIn(message,proc.stderr)
+                self.assertFalse(output.exists())
+                self.assertEqual(proc.stdout,"")
