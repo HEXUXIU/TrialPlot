@@ -670,3 +670,32 @@ owner decides whether the real-world purpose described in words was achieved.
 The private note and threshold stay in the local desk database, not the portable
 model. Modifying an idea requires reviewing the condition again. The ephemeral
 image workflow and unsupported routes do not use this persistent feature.
+
+### Before you have numerical answers
+
+If you already have numerical inputs but have not measured the answers, choose
+the blank-answer direction while discussing the idea. Select the original CSV
+(up to 2 MiB) and explicitly review the header, column purposes, grouping and
+three answer budgets. The desk uses the native measurement planner to keep
+learning, comparison and final review separate, including whole source groups
+when you identify them. It never invents labels or chooses a budget for you.
+The optional representative selection uses only existing learning-pool inputs.
+
+The plan itself does not train or download a file. An explicit second action
+downloads `trialplot-measurements.zip`, containing the native plan, the
+requested worksheet, its proof and a guide. The worksheet includes only
+requested input values and blank answer cells: not ignored fields, groups or
+the learning/review roles. Its input values can still be private. Keep both
+the unchanged original CSV and the original ZIP; extract and fill only the
+answer column of `measurements.csv` using actual measurements.
+
+When you return to the same idea, choose the original CSV, exported ZIP and
+filled worksheet. Confirm that the answers are actual measurements in the
+same units. Native replay checks the candidate fingerprint, split, exact
+worksheet rows, unchanged inputs and finite supplied answers; partial fills are
+allowed. It shows recorded/missing counts and missing record numbers without
+answer values. The local desk does not persist the raw files or fit a model in
+this workflow; refreshing requires reselecting the files. Even all answers
+being present does not establish their correctness or permission to train.
+The separate web training step is not yet available; do not use an ordinary
+complete-table fit to resplit only the filled measurements.

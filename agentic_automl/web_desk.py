@@ -64,6 +64,10 @@ class Desk:
         self.starter_revision=None
         self.collection_revision=None
         self.starter_lock=threading.Lock()
+        self.measurement_revision=None
+        self.measurement_preview=None
+        self.measurement_plan=None
+        self.measurement_lock=threading.Lock()
         self.image_review_ticket=None
         self.image_plan_ticket=None
         self.image_finished=None
@@ -254,10 +258,45 @@ class Desk:
             draft=draft_intent(data["goal"],language="zh")
             record_revision(self.path,_raw(draft),create=idea is None,
                             expected_revision=revision,save_draft=True)
-            self.image_review_revision=None;self.image_review_ticket=None;self.image_plan_ticket=None;self.image_finished=None;self.starter_revision=None;self.collection_revision=None
+            self.image_review_revision=None;self.image_review_ticket=None;self.image_plan_ticket=None;self.image_finished=None;self.starter_revision=None;self.collection_revision=None;self.measurement_revision=None;self.measurement_preview=None;self.measurement_plan=None
             return self.read()
         if idea is None:
             raise ValueError("先把你的想法留在研究桌上。")
+        if action in ("measurement-header","measurement-plan","measurement-export","measurement-check"):
+            if not self.measurement_lock.acquire(blocking=False):
+                raise ValueError("another measurement operation is running")
+            try:
+                if (self.measurement_revision!=revision or current["state"]!="idea_review_needed"
+                        or idea["route"] not in ("numeric-measurements","numeric-measurement-resume")):
+                    raise ValueError("confirm the current numerical measurement idea")
+                from .web_measurement import header,inspect,check
+                base={"revision","content_base64"}
+                goal_sha=idea["goal_sha256"]
+                if action=="measurement-header" and set(data)==base:
+                    report=header(data["content_base64"])
+                elif action in ("measurement-plan","measurement-export"):
+                    keys=base|{"candidate_sha256","choices"}
+                    if action=="measurement-export":keys.add("plan_sha256")
+                    if (set(data)!=keys or idea["route"]!="numeric-measurements"
+                            or self.measurement_preview!=(revision,data["candidate_sha256"])):
+                        raise ValueError("review the exact candidate header")
+                    if action=="measurement-export" and self.measurement_plan!=(revision,data["candidate_sha256"],data["plan_sha256"]):
+                        raise ValueError("review the exact proposed measurement plan")
+                    report=inspect(data["content_base64"],data["candidate_sha256"],data["choices"],goal_sha,
+                                   export_sha=data.get("plan_sha256"))
+                elif action=="measurement-check" and set(data)==base|{"archive_base64","sheet_base64","actual_measurements"}:
+                    if data["actual_measurements"] is not True:raise ValueError("confirm actual measurements")
+                    report=check(data["content_base64"],data["archive_base64"],data["sheet_base64"],goal_sha)
+                else:raise ValueError("choose the exact measurement operation")
+                after=self.read()
+                if after["revision"]!=revision or self.measurement_revision!=revision:
+                    raise ValueError("idea changed during measurement review")
+                if action=="measurement-header":
+                    self.measurement_preview=(revision,report["candidate_sha256"]);self.measurement_plan=None
+                elif action=="measurement-plan":
+                    self.measurement_plan=(revision,report["candidate_sha256"],report["plan_sha256"])
+                return {"revision":revision,action.replace("-","_"):report}
+            finally:self.measurement_lock.release()
         if action=="success-conditions":
             if (set(data)!={"revision","previous_token","note","target"} or current["state"]!="idea_review_needed"
                     or current.get("current_source") or current.get("private_source")):
@@ -387,6 +426,8 @@ class Desk:
                 raise ValueError("先完成当前想法的讨论。")
             reviewed=self.decorate(open_desk(self.path,revision,language="zh"))
             if reviewed["state"]=="sample_review_needed":
+                if idea["route"] in ("numeric-measurements","numeric-measurement-resume"):
+                    self.measurement_revision=revision;self.measurement_preview=None;self.measurement_plan=None
                 from .private_csv import KINDS
                 if idea["route"] in KINDS:self.collection_revision=revision
             if reviewed["state"]=="sample_review_needed" and idea["route"] in ("text-classification","image-classification"):
@@ -486,7 +527,7 @@ class Desk:
             raise ValueError("这个选择与当前研究桌不符。")
         draft=draft_intent(idea["goal"],language="zh",pause=pause,**choices)
         record_revision(self.path,_raw(draft),expected_revision=revision,save_draft=True)
-        self.image_review_revision=None;self.image_review_ticket=None;self.image_plan_ticket=None;self.image_finished=None;self.starter_revision=None;self.collection_revision=None
+        self.image_review_revision=None;self.image_review_ticket=None;self.image_plan_ticket=None;self.image_finished=None;self.starter_revision=None;self.collection_revision=None;self.measurement_revision=None;self.measurement_preview=None;self.measurement_plan=None
         return self.read()
 
 
@@ -578,11 +619,14 @@ class Handler(BaseHTTPRequestHandler):
         if not self.api(write=True):
             self.json(403,{"error":"请从本机研究桌重新打开页面。"});return
         if self.path not in ("/api/idea","/api/answer","/api/pause","/api/resume","/api/confirm",
-                             "/api/source-select","/api/source-answer","/api/source-reset","/api/source-prepare","/api/trial-plan","/api/trial-run","/api/model-download","/api/private-import","/api/private-roles","/api/private-audit","/api/private-plan","/api/private-run","/api/private-image-check","/api/private-image-plan","/api/private-image-run","/api/private-image-predict","/api/private-text-predict","/api/private-table-predict","/api/private-forecast-preview","/api/private-forecast-predict","/api/starter-prepare","/api/collection-template","/api/success-conditions","/api/discuss","/api/discuss-reply"):
+                             "/api/source-select","/api/source-answer","/api/source-reset","/api/source-prepare","/api/trial-plan","/api/trial-run","/api/model-download","/api/private-import","/api/private-roles","/api/private-audit","/api/private-plan","/api/private-run","/api/private-image-check","/api/private-image-plan","/api/private-image-run","/api/private-image-predict","/api/private-text-predict","/api/private-table-predict","/api/private-forecast-preview","/api/private-forecast-predict","/api/starter-prepare","/api/collection-template","/api/success-conditions","/api/measurement-header","/api/measurement-plan","/api/measurement-export","/api/measurement-check","/api/discuss","/api/discuss-reply"):
             self.json(404,{"error":"这里没有这个操作。"});return
         try:
             length=int(self.headers.get("Content-Length","-1"))
             limit=MAX_PRIVATE_BODY if self.path in ("/api/private-import","/api/starter-prepare") else MAX_SOURCE_BODY if self.path=="/api/source-prepare" else MAX_BODY
+            if self.path in ("/api/measurement-header","/api/measurement-plan","/api/measurement-export","/api/measurement-check"):
+                from .web_measurement import BODY_LIMIT
+                limit=BODY_LIMIT
             if self.path in ("/api/private-image-check","/api/private-image-plan","/api/private-image-run","/api/private-image-predict"):
                 from .web_image import BODY_LIMIT
                 limit=BODY_LIMIT
@@ -608,6 +652,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.json(409,{"error":"这次资料准备没有完成。请核对当前选择、原档或网络，再重新查看；不会自动重试或训练。"})
             elif self.path in ("/api/private-import","/api/private-roles","/api/private-audit","/api/private-plan"):
                 self.json(409,{"error":"未保存这次选择。请核对当前版本、UTF-8 CSV表头和列用途；不会训练或传到外部。"})
+            elif self.path in ("/api/measurement-header","/api/measurement-plan","/api/measurement-export","/api/measurement-check"):
+                self.json(409,{"error":"未完成测量核对。请确认当前想法、未填答案的原表、列用途和三批数量，或原 ZIP 与只填写答案的记录表。不得改动原值、行号或列名。没有训练或覆盖文件。"})
             elif self.path=="/api/success-conditions":
                 self.json(409,{"error":"这次条件尚未保存。请核对当前想法、原条件和数值；选择资料后不会更改本次的成功条件，也不会自动训练。"})
             elif self.path=="/api/collection-template":

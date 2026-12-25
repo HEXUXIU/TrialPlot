@@ -1,7 +1,7 @@
 "use strict";
 const token=document.querySelector('meta[name="desk-token"]').content;
 const area=document.querySelector("#workspace"), status=document.querySelector("#status"), board=document.querySelector("#board-list");
-let state=null,busy=false,choosingSource=false,sourceLater=false,editingPlan=false,editingPrivate=false,editingAudit=false,editingPrivatePlan=false,imageStage=0;
+let state=null,busy=false,choosingSource=false,sourceLater=false,editingPlan=false,editingPrivate=false,editingAudit=false,editingPrivatePlan=false,imageStage=0,measurementStage=0;
 const labels={answer_kind:"想要的答案",input_kind:"模型能看到的信息",forecast_horizon:"预测范围",past_observations:"之前的观测",audio_scope:"录音任务",numeric_answers:"测量答案"};
 const values={category:"判断属于哪一类",number:"数值",forecast:"未来观测",table:"表格",text:"文字",image:"图片",audio:"录音","time-series":"历史观测",next:"下一次观测",multiple:"未来一整段",available:"能及时取得",unavailable:"拿不到","whole-clip-category":"整段声音的类别",recorded:"已有数值答案",blank:"尚未测量",planned:"已有测量方案",mixed:"部分已测量",supplement:"补充测量","supplement-planned":"已有补测方案",other:"别的想法",unknown:"还没想定"};
 function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
@@ -37,6 +37,10 @@ function drawBoard(){
     statuses[1]="实际图片已核对";index=2;
     statuses[2]=imageStage===1?"等待试验方案":imageStage===2?"方案已核对 · 未训练":imageStage===3?"正在本机训练":"已训练";
     if(imageStage===4){statuses[3]="实测结果与临时模型";index=3}
+  }
+  if(st==="sample_review_needed"&&["numeric-measurements","numeric-measurement-resume"].includes(state.idea?.route)&&measurementStage){
+    statuses[1]=["","原表列名已核对","已安排待测记录","已有部分真实答案","答案已填齐 · 尚未训练"][measurementStage];index=1;
+    statuses[2]="尚未训练";
   }
   document.querySelector("#mobile-stage").textContent=String(index+1).padStart(2,"0")+" · "+statuses[index];
   board.replaceChildren(...names.map((name,i)=>{const li=el("li",i===index?"current":"");li.append(el("span","step-no",String(i+1).padStart(2,"0")));const d=el("div");d.append(el("span","step-name",name),el("span","step-state",statuses[i]));li.append(d);return li}))
@@ -260,6 +264,94 @@ function imageStarter(inputs,names){
   consent.addEventListener("change",()=>out.hidden=true);
   pane.append(el("h3",null,"还没有自己的图片？"),el("p",null,c.name+" · "+c.rows+" 张"),el("p",null,c.match),el("p","small",c.limits),
               starterDetails(c),el("p","small","这份小例子随本机机器学习组件提供；先检查真实数据指纹，不会联网。"),box,verify,out);return pane
+}
+function measurementCard(){
+  const card=el("section","card"),route=state.idea.route,revision=state.revision;
+  card.append(el("h2",null,"先安排还没有答案的测量"),el("p","small","原表有已知输入，但答案需要真实测量。我们可以先分开安排哪些样本用于学习、比较和最后核对，不需要编造答案。"));
+  function fileInput(title,accept){
+    const label=el("label","label",title),input=el("input","file-input");input.type="file";input.accept=accept;label.append(input);return [label,input]
+  }
+  const [candidateLabel,candidate]=fileInput("选择原始未填答案的 CSV",".csv,text/csv");
+  card.append(candidateLabel,el("p","small","文件不超过 2 MiB。仅在你点击核对时交给本机，处理完立即清除临时文件，不会上传外部。请一直保留原表。"));
+  const draft=el("div","source-detail"),checked=el("div","note");draft.hidden=true;checked.hidden=true;
+  const mark=n=>{measurementStage=n;drawBoard()};
+  function valid(file,limit=2*1024**2){return file&&file.size>0&&file.size<=limit}
+  function setBusy(on){lock(on);for(const input of card.querySelectorAll("input,select"))input.disabled=on}
+  async function prepare(){
+    if(busy)return;
+    const selected=candidate.files[0];if(!valid(selected)){message("先选择不超过 2 MiB 的原始 CSV。");return}
+    setBusy(true);draft.hidden=true;checked.hidden=true;mark(0);message("");
+    try{
+      const bytes=await fileBase64(selected),body=await request("/api/measurement-header",{revision,content_base64:bytes}),r=body.measurement_header;
+      const form=el("form","plan-form"),roles=[];
+      draft.replaceChildren(el("h3",null,"原表有这些列。"),el("p","small","请选择每列能代表什么。已经存在的输入必须是实际能拿到的数字，答案列应全为空。"));
+      for(const [i,name] of r.columns.entries()){
+        const label=el("label","label column-label",name),select=el("select","plan-input");select.id="measurement-role-"+i;label.htmlFor=select.id;select.required=true;
+        for(const [v,t] of [["","请选择"],["number","已有数字输入"],["answer","尚未测量的真实答案"],["group","同一来源或对象的分组"],["ignore","不用这一列"]]){const o=el("option",null,t);o.value=v;select.append(o)}
+        form.append(label,select);roles.push([name,select]);
+      }
+      const count=(caption,n,min)=>{const l=el("label","label",caption),x=el("input","plan-input");x.type="number";x.min=String(min);x.max="200";x.step="1";x.value=String(n);x.required=true;l.append(x);form.append(l);return x};
+      const fit=count("准备多少个答案用于学习？",8,8),validation=count("多少个用于比较方案？",4,4),review=count("多少个留到最后核对？",4,4);
+      const acquisitionLabel=el("label","label","学习样本怎样挑？"),acquisition=el("select","plan-input");acquisition.id="measurement-acquisition";acquisitionLabel.htmlFor=acquisition.id;acquisition.required=true;
+      for(const [v,t] of [["","请选择"],["uniform","从学习池均匀随机选取"],["representative","优先多覆盖不同的已有数字输入"]]){const o=el("option",null,t);o.value=v;acquisition.append(o)}
+      form.append(acquisitionLabel,acquisition,el("p","small","不论哪种方式，比较与最后复核始终分开，不以答案或模型表现挑选。合计最多 200 个待测答案。"));
+      function consent(copy){const l=el("label","plan-check"),x=el("input");x.type="checkbox";x.required=true;l.append(x,el("span",null,copy));form.append(l);return x}
+      const available=consent("我确认预测时会实际拿得到这些输入。"),grouped=consent("同一对象重复测量时，已经选择其共同分组；若无分组，理解不能验证跨来源效果。");
+      const go=el("button","primary","只拟定测量方案");go.type="submit";form.append(go);
+      const result=el("div","note");result.hidden=true;result.setAttribute("aria-live","polite");
+      form.addEventListener("input",()=>{result.hidden=true;result.replaceChildren();mark(1)});
+      form.addEventListener("change",()=>{result.hidden=true;result.replaceChildren();mark(1)});
+      form.addEventListener("submit",async e=>{
+        e.preventDefault();if(busy||candidate.files[0]!==selected)return;
+        const choices={roles:Object.fromEntries(roles.map(([n,x])=>[n,x.value])),fit:Number(fit.value),validation:Number(validation.value),review:Number(review.value),
+                       acquisition:acquisition.value,inputs_confirmed:available.checked,groups_confirmed:grouped.checked};
+        setBusy(true);result.hidden=true;message("");
+        try{
+          const plan=(await request("/api/measurement-plan",{revision,content_base64:bytes,candidate_sha256:r.candidate_sha256,choices})).measurement_plan;
+          if(plan.training_started!==false)throw new Error("没有核对到未训练的测量方案。");
+          result.replaceChildren(el("b",null,"需要真实测量 "+plan.total_requested_answers+" 个答案（原表共 "+plan.candidate_records+" 条）。"));
+          for(const [key,caption] of [["fit","用于学习"],["validation","用于比较"],["review","留到最后核对"]]){
+            const x=plan.partitions[key];result.append(el("p",null,caption+"："+x.requested_answers+" 个答案 · 预留 "+x.reserved_records+" 条候选记录"))
+          }
+          result.append(el("p","small","答案仍全为空。这份方案没有训练模型；记录表只列出指定的待测输入，不显示学习或复核角色。"));
+          result.append(button("下载这份待测记录表（ZIP）","primary",async()=>{
+            if(busy||candidate.files[0]!==selected)return;setBusy(true);message("");
+            try{
+              const value=(await request("/api/measurement-export",{revision,content_base64:bytes,candidate_sha256:r.candidate_sha256,choices,plan_sha256:plan.plan_sha256})).measurement_export;
+              if(value.plan_sha256!==plan.plan_sha256||value.training_started!==false)throw new Error("测量方案已改变。");
+              const url=URL.createObjectURL(new Blob([bytesFrom64(value.archive_base64)],{type:"application/zip"})),link=el("a");link.href=url;link.download="trialplot-measurements.zip";document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+              message("记录表已准备好。解压后只填真实答案列，保留原 ZIP 和原表；测量可以慢慢做。")
+            }catch(e){message(e.message)}finally{setBusy(false)}
+          }));result.hidden=false;mark(2)
+        }catch(e){message(e.message)}finally{setBusy(false)}
+      });
+      draft.append(form,result);draft.hidden=false;mark(1)
+    }catch(e){message(e.message)}finally{setBusy(false)}
+  }
+  if(route==="numeric-measurements")card.append(button("只核对原表列名","primary",prepare),draft);
+  const resume=el("details","source-detail");resume.append(el("summary",null,"已经测了一些？核对填写后的记录表"),el("p","small","选择之前下载的完整 ZIP 和已填写的 measurements.csv。保留原测量值、列名与顺序，只填真实答案列；可以只填一部分。"));
+  const [archiveLabel,archive]=fileInput("选择此前下载的记录表 ZIP",".zip,application/zip");
+  const [sheetLabel,sheet]=fileInput("选择填写过的 measurements.csv",".csv,text/csv");
+  const label=el("label","plan-check"),actual=el("input");actual.type="checkbox";label.append(actual,el("span",null,"这些是我实际测量得到的答案，使用和原计划相同的单位，不是猜测或模型估计。"));
+  const verify=button("只核对已测量的答案","primary",async()=>{
+    if(busy)return;
+    const orig=candidate.files[0],zip=archive.files[0],filled=sheet.files[0];
+    if(!actual.checked||!valid(orig)||!valid(zip,3*1024**2)||!valid(filled)){message("请确认真实测量，并选择原表、原 ZIP（最多 3 MiB）和填写后的 CSV（最多 2 MiB）。");return}
+    setBusy(true);checked.hidden=true;mark(0);message("");
+    try{
+      const r=(await request("/api/measurement-check",{revision,content_base64:await fileBase64(orig),archive_base64:await fileBase64(zip),sheet_base64:await fileBase64(filled),actual_measurements:true})).measurement_check;
+      checked.replaceChildren(el("b",null,"已核对 "+r.total_recorded_answers+" / "+r.total_requested_answers+" 个真实答案记录。"));
+      for(const [key,caption] of [["fit","学习"],["validation","比较"],["review","最后核对"]]){
+        const x=r.partitions[key];checked.append(el("p",null,caption+"："+x.recorded_answers+" / "+x.requested_answers+" 个；还缺 "+x.missing_record_numbers.length+" 个。"));
+        if(x.missing_record_numbers.length){const missing=el("details","source-detail");missing.append(el("summary",null,"查看尚未测量的原始记录编号"),el("p","small",x.missing_record_numbers.join("、")));checked.append(missing)}
+      }
+      checked.append(el("p","small",r.total_missing_answers?"缺的答案可以留空，下一次再来核对。":"已填齐计划要求的答案。这里只核对数量和记录一致性，不能证明测量正确；后续训练需要单独确认，目前这张桌子尚未接入这个训练步骤。"));
+      checked.hidden=false;mark(r.total_missing_answers?3:4)
+    }catch(e){message(e.message)}finally{setBusy(false)}
+  });
+  checked.setAttribute("aria-live","polite");resume.append(archiveLabel,sheetLabel,label,verify,checked);if(route==="numeric-measurement-resume")resume.open=true;
+  for(const inp of [candidate,archive,sheet,actual])inp.addEventListener("change",()=>{checked.hidden=true;mark(0);if(inp!==actual)actual.checked=false;if(inp===candidate){draft.hidden=true;draft.replaceChildren()}});
+  card.append(resume);return card
 }
 function markImage(stage){imageStage=stage;drawBoard()}
 function imageReview(){
@@ -926,13 +1018,14 @@ function earlierOwnerNotes(){
   return fold
 }
 function render(){
-  area.replaceChildren();area.setAttribute("aria-busy","false");imageStage=0;drawBoard();
+  area.replaceChildren();area.setAttribute("aria-busy","false");imageStage=0;measurementStage=0;drawBoard();
   const idea=state.idea,st=state.state;
   document.querySelector("#desk-heading").textContent=idea?"慢慢把想法变成试验。":"今天，想研究些什么？";
   document.querySelector("#intro").textContent=idea?"你决定方向，我帮你把每个决定留在这里。":"从一个还不成形的想法开始，也很好。";
   if(!idea){area.append(editor(false),readinessCard());return}
   const original=el("div","card"),meta=el("div","goal-meta");meta.append(el("span","small","你的原始想法"),button("修改","quiet",()=>{area.replaceChildren(editor(true));area.querySelector("textarea").focus()}));original.append(meta,el("p","goal",idea.goal));const previousNotes=earlierOwnerNotes();if(previousNotes)original.append(previousNotes);const ownerSuccess=successSummary();if(ownerSuccess)original.append(ownerSuccess);area.append(original);
   if(st==="sample_review_needed"&&idea.route==="image-classification"){area.append(imageReview());return}
+  if(st==="sample_review_needed"&&["numeric-measurements","numeric-measurement-resume"].includes(idea.route)){area.append(measurementCard());return}
   if(state.private_source){
     if(choosingSource)area.append(sourceSelect());
     else{

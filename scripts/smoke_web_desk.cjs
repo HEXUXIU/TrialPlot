@@ -652,6 +652,67 @@ print(json.dumps(photos))`],{encoding:"utf8"}));
    assert.equal(Number(await valueForecast()),await forecastNative(stamp(121),[[stamp(97),count(97)],[stamp(120),count(120)]]));
    assert.equal(forecastRequests.length,2);assert.equal(tableFits.length,oldFitCount);
    if(screenshots)await page.screenshot({path:path.join(screenshots,"mobile-private-forecast-result.png"),fullPage:true,animations:"disabled"});
+   const fitCountBeforeMeasurement=tableFits.length;
+   await page.getByRole("button",{name:"修改",exact:true}).click();
+   await page.getByLabel("用你自己的话写下想法").fill("我要测量不同温度的材料耗能。");
+   await page.getByRole("button",{name:"保存新想法"}).click();
+   await page.getByRole("button",{name:"给出一个数值"}).click();
+   await page.getByRole("button",{name:"表格里的测量值"}).click();
+   await page.getByRole("button",{name:"有测量输入，答案还全是空白"}).click();
+   await page.getByRole("button",{name:"确认想法"}).click();
+   await wait("先安排还没有答案的测量");
+   const originalMeasurement=Buffer.from("温度,真实耗能,分组,说明\n"+Array.from({length:80},(_,i)=>[i,"",Math.floor(i/4),"PRIVATE_UNUSED"].join(",")).join("\n")+"\n");
+   const measurementRequests=[];page.on("request",r=>{if(r.url().includes("/api/measurement-"))measurementRequests.push(r.url())});
+   await page.getByLabel("选择原始未填答案的 CSV").setInputFiles({name:"candidate.csv",mimeType:"text/csv",buffer:originalMeasurement});
+   assert.deepEqual(measurementRequests,[]);
+   await page.getByRole("button",{name:"只核对原表列名"}).click();
+   await page.getByRole("heading",{name:"原表有这些列。"}).waitFor();
+   for(const [label,v] of [["温度","number"],["真实耗能","answer"],["分组","group"],["说明","ignore"]])await page.getByLabel(label,{exact:true}).selectOption(v);
+   await page.getByLabel("学习样本怎样挑？").selectOption("uniform");
+   await page.getByLabel("我确认预测时会实际拿得到这些输入。").check();
+   await page.getByLabel("同一对象重复测量时，已经选择其共同分组；若无分组，理解不能验证跨来源效果。").check();
+   await page.getByRole("button",{name:"只拟定测量方案"}).click();
+   await page.getByText("需要真实测量 16 个答案（原表共 80 条）。",{exact:true}).waitFor();
+   if(screenshots)await page.screenshot({path:path.join(screenshots,"mobile-measurement-plan.png"),fullPage:true,animations:"disabled"});
+   assert.equal(await page.evaluate(()=>document.documentElement.clientWidth===document.documentElement.scrollWidth),true);
+   const dMeasure=page.waitForEvent("download");await page.getByRole("button",{name:"下载这份待测记录表（ZIP）"}).click();
+   const downloadedMeasurement=await dMeasure,zipPath=await downloadedMeasurement.path();
+   assert.equal(downloadedMeasurement.suggestedFilename(),"trialplot-measurements.zip");
+   const originalZip=fs.readFileSync(zipPath);
+   const filled=JSON.parse(execFileSync(python,["-I","-c",`
+import csv,io,json,sys,zipfile
+with zipfile.ZipFile(sys.argv[1]) as z:
+  assert z.testzip() is None
+  plan=json.loads(z.read("plan.json"))
+  raw=z.read("measurements.csv")
+  assert b"PRIVATE_UNUSED" not in raw and "分组".encode() not in raw
+  rows=list(csv.reader(io.StringIO(raw.decode())))
+  assert len(rows)==17 and all(r[-1]=="" for r in rows[1:])
+  for i,r in enumerate(rows[1:]):r[-1]=str(2*(int(r[0])-1)+1) if i<3 else ""
+  f=io.StringIO();csv.writer(f).writerows(rows)
+  partial=f.getvalue()
+  for r in rows[1:]:r[-1]=str(2*(int(r[0])-1)+1)
+  f=io.StringIO();csv.writer(f).writerows(rows)
+  print(json.dumps({"partial":partial,"full":f.getvalue()}))
+`,zipPath],{encoding:"utf8"}));
+   await page.reload();await wait("我们先核对这个想法");
+   await page.getByRole("button",{name:"确认想法"}).click();await wait("先安排还没有答案的测量");
+   await page.getByLabel("选择原始未填答案的 CSV").setInputFiles({name:"candidate.csv",mimeType:"text/csv",buffer:originalMeasurement});
+   await page.getByText("已经测了一些？核对填写后的记录表",{exact:true}).click();
+   await page.getByLabel("选择此前下载的记录表 ZIP").setInputFiles({name:"plan.zip",mimeType:"application/zip",buffer:originalZip});
+   const measurementFile=page.getByLabel("选择填写过的 measurements.csv");
+   await measurementFile.setInputFiles({name:"measurements.csv",mimeType:"text/csv",buffer:Buffer.from(filled.partial)});
+   const beforeCheck=measurementRequests.length;
+   await page.getByRole("button",{name:"只核对已测量的答案"}).click();assert.equal(measurementRequests.length,beforeCheck);
+   await page.getByLabel("这些是我实际测量得到的答案，使用和原计划相同的单位，不是猜测或模型估计。").check();
+   await page.getByRole("button",{name:"只核对已测量的答案"}).click();await page.getByText("已核对 3 / 16 个真实答案记录。",{exact:true}).waitFor();
+   await measurementFile.setInputFiles({name:"measurements.csv",mimeType:"text/csv",buffer:Buffer.from(filled.full)});
+   assert.equal(await page.getByText("已核对 3 / 16 个真实答案记录。",{exact:true}).isVisible(),false);
+   await page.getByLabel("这些是我实际测量得到的答案，使用和原计划相同的单位，不是猜测或模型估计。").check();
+   await page.getByRole("button",{name:"只核对已测量的答案"}).click();await page.getByText("已核对 16 / 16 个真实答案记录。",{exact:true}).waitFor();
+   assert.equal(await page.locator("#mobile-stage").textContent(),"02 · 答案已填齐 · 尚未训练");
+   assert.equal(tableFits.length,fitCountBeforeMeasurement);
+   if(screenshots)await page.screenshot({path:path.join(screenshots,"mobile-measurement-checked.png"),fullPage:true,animations:"disabled"});
    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
    assert(fs.existsSync(path.join(root,"desk.sqlite")));
    const remaining=fs.readdirSync(root).sort();assert.deepEqual(remaining,["desk.sqlite","desk.sqlite.trialplot"]);
@@ -671,7 +732,7 @@ print(json.dumps(photos))`],{encoding:"utf8"}));
    }
    console.log(JSON.stringify({browser:browser.version(),desktop:{width:1280,height:900},mobile:dimensions,keyboard_first_focus:"goal-input",onboarding_readiness_explicit_get_only:true,onboarding_no_database_or_training:true,
      steps:["first idea","category","table","review","pause","reload","resume","stale other tab refused","reopen","resume","confirmed environment","source picker","source inputs","source answer declined","reload declined","reset review","three approvals","reload source ready"],
-     reduced_motion:true,minimum_button_height:Math.min(...buttons),page_errors:errors.length,external_requests:external.length,only_local_state:remaining,training_started:!!sourceFile,actual_source_prepared:!!sourceFile,actual_plan_saved:!!sourceFile,actual_model_downloaded:!!sourceFile,owner_empty_template_download_and_reimport:true,owner_success_condition_durable_frozen_and_heldout_comparison:true,own_csv_roles_saved:true,own_csv_stale_refused:true,own_csv_checked_and_planned:true,own_csv_trained:true,own_csv_model_downloaded:true,table_prediction_units_required:true,table_prediction_native_equal_no_retrain:true,table_prediction_refresh_clears:true,numeric_prediction_native_equal:true,forecast_native_rolling_actuals:true,forecast_offgrid_and_missing_actuals_refused:true,forecast_delayed_real_preview_hidden:true,forecast_error_hides_old_result:true,forecast_preview_keyboard_focus:true,discussion_ui_fixture_only:true,discussion_text_inert:true,discussion_owner_reply_saved:true,discussion_stale_reply_refused:true,earlier_owner_note_restored:true,private_text_audited_and_planned_without_auto_training:true,private_text_trained_and_downloaded:true,text_prediction_native_match_and_no_retrain:true,text_prediction_cleared_on_refresh:true,text_decision_geometry:layout,text_evidence_free_of_writes:true,image_preflight_one_explicit_request:true,image_starter_verified_and_explicitly_audited:true,text_starter_verified_if_fixture:!!textStarterFile,image_report_cleared_on_refresh:true,image_plan_required_explicit_conflict_exclusion:true,image_plan_per_class_counts:true,image_fit_one_explicit_request:true,image_verified_zip:true,image_named_groups_export_and_inference:true,image_prediction_explicit_and_no_retrain:true,image_prediction_reused_image_refused:true},null,2));
+     reduced_motion:true,minimum_button_height:Math.min(...buttons),page_errors:errors.length,external_requests:external.length,only_local_state:remaining,training_started:!!sourceFile,actual_source_prepared:!!sourceFile,actual_plan_saved:!!sourceFile,actual_model_downloaded:!!sourceFile,owner_empty_template_download_and_reimport:true,owner_success_condition_durable_frozen_and_heldout_comparison:true,measurement_worksheet_download_partial_and_complete_recheck_no_fit:true,own_csv_roles_saved:true,own_csv_stale_refused:true,own_csv_checked_and_planned:true,own_csv_trained:true,own_csv_model_downloaded:true,table_prediction_units_required:true,table_prediction_native_equal_no_retrain:true,table_prediction_refresh_clears:true,numeric_prediction_native_equal:true,forecast_native_rolling_actuals:true,forecast_offgrid_and_missing_actuals_refused:true,forecast_delayed_real_preview_hidden:true,forecast_error_hides_old_result:true,forecast_preview_keyboard_focus:true,discussion_ui_fixture_only:true,discussion_text_inert:true,discussion_owner_reply_saved:true,discussion_stale_reply_refused:true,earlier_owner_note_restored:true,private_text_audited_and_planned_without_auto_training:true,private_text_trained_and_downloaded:true,text_prediction_native_match_and_no_retrain:true,text_prediction_cleared_on_refresh:true,text_decision_geometry:layout,text_evidence_free_of_writes:true,image_preflight_one_explicit_request:true,image_starter_verified_and_explicitly_audited:true,text_starter_verified_if_fixture:!!textStarterFile,image_report_cleared_on_refresh:true,image_plan_required_explicit_conflict_exclusion:true,image_plan_per_class_counts:true,image_fit_one_explicit_request:true,image_verified_zip:true,image_named_groups_export_and_inference:true,image_prediction_explicit_and_no_retrain:true,image_prediction_reused_image_refused:true},null,2));
  }finally{
    if(browser)await browser.close();
    server.kill();await new Promise(r=>{if(server.exitCode!==null)r();else {server.once("exit",r);setTimeout(r,2000)}});

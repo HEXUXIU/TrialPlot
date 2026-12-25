@@ -1,0 +1,13 @@
+{
+  "source_sha256": "db44dbe453acd464b5cf65be2fb01a28aa9c5b2630300e65fbe28cde35f5d96f",
+  "candidate_records": 768,
+  "selected_measurements": 48,
+  "native_plan_equal": true,
+  "disjoint_shape_groups": true,
+  "partial_verified": 7,
+  "complete_verified": 48,
+  "original_and_desk_unchanged_before_new_idea": true,
+  "unconfirmed_changed_input_stale_refused": true,
+  "no_model_fitted": true,
+  "scope": "Existing public simulation answers withheld and restored for verification; not fresh physical measurements or accuracy evidence."
+}
