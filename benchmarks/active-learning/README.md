@@ -129,3 +129,9 @@ increases and independent validation remains needed.
 180 matched-label, zero-class-oracle starts; meaningful Digits diversity
 gain, no consistent advantage over simpler alternatives across all three
 reused datasets. No default or SOTA claim.
+
+[Seoul rolling residual menu](SEOUL-ROLLING-MENU-DEV.md): four earlier
+time-ordered development windows, identical available observations and
+validation-only recipe selection. Mean MAE 32.96% lower and selected
+estimators smaller, but extra fitting cost and one reused source; not
+a product default or general forecasting claim.
