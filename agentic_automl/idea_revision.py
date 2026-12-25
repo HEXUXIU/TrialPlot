@@ -164,12 +164,33 @@ def open_desk(path, confirmed_revision=None, *, language="en", environment=None)
             if not _has_desk(db):
                 raise ValueError("choose a saved desk; fingerprint-only idea state does not store the original text")
             raw=_desk_raw(db,fingerprint)
+            idea=_verified_intent(raw,language)
+            from .desk_source import read_source_card
+            source_card=read_source_card(db,revision,idea)
             db.rollback()
         report=current_handoff(path,raw,confirmed_revision,language=language,
                                environment=environment,snapshot_revision=revision)
         # A superseding revision must not return a stale original idea or
         # suggest its old route, even if a diagnostic had already run.
-        report["idea"]=None if report["state"]=="idea_changed" else _verified_intent(raw,language)
+        report["idea"]=None if report["state"]=="idea_changed" else idea
+        if report["state"]=="idea_changed":
+            report.update(current_source=None,earlier_source_inactive=False)
+        else:
+            # The source review can change separately during a diagnostic.
+            # Report the latest card only if the same idea is still current.
+            with closing(_open(path,write=False)) as db:
+                db.execute("BEGIN")
+                if _current(db)==(revision,fingerprint):
+                    source_card=read_source_card(db,revision,idea)
+                else:
+                    source_card=None
+                db.rollback()
+            if source_card is None:
+                stale=current_handoff(path,raw,language=language,snapshot_revision=revision)
+                stale["environment_checked"]=report["environment_checked"]
+                stale.update(idea=None,current_source=None,earlier_source_inactive=False)
+                return stale
+            report.update(source_card)
         return report
     except sqlite3.Error:
         raise ValueError("could not reopen the saved desk; no training started") from None

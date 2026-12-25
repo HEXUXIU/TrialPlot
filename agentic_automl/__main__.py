@@ -179,6 +179,15 @@ def main():
     desk_open.add_argument("--state-file",type=Path,required=True)
     desk_open.add_argument("--confirmed-revision",help="exact reviewed revision; only run a read-only environment check")
     desk_open.add_argument("--language",choices=("en","zh"),default="en")
+    desk_source=sub.add_parser("save-desk-source",help="save one explicitly chosen public-source discussion on the current local desk")
+    desk_source.add_argument("--state-file",type=Path,required=True)
+    desk_source.add_argument("--expected-revision",required=True)
+    desk_source.add_argument("--expected-source-revision")
+    desk_source.add_argument("--source",required=True)
+    desk_source.add_argument("--target",required=True)
+    for axis in ("inputs","answer","evaluation"):
+        desk_source.add_argument("--"+axis,choices=("yes","no","unknown"))
+    desk_source.add_argument("--language",choices=("en","zh"),default="en")
     current=sub.add_parser("prepare-current-handoff",help="check only the current idea revision after actual owner review")
     current.add_argument("--state-file",type=Path,required=True)
     current.add_argument("--intent-draft",type=Path,required=True)
@@ -671,6 +680,11 @@ def main():
         elif a.command == "save-desk":
             from .idea_revision import save_desk_from_file
             result=save_desk_from_file(a.state_file,a.intent_draft,create=a.create,expected_revision=a.expected_revision)
+        elif a.command == "save-desk-source":
+            from .desk_source import save_desk_source
+            result=save_desk_source(a.state_file,expected_revision=a.expected_revision,
+                expected_source_revision=a.expected_source_revision,source=a.source,target=a.target,
+                inputs=a.inputs,answer=a.answer,evaluation=a.evaluation,language=a.language)
         elif a.command == "open-desk":
             from .idea_revision import open_desk
             result=open_desk(a.state_file,a.confirmed_revision,language=a.language)

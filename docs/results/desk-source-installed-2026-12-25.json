@@ -1,0 +1,324 @@
+{
+  "all_transition_results_equal": true,
+  "runs": [
+    {
+      "only_state_file_remaining": true,
+      "python": "3.12.16",
+      "results": [
+        {
+          "card_sha256": null,
+          "card_state": null,
+          "choices": null,
+          "command": "draft-intent",
+          "inactive_earlier": false,
+          "question": null,
+          "state": "route_proposed",
+          "status": 0
+        },
+        {
+          "card_sha256": null,
+          "card_state": null,
+          "choices": null,
+          "command": "save-desk",
+          "inactive_earlier": false,
+          "question": null,
+          "state": "revision_recorded",
+          "status": 0
+        },
+        {
+          "card_sha256": "bbc0f5762ac7f9cd9df27fa64c24d53500eee1ae507a37d693e964f0eab43ccf",
+          "card_state": "source_discussion_open",
+          "choices": {
+            "answer": "unknown",
+            "evaluation": "unknown",
+            "inputs": "unknown"
+          },
+          "command": "save-desk-source",
+          "inactive_earlier": false,
+          "question": "inputs",
+          "state": "source_discussion_saved",
+          "status": 0
+        },
+        {
+          "card_sha256": "bbc0f5762ac7f9cd9df27fa64c24d53500eee1ae507a37d693e964f0eab43ccf",
+          "card_state": "source_discussion_open",
+          "choices": {
+            "answer": "unknown",
+            "evaluation": "unknown",
+            "inputs": "unknown"
+          },
+          "command": "open-desk",
+          "inactive_earlier": false,
+          "question": "inputs",
+          "state": "idea_review_needed",
+          "status": 0
+        },
+        {
+          "card_sha256": "955c1bbc7a9cfcb1c1cb6759b63c42aec2f5e4f7f0f17b52edf5d68b622f6f32",
+          "card_state": "source_discussion_open",
+          "choices": {
+            "answer": "unknown",
+            "evaluation": "unknown",
+            "inputs": "yes"
+          },
+          "command": "save-desk-source",
+          "inactive_earlier": false,
+          "question": "answer",
+          "state": "source_discussion_saved",
+          "status": 0
+        },
+        {
+          "command": "save-desk-source",
+          "status": 2
+        },
+        {
+          "card_sha256": "7f97dade0d54af4e6cb1bd3cebdeb5af7a582af5b6a6beae4cf3cd02238e22a3",
+          "card_state": "source_discussion_open",
+          "choices": {
+            "answer": "yes",
+            "evaluation": "unknown",
+            "inputs": "yes"
+          },
+          "command": "save-desk-source",
+          "inactive_earlier": false,
+          "question": "evaluation",
+          "state": "source_discussion_saved",
+          "status": 0
+        },
+        {
+          "card_sha256": "c06414b7c09016a85d8157de0ceed174187c383687eaf4af5db65a578aeb8672",
+          "card_state": "source_does_not_match",
+          "choices": {
+            "answer": "yes",
+            "evaluation": "no",
+            "inputs": "yes"
+          },
+          "command": "save-desk-source",
+          "inactive_earlier": false,
+          "question": null,
+          "state": "source_discussion_saved",
+          "status": 0
+        },
+        {
+          "card_sha256": "c06414b7c09016a85d8157de0ceed174187c383687eaf4af5db65a578aeb8672",
+          "card_state": "source_does_not_match",
+          "choices": {
+            "answer": "yes",
+            "evaluation": "no",
+            "inputs": "yes"
+          },
+          "command": "open-desk",
+          "inactive_earlier": false,
+          "question": null,
+          "state": "idea_review_needed",
+          "status": 0
+        },
+        {
+          "card_sha256": "ee8c7a8e63131bf7d2d4e9e923ea26d9b1a7e205e95f0738645f6edd16c359d9",
+          "card_state": "source_review_ready",
+          "choices": {
+            "answer": "yes",
+            "evaluation": "yes",
+            "inputs": "yes"
+          },
+          "command": "save-desk-source",
+          "inactive_earlier": false,
+          "question": null,
+          "state": "source_discussion_saved",
+          "status": 0
+        },
+        {
+          "card_sha256": null,
+          "card_state": null,
+          "choices": null,
+          "command": "draft-intent",
+          "inactive_earlier": false,
+          "question": null,
+          "state": "intent_paused",
+          "status": 0
+        },
+        {
+          "card_sha256": null,
+          "card_state": null,
+          "choices": null,
+          "command": "save-desk",
+          "inactive_earlier": false,
+          "question": null,
+          "state": "revision_recorded",
+          "status": 0
+        },
+        {
+          "card_sha256": null,
+          "card_state": null,
+          "choices": null,
+          "command": "open-desk",
+          "inactive_earlier": true,
+          "question": null,
+          "state": "paused",
+          "status": 0
+        }
+      ],
+      "scenario": "invented_goal_real_reviewed_UCI_source_metadata_no_acquisition"
+    },
+    {
+      "only_state_file_remaining": true,
+      "python": "3.10.22",
+      "results": [
+        {
+          "card_sha256": null,
+          "card_state": null,
+          "choices": null,
+          "command": "draft-intent",
+          "inactive_earlier": false,
+          "question": null,
+          "state": "route_proposed",
+          "status": 0
+        },
+        {
+          "card_sha256": null,
+          "card_state": null,
+          "choices": null,
+          "command": "save-desk",
+          "inactive_earlier": false,
+          "question": null,
+          "state": "revision_recorded",
+          "status": 0
+        },
+        {
+          "card_sha256": "bbc0f5762ac7f9cd9df27fa64c24d53500eee1ae507a37d693e964f0eab43ccf",
+          "card_state": "source_discussion_open",
+          "choices": {
+            "answer": "unknown",
+            "evaluation": "unknown",
+            "inputs": "unknown"
+          },
+          "command": "save-desk-source",
+          "inactive_earlier": false,
+          "question": "inputs",
+          "state": "source_discussion_saved",
+          "status": 0
+        },
+        {
+          "card_sha256": "bbc0f5762ac7f9cd9df27fa64c24d53500eee1ae507a37d693e964f0eab43ccf",
+          "card_state": "source_discussion_open",
+          "choices": {
+            "answer": "unknown",
+            "evaluation": "unknown",
+            "inputs": "unknown"
+          },
+          "command": "open-desk",
+          "inactive_earlier": false,
+          "question": "inputs",
+          "state": "idea_review_needed",
+          "status": 0
+        },
+        {
+          "card_sha256": "955c1bbc7a9cfcb1c1cb6759b63c42aec2f5e4f7f0f17b52edf5d68b622f6f32",
+          "card_state": "source_discussion_open",
+          "choices": {
+            "answer": "unknown",
+            "evaluation": "unknown",
+            "inputs": "yes"
+          },
+          "command": "save-desk-source",
+          "inactive_earlier": false,
+          "question": "answer",
+          "state": "source_discussion_saved",
+          "status": 0
+        },
+        {
+          "command": "save-desk-source",
+          "status": 2
+        },
+        {
+          "card_sha256": "7f97dade0d54af4e6cb1bd3cebdeb5af7a582af5b6a6beae4cf3cd02238e22a3",
+          "card_state": "source_discussion_open",
+          "choices": {
+            "answer": "yes",
+            "evaluation": "unknown",
+            "inputs": "yes"
+          },
+          "command": "save-desk-source",
+          "inactive_earlier": false,
+          "question": "evaluation",
+          "state": "source_discussion_saved",
+          "status": 0
+        },
+        {
+          "card_sha256": "c06414b7c09016a85d8157de0ceed174187c383687eaf4af5db65a578aeb8672",
+          "card_state": "source_does_not_match",
+          "choices": {
+            "answer": "yes",
+            "evaluation": "no",
+            "inputs": "yes"
+          },
+          "command": "save-desk-source",
+          "inactive_earlier": false,
+          "question": null,
+          "state": "source_discussion_saved",
+          "status": 0
+        },
+        {
+          "card_sha256": "c06414b7c09016a85d8157de0ceed174187c383687eaf4af5db65a578aeb8672",
+          "card_state": "source_does_not_match",
+          "choices": {
+            "answer": "yes",
+            "evaluation": "no",
+            "inputs": "yes"
+          },
+          "command": "open-desk",
+          "inactive_earlier": false,
+          "question": null,
+          "state": "idea_review_needed",
+          "status": 0
+        },
+        {
+          "card_sha256": "ee8c7a8e63131bf7d2d4e9e923ea26d9b1a7e205e95f0738645f6edd16c359d9",
+          "card_state": "source_review_ready",
+          "choices": {
+            "answer": "yes",
+            "evaluation": "yes",
+            "inputs": "yes"
+          },
+          "command": "save-desk-source",
+          "inactive_earlier": false,
+          "question": null,
+          "state": "source_discussion_saved",
+          "status": 0
+        },
+        {
+          "card_sha256": null,
+          "card_state": null,
+          "choices": null,
+          "command": "draft-intent",
+          "inactive_earlier": false,
+          "question": null,
+          "state": "intent_paused",
+          "status": 0
+        },
+        {
+          "card_sha256": null,
+          "card_state": null,
+          "choices": null,
+          "command": "save-desk",
+          "inactive_earlier": false,
+          "question": null,
+          "state": "revision_recorded",
+          "status": 0
+        },
+        {
+          "card_sha256": null,
+          "card_state": null,
+          "choices": null,
+          "command": "open-desk",
+          "inactive_earlier": true,
+          "question": null,
+          "state": "paused",
+          "status": 0
+        }
+      ],
+      "scenario": "invented_goal_real_reviewed_UCI_source_metadata_no_acquisition"
+    }
+  ],
+  "wheel_sha256": "add6c2bb4e0ab1b300e86609838056c4a9e3972c44957bd16f508d46ed6981f8"
+}

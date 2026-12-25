@@ -445,9 +445,9 @@ If the saved content is missing, corrupt, mismatched or too large,
 the operation stops; there is no automatic repair, retry or fallback.
 The returned result omits a superseded idea if it detects a revision
 change during the read-only diagnostic. It is a snapshot, not a
-reservation against future revisions. No dataset, task execution,
-finished models or broader project history is stored by this first
-desk integration.
+reservation against future revisions. No dataset records, task execution,
+finished models or broader project history are stored by this desk
+integration.
 
 **Installed evidence.** The same locally built wheel was installed in
 Python 3.12 and 3.10. Each of ten commands ran in a separate isolated
@@ -464,3 +464,67 @@ See the [installation receipt](results/saved-desk-installed-2026-12-25.json)
 and `scripts/smoke_saved_desk.py`. Scripted confirmations and an
 invented idea, not a human usability study. The interactive research
 desk is still a separate design, not implemented by these commands.
+
+### Keep the current source discussion with the desk
+
+For a saved desk with a proposed classification, numeric prediction,
+or one-step forecasting idea, the coordinator can retain an explicitly
+selected reviewed public candidate and the person's answers without
+rewriting the original idea. Example (fictional goal, existing reviewed
+Seoul hourly source):
+
+```sh
+agentic-automl save-desk-source --state-file desk.sqlite \
+  --expected-revision CURRENT_IDEA_REVISION \
+  --source seoul-bike-hours --target rented_bike_count --language zh
+agentic-automl open-desk --state-file desk.sqlite --language zh
+```
+
+The response includes `current_source`: the exact candidate, limitations,
+current answer choices, one remaining question (if any), its fingerprint,
+and an independent source revision. The candidate is not selected by the
+command; the person chose it. An unresolved, refused, or fully discussed
+source remains a draft, with no dataset preparation or training.
+In particular, a reviewed title is not proof that a source matches an idea.
+
+After the person actually provides an answer, update only that answer,
+using both current revision tokens:
+
+```sh
+agentic-automl save-desk-source --state-file desk.sqlite \
+  --expected-revision CURRENT_IDEA_REVISION \
+  --expected-source-revision CURRENT_SOURCE_REVISION \
+  --source seoul-bike-hours --target rented_bike_count --language zh --inputs yes
+```
+
+Omitted answers retain their current values only for the exact same
+candidate and idea. Choosing a different answer column or source resets
+the old answers; switching A → B → A gives a fresh source revision.
+A paused, revised, or unsupported idea cannot use its previous source
+discussion as an active selection. If an older review exists,
+`earlier_source_inactive` identifies that fact without exposing its text
+or asking another question. The historical card stays inactive until
+replaced by a new explicit discussion; there is no full history manager
+or automatic restoration. Current-source changes during a read-only
+environment diagnostic are reflected when a fresh desk snapshot returns.
+An outdated token or a corrupt active card fails closed.
+
+This is a local coordination step toward a unified research desk:
+the idea and source review are retained in the same explicitly designated
+private plaintext SQLite file. Source revisions are not authentication
+or permission to acquire data, and no acquisition/model fitting is
+implemented by these commands. The separately confirmed
+[public-source preparation](public-data.md) still exists; binding that
+step to the current desk revision is a separate integration.
+
+An actual installed wheel completed the same thirteen separate
+offline process steps on Python 3.12 and 3.10 (socket operations blocked).
+The real reviewed 8,760-row Seoul source metadata appeared on the card;
+no data records were acquired. The scripted answers went from unknown
+through a refused evaluation and back to ready; a stale source token
+was rejected and a paused idea had no active card. Both processes left
+only the saved desk file. Eight new tests and eighteen existing
+source/revision/desk tests pass in each Python version. See the
+[installed receipt](results/desk-source-installed-2026-12-25.json)
+and `scripts/smoke_desk_source.py`. These are scripted confirmations,
+not a human user study or live graphical interface.
