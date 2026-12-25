@@ -1,0 +1,19 @@
+{
+  "scope": "Author-designed development retrieval cases. Known title IDs are leads, not data suitability, license, actual schema or independent evaluation labels. Added cases fixed before embedding outputs; not a random sample.",
+  "new_cases": [
+    {"case":"bike-zh","goal":"预测共享自行车每小时的租用需求","known_title_leads":[560]},
+    {"case":"office-occupancy-zh","goal":"根据室内环境测量判断房间里是否有人","known_title_leads":[357,864]},
+    {"case":"steel-zh","goal":"根据钢板的测量值识别表面缺陷类别","known_title_leads":[198]},
+    {"case":"banknote-zh","goal":"结合纸币的图像测量判断真伪","known_title_leads":[267]},
+    {"case":"traffic-en","goal":"Predict interstate road traffic volume over time","known_title_leads":[492]},
+    {"case":"rice-zh","goal":"使用稻米颗粒的形态测量区分两种稻米品种","known_title_leads":[545]},
+    {"case":"abalone-zh","goal":"用鲍鱼的身体测量值研究年龄预测","known_title_leads":[1]},
+    {"case":"english-letter-zh","goal":"识别图片提取特征代表的英文字母","known_title_leads":[59]},
+    {"case":"sentiment-en","goal":"Classify whether short product review sentences are positive or negative","known_title_leads":[331]},
+    {"case":"leaf-zh","goal":"根据叶片的形状和纹理识别植物种类","known_title_leads":[288]},
+    {"case":"fire-en","goal":"Estimate the burned area of forest fires from observations","known_title_leads":[162,547]},
+    {"case":"sailing-zh","goal":"根据历史帆船船型系数估计无量纲剩余阻力","known_title_leads":[243]},
+    {"case":"unknown","goal":"我还不知道我想研究什么","known_title_leads":[]},
+    {"case":"real-bill-new","goal":"Estimate actual monetary electricity bills in independently measured new buildings","known_title_leads":[]}
+  ]
+}

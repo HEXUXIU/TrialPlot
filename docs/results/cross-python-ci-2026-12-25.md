@@ -68,3 +68,9 @@ has passing local evidence on both supported versions, with the
 individual corrected tests rerun as described above. The next
 GitHub run must still be checked; this report does not claim the
 remote matrix is green before it finishes.
+
+Follow-up verification: [run 465](https://github.com/HEXUXIU/TrialPlot/actions/runs/51724144537)
+for `6f72a3a40fffa747690e23c5dae369e5c3cda123` completed successfully
+on both Python 3.10 and 3.12, including the image-enabled matrix,
+all three installed walkthroughs and the four test suites.
+Checked December 25, 12:30 Taipei time.

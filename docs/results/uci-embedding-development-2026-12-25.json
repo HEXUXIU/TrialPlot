@@ -1,0 +1,1134 @@
+{
+  "authenticated_loopback_only": true,
+  "backend_sha256": "927455836ee08f35f4394431691f9324b6c5f78a2f3f08aa6cdcf0de115dc0de",
+  "backend_stopped": true,
+  "cases_sha256": "fd8f064e01629a0b97cb9aeabc6a1431d9e4e179fc75c7ac1253dbebe7391736",
+  "catalog_seconds": 468.92683312400186,
+  "catalog_sha256": "d9165782edd79cb090384867c9ccbc4d295057e88f007dd8813570186b2fd693",
+  "datasets_downloaded": false,
+  "dimension": 1024,
+  "matrix_sha256": "3f9be701a5c06a048cebf5e8efc81b65c1e39f5300c89c21d89dab104206e8f6",
+  "max_abs_repeated_query_difference": 0.0,
+  "model_sha256": "06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439",
+  "new": {
+    "eligible": 12,
+    "embedding_hits": 10,
+    "literal_hits": 0,
+    "previous_partial_hits": null
+  },
+  "previous": {
+    "eligible": 10,
+    "embedding_hits": 8,
+    "literal_hits": 0,
+    "previous_partial_hits": 6
+  },
+  "previous_receipt_sha256": "80fda4b001cddaf970f4ab5d4e7eaf219268a7db3722f17aa4f5503eb55f2188",
+  "queries_repeat_same_top5": true,
+  "query_seconds": 25.441257596998184,
+  "records": [
+    {
+      "case": "raisin-shape",
+      "cohort": "previous",
+      "embedding_hit": false,
+      "embedding_results": [
+        {
+          "cosine": 0.5161288023249467,
+          "id": 966,
+          "name": "An eye on the vine - a dataset for fungi segmentation in microscopic vine wood images"
+        },
+        {
+          "cosine": 0.49019658783326303,
+          "id": 545,
+          "name": "Rice (Cammeo and Osmancik)"
+        },
+        {
+          "cosine": 0.48524173071662263,
+          "id": 241,
+          "name": "One-hundred plant species leaves data set"
+        },
+        {
+          "cosine": 0.47245248637207105,
+          "id": 913,
+          "name": "Forty Soybean Cultivars from Subsequent Harvests"
+        },
+        {
+          "cosine": 0.4681233435319754,
+          "id": 596,
+          "name": "Wheat Kernels"
+        }
+      ],
+      "goal": "想用葡萄干的形状测量值区分品种",
+      "known_title_leads": [
+        850
+      ],
+      "literal_hit": false,
+      "literal_ids": [],
+      "previous_partial_hit": false,
+      "previous_partial_ids": [
+        293,
+        273,
+        64,
+        450,
+        386
+      ]
+    },
+    {
+      "case": "building-simulation",
+      "cohort": "previous",
+      "embedding_hit": false,
+      "embedding_results": [
+        {
+          "cosine": 0.4683582768593909,
+          "id": 374,
+          "name": "Appliances Energy Prediction"
+        },
+        {
+          "cosine": 0.44422486386066634,
+          "id": 551,
+          "name": "Gas Turbine CO and NOx Emission Data Set"
+        },
+        {
+          "cosine": 0.42956413225225365,
+          "id": 321,
+          "name": "ElectricityLoadDiagrams20112014"
+        },
+        {
+          "cosine": 0.4221624539019663,
+          "id": 471,
+          "name": "Electrical Grid Stability Simulated Data "
+        },
+        {
+          "cosine": 0.4102547775234756,
+          "id": 1158,
+          "name": "High-Resolution Load Dataset from Smart Meters Across Various Cities in Morocco"
+        }
+      ],
+      "goal": "建筑模拟采暖和制冷用量",
+      "known_title_leads": [
+        242
+      ],
+      "literal_hit": false,
+      "literal_ids": [],
+      "previous_partial_hit": false,
+      "previous_partial_ids": [
+        437,
+        156
+      ]
+    },
+    {
+      "case": "electricity-usage",
+      "cohort": "previous",
+      "embedding_hit": true,
+      "embedding_results": [
+        {
+          "cosine": 0.713398396558117,
+          "id": 321,
+          "name": "ElectricityLoadDiagrams20112014"
+        },
+        {
+          "cosine": 0.6831216514810592,
+          "id": 235,
+          "name": "Individual Household Electric Power Consumption"
+        },
+        {
+          "cosine": 0.6132862208633736,
+          "id": 1158,
+          "name": "High-Resolution Load Dataset from Smart Meters Across Various Cities in Morocco"
+        },
+        {
+          "cosine": 0.6094119995891527,
+          "id": 374,
+          "name": "Appliances Energy Prediction"
+        },
+        {
+          "cosine": 0.6074881767199032,
+          "id": 126,
+          "name": "Internet Usage Data"
+        }
+      ],
+      "goal": "Measure actual electricity usage over time",
+      "known_title_leads": [
+        321,
+        290
+      ],
+      "literal_hit": false,
+      "literal_ids": [],
+      "previous_partial_hit": false,
+      "previous_partial_ids": [
+        235,
+        849,
+        851,
+        382,
+        577
+      ]
+    },
+    {
+      "case": "handwriting",
+      "cohort": "previous",
+      "embedding_hit": true,
+      "embedding_results": [
+        {
+          "cosine": 0.7518962707950162,
+          "id": 81,
+          "name": "Pen-Based Recognition of Handwritten Digits"
+        },
+        {
+          "cosine": 0.7515331012531425,
+          "id": 80,
+          "name": "Optical Recognition of Handwritten Digits"
+        },
+        {
+          "cosine": 0.7446408524372289,
+          "id": 683,
+          "name": "MNIST Database of Handwritten Digits"
+        },
+        {
+          "cosine": 0.6965219089757014,
+          "id": 389,
+          "name": "Devanagari Handwritten Character Dataset"
+        },
+        {
+          "cosine": 0.6793835075243555,
+          "id": 178,
+          "name": "Semeion Handwritten Digit"
+        }
+      ],
+      "goal": "识别手写数字",
+      "known_title_leads": [
+        80,
+        81,
+        178,
+        683
+      ],
+      "literal_hit": false,
+      "literal_ids": [],
+      "previous_partial_hit": true,
+      "previous_partial_ids": [
+        366,
+        178,
+        80,
+        81,
+        195
+      ]
+    },
+    {
+      "case": "mushroom",
+      "cohort": "previous",
+      "embedding_hit": true,
+      "embedding_results": [
+        {
+          "cosine": 0.5377173735486765,
+          "id": 73,
+          "name": "Mushroom"
+        },
+        {
+          "cosine": 0.5212226128107549,
+          "id": 241,
+          "name": "One-hundred plant species leaves data set"
+        },
+        {
+          "cosine": 0.5196184599844839,
+          "id": 966,
+          "name": "An eye on the vine - a dataset for fungi segmentation in microscopic vine wood images"
+        },
+        {
+          "cosine": 0.45969993883351584,
+          "id": 855,
+          "name": "TUANDROMD (Tezpur University Android Malware Dataset)"
+        },
+        {
+          "cosine": 0.4594870135823954,
+          "id": 848,
+          "name": "Secondary Mushroom"
+        }
+      ],
+      "goal": "Identify edible and inedible mushrooms",
+      "known_title_leads": [
+        73,
+        848
+      ],
+      "literal_hit": false,
+      "literal_ids": [],
+      "previous_partial_hit": true,
+      "previous_partial_ids": [
+        73,
+        848,
+        42,
+        199,
+        286
+      ]
+    },
+    {
+      "case": "concrete",
+      "cohort": "previous",
+      "embedding_hit": true,
+      "embedding_results": [
+        {
+          "cosine": 0.6594880390342721,
+          "id": 165,
+          "name": "Concrete Compressive Strength"
+        },
+        {
+          "cosine": 0.6142903511880691,
+          "id": 182,
+          "name": "Concrete Slump Test"
+        },
+        {
+          "cosine": 0.47259110141244143,
+          "id": 557,
+          "name": "Nasarian CAD Dataset"
+        },
+        {
+          "cosine": 0.4720337160034631,
+          "id": 752,
+          "name": "Bosch CNC Machining Dataset "
+        },
+        {
+          "cosine": 0.44517244208004253,
+          "id": 411,
+          "name": "extention of Z-Alizadeh sani dataset"
+        }
+      ],
+      "goal": "预测混凝土的抗压强度",
+      "known_title_leads": [
+        165
+      ],
+      "literal_hit": false,
+      "literal_ids": [],
+      "previous_partial_hit": true,
+      "previous_partial_ids": [
+        165,
+        514,
+        340,
+        182,
+        750
+      ]
+    },
+    {
+      "case": "airfoil",
+      "cohort": "previous",
+      "embedding_hit": true,
+      "embedding_results": [
+        {
+          "cosine": 0.6412117628476535,
+          "id": 291,
+          "name": "Airfoil Self-Noise"
+        },
+        {
+          "cosine": 0.5141526452528496,
+          "id": 551,
+          "name": "Gas Turbine CO and NOx Emission Data Set"
+        },
+        {
+          "cosine": 0.4359872137733531,
+          "id": 309,
+          "name": "Gas sensor array exposed to turbulent gas mixtures"
+        },
+        {
+          "cosine": 0.4352665910337017,
+          "id": 224,
+          "name": "Gas Sensor Array Drift Dataset"
+        },
+        {
+          "cosine": 0.42927075212587273,
+          "id": 752,
+          "name": "Bosch CNC Machining Dataset "
+        }
+      ],
+      "goal": "想研究翼型风洞噪声",
+      "known_title_leads": [
+        291
+      ],
+      "literal_hit": false,
+      "literal_ids": [],
+      "previous_partial_hit": true,
+      "previous_partial_ids": [
+        291,
+        1175,
+        35
+      ]
+    },
+    {
+      "case": "wine",
+      "cohort": "previous",
+      "embedding_hit": true,
+      "embedding_results": [
+        {
+          "cosine": 0.711267398536785,
+          "id": 186,
+          "name": "Wine Quality"
+        },
+        {
+          "cosine": 0.609203982510985,
+          "id": 109,
+          "name": "Wine"
+        },
+        {
+          "cosine": 0.5549697857610583,
+          "id": 496,
+          "name": "Alcohol QCM Sensor"
+        },
+        {
+          "cosine": 0.5368542482911732,
+          "id": 515,
+          "name": "Bar Crawl: Detecting Heavy Drinking"
+        },
+        {
+          "cosine": 0.5362139434395143,
+          "id": 966,
+          "name": "An eye on the vine - a dataset for fungi segmentation in microscopic vine wood images"
+        }
+      ],
+      "goal": "Estimate wine quality from laboratory measurements",
+      "known_title_leads": [
+        186
+      ],
+      "literal_hit": false,
+      "literal_ids": [],
+      "previous_partial_hit": true,
+      "previous_partial_ids": [
+        186,
+        384,
+        109,
+        393,
+        64
+      ]
+    },
+    {
+      "case": "dry-bean",
+      "cohort": "previous",
+      "embedding_hit": true,
+      "embedding_results": [
+        {
+          "cosine": 0.5539142755938842,
+          "id": 913,
+          "name": "Forty Soybean Cultivars from Subsequent Harvests"
+        },
+        {
+          "cosine": 0.5080346641224683,
+          "id": 602,
+          "name": "Dry Bean"
+        },
+        {
+          "cosine": 0.46821962397760025,
+          "id": 91,
+          "name": "Soybean (Small)"
+        },
+        {
+          "cosine": 0.4656626179799531,
+          "id": 241,
+          "name": "One-hundred plant species leaves data set"
+        },
+        {
+          "cosine": 0.4637838846253354,
+          "id": 90,
+          "name": "Soybean (Large)"
+        }
+      ],
+      "goal": "从干豆的形态区分品种",
+      "known_title_leads": [
+        602
+      ],
+      "literal_hit": false,
+      "literal_ids": [],
+      "previous_partial_hit": true,
+      "previous_partial_ids": [
+        602,
+        42,
+        199,
+        286,
+        456
+      ]
+    },
+    {
+      "case": "appliance",
+      "cohort": "previous",
+      "embedding_hit": true,
+      "embedding_results": [
+        {
+          "cosine": 0.6910505437114801,
+          "id": 374,
+          "name": "Appliances Energy Prediction"
+        },
+        {
+          "cosine": 0.6623588199411813,
+          "id": 235,
+          "name": "Individual Household Electric Power Consumption"
+        },
+        {
+          "cosine": 0.6285615528293933,
+          "id": 321,
+          "name": "ElectricityLoadDiagrams20112014"
+        },
+        {
+          "cosine": 0.5903514214863719,
+          "id": 1158,
+          "name": "High-Resolution Load Dataset from Smart Meters Across Various Cities in Morocco"
+        },
+        {
+          "cosine": 0.5239194245982103,
+          "id": 471,
+          "name": "Electrical Grid Stability Simulated Data "
+        }
+      ],
+      "goal": "Predict appliances' electricity consumption",
+      "known_title_leads": [
+        374
+      ],
+      "literal_hit": false,
+      "literal_ids": [],
+      "previous_partial_hit": false,
+      "previous_partial_ids": [
+        851,
+        471,
+        514,
+        1158,
+        577
+      ]
+    },
+    {
+      "case": "actual-bills",
+      "cohort": "previous",
+      "embedding_hit": null,
+      "embedding_results": [
+        {
+          "cosine": 0.6605235385127544,
+          "id": 374,
+          "name": "Appliances Energy Prediction"
+        },
+        {
+          "cosine": 0.637400996105828,
+          "id": 321,
+          "name": "ElectricityLoadDiagrams20112014"
+        },
+        {
+          "cosine": 0.6272948628814446,
+          "id": 235,
+          "name": "Individual Household Electric Power Consumption"
+        },
+        {
+          "cosine": 0.5941572835143905,
+          "id": 1158,
+          "name": "High-Resolution Load Dataset from Smart Meters Across Various Cities in Morocco"
+        },
+        {
+          "cosine": 0.5779026119227132,
+          "id": 471,
+          "name": "Electrical Grid Stability Simulated Data "
+        }
+      ],
+      "goal": "预测建筑真实电费账单金额",
+      "known_title_leads": [],
+      "literal_hit": null,
+      "literal_ids": [],
+      "previous_partial_hit": null,
+      "previous_partial_ids": [
+        235,
+        601,
+        437,
+        156,
+        608
+      ]
+    },
+    {
+      "case": "unspecified",
+      "cohort": "previous",
+      "embedding_hit": null,
+      "embedding_results": [
+        {
+          "cosine": 0.606622611022744,
+          "id": 425,
+          "name": "University of Tehran Question Dataset 2016 (UTQD.2016)"
+        },
+        {
+          "cosine": 0.5646528674590205,
+          "id": 349,
+          "name": "Open University Learning Analytics dataset"
+        },
+        {
+          "cosine": 0.5557918012182983,
+          "id": 540,
+          "name": "3W dataset"
+        },
+        {
+          "cosine": 0.5460696312028449,
+          "id": 411,
+          "name": "extention of Z-Alizadeh sani dataset"
+        },
+        {
+          "cosine": 0.5455621052360495,
+          "id": 376,
+          "name": "KDC-4007 dataset Collection"
+        }
+      ],
+      "goal": "我还没有决定要研究什么",
+      "known_title_leads": [],
+      "literal_hit": null,
+      "literal_ids": [],
+      "previous_partial_hit": null,
+      "previous_partial_ids": []
+    },
+    {
+      "case": "bike-zh",
+      "cohort": "new",
+      "embedding_hit": true,
+      "embedding_results": [
+        {
+          "cosine": 0.7136008547633269,
+          "id": 560,
+          "name": "Seoul Bike Sharing Demand"
+        },
+        {
+          "cosine": 0.5758453808936582,
+          "id": 275,
+          "name": "Bike Sharing"
+        },
+        {
+          "cosine": 0.5575201398087901,
+          "id": 348,
+          "name": "Indoor User Movement Prediction from RSS data"
+        },
+        {
+          "cosine": 0.5408137274828086,
+          "id": 608,
+          "name": "Traffic Flow Forecasting"
+        },
+        {
+          "cosine": 0.5408137274828086,
+          "id": 734,
+          "name": "Traffic Flow Forecasting"
+        }
+      ],
+      "goal": "预测共享自行车每小时的租用需求",
+      "known_title_leads": [
+        560
+      ],
+      "literal_hit": false,
+      "literal_ids": [],
+      "previous_partial_hit": null,
+      "previous_partial_ids": null
+    },
+    {
+      "case": "office-occupancy-zh",
+      "cohort": "new",
+      "embedding_hit": true,
+      "embedding_results": [
+        {
+          "cosine": 0.6636348576682007,
+          "id": 864,
+          "name": "Room Occupancy Estimation"
+        },
+        {
+          "cosine": 0.6190655908205692,
+          "id": 357,
+          "name": "Occupancy Detection "
+        },
+        {
+          "cosine": 0.5841028891514031,
+          "id": 506,
+          "name": "Human Activity Recognition from Continuous Ambient Sensor Data"
+        },
+        {
+          "cosine": 0.579368436939387,
+          "id": 348,
+          "name": "Indoor User Movement Prediction from RSS data"
+        },
+        {
+          "cosine": 0.5663118707384924,
+          "id": 362,
+          "name": "Gas sensors for home activity monitoring"
+        }
+      ],
+      "goal": "根据室内环境测量判断房间里是否有人",
+      "known_title_leads": [
+        357,
+        864
+      ],
+      "literal_hit": false,
+      "literal_ids": [],
+      "previous_partial_hit": null,
+      "previous_partial_ids": null
+    },
+    {
+      "case": "steel-zh",
+      "cohort": "new",
+      "embedding_hit": true,
+      "embedding_results": [
+        {
+          "cosine": 0.618533325874934,
+          "id": 198,
+          "name": "Steel Plates Faults"
+        },
+        {
+          "cosine": 0.5039005142285238,
+          "id": 752,
+          "name": "Bosch CNC Machining Dataset "
+        },
+        {
+          "cosine": 0.4782990032401553,
+          "id": 456,
+          "name": "Multimodal Damage Identification for Humanitarian Computing"
+        },
+        {
+          "cosine": 0.4766024104873089,
+          "id": 42,
+          "name": "Glass Identification"
+        },
+        {
+          "cosine": 0.47529507244920693,
+          "id": 78,
+          "name": "Page Blocks Classification"
+        }
+      ],
+      "goal": "根据钢板的测量值识别表面缺陷类别",
+      "known_title_leads": [
+        198
+      ],
+      "literal_hit": false,
+      "literal_ids": [],
+      "previous_partial_hit": null,
+      "previous_partial_ids": null
+    },
+    {
+      "case": "banknote-zh",
+      "cohort": "new",
+      "embedding_hit": true,
+      "embedding_results": [
+        {
+          "cosine": 0.6708717003285609,
+          "id": 267,
+          "name": "Banknote Authentication"
+        },
+        {
+          "cosine": 0.5363970261031268,
+          "id": 520,
+          "name": "Deepfakes: Medical Image Tamper Detection"
+        },
+        {
+          "cosine": 0.5308686688675258,
+          "id": 80,
+          "name": "Optical Recognition of Handwritten Digits"
+        },
+        {
+          "cosine": 0.5261028612443872,
+          "id": 81,
+          "name": "Pen-Based Recognition of Handwritten Digits"
+        },
+        {
+          "cosine": 0.521159742778347,
+          "id": 306,
+          "name": "Newspaper and magazine images segmentation dataset"
+        }
+      ],
+      "goal": "结合纸币的图像测量判断真伪",
+      "known_title_leads": [
+        267
+      ],
+      "literal_hit": false,
+      "literal_ids": [],
+      "previous_partial_hit": null,
+      "previous_partial_ids": null
+    },
+    {
+      "case": "traffic-en",
+      "cohort": "new",
+      "embedding_hit": true,
+      "embedding_results": [
+        {
+          "cosine": 0.7258026689743178,
+          "id": 492,
+          "name": "Metro Interstate Traffic Volume"
+        },
+        {
+          "cosine": 0.645257156193833,
+          "id": 608,
+          "name": "Traffic Flow Forecasting"
+        },
+        {
+          "cosine": 0.645257156193833,
+          "id": 734,
+          "name": "Traffic Flow Forecasting"
+        },
+        {
+          "cosine": 0.5876427127818646,
+          "id": 483,
+          "name": "Behavior of the urban traffic of the city of Sao Paulo in Brazil"
+        },
+        {
+          "cosine": 0.5525921771825508,
+          "id": 550,
+          "name": "UrbanGB, urban road accidents coordinates labelled by the urban center"
+        }
+      ],
+      "goal": "Predict interstate road traffic volume over time",
+      "known_title_leads": [
+        492
+      ],
+      "literal_hit": false,
+      "literal_ids": [],
+      "previous_partial_hit": null,
+      "previous_partial_ids": null
+    },
+    {
+      "case": "rice-zh",
+      "cohort": "new",
+      "embedding_hit": true,
+      "embedding_results": [
+        {
+          "cosine": 0.5774617292101979,
+          "id": 545,
+          "name": "Rice (Cammeo and Osmancik)"
+        },
+        {
+          "cosine": 0.5373084748562613,
+          "id": 913,
+          "name": "Forty Soybean Cultivars from Subsequent Harvests"
+        },
+        {
+          "cosine": 0.5274451594439318,
+          "id": 596,
+          "name": "Wheat Kernels"
+        },
+        {
+          "cosine": 0.5144534730610519,
+          "id": 525,
+          "name": "Crop mapping using fused optical-radar data set"
+        },
+        {
+          "cosine": 0.5095890742064727,
+          "id": 439,
+          "name": "chipseq"
+        }
+      ],
+      "goal": "使用稻米颗粒的形态测量区分两种稻米品种",
+      "known_title_leads": [
+        545
+      ],
+      "literal_hit": false,
+      "literal_ids": [],
+      "previous_partial_hit": null,
+      "previous_partial_ids": null
+    },
+    {
+      "case": "abalone-zh",
+      "cohort": "new",
+      "embedding_hit": false,
+      "embedding_results": [
+        {
+          "cosine": 0.5661756690859558,
+          "id": 887,
+          "name": "National Health and Nutrition Health Survey 2013-2014 (NHANES) Age Prediction Subset"
+        },
+        {
+          "cosine": 0.5448630376570218,
+          "id": 544,
+          "name": "Estimation of Obesity Levels Based On Eating Habits and Physical Condition "
+        },
+        {
+          "cosine": 0.4750408414094472,
+          "id": 936,
+          "name": "National Poll on Healthy Aging (NPHA)"
+        },
+        {
+          "cosine": 0.47145335750612066,
+          "id": 203,
+          "name": "Year Prediction MSD"
+        },
+        {
+          "cosine": 0.4484484802770066,
+          "id": 529,
+          "name": "Early Stage Diabetes Risk Prediction"
+        }
+      ],
+      "goal": "用鲍鱼的身体测量值研究年龄预测",
+      "known_title_leads": [
+        1
+      ],
+      "literal_hit": false,
+      "literal_ids": [],
+      "previous_partial_hit": null,
+      "previous_partial_ids": null
+    },
+    {
+      "case": "english-letter-zh",
+      "cohort": "new",
+      "embedding_hit": true,
+      "embedding_results": [
+        {
+          "cosine": 0.6242555662335707,
+          "id": 389,
+          "name": "Devanagari Handwritten Character Dataset"
+        },
+        {
+          "cosine": 0.6161847084904115,
+          "id": 80,
+          "name": "Optical Recognition of Handwritten Digits"
+        },
+        {
+          "cosine": 0.6149596812062118,
+          "id": 306,
+          "name": "Newspaper and magazine images segmentation dataset"
+        },
+        {
+          "cosine": 0.606370533509532,
+          "id": 81,
+          "name": "Pen-Based Recognition of Handwritten Digits"
+        },
+        {
+          "cosine": 0.6010989750062821,
+          "id": 59,
+          "name": "Letter Recognition"
+        }
+      ],
+      "goal": "识别图片提取特征代表的英文字母",
+      "known_title_leads": [
+        59
+      ],
+      "literal_hit": false,
+      "literal_ids": [],
+      "previous_partial_hit": null,
+      "previous_partial_ids": null
+    },
+    {
+      "case": "sentiment-en",
+      "cohort": "new",
+      "embedding_hit": true,
+      "embedding_results": [
+        {
+          "cosine": 0.7366646793068905,
+          "id": 331,
+          "name": "Sentiment Labelled Sentences"
+        },
+        {
+          "cosine": 0.6962153840413927,
+          "id": 854,
+          "name": "Roman Urdu Sentiment Analysis Dataset (RUSAD)"
+        },
+        {
+          "cosine": 0.6739716640173721,
+          "id": 600,
+          "name": "Wisesight Sentiment Corpus"
+        },
+        {
+          "cosine": 0.6552079110078342,
+          "id": 499,
+          "name": "Opinion Corpus for Lebanese Arabic Reviews (OCLAR)"
+        },
+        {
+          "cosine": 0.6484390514450707,
+          "id": 259,
+          "name": "Reuters RCV1 RCV2 Multilingual, Multiview Text Categorization Test collection"
+        }
+      ],
+      "goal": "Classify whether short product review sentences are positive or negative",
+      "known_title_leads": [
+        331
+      ],
+      "literal_hit": false,
+      "literal_ids": [],
+      "previous_partial_hit": null,
+      "previous_partial_ids": null
+    },
+    {
+      "case": "leaf-zh",
+      "cohort": "new",
+      "embedding_hit": false,
+      "embedding_results": [
+        {
+          "cosine": 0.6821174975810644,
+          "id": 241,
+          "name": "One-hundred plant species leaves data set"
+        },
+        {
+          "cosine": 0.5904091803481987,
+          "id": 966,
+          "name": "An eye on the vine - a dataset for fungi segmentation in microscopic vine wood images"
+        },
+        {
+          "cosine": 0.5049821391921323,
+          "id": 80,
+          "name": "Optical Recognition of Handwritten Digits"
+        },
+        {
+          "cosine": 0.5019043758959233,
+          "id": 306,
+          "name": "Newspaper and magazine images segmentation dataset"
+        },
+        {
+          "cosine": 0.48993996384024696,
+          "id": 333,
+          "name": "Forest type mapping"
+        }
+      ],
+      "goal": "根据叶片的形状和纹理识别植物种类",
+      "known_title_leads": [
+        288
+      ],
+      "literal_hit": false,
+      "literal_ids": [],
+      "previous_partial_hit": null,
+      "previous_partial_ids": null
+    },
+    {
+      "case": "fire-en",
+      "cohort": "new",
+      "embedding_hit": true,
+      "embedding_results": [
+        {
+          "cosine": 0.6082192023270814,
+          "id": 162,
+          "name": "Forest Fires"
+        },
+        {
+          "cosine": 0.5906623307631726,
+          "id": 333,
+          "name": "Forest type mapping"
+        },
+        {
+          "cosine": 0.5778291935783005,
+          "id": 146,
+          "name": "Statlog (Landsat Satellite)"
+        },
+        {
+          "cosine": 0.5673887843576059,
+          "id": 547,
+          "name": "Algerian Forest Fires"
+        },
+        {
+          "cosine": 0.5556180927805292,
+          "id": 770,
+          "name": "NASA Flood Extent Detection"
+        }
+      ],
+      "goal": "Estimate the burned area of forest fires from observations",
+      "known_title_leads": [
+        162,
+        547
+      ],
+      "literal_hit": false,
+      "literal_ids": [],
+      "previous_partial_hit": null,
+      "previous_partial_ids": null
+    },
+    {
+      "case": "sailing-zh",
+      "cohort": "new",
+      "embedding_hit": true,
+      "embedding_results": [
+        {
+          "cosine": 0.6439355420239754,
+          "id": 243,
+          "name": "Yacht Hydrodynamics"
+        },
+        {
+          "cosine": 0.4822052329377548,
+          "id": 149,
+          "name": "Statlog (Vehicle Silhouettes)"
+        },
+        {
+          "cosine": 0.46240789487980716,
+          "id": 291,
+          "name": "Airfoil Self-Noise"
+        },
+        {
+          "cosine": 0.4623028454587246,
+          "id": 446,
+          "name": "SCADI"
+        },
+        {
+          "cosine": 0.45113951213501735,
+          "id": 316,
+          "name": "Condition Based Maintenance of Naval Propulsion Plants"
+        }
+      ],
+      "goal": "根据历史帆船船型系数估计无量纲剩余阻力",
+      "known_title_leads": [
+        243
+      ],
+      "literal_hit": false,
+      "literal_ids": [],
+      "previous_partial_hit": null,
+      "previous_partial_ids": null
+    },
+    {
+      "case": "unknown",
+      "cohort": "new",
+      "embedding_hit": null,
+      "embedding_results": [
+        {
+          "cosine": 0.6005139735569318,
+          "id": 425,
+          "name": "University of Tehran Question Dataset 2016 (UTQD.2016)"
+        },
+        {
+          "cosine": 0.5662218401998087,
+          "id": 349,
+          "name": "Open University Learning Analytics dataset"
+        },
+        {
+          "cosine": 0.5560969440351142,
+          "id": 540,
+          "name": "3W dataset"
+        },
+        {
+          "cosine": 0.5490480783401404,
+          "id": 376,
+          "name": "KDC-4007 dataset Collection"
+        },
+        {
+          "cosine": 0.5487770697746575,
+          "id": 411,
+          "name": "extention of Z-Alizadeh sani dataset"
+        }
+      ],
+      "goal": "我还不知道我想研究什么",
+      "known_title_leads": [],
+      "literal_hit": null,
+      "literal_ids": [],
+      "previous_partial_hit": null,
+      "previous_partial_ids": null
+    },
+    {
+      "case": "real-bill-new",
+      "cohort": "new",
+      "embedding_hit": null,
+      "embedding_results": [
+        {
+          "cosine": 0.6307321606945215,
+          "id": 235,
+          "name": "Individual Household Electric Power Consumption"
+        },
+        {
+          "cosine": 0.5870641586518757,
+          "id": 321,
+          "name": "ElectricityLoadDiagrams20112014"
+        },
+        {
+          "cosine": 0.5744807935459205,
+          "id": 374,
+          "name": "Appliances Energy Prediction"
+        },
+        {
+          "cosine": 0.5556638152726036,
+          "id": 290,
+          "name": "Tamilnadu Electricity Board Hourly Readings"
+        },
+        {
+          "cosine": 0.5522618474527032,
+          "id": 1158,
+          "name": "High-Resolution Load Dataset from Smart Meters Across Various Cities in Morocco"
+        }
+      ],
+      "goal": "Estimate actual monetary electricity bills in independently measured new buildings",
+      "known_title_leads": [],
+      "literal_hit": null,
+      "literal_ids": [],
+      "previous_partial_hit": null,
+      "previous_partial_ids": null
+    }
+  ],
+  "repeat_seconds": 23.179076404005173,
+  "scope": "title-only author-designed development retrieval; similarity is not source suitability",
+  "title_count": 690,
+  "training_started": false
+}
