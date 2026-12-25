@@ -590,14 +590,14 @@ become model input or start training. The local model's same weak text was
 retained, separately from the history feature; changing concurrent CPU load
 means the new elapsed times are not a measured algorithmic improvement.
 
-### Review your own text samples (read-only browser route)
+### Review your own text samples and draft a trial (no browser fitting yet)
 
 Choose a category answer and text input, confirm the idea, then select
 a local UTF-8 CSV up to 2 MiB. Specify one column containing the actual
 text, one containing recorded answers, and optionally one identifying
 the collection source. Other columns are ignored. At this stage the
 browser **only audits**, using the existing native `check-text-data`
-recipe; it does not prepare a split or authorize a fit.
+recipe; importing or auditing does not prepare a split or authorize a fit.
 
 Decide whether original formatting matters (preserve it or explicitly
 choose NFKC/case folding/whitespace normalization). You may name an
@@ -609,13 +609,30 @@ Nothing is deleted automatically. Raw text, answer values, ignored
 notes and other collection names do not return to the browser. The
 name you explicitly enter for review remains in the local audit.
 
-The native text draft/training commands exist separately; the browser
-does not yet connect them to the reviewed text audit. A direct plan
-or run request against this read-only state is refused. Old text audit
-revisions cannot overwrite new choices. In the real installed HTTP
-smoke on UCI Sentiment Labelled Sentences (3,000 entries, official
-archive SHA pinned, CC BY 4.0), both selected source counts and both
-normalization statistics match native CLI replay exactly. One repeated
-normalized text group crosses the reserved IMDb source, which the
-verbatim check alone would miss. See `scripts/smoke_web_private_text.py` and
-the receipt; this is data audit evidence, not accuracy or usability evidence.
+Once the audit is clear, draft the trial by explicitly choosing the
+number of existing labelled training and validation texts per category.
+If you have not reserved an entire collection for review, also choose
+a per-category review count; the same-table review may share sources
+with training. Decide whether to exclude entire normalized groups
+that cross collections and whether to retain one original text from
+each consistent within-source repeat group. Neither is checked by
+default, and missing or conflicting answers require review. A draft
+that would use too many training records or exceed the native character
+limit is refused. There is no automatic smaller budget or deletion.
+The exact native `draft-text` replay, aggregate counts and partition
+fingerprint are persisted; changes to the audit make the old draft
+inactive. Original bytes stay intact. **No browser text training is
+connected yet**: submitting a run directly is refused.
+
+In the real installed HTTP smoke on UCI Sentiment Labelled Sentences
+(3,000 entries, official archive SHA pinned, CC BY 4.0), both selected
+source counts and both normalization statistics match native CLI replay
+exactly. One repeated normalized text group crosses the reserved IMDb
+source, which the verbatim check alone would miss. With explicit repeat
+choices, 2 crossing and 20 additional repeat records are excluded from
+the draft only. The reviewed plan retains 1,822 preparation pool
+records, 160 validation, 996 reserved review, and proposes learning
+from 480 (240 per category). The separately replayed partition
+fingerprint matches the native CLI. No fit or bundle exists.
+See `scripts/smoke_web_private_text.py` and the two receipts.
+This is data preparation evidence, not accuracy or usability evidence.

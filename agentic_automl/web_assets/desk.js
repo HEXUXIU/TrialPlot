@@ -29,7 +29,7 @@ function drawBoard(){
   const statuses=[st==="empty_desk"?"还没记录":st==="paused"?"已留在这里":confirmed?"已确认":st==="research_open"?"继续探索":"正在讨论",sourceStatus,"尚未开始","尚未开始"];
   const pt=state?.private_source?.trial, privateChecked=!!pt?.audit;
   const ps=pt?.execution?.state||state?.trial_plan?.state;
-  if(privateChecked){statuses[1]="实际记录已检查";statuses[2]=pt.audit.audit_only?"文字方案尚未接入":pt.plan?"方案已保存 · 未训练":"待商定试验方案"}
+  if(privateChecked){statuses[1]="实际记录已检查";statuses[2]=pt.plan?"方案已保存 · 未训练":pt.audit.audit_only?"待商定文字方案":"待商定试验方案"}
   if(prepared||pt?.execution)statuses[2]=ps==="run_complete"?"已训练":ps==="run_submitted"?"已确认 · 等待结果":ps==="run_not_verified"?"结果还未核实":ps==="plan_ready_not_started"?"方案已留存 · 未训练":ps?"方案需要核对":"等待试验方案";
   if(ps==="run_complete")statuses[3]="实测结果与本地模型";
   document.querySelector("#mobile-stage").textContent=ps==="run_complete"?"04 · "+statuses[3]:(prepared||privateChecked)?"03 · "+statuses[2]:confirmed?"02 · "+sourceStatus:"01 · "+statuses[0];
@@ -88,7 +88,7 @@ async function importPrivate(file){
 }
 const roleLabels={answer:"要预测的答案",number:"数字输入",category:"类别输入",group:"同一来源的分组",time:"观测时间",text:"原始文字",source:"收集批次或来源",ignore:"不用这一列"};
 function textAuditCard(p){
-  const t=p.trial,a=t?.audit,card=el("section","card");
+  const t=p.trial,a=t?.audit,plan=t?.plan,card=el("section","card");
   card.append(el("div","eyebrow","资料与样本 · 文字检查"));
   if(t?.state==="audit_needs_review"){
     card.append(el("h2",null,"原检查需要重新核对。"),button("重新确认列用途","quiet",()=>{editingPrivate=true;render()}));return card
@@ -101,7 +101,33 @@ function textAuditCard(p){
     if(a.source_partitions)rows.push(["其他来源记录",a.source_partitions.other_sources.records],["保留来源记录",a.source_partitions.reserved_source.records],["统一格式后跨越保留来源的重复组",a.normalized_text.groups_overlapping_reserved_source]);
     const counts=el("div","answers");
     for(const [name,value] of rows){const line=el("div","answer-row");line.append(el("span","small",name),el("b",null,String(value)));counts.append(line)}
-    card.append(counts,el("p","note","没有删除任何记录。当前网页只支持文字资料检查，训练方案还未接入。你的想法会保留。"),button("修改文字检查选择","quiet",()=>{editingAudit=true;render()}));return card
+    card.append(counts,el("p","note","原表格没有被改动。下面可以商定这一次试验的分批方案。"),button("修改文字检查选择","quiet",()=>{editingAudit=true;render()}));
+    if(a.blank_answers||a.normalized_text.groups_with_conflicting_known_answers){
+      card.append(el("p","note",a.blank_answers?"还有没有答案的记录。先补齐这些记录，当前不会拟定训练方案。":"相同文字对应不同答案。先核对这些答案，再拟方案。"));return card
+    }
+    const part=plan?.native?.partitions;
+    if(plan&&!editingPrivatePlan&&part){
+      card.append(el("h3",null,"这次文字试验方案已经留存。"));
+      const review=el("div","answers");
+      for(const [label,value] of [["这次实际学习",plan.training],["用于比较方案",plan.validation],["留到最后检查",plan.review],["还有可学习的样本",part.training_pool.records-plan.training],["排除跨来源重复记录",plan.native.excluded_cross_source_records],["未选入的其他重复记录",plan.native.excluded_repeat_records]]){
+        const r=el("div","answer-row");r.append(el("span","small",label),el("b",null,String(value)+" 条"));review.append(r)
+      }
+      card.append(review,el("p","note","这只是已核对的分批和数量，原表格未删除任何记录。网页的文字模型训练尚未接入，不会自动开始。"),
+          button("修改文字试验方案","quiet",()=>{editingPrivatePlan=true;render()}));return card
+    }
+    const form=el("form","plan-form");form.id="private-text-plan-form";card.append(el("h3",null,"这次想用多少文字来学习和检查？"),el("p","small","每个答案类别都使用你明确选择的数量；只比较符合条件的记录。"));
+    function field(id,caption,min,value){const label=el("label","label",caption),input=el("input","plan-input");label.htmlFor=id;input.id=id;input.type="number";input.min=String(min);input.max="20000";input.step="1";input.required=true;input.value=value??"";form.append(label,input);return input}
+    const c=plan?.choices||{},train=field("private-text-train","每类用于学习的文字数",8,c.training_per_category),val=field("private-text-val","每类用于比较方案的文字数",2,c.validation_per_category);
+    const rev=a.source_partitions?null:field("private-text-review","每类用于最后检查的文字数",2,c.review_per_category);
+    if(!rev)form.append(el("p","small","最后检查保留你指定来源的全部符合条件记录，不再随机抽取。"));
+    function check(id,caption,value){const label=el("label","plan-check"),input=el("input");input.id=id;input.type="checkbox";input.checked=value===true;label.append(input,el("span",null,caption));form.append(label);return input}
+    const one=check("private-text-one","如果含义与答案一致，同一重复组只留最早的一条用于本次试验。",c.one_per_normalized_group);
+    const cross=check("private-text-cross","相同文字出现在不同来源时，本次试验排除整个重复组，不删除原表格。",c.exclude_cross_source_repeats);
+    const actions=el("div","actions");if(editingPrivatePlan)actions.append(button("保留原方案","quiet",()=>{editingPrivatePlan=false;render()}));
+    const submit=el("button","primary","留存这份文字试验方案");submit.type="submit";actions.append(submit);form.append(actions);
+    form.addEventListener("submit",e=>{e.preventDefault();act("private-plan",{private_revision:p.private_revision,audit_revision:t.audit_revision,previous_plan:t.plan_revision||null,choices:{
+      training_per_category:Number(train.value),validation_per_category:Number(val.value),review_per_category:rev?Number(rev.value):null,one_per_normalized_group:one.checked,exclude_cross_source_repeats:cross.checked}})});
+    card.append(form);return card
   }
   card.append(el("h2",null,"这些文字，可以怎样比较？"),el("p","small","例如 A 与 a、全角和半角、空格有时代表不同含义。两种重复统计都会显示；你决定实际保留哪种形式。"));
   const form=el("form","plan-form");form.id="private-text-audit-form";
@@ -114,7 +140,7 @@ function textAuditCard(p){
   }
   const actions=el("div","actions");if(editingAudit)actions.append(button("保留原检查","quiet",()=>{editingAudit=false;render()}));
   const submit=el("button","primary","检查我的文字样本");submit.type="submit";actions.append(submit);form.append(actions);
-  form.addEventListener("submit",e=>{e.preventDefault();act("private-audit",{private_revision:p.private_revision,previous_audit:t?.audit_revision||null,previous_plan:null,choices:{text_policy:policy.value,review_source:source?.value.trim()||null}})});
+  form.addEventListener("submit",e=>{e.preventDefault();act("private-audit",{private_revision:p.private_revision,previous_audit:t?.audit_revision||null,previous_plan:t?.plan_revision||null,choices:{text_policy:policy.value,review_source:source?.value.trim()||null}})});
   card.append(form);return card
 }
 function privateAuditCard(p){

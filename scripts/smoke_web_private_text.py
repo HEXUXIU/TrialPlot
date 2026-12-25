@@ -62,14 +62,30 @@ def smoke(python,archive):
             assert a["exact_text"]["distinct_texts"]==2983 and a["normalized_text"]["distinct_texts"]==2979
             assert a["normalized_text"]["groups_overlapping_reserved_source"]==1
             desk.request("POST","/api/private-plan",dict(revision=state["revision"],private_revision=token,audit_revision=trial["audit_revision"],previous_plan=None,choices={"budget":20}),status=409)
+            choices=dict(training_per_category=240,validation_per_category=80,review_per_category=None,
+                one_per_normalized_group=True,exclude_cross_source_repeats=True)
+            request=dict(private_revision=token,audit_revision=trial["audit_revision"],previous_plan=None)
+            desk.request("POST","/api/private-plan",dict(revision=state["revision"],**request,choices={**choices,"exclude_cross_source_repeats":False}),status=409)
+            act("private-plan",**request,choices=choices)
+            plan=state["private_source"]["trial"];native_draft=plan["plan"]["native"]
+            audit_file=root/"audit.json";audit_file.write_text(json.dumps(native,ensure_ascii=False))
+            direct=predict(python,root,["draft-text","--csv",str(data),"--audit",str(audit_file),"--validation-per-category","80",
+                "--one-per-normalized-group","--exclude-cross-source-repeats"])
+            assert direct==native_draft
+            assert (plan["plan"]["training"],plan["plan"]["validation"],plan["plan"]["review"])==(480,160,996)
+            desk.request("POST","/api/private-run",dict(revision=state["revision"],private_revision=token,audit_revision=plan["audit_revision"],plan_revision=plan["plan_revision"],plan_sha256=plan["plan_sha256"]),status=409)
+            desk.request("POST","/api/private-plan",dict(revision=state["revision"],**request,choices=choices),status=409)
             desk.request("POST","/api/private-audit",dict(revision=state["revision"],**options),status=409)
-            assert desk.request("GET","/api/desk")["private_source"]["trial"]==trial
+            assert desk.request("GET","/api/desk")["private_source"]["trial"]==plan
             desk.close();desk=LocalDesk(python,root)
-            assert desk.request("GET","/api/desk")["private_source"]["trial"]==trial
+            assert desk.request("GET","/api/desk")["private_source"]["trial"]==plan
             assert not list(root.rglob("*.joblib"))
             return dict(source_archive_sha256=ARCHIVE,csv_sha256=sha(raw),rows=a["rows"],known_answers=a["known_answers"],
                exact_text=a["exact_text"],normalized_text=a["normalized_text"],source_partitions=a["source_partitions"],
-               direct_native_equal=True,no_training=True,stale_and_plan_refused=True,restart_equal=True)
+               partitions=native_draft["partitions"],partition_sha256=native_draft["partition_sha256"],
+               excluded_cross_source=native_draft["excluded_cross_source_records"],excluded_repeated=native_draft["excluded_repeat_records"],
+               training_proposed=plan["plan"]["training"],direct_native_equal=True,no_training=True,
+               stale_and_run_refused=True,restart_equal=True)
         finally:desk.close()
 if __name__=="__main__":
     parser=argparse.ArgumentParser();parser.add_argument("--python",default=sys.executable);parser.add_argument("archive",type=Path);a=parser.parse_args()

@@ -239,10 +239,10 @@ async function main(){
    await page.getByLabel("用你自己的话写下想法").fill("我想把实验日志分成正常和异常。");
    await page.getByRole("button",{name:"保存新想法"}).click();
    await page.getByRole("button",{name:"判断属于哪一类"}).click();
-   await page.getByRole("button",{name:"一段文字",exact:true}).click();
+   await page.getByRole("button",{name:/^一段文字/}).click();
    await page.getByRole("button",{name:"确认想法"}).click();
    await wait("有没有合适的资料？");
-   await page.getByLabel("选择自己的 CSV 文件").setInputFiles({name:"logs.csv",mimeType:"text/csv",buffer:Buffer.from("文字,答案,来源\nPRIVATE_TEXT_A,正常,批次一\nprivate_text_a,正常,批次二\nPRIVATE_TEXT_B,异常,批次二\nPRIVATE_TEXT_C,,批次一\n")});
+   await page.getByLabel("选择自己的 CSV 文件").setInputFiles({name:"logs.csv",mimeType:"text/csv",buffer:Buffer.from("文字,答案,来源\n"+["批次一","批次二"].flatMap(source=>["正常","异常"].flatMap(y=>Array.from({length:20},(_,i)=>["PRIVATE_TEXT_"+source+"_"+y+"_"+i,y,source].join(",")))).join("\n")+"\nPRIVATE_TEXT_CROSS,正常,批次一\nprivate_text_cross,正常,批次二\n")});
    await page.getByRole("button",{name:"将这份表格留在本机"}).click();
    await wait("这张表格里有什么？");
    for(const [i,value] of ["text","answer","source"].entries())await page.locator("#private-role-"+i).selectOption(value);
@@ -255,7 +255,13 @@ async function main(){
    await wait("文字样本已经检查。");
    assert(!((await page.locator("#workspace").textContent()).includes("PRIVATE_TEXT")));
    assert.equal(await page.getByRole("button",{name:"确认自己的方案，开始本地训练"}).count(),0);
-   await page.reload();await wait("文字样本已经检查。");
+   await page.locator("#private-text-train").fill("8");
+   await page.locator("#private-text-val").fill("4");
+   await page.locator("#private-text-cross").check();
+   await page.getByRole("button",{name:"留存这份文字试验方案"}).click();
+   await page.getByRole("heading",{name:"这次文字试验方案已经留存。"}).waitFor();
+   assert.equal(await page.getByRole("button",{name:"确认自己的方案，开始本地训练"}).count(),0);
+   await page.reload();await page.getByRole("heading",{name:"这次文字试验方案已经留存。"}).waitFor();
    if(screenshots)await page.screenshot({path:path.join(screenshots,"desktop-private-text-audit.png"),fullPage:true,animations:"disabled"});
    await page.setViewportSize({width:360,height:800});
    await page.emulateMedia({reducedMotion:"reduce"});
@@ -282,7 +288,7 @@ async function main(){
    }
    console.log(JSON.stringify({browser:browser.version(),desktop:{width:1280,height:900},mobile:dimensions,keyboard_first_focus:"goal-input",
      steps:["first idea","category","table","review","pause","reload","resume","stale other tab refused","reopen","resume","confirmed environment","source picker","source inputs","source answer declined","reload declined","reset review","three approvals","reload source ready"],
-     reduced_motion:true,minimum_button_height:Math.min(...buttons),page_errors:errors.length,external_requests:external.length,only_local_state:remaining,training_started:!!sourceFile,actual_source_prepared:!!sourceFile,actual_plan_saved:!!sourceFile,actual_model_downloaded:!!sourceFile,own_csv_roles_saved:true,own_csv_stale_refused:true,own_csv_checked_and_planned:true,own_csv_trained:true,own_csv_model_downloaded:true,discussion_ui_fixture_only:true,discussion_text_inert:true,discussion_owner_reply_saved:true,discussion_stale_reply_refused:true,earlier_owner_note_restored:true,private_text_audited_without_training:true},null,2));
+     reduced_motion:true,minimum_button_height:Math.min(...buttons),page_errors:errors.length,external_requests:external.length,only_local_state:remaining,training_started:!!sourceFile,actual_source_prepared:!!sourceFile,actual_plan_saved:!!sourceFile,actual_model_downloaded:!!sourceFile,own_csv_roles_saved:true,own_csv_stale_refused:true,own_csv_checked_and_planned:true,own_csv_trained:true,own_csv_model_downloaded:true,discussion_ui_fixture_only:true,discussion_text_inert:true,discussion_owner_reply_saved:true,discussion_stale_reply_refused:true,earlier_owner_note_restored:true,private_text_audited_and_planned_without_training:true},null,2));
  }finally{
    if(browser)await browser.close();
    server.kill();await new Promise(r=>{if(server.exitCode!==null)r();else {server.once("exit",r);setTimeout(r,2000)}});

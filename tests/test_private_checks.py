@@ -180,3 +180,37 @@ class PrivateChecksTest(unittest.TestCase):
         with self.assertRaises(PrivateAuditError) as caught:self.audit({"text_policy":"verbatim","review_source":None})
         self.assertNotIn("PRIVATE_Y",str(caught.exception))
         self.assertIsNone(self.desk.read()["private_source"]["trial"])
+
+    def test_text_native_draft_counts_and_execution_blocked(self):
+        raw=b"body,answer,origin\n"+b"".join(
+            f"secret text {origin} {j} {k},PRIVATE_{j},{origin}\n".encode()
+            for origin in ("train-origin","review") for j in range(2) for k in range(20)
+        )+b"Cross text,PRIVATE_0,train-origin\ncross text,PRIVATE_0,review\n"
+        self.setup_table(raw,{"body":"text","answer":"answer","origin":"source"},inp="text")
+        t=self.audit({"text_policy":"verbatim","review_source":"review"})
+        choice=dict(validation_per_category=4,review_per_category=None,training_per_category=8,
+                    one_per_normalized_group=False,exclude_cross_source_repeats=False)
+        with self.assertRaises(PrivateAuditError):self.plan(t,choice)
+        with self.assertRaises(ValueError):self.plan(t,{**choice,"training_per_category":True})
+        with self.assertRaises(PrivateAuditError):self.plan(t,{**choice,"exclude_cross_source_repeats":True,"training_per_category":17})
+        p=self.plan(t,{**choice,"exclude_cross_source_repeats":True})
+        draft=p["plan"]["native"]
+        self.assertEqual((p["plan"]["training"],p["plan"]["validation"],p["plan"]["review"]),(16,8,40))
+        self.assertEqual(draft["excluded_cross_source_records"],2)
+        self.assertFalse(draft["training_started"])
+        import json
+        text=json.dumps(self.desk.read())
+        for v in ("secret text","PRIVATE_","train-origin","Cross text"):self.assertNotIn(v,text)
+        with self.assertRaises(ValueError):self.plan(t,{**choice,"exclude_cross_source_repeats":True})
+        with self.assertRaises(ValueError):
+            self.desk.act("private-run",dict(revision=self.rev,private_revision=self.source,
+                audit_revision=p["audit_revision"],plan_revision=p["plan_revision"],plan_sha256=p["plan_sha256"]))
+        self.assertFalse(self.desk.read()["training_started"])
+        self.assertEqual(Desk(self.db).read()["private_source"]["trial"]["plan"],p["plan"])
+        self.assertFalse(list(Path(self.tmp.name).rglob("*.joblib")))
+        new=self.audit({"text_policy":"normalized","review_source":None},
+                       previous_audit=t["audit_revision"],previous_plan=p["plan_revision"])
+        self.assertIsNone(new["plan"])
+        self.assertIsNone(new["audit"]["source_partitions"])
+        p2=self.plan(new,{**choice,"exclude_cross_source_repeats":True,"review_per_category":4})
+        self.assertEqual(p2["plan"]["review"],8)

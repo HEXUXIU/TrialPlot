@@ -37,6 +37,10 @@ def _friendly(exc):
     if "repeated time label" in msg:return location+"同一时间有多条记录，请先核对这是不是一条时间序列。"
     if "boundary" in msg or "boundaries" in msg or "validation must begin" in msg or "time labels" in msg:
         return "请核对时间格式、间隔和两个按时间排序的边界。没有删除任何记录。"
+    if "multiple sources" in msg:
+        return "相同文字出现在多个收集来源。请核对来源，或明确同意从本次方案排除整个重复组。"
+    if "repeated normalized texts" in msg:
+        return "有统一格式后相同的重复文字。先核对含义，或选择每个答案一致的重复组只留一条。"
     if "same" in msg and ("answer" in msg or "measurement" in msg) or "repeated" in msg or "conflict" in msg:
         return location+"记录的输入重复或相同输入对应不同答案，请先核对重复测量和分组。"
     if "group" in msg and ("split" in msg or "few" in msg or "at least" in msg):
@@ -80,10 +84,10 @@ def _row(db,rev,card):
         raise ValueError("saved check belongs to a different selection")
     plan=None
     if pt is not None:
-        if card["kind"]=="text-classification":raise ValueError("text review cannot have a training proposal yet")
         plan=_checked_json(p,psh)
         if (plan.get("state")!="private_plan_not_started" or plan.get("audit_sha256")!=ash
-                or plan.get("audit_revision")!=at or plan.get("private_revision")!=card["private_revision"]):
+                or plan.get("audit_revision")!=at or plan.get("private_revision")!=card["private_revision"]
+                or plan.get("kind")!=card["kind"]):
             raise ValueError("saved plan belongs to a different selection")
     return dict(audit_revision=at,audit_sha256=ash,audit=audit,plan_revision=pt,plan_sha256=psh,plan=plan)
 
@@ -209,10 +213,51 @@ def save_private_audit(path,*,revision,private_revision,previous_audit,previous_
                    (rev,private_revision,secrets.token_hex(32),_digest(encoded),encoded))
 
 
+def _text_plan(card,raw,audit,choices):
+    from .text_trial import prepare_text_trial
+    from .text_run import MAX_RUN_CHARS
+    from collections import defaultdict
+    import random
+    required={"validation_per_category","review_per_category","training_per_category",
+              "one_per_normalized_group","exclude_cross_source_repeats"}
+    if not isinstance(choices,dict) or set(choices)!=required:
+        raise ValueError("choose all counts and repeat decisions explicitly")
+    budget=choices["training_per_category"]
+    if type(budget) is not int or not 8<=budget<=20000:
+        raise ValueError("choose at least eight training texts per category")
+    if audit.get("blank_answers"):
+        raise PrivateAuditError("还有未填写的答案；先补齐答案，再拟分批方案。不会猜测或删除记录。")
+    if audit["normalized_text"]["groups_with_conflicting_known_answers"]:
+        raise PrivateAuditError("统一格式后相同文字有不同答案；请先核对这些答案，不会自动删掉冲突记录。")
+    with tempfile.TemporaryDirectory(prefix="trialplot-private-text-plan-") as td:
+        fp=Path(td)/"data.csv";fp.write_bytes(raw)
+        try:
+            draft,rows,parts,_=prepare_text_trial(fp,audit,seed=17,**{k:v for k,v in choices.items() if k!="training_per_category"})
+        except (ValueError,TypeError,OverflowError) as exc:
+            raise PrivateAuditError(_friendly(exc)) from None
+    p=draft["partitions"]["training_pool"]
+    if budget>p["smallest_category_records"]:
+        raise PrivateAuditError("最少的一个类别只有 "+str(p["smallest_category_records"])+" 条可用于学习的文字。请选择更小的数量或补充记录。")
+    # Keep the plan feasible under the same native recipe character bound;
+    # reproduce its fit-only sampling without fitting or retaining raw inputs.
+    pools=defaultdict(list)
+    for i in parts["training_pool"]:pools[rows[i][2]].append(i)
+    if any(len(label)>256 for label in pools):
+        raise PrivateAuditError("答案类别名称最长支持256个字符，请先核对答案列。")
+    rng=random.Random(draft["seed"])
+    fit=sorted(i for label in sorted(pools) for i in rng.sample(pools[label],budget))
+    ix=0 if audit["text_policy"]=="verbatim" else 1
+    if sum(len(rows[i][ix]) for i in fit+parts["validation"]+parts["review"])>MAX_RUN_CHARS:
+        raise PrivateAuditError("这次拟定的文字处理量超过本地200万字符上限，请减少学习或比较数量。")
+    # prepare_text_trial checks exact snapshot/draft and records split SHA.
+    if draft["audit"]["csv_sha256"]!=card["csv_sha256"]:raise ValueError("native text data changed")
+    return draft,len(fit)
+
+
 def save_private_plan(path,*,revision,private_revision,audit_revision,previous_plan,choices):
     with closing(_open(path,write=True)) as db,db:
         db.execute("BEGIN IMMEDIATE")
-        rev,card,_=_current(db,revision,private_revision)
+        rev,card,raw=_current(db,revision,private_revision)
         saved=_row(db,rev,card)
         if not saved or saved["audit_revision"]!=audit_revision or saved["plan_revision"]!=previous_plan:
             raise ValueError("the local check or proposal changed")
@@ -220,7 +265,16 @@ def save_private_plan(path,*,revision,private_revision,audit_revision,previous_p
         if _execution(db,previous_plan) is not None:raise ValueError("proposal already submitted")
         a=_summary(saved["audit"])
         if card["kind"]=="text-classification":
-            raise ValueError("text review is read-only here; the training proposal is not connected yet")
+            native,budget=_text_plan(card,raw,saved["audit"]["native"],choices)
+            p=native["partitions"]
+            plan=dict(state="private_plan_not_started",private_revision=private_revision,audit_revision=audit_revision,
+                audit_sha256=saved["audit_sha256"],kind=card["kind"],training=budget,
+                validation=p["validation"]["records"],review=p["review"]["records"],choices=choices,
+                native=native)
+            encoded=_encode(plan)
+            db.execute("UPDATE trialplot_private_check_v1 SET plan_revision=?,plan_sha256=?,plan=? WHERE singleton=1",
+                       (secrets.token_hex(32),_digest(encoded),encoded))
+            return
         if card["kind"]=="rolling-forecast":
             if not isinstance(choices,dict) or set(choices)!={"use_all_eligible_history"} or choices["use_all_eligible_history"] is not True:
                 raise ValueError("explicitly choose all eligible earlier records")

@@ -1,0 +1,87 @@
+{
+  "csv_sha256": "cf8f5c8357935a04a4d86010b975225af8df9fa51f042a3bfb60a60062046a35",
+  "direct_native_equal": true,
+  "exact_text": {
+    "distinct_texts": 2983,
+    "groups_in_multiple_sources": 0,
+    "groups_overlapping_reserved_source": 0,
+    "groups_with_conflicting_known_answers": 0,
+    "records_in_overlapping_groups": 0,
+    "records_in_repeated_groups": 34,
+    "repeated_groups": 17
+  },
+  "excluded_cross_source": 2,
+  "excluded_repeated": 20,
+  "focused_tests_per_version": 49,
+  "known_answers": 3000,
+  "no_training": true,
+  "normalized_text": {
+    "distinct_texts": 2979,
+    "groups_in_multiple_sources": 1,
+    "groups_overlapping_reserved_source": 1,
+    "groups_with_conflicting_known_answers": 0,
+    "records_in_overlapping_groups": 2,
+    "records_in_repeated_groups": 40,
+    "repeated_groups": 19
+  },
+  "note": "Actual installed HTTP on two Python versions, native independent draft replay, explicit exclusions, stale and training refusal; original rows unchanged. No training or SOTA. Browser CI for this revision pending.",
+  "partition_sha256": "697e1cfced11195d38c64b2bf0bd4dfd845b9cdea4f73e7e819fcb41ffa3a569",
+  "partitions": {
+    "review": {
+      "answer_categories": 2,
+      "records": 996,
+      "smallest_category_records": 498
+    },
+    "training_pool": {
+      "answer_categories": 2,
+      "records": 1822,
+      "smallest_category_records": 910
+    },
+    "validation": {
+      "answer_categories": 2,
+      "records": 160,
+      "smallest_category_records": 80
+    }
+  },
+  "previous_ci": {
+    "browser_conclusion": "failure",
+    "browser_observed_error": "30s locator timeout getByRole(button, {name: '一段文字', exact: true})",
+    "browser_run": 51771497149,
+    "candidate_fix": "use prefix match as prior choice tests; CSS decorative pseudo-element may be in accessible name; rerun browser CI required",
+    "commit": "b57deab6aec6652e57661b818bfed1a1dc3acedd",
+    "cpu_conclusion": "success",
+    "cpu_run": 51771497204
+  },
+  "python_versions": [
+    "3.12.16",
+    "3.10.22"
+  ],
+  "restart_equal": true,
+  "rows": 3000,
+  "source": {
+    "citation": "Dimitrios Kotzias (2015), Sentiment Labelled Sentences, UCI",
+    "doi": "10.24432/C57604",
+    "license": "CC BY 4.0",
+    "url": "https://archive.ics.uci.edu/dataset/331/sentiment+labelled+sentences"
+  },
+  "source_archive_sha256": "afc26626d710899948693e1a61405dce197f57ffa719fa1130d346b4cc095343",
+  "source_partitions": {
+    "other_sources": {
+      "answer_categories": 2,
+      "blank_answers": 0,
+      "known_answers": 2000,
+      "records": 2000,
+      "smallest_category_records": 1000
+    },
+    "reserved_source": {
+      "answer_categories": 2,
+      "blank_answers": 0,
+      "known_answers": 1000,
+      "records": 1000,
+      "smallest_category_records": 500
+    }
+  },
+  "stale_and_run_refused": true,
+  "training_proposed": 480,
+  "wheel_sha256": "c941f9dbb463e5b2a009fba439fc727fc8b918a0eaac5e3a9623c1b06dd7fbc3"
+}

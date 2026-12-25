@@ -59,6 +59,7 @@ def submit_private_run(path, revision, private_revision, audit_revision, plan_re
     with closing(_open(path,write=True)) as db,db:
         db.execute("BEGIN IMMEDIATE")
         rev,card,raw=_current(db,revision,private_revision)
+        if card["kind"]=="text-classification":raise ValueError("text trial training is not connected yet")
         saved=_row(db,rev,card)
         _,idea=_current_idea(db,revision)
         if (not saved or not saved["plan"] or saved["audit_revision"]!=audit_revision
