@@ -1,0 +1,402 @@
+{
+  "wheel_sha256": "055ce40203e4826b8b555dd8782c7fc6c9716e451fc9233995b02518c167feaf",
+  "actual_owner_table_http": [
+    {
+      "python": "3.12.16",
+      "cases": [
+        {
+          "source": "raisin",
+          "rows_in_fixture": 900,
+          "columns": [
+            "我的字段 1",
+            "我的字段 2",
+            "我的字段 3",
+            "我的字段 4",
+            "我的字段 5",
+            "我的字段 6",
+            "我的字段 7",
+            "我的字段 8",
+            "本机备注"
+          ],
+          "roles": {
+            "我的字段 1": "number",
+            "我的字段 2": "number",
+            "我的字段 3": "number",
+            "我的字段 4": "number",
+            "我的字段 5": "number",
+            "我的字段 6": "number",
+            "我的字段 7": "number",
+            "我的字段 8": "answer",
+            "本机备注": "ignore"
+          },
+          "csv_sha256": "255a4da3d1fd30a4956ab0dfa0ba10d2678db9d2bbf0b1f93d2aeb1e2ab7e48c",
+          "bytes": 105169,
+          "exact_private_snapshot": true,
+          "role_explicit": true,
+          "restored_on_restart": true,
+          "stale_private_refused": true,
+          "row_values_not_returned": true,
+          "training_started": false
+        },
+        {
+          "source": "building-energy",
+          "rows_in_fixture": 768,
+          "columns": [
+            "我的字段 1",
+            "我的字段 2",
+            "我的字段 3",
+            "我的字段 4",
+            "我的字段 5",
+            "我的字段 6",
+            "我的字段 7",
+            "我的字段 8",
+            "我的字段 9",
+            "我的字段 10",
+            "本机备注"
+          ],
+          "roles": {
+            "我的字段 1": "number",
+            "我的字段 2": "number",
+            "我的字段 3": "number",
+            "我的字段 4": "number",
+            "我的字段 5": "number",
+            "我的字段 6": "number",
+            "我的字段 7": "number",
+            "我的字段 8": "number",
+            "我的字段 9": "answer",
+            "我的字段 10": "group",
+            "本机备注": "ignore"
+          },
+          "csv_sha256": "35d849fefa28ff67bdad9e3229441ca492ec43d63ec35b3efa9f4cacee8dcdcc",
+          "bytes": 73876,
+          "exact_private_snapshot": true,
+          "role_explicit": true,
+          "restored_on_restart": true,
+          "stale_private_refused": true,
+          "row_values_not_returned": true,
+          "training_started": false
+        },
+        {
+          "source": "seoul-bike-hours",
+          "rows_in_fixture": 8760,
+          "columns": [
+            "我的字段 1",
+            "我的字段 2",
+            "本机备注"
+          ],
+          "roles": {
+            "我的字段 1": "time",
+            "我的字段 2": "answer",
+            "本机备注": "ignore"
+          },
+          "csv_sha256": "330692b9b73bd653ab6fb8715d922b6779cd7cb71161ac207a57cf06b5e29699",
+          "bytes": 544042,
+          "exact_private_snapshot": true,
+          "role_explicit": true,
+          "restored_on_restart": true,
+          "stale_private_refused": true,
+          "row_values_not_returned": true,
+          "training_started": false
+        }
+      ]
+    },
+    {
+      "python": "3.10.22",
+      "cases": [
+        {
+          "source": "raisin",
+          "rows_in_fixture": 900,
+          "columns": [
+            "我的字段 1",
+            "我的字段 2",
+            "我的字段 3",
+            "我的字段 4",
+            "我的字段 5",
+            "我的字段 6",
+            "我的字段 7",
+            "我的字段 8",
+            "本机备注"
+          ],
+          "roles": {
+            "我的字段 1": "number",
+            "我的字段 2": "number",
+            "我的字段 3": "number",
+            "我的字段 4": "number",
+            "我的字段 5": "number",
+            "我的字段 6": "number",
+            "我的字段 7": "number",
+            "我的字段 8": "answer",
+            "本机备注": "ignore"
+          },
+          "csv_sha256": "255a4da3d1fd30a4956ab0dfa0ba10d2678db9d2bbf0b1f93d2aeb1e2ab7e48c",
+          "bytes": 105169,
+          "exact_private_snapshot": true,
+          "role_explicit": true,
+          "restored_on_restart": true,
+          "stale_private_refused": true,
+          "row_values_not_returned": true,
+          "training_started": false
+        },
+        {
+          "source": "building-energy",
+          "rows_in_fixture": 768,
+          "columns": [
+            "我的字段 1",
+            "我的字段 2",
+            "我的字段 3",
+            "我的字段 4",
+            "我的字段 5",
+            "我的字段 6",
+            "我的字段 7",
+            "我的字段 8",
+            "我的字段 9",
+            "我的字段 10",
+            "本机备注"
+          ],
+          "roles": {
+            "我的字段 1": "number",
+            "我的字段 2": "number",
+            "我的字段 3": "number",
+            "我的字段 4": "number",
+            "我的字段 5": "number",
+            "我的字段 6": "number",
+            "我的字段 7": "number",
+            "我的字段 8": "number",
+            "我的字段 9": "answer",
+            "我的字段 10": "group",
+            "本机备注": "ignore"
+          },
+          "csv_sha256": "35d849fefa28ff67bdad9e3229441ca492ec43d63ec35b3efa9f4cacee8dcdcc",
+          "bytes": 73876,
+          "exact_private_snapshot": true,
+          "role_explicit": true,
+          "restored_on_restart": true,
+          "stale_private_refused": true,
+          "row_values_not_returned": true,
+          "training_started": false
+        },
+        {
+          "source": "seoul-bike-hours",
+          "rows_in_fixture": 8760,
+          "columns": [
+            "我的字段 1",
+            "我的字段 2",
+            "本机备注"
+          ],
+          "roles": {
+            "我的字段 1": "time",
+            "我的字段 2": "answer",
+            "本机备注": "ignore"
+          },
+          "csv_sha256": "330692b9b73bd653ab6fb8715d922b6779cd7cb71161ac207a57cf06b5e29699",
+          "bytes": 544042,
+          "exact_private_snapshot": true,
+          "role_explicit": true,
+          "restored_on_restart": true,
+          "stale_private_refused": true,
+          "row_values_not_returned": true,
+          "training_started": false
+        }
+      ]
+    }
+  ],
+  "public_flow_regression": [
+    {
+      "assets": {
+        "desk.css": "141804ea3f04e8243e59ab24d96bd66261c711a69a2b83f89ba654b737bed0fe",
+        "desk.js": "a90ac03fb62a80ec19ae1c5caceb1f66f8bcf5c9f36c9d7f508f19ecd451265c"
+      },
+      "only_state_file": false,
+      "prepared_data": {
+        "answer_column": "Class",
+        "csv_sha256": "47d7b6ae8b3b89d2349f3794a446e0196b3f9f140917920280273ded3f44dc83",
+        "rows": 900,
+        "source": "raisin",
+        "state": "prepared_and_verified"
+      },
+      "python": "3.12.16",
+      "source_review_state": "source_review_ready",
+      "source_rows": 900,
+      "source_states": [
+        [
+          "source_discussion_open",
+          "inputs"
+        ],
+        [
+          "source_discussion_open",
+          "answer"
+        ],
+        [
+          "source_does_not_match",
+          null
+        ],
+        [
+          "source_discussion_open",
+          "inputs"
+        ],
+        [
+          "source_discussion_open",
+          "answer"
+        ],
+        [
+          "source_discussion_open",
+          "evaluation"
+        ],
+        [
+          "source_review_ready",
+          null
+        ],
+        [
+          "source_review_ready",
+          null
+        ],
+        [
+          "source_review_ready",
+          null
+        ],
+        [
+          "source_review_ready",
+          null
+        ],
+        [
+          "source_review_ready",
+          null
+        ]
+      ],
+      "stale_refused": true,
+      "states": [
+        "empty_desk",
+        "discussion_open",
+        "discussion_open",
+        "idea_review_needed",
+        "paused",
+        "idea_review_needed",
+        "sample_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed"
+      ],
+      "training_started": false,
+      "trial_plan": {
+        "kind": "table-classification",
+        "review": 180,
+        "state": "plan_ready_not_started",
+        "training": 80,
+        "training_pool": 540,
+        "validation": 180
+      }
+    },
+    {
+      "assets": {
+        "desk.css": "141804ea3f04e8243e59ab24d96bd66261c711a69a2b83f89ba654b737bed0fe",
+        "desk.js": "a90ac03fb62a80ec19ae1c5caceb1f66f8bcf5c9f36c9d7f508f19ecd451265c"
+      },
+      "only_state_file": false,
+      "prepared_data": {
+        "answer_column": "Class",
+        "csv_sha256": "47d7b6ae8b3b89d2349f3794a446e0196b3f9f140917920280273ded3f44dc83",
+        "rows": 900,
+        "source": "raisin",
+        "state": "prepared_and_verified"
+      },
+      "python": "3.10.22",
+      "source_review_state": "source_review_ready",
+      "source_rows": 900,
+      "source_states": [
+        [
+          "source_discussion_open",
+          "inputs"
+        ],
+        [
+          "source_discussion_open",
+          "answer"
+        ],
+        [
+          "source_does_not_match",
+          null
+        ],
+        [
+          "source_discussion_open",
+          "inputs"
+        ],
+        [
+          "source_discussion_open",
+          "answer"
+        ],
+        [
+          "source_discussion_open",
+          "evaluation"
+        ],
+        [
+          "source_review_ready",
+          null
+        ],
+        [
+          "source_review_ready",
+          null
+        ],
+        [
+          "source_review_ready",
+          null
+        ],
+        [
+          "source_review_ready",
+          null
+        ],
+        [
+          "source_review_ready",
+          null
+        ]
+      ],
+      "stale_refused": true,
+      "states": [
+        "empty_desk",
+        "discussion_open",
+        "discussion_open",
+        "idea_review_needed",
+        "paused",
+        "idea_review_needed",
+        "sample_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed"
+      ],
+      "training_started": false,
+      "trial_plan": {
+        "kind": "table-classification",
+        "review": 180,
+        "state": "plan_ready_not_started",
+        "training": 80,
+        "training_pool": 540,
+        "validation": 180
+      }
+    }
+  ],
+  "same_owner_table_non_version_receipts": true,
+  "tests_per_python": {
+    "private_csv": 5,
+    "desk_source": 8,
+    "web_desk": 8,
+    "saved_desk": 7,
+    "desk_prepare": 7,
+    "desk_run": 5
+  },
+  "new_browser_ci_pending": true,
+  "limits": "Owner-file preview stores exact bytes locally, checks header only and explicit roles; no record checks, training or evaluation. Sources are three actual public-source derivatives with renamed columns and an ignored fictional note. Public-flow prepared data and plan summary regression unchanged. Role hashes catch accidental modification, not a hostile process with full local database write access."
+}

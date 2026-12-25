@@ -19,9 +19,11 @@ from .public_trial import check_public_bundle
 from .web_plan import current_plan,save_plan
 from .web_run import submit_run
 from .web_export import portable_model
+from .private_csv import MAX_PRIVATE_CSV,store_private_csv,save_private_roles
 
 MAX_BODY=64*1024
 MAX_SOURCE_BODY=1024*1024
+MAX_PRIVATE_BODY=3*1024*1024
 STATIC={"/":("index.html","text/html; charset=utf-8"),
         "/desk.css":("desk.css","text/css; charset=utf-8"),
         "/desk.js":("desk.js","text/javascript; charset=utf-8")}
@@ -40,7 +42,7 @@ def _with_candidates(report):
 
 def _empty():
     return dict(state="empty_desk",idea=None,revision=None,question=None,
-                current_source=None,source_choices=[],prepared_data=None,trial_plan=None,data_preparing=False,training_started=False,training_permission=False)
+                current_source=None,private_source=None,source_choices=[],prepared_data=None,trial_plan=None,data_preparing=False,training_started=False,training_permission=False)
 
 
 class Desk:
@@ -197,13 +199,30 @@ class Desk:
             return self.plan(current,data)
         if action=="trial-run":
             return self.run(current,data)
+        if action=="private-import":
+            if set(data)!={"revision","source_revision","private_revision","content_base64"}:
+                raise ValueError("choose the current file explicitly")
+            encoded=data["content_base64"]
+            if not isinstance(encoded,str) or not 1<=len(encoded)<=4*((MAX_PRIVATE_CSV+2)//3):
+                raise ValueError("choose a CSV up to 2 MiB")
+            try:raw=base64.b64decode(encoded,validate=True)
+            except (binascii.Error,ValueError):raise ValueError("invalid local CSV bytes") from None
+            store_private_csv(self.path,expected_revision=revision,expected_source_revision=data["source_revision"],
+                              expected_private_revision=data["private_revision"],raw=raw)
+            return self.read()
+        if action=="private-roles":
+            if set(data)!={"revision","private_revision","roles","inputs_confirmed","groups_confirmed"}:
+                raise ValueError("review each column and evaluation choice")
+            save_private_roles(self.path,expected_revision=revision,expected_private_revision=data["private_revision"],
+                               roles=data["roles"],inputs_confirmed=data["inputs_confirmed"],groups_confirmed=data["groups_confirmed"])
+            return self.read()
         active=current.get("current_source")
         active_token=active["source_revision"] if active else None
-        if action=="source-select" and set(data)=={"revision","source_revision","source","target"}:
+        if action=="source-select" and set(data) in ({"revision","source_revision","source","target"},{"revision","source_revision","private_revision","source","target"}):
             if data["source_revision"]!=active_token:
                 raise ValueError("资料讨论已经更新，请重新核对。")
             save_desk_source(self.path,expected_revision=revision,expected_source_revision=active_token,
-                             source=data["source"],target=data["target"],language="zh")
+                             source=data["source"],target=data["target"],expected_private_revision=data.get("private_revision"),language="zh")
             return self.read()
         if action in ("source-answer","source-reset") and active:
             if data.get("source_revision")!=active_token:
@@ -317,11 +336,11 @@ class Handler(BaseHTTPRequestHandler):
         if not self.api(write=True):
             self.json(403,{"error":"请从本机研究桌重新打开页面。"});return
         if self.path not in ("/api/idea","/api/answer","/api/pause","/api/resume","/api/confirm",
-                             "/api/source-select","/api/source-answer","/api/source-reset","/api/source-prepare","/api/trial-plan","/api/trial-run","/api/model-download"):
+                             "/api/source-select","/api/source-answer","/api/source-reset","/api/source-prepare","/api/trial-plan","/api/trial-run","/api/model-download","/api/private-import","/api/private-roles"):
             self.json(404,{"error":"这里没有这个操作。"});return
         try:
             length=int(self.headers.get("Content-Length","-1"))
-            limit=MAX_SOURCE_BODY if self.path=="/api/source-prepare" else MAX_BODY
+            limit=MAX_PRIVATE_BODY if self.path=="/api/private-import" else MAX_SOURCE_BODY if self.path=="/api/source-prepare" else MAX_BODY
             if not 1<=length<=limit or self.headers.get("Transfer-Encoding") or self.headers.get_content_type()!="application/json":
                 raise ValueError("这份选择太大或格式不正确。")
             raw=self.rfile.read(length)
@@ -340,6 +359,8 @@ class Handler(BaseHTTPRequestHandler):
         except (ValueError,TypeError,KeyError,UnicodeError,RecursionError,OSError,sqlite3.Error):
             if self.path=="/api/source-prepare":
                 self.json(409,{"error":"这次资料准备没有完成。请核对当前选择、原档或网络，再重新查看；不会自动重试或训练。"})
+            elif self.path in ("/api/private-import","/api/private-roles"):
+                self.json(409,{"error":"未保存这次选择。请核对当前版本、UTF-8 CSV表头和列用途；不会训练或传到外部。"})
             elif self.path=="/api/model-download":
                 self.json(409,{"error":"没有生成下载。请核对当前试验或模型文件，不会重新训练或覆盖原文件。"})
             elif self.path=="/api/trial-run":

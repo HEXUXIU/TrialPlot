@@ -59,11 +59,15 @@ def _saved_source(db, idea_revision, idea):
 
 def read_source_card(db, idea_revision, idea):
     card,earlier=_saved_source(db,idea_revision,idea)
-    return {"current_source":card,"earlier_source_inactive":earlier}
+    from .private_csv import read_private_card
+    private=read_private_card(db,idea_revision,idea)
+    if card and private:
+        raise ValueError("more than one source is active")
+    return {"current_source":card,"earlier_source_inactive":earlier,"private_source":private}
 
 
 def save_desk_source(path, *, expected_revision, source, target,
-                     expected_source_revision=None, inputs=None, answer=None,
+                     expected_source_revision=None, expected_private_revision=None, inputs=None, answer=None,
                      evaluation=None, language="en"):
     """Store a source discussion, never download, confirm, or train.
 
@@ -71,7 +75,7 @@ def save_desk_source(path, *, expected_revision, source, target,
     changed selection cannot inherit the answers from another candidate.
     """
     if not _hex_digest(expected_revision) or (expected_source_revision is not None and
-            not _hex_digest(expected_source_revision)):
+            not _hex_digest(expected_source_revision)) or (expected_private_revision is not None and not _hex_digest(expected_private_revision)):
         raise ValueError("review the current desk and source revisions first")
     choices=dict(inputs=inputs,answer=answer,evaluation=evaluation)
     c=candidate(source,target)
@@ -87,6 +91,11 @@ def save_desk_source(path, *, expected_revision, source, target,
             if idea["state"]!="route_proposed" or ROUTE_KIND.get(idea["route"])!=c["kind"]:
                 raise ValueError("source does not match the current proposed answer type; keep discussing the original idea")
             active,_=_saved_source(db,revision,idea)
+            from .private_csv import read_private_card,deactivate_private
+            private=read_private_card(db,revision,idea)
+            if (private["private_revision"] if private else None)!=expected_private_revision:
+                raise ValueError("a different local CSV is current; review it before choosing a public source")
+            if private and active:raise ValueError("more than one source is active")
             if (active["source_revision"] if active else None)!=expected_source_revision:
                 raise ValueError("source review changed; reopen the desk before replacing its discussion")
             if active and active["review"]["source_candidate"]["candidate_sha256"]==c["candidate_sha256"]:
@@ -98,6 +107,7 @@ def save_desk_source(path, *, expected_revision, source, target,
             raw=(json.dumps(review,ensure_ascii=False,sort_keys=True,separators=(",",":"))+"\n").encode()
             digest=_digest(raw)
             token=active["source_revision"] if active and active["review_sha256"]==digest else secrets.token_hex(32)
+            if private:deactivate_private(db)
             db.execute(SCHEMA)
             db.execute("INSERT OR REPLACE INTO trialplot_desk_source_v1 VALUES(1,?,?,?,?)",
                        (revision,token,digest,raw))

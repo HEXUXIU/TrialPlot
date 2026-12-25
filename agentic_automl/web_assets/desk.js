@@ -1,7 +1,7 @@
 "use strict";
 const token=document.querySelector('meta[name="desk-token"]').content;
 const area=document.querySelector("#workspace"), status=document.querySelector("#status"), board=document.querySelector("#board-list");
-let state=null,busy=false,choosingSource=false,sourceLater=false,editingPlan=false;
+let state=null,busy=false,choosingSource=false,sourceLater=false,editingPlan=false,editingPrivate=false;
 const labels={answer_kind:"想要的答案",input_kind:"模型能看到的信息",forecast_horizon:"预测范围",past_observations:"之前的观测",audio_scope:"录音任务",numeric_answers:"测量答案"};
 const values={category:"判断属于哪一类",number:"数值",forecast:"未来观测",table:"表格",text:"文字",image:"图片",audio:"录音","time-series":"历史观测",next:"下一次观测",multiple:"未来一整段",available:"能及时取得",unavailable:"拿不到","whole-clip-category":"整段声音的类别",recorded:"已有数值答案",blank:"尚未测量",planned:"已有测量方案",mixed:"部分已测量",supplement:"补充测量","supplement-planned":"已有补测方案",other:"别的想法",unknown:"还没想定"};
 function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
@@ -18,14 +18,14 @@ async function load(){try{state=await request("/api/desk");message("");render()}
 async function act(action,extra={}){
   if(busy||!state)return;
   lock(true);message(action==="source-prepare"?"正在准备这份资料。可以稍后重新查看；不会自动训练。":action==="trial-run"?"正在记录你确认的训练方案。":"");
-  try{state=await request("/api/"+action,{revision:state.revision,...extra});choosingSource=false;sourceLater=false;editingPlan=false;message("");render();const next=area.querySelector("h2,textarea");if(next){if(next.tagName==="H2")next.tabIndex=-1;next.focus({preventScroll:true})}}
+  try{state=await request("/api/"+action,{revision:state.revision,...extra});choosingSource=false;sourceLater=false;editingPlan=false;editingPrivate=false;message("");render();const next=area.querySelector("h2,textarea");if(next){if(next.tagName==="H2")next.tabIndex=-1;next.focus({preventScroll:true})}}
   catch(e){message((e.message||"操作未完成")+" 不会自动重试。");lock(false);if(!area.querySelector("#refresh")){const b=button("重新查看研究桌","quiet",load);b.id="refresh";area.append(b)}}
   finally{lock(false)}
 }
 function drawBoard(){
-  const st=state?.state||"empty_desk",source=state?.current_source?.review,confirmed=st==="sample_review_needed"||!!source,prepared=state?.prepared_data?.state==="prepared_and_verified";
+  const st=state?.state||"empty_desk",source=state?.current_source?.review,confirmed=st==="sample_review_needed"||!!source||!!state?.private_source,prepared=state?.prepared_data?.state==="prepared_and_verified";
   const names=["想法","资料与样本","试验与训练","结果与复核"];
-  const sourceStatus=prepared?"资料已准备":state?.data_preparing?"正在准备资料":source?(source.state==="source_review_ready"?"资料已核对":source.state==="source_does_not_match"?"可以看别的资料":"一起核对资料"):confirmed?"等待样本核对":"等想法清楚";
+  const sourceStatus=state?.private_source?(state.private_source.roles?"列用途已确认 · 待检查":"自己的表头 · 待核对"):prepared?"资料已准备":state?.data_preparing?"正在准备资料":source?(source.state==="source_review_ready"?"资料已核对":source.state==="source_does_not_match"?"可以看别的资料":"一起核对资料"):confirmed?"等待样本核对":"等想法清楚";
   const statuses=[st==="empty_desk"?"还没记录":st==="paused"?"已留在这里":confirmed?"已确认":st==="research_open"?"继续探索":"正在讨论",sourceStatus,"尚未开始","尚未开始"];
   const ps=state?.trial_plan?.state;
   if(prepared)statuses[2]=ps==="run_complete"?"已训练":ps==="run_submitted"?"已确认 · 等待结果":ps==="run_not_verified"?"结果还未核实":ps==="plan_ready_not_started"?"方案已留存 · 未训练":ps?"方案需要核对":"等待试验方案";
@@ -45,29 +45,86 @@ const sourceNotes={"raisin":"仅有七项形状测量值，不包含照片，也
 const targetNames={"Class":"葡萄干品种","SLUMP(cm)":"坍落度（cm）","FLOW(cm)":"流动度（cm）","Compressive Strength (28-day)(Mpa)":"28天抗压强度（MPa）","heating_load":"模拟采暖负荷","cooling_load":"模拟制冷负荷","residuary_resistance_per_displacement":"剩余阻力比","rented_bike_count":"每小时实际租车数"};
 const sourceAxes={inputs:"实际可获得的输入",answer:"想预测的答案",evaluation:"验证条件"};
 function sourceToken(){return state.current_source?.source_revision||null}
+function privateToken(){return state.private_source?.private_revision||null}
 function sourceName(c){return sourceNames[c.source]||c.name}
 function targetName(c){return targetNames[c.answer_column]||c.answer_column}
 function sourceSelect(){
   const card=el("section","card");card.append(el("div","eyebrow","一起找资料 · 待选择"),el("h2",null,"有没有合适的资料？"),el("p","small","下面是试田已核验的公开来源，并不表示与你的想法匹配。只选你想看看的一份，不会下载。"));
+  card.append(privatePicker());
   const list=el("div","source-list");
   for(const c of state.source_choices||[]){
-    const row=button("","source-option",()=>act("source-select",{source_revision:sourceToken(),source:c.source,target:c.answer_column}));
+    const row=button("","source-option",()=>act("source-select",{source_revision:sourceToken(),private_revision:privateToken(),source:c.source,target:c.answer_column}));
     const lead=el("span","source-lead");lead.append(el("b",null,sourceName(c)),el("span","source-count",c.rows.toLocaleString("zh-CN")+" 条记录"));
     row.append(lead,el("span","source-target","已有答案 · "+targetName(c)),el("span","small",sourceNotes[c.source]||c.limitations));list.append(row)
   }
   card.append(list);
   const a=el("div","actions");
-  if(state.current_source)a.append(button("返回当前资料","quiet",()=>{choosingSource=false;render()}));
+  if(state.current_source||state.private_source)a.append(button("返回当前资料","quiet",()=>{choosingSource=false;render()}));
   a.append(button("暂时没有合适的","quiet",()=>{sourceLater=true;choosingSource=false;render()}));card.append(a);return card
+}
+async function fileBase64(file){
+  const bytes=new Uint8Array(await file.arrayBuffer()),parts=[];
+  for(let i=0;i<bytes.length;i+=8192)parts.push(String.fromCharCode(...bytes.subarray(i,i+8192)));
+  return btoa(parts.join(""))
+}
+function privatePicker(){
+  const pane=el("div","private-picker");
+  pane.append(el("h3",null,"使用自己的表格"),el("p","small","有自己的测量、记录或实验数据？选一份 UTF-8 CSV（最多 2 MiB）。这一步只预览列名，不检查每行，不训练。完整副本保存在本机研究桌数据库，不传给外部。"));
+  if(state.current_source||state.private_source)pane.append(el("p","small","选择新的文件会替换当前资料选择；已生成的原模型文件不会被覆盖。"));
+  const label=el("label","label","选择自己的 CSV 文件"),input=el("input","file-input");input.type="file";input.accept=".csv,text/csv";input.id="private-file";label.htmlFor=input.id;
+  pane.append(label,input,button("将这份表格留在本机","primary",()=>importPrivate(input.files?.[0])));return pane
+}
+async function importPrivate(file){
+  if(busy||!file){message("先选择自己的 CSV 文件。");return}
+  if(file.size<1||file.size>2*1024*1024){message("请选择不超过 2 MiB 的非空 UTF-8 CSV。");return}
+  const revision=state.revision,source_revision=sourceToken(),private_revision=privateToken();
+  lock(true);message("正在读取本机文件的列名。");
+  try{
+    const content_base64=await fileBase64(file);lock(false);
+    await act("private-import",{revision,source_revision,private_revision,content_base64})
+  }catch(e){lock(false);message("没有读到完整文件。请检查文件后再试。")}
+}
+const roleLabels={answer:"要预测的答案",number:"数字输入",category:"类别输入",group:"同一来源的分组",time:"观测时间",ignore:"不用这一列"};
+function privateCard(){
+  const p=state.private_source,card=el("section","card"),head=el("div","goal-meta");
+  head.append(el("span","eyebrow","自己的资料 · 本机"),button("换一份资料","quiet",()=>{choosingSource=true;render()}));
+  card.append(head,el("h2",null,"这张表格里有什么？"),el("p","small","已保存 "+p.columns.length+" 个列名，文件原始字节 "+p.bytes.toLocaleString("zh-CN")+"。还没核对每行，也没有开始训练。"));
+  const detail=el("details","source-detail");detail.append(el("summary",null,"查看本地副本的指纹"),el("p","small fingerprint",p.csv_sha256));card.append(detail);
+  if(p.roles&&!editingPrivate){
+    card.append(el("h3",null,"列的用途已经留存。"));
+    const rows=el("div","answers");for(const name of p.columns){const r=el("div","answer-row");r.append(el("span","small column-label",name),el("b",null,roleLabels[p.roles[name]]));rows.append(r)}card.append(rows,el("p","note","只是明确了你希望如何使用这些列。下一步要检查记录的数量、缺失和分组，当前不会训练。"));
+    card.append(button("修改列用途","quiet",()=>{editingPrivate=true;render()}));return card
+  }
+  const form=el("form","plan-form");form.id="private-role-form";
+  const forecast=p.kind==="rolling-forecast";
+  const choices=forecast?["answer","time","ignore"]:p.kind==="table-classification"?["answer","number","category","group","ignore"]:["answer","number","group","ignore"];
+  card.append(el("p","small",forecast?"指定已有的真实观测值和观测时间，其余列暂不使用。":"告诉我每一列的用途。预测时拿不到的值应当忽略；如果同一对象被多次测量，用分组列标记同一对象。不要把答案当作输入。"));
+  const selectors=[];
+  p.columns.forEach((name,i)=>{
+    const label=el("label","label column-label",name),select=el("select","plan-input");select.id="private-role-"+i;label.htmlFor=select.id;select.required=true;
+    const none=el("option",null,"选择用途");none.value="";select.append(none);
+    for(const v of choices){const o=el("option",null,roleLabels[v]);o.value=v;select.append(o)}
+    select.value=p.roles?.[name]||"";selectors.push(select);form.append(label,select)
+  });
+  function check(id,caption){const label=el("label","plan-check"),input=el("input");input.type="checkbox";input.required=true;input.id=id;label.append(input,el("span",null,caption));form.append(label);return input}
+  const inputCheck=check("private-input-review",forecast?"确认这是实际记录的时间与观测值，不把未来值当作当时知道的信息。":"确认所选输入在真正预测时能够获得，不包含答案或事后才知道的信息。");
+  const groupCheck=check("private-group-review",forecast?"确认之后应按时间先后划分检查，而不是随机混合。":"已核对同一对象的重复测量；需要一起划分的记录已指定分组列。不确定时可以先不保存。");
+  const row=el("div","actions");if(editingPrivate)row.append(button("保留原选择","quiet",()=>{editingPrivate=false;render()}));
+  const submit=el("button","primary","保存列用途");submit.type="submit";row.append(submit);form.append(row);
+  form.addEventListener("submit",e=>{e.preventDefault();const roles=Object.create(null);p.columns.forEach((name,i)=>roles[name]=selectors[i].value);
+    const count=v=>Object.values(roles).filter(x=>x===v).length;
+    if(count("answer")!==1||(forecast?count("time")!==1:count("number")+count("category")<1||count("group")>1||count("category")>4)){
+      message(forecast?"请选一个观测值及一个时间列。":"请选一个答案、至少一个输入、最多一个分组及四个类别输入。");return
+    }
+    act("private-roles",{private_revision:p.private_revision,roles,inputs_confirmed:inputCheck.checked,groups_confirmed:groupCheck.checked})
+  });card.append(form);return card
 }
 async function prepareLocal(file,c){
   if(busy||!file){message("先选择这份资料的原档文件。");return}
   if(file.size!==c.source_bytes){message("这份文件的大小和已核对的原档不一样。请选原始文件。");return}
   lock(true);message("正在读取你选择的本地文件。");
   try{
-    const bytes=new Uint8Array(await file.arrayBuffer()),parts=[];
-    for(let i=0;i<bytes.length;i+=8192)parts.push(String.fromCharCode(...bytes.subarray(i,i+8192)));
-    const encoded=btoa(parts.join(""));
+    const encoded=await fileBase64(file);
     lock(false);
     await act("source-prepare",{source_revision:sourceToken(),mode:"file",content_base64:encoded})
   }catch(e){lock(false);message("没有读到完整的原档。请选择正确文件再试。")}
@@ -229,6 +286,9 @@ function render(){
   document.querySelector("#intro").textContent=idea?"你决定方向，我帮你把每个决定留在这里。":"从一个还不成形的想法开始，也很好。";
   if(!idea){area.append(editor(false));return}
   const original=el("div","card"),meta=el("div","goal-meta");meta.append(el("span","small","你的原始想法"),button("修改","quiet",()=>{area.replaceChildren(editor(true));area.querySelector("textarea").focus()}));original.append(meta,el("p","goal",idea.goal));area.append(original);
+  if(state.private_source){
+    area.append(choosingSource?sourceSelect():privateCard());return
+  }
   if((state.current_source||st==="sample_review_needed")&&(state.source_choices||[]).length){
     if(state.prepared_data?.state==="prepared_and_verified"&&!choosingSource&&!sourceLater)area.append(planCard());
     if(state.trial_plan?.state==="run_complete"&&!choosingSource&&!sourceLater){

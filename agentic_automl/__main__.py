@@ -215,6 +215,7 @@ def main():
     desk_source.add_argument("--state-file",type=Path,required=True)
     desk_source.add_argument("--expected-revision",required=True)
     desk_source.add_argument("--expected-source-revision")
+    desk_source.add_argument("--expected-private-revision",help="explicitly supersede the current local CSV discussion")
     desk_source.add_argument("--source",required=True)
     desk_source.add_argument("--target",required=True)
     for axis in ("inputs","answer","evaluation"):
@@ -738,7 +739,7 @@ def main():
         elif a.command == "save-desk-source":
             from .desk_source import save_desk_source
             result=save_desk_source(a.state_file,expected_revision=a.expected_revision,
-                expected_source_revision=a.expected_source_revision,source=a.source,target=a.target,
+                expected_source_revision=a.expected_source_revision,expected_private_revision=a.expected_private_revision,source=a.source,target=a.target,
                 inputs=a.inputs,answer=a.answer,evaluation=a.evaluation,language=a.language)
         elif a.command == "open-desk":
             from .idea_revision import open_desk

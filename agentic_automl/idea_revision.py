@@ -174,7 +174,7 @@ def open_desk(path, confirmed_revision=None, *, language="en", environment=None)
         # suggest its old route, even if a diagnostic had already run.
         report["idea"]=None if report["state"]=="idea_changed" else idea
         if report["state"]=="idea_changed":
-            report.update(current_source=None,earlier_source_inactive=False)
+            report.update(current_source=None,earlier_source_inactive=False,private_source=None)
         else:
             # The source review can change separately during a diagnostic.
             # Report the latest card only if the same idea is still current.
@@ -188,7 +188,7 @@ def open_desk(path, confirmed_revision=None, *, language="en", environment=None)
             if source_card is None:
                 stale=current_handoff(path,raw,language=language,snapshot_revision=revision)
                 stale["environment_checked"]=report["environment_checked"]
-                stale.update(idea=None,current_source=None,earlier_source_inactive=False)
+                stale.update(idea=None,current_source=None,earlier_source_inactive=False,private_source=None)
                 return stale
             report.update(source_card)
         return report

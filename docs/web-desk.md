@@ -290,5 +290,59 @@ actual earlier records at the requested lag times, not future labels;
 prediction was for the first later time. Repeat download is byte-identical
 within one verified trial and does not train again. Wrong hash, arbitrary path,
 unfinished result, modified model, and inactive source are refused. The new
-browser CI includes actual download and archive inspection; its result is
-pending. [Installed HTTP evidence](results/web-desk-portable-http-2026-12-25.json). No remote deployment, human usability study, or SOTA claim.
+browser CI includes actual download and archive inspection: the sixth [real Chromium CI](https://github.com/HEXUXIU/TrialPlot/actions/runs/51756682810) and CPU tests passed. The ZIP had the four expected files and its model SHA matched the visible fingerprint. At 360px there was no horizontal overflow; no JS errors or external requests, keyboard and reduced motion passed. Desktop/mobile screenshots were hash-verified and visually inspected. [Browser evidence](results/web-desk-browser-ci-6-2026-12-25.json). [Installed HTTP evidence](results/web-desk-portable-http-2026-12-25.json). No remote deployment, human usability study, or SOTA claim.
+
+
+## Start with one's own CSV, not only the public catalog
+
+For a supported table or one-step forecast idea, the data-selection card now
+also accepts a user-selected local UTF-8 CSV file up to 2 MiB, with at most 64
+unique, nonblank column names and a bounded quoted header. The file picker
+does not send a local path or contact an external service. The person
+explicitly chooses to save the original bytes in the trusted local desk
+SQLite file. That database is private plaintext, not encrypted. Only column
+names, byte count and snapshot fingerprint are shown; no data-row values are
+returned. This preview deliberately does not inspect the data record contents
+or infer which column is the answer. Malformed or incomplete rows will need
+the later full data audit. The file's source and rights must be checked by
+its owner; it is never submitted to the public registry.
+
+The person assigns every column a role with no guessed defaults: exactly one
+answer and at least one available numeric/categorical input for table
+classification; numeric inputs only for numeric predictions; one optional
+sample/source grouping or explicitly ignored columns. Classification allows up
+to four categorical inputs. Rolling forecasts require one time and one answer
+column, with other columns ignored. Separate acknowledgements review inputs
+actually observable at prediction time and groups of repeated measurements
+(or chronological evaluation for time series). These are owner decisions,
+not proof that a column is safe or that rows are independent.
+
+Store the original CSV snapshot and the ordered column decisions with
+independent SHA-256 fingerprints. Source changes and role edits compare both
+the exact current idea and source/private tokens under a SQLite writer
+transaction. A new choice invalidates stale browser tabs, including repeated
+A→B→A changes. An altered local snapshot or roles file fails closed. Switching
+from public data to a local file invalidates the old public review (existing
+model folders are not deleted and stale public publication cannot finish).
+Switching back requires the exact current local-file token, then a new public
+review; the earlier local copy is inactive in the desk database, not securely
+erased. Replacing a local file explicitly replaces the stored snapshot and
+resets all role choices. Old idea revisions do not reactivate a file.
+If using the public-source CLI to switch, pass the explicit
+`--expected-private-revision` obtained from `open-desk`.
+
+**Scope:** this version actually saves and restores an arbitrary own-file
+header and role discussion, but has not yet run an own-file record audit,
+budgeted training draft or model fit. The next step is to connect the existing
+native CSV classification, numeric and chronological checks to the exact
+private snapshot/roles, not train automatically after column choice.
+
+Three scripted own-file copies derived from pinned public data (900 Raisin,
+768 Energy, 8760 Seoul records) use renamed arbitrary columns, and a
+fictional note field which is explicitly ignored. Installed loopback endpoint
+tests check exact raw BLOB bytes and fingerprint, no row values in the response,
+explicit role choices, restart, stale tokens, and switching to a public
+source only with the current private token. This is not an evaluation of
+whether the renamed table is useful for a particular idea. Public flows and
+their tests remain unchanged; no model file created on the private preview.
+The two installed Python versions returned identical owner-file receipts and public fallback plan/data summaries, and 40 targeted tests per version passed (including private snapshot, role hash and stale/public race controls). [Actual HTTP evidence](results/web-desk-own-csv-http-2026-12-25.json). The next Chromium CI drives an own-file picker and real role selection, reload and stale second tab, then switches back to the public workflow.
