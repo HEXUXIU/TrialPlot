@@ -590,7 +590,7 @@ become model input or start training. The local model's same weak text was
 retained, separately from the history feature; changing concurrent CPU load
 means the new elapsed times are not a measured algorithmic improvement.
 
-### Review your own text samples and draft a trial (no browser fitting yet)
+### Train a private text classifier, review its result and take it home
 
 Choose a category answer and text input, confirm the idea, then select
 a local UTF-8 CSV up to 2 MiB. Specify one column containing the actual
@@ -621,8 +621,18 @@ that would use too many training records or exceed the native character
 limit is refused. There is no automatic smaller budget or deletion.
 The exact native `draft-text` replay, aggregate counts and partition
 fingerprint are persisted; changes to the audit make the old draft
-inactive. Original bytes stay intact. **No browser text training is
-connected yet**: submitting a run directly is refused.
+inactive. Original bytes stay intact. Saving the plan does not start training.
+Confirm it separately to fit the native text classifier locally. Three fixed
+recipes compete using validation only; the selected model is then measured
+once on the reserved records against a constant-category reference. A second
+submission of the same plan is refused. Reopening the desk checks the model,
+manifest and approved draft before offering an aggregate score or download.
+
+The ZIP includes the fitted model, its manifest, a one-column input template
+and instructions for `predict-text`. It does not include the original table,
+review report or example rows. The model vocabulary and manifest's category
+names may still disclose information: inspect before sharing, and only load
+your own trusted Joblib file in the recorded environment.
 
 In the real installed HTTP smoke on UCI Sentiment Labelled Sentences
 (3,000 entries, official archive SHA pinned, CC BY 4.0), both selected
@@ -633,6 +643,11 @@ choices, 2 crossing and 20 additional repeat records are excluded from
 the draft only. The reviewed plan retains 1,822 preparation pool
 records, 160 validation, 996 reserved review, and proposes learning
 from 480 (240 per category). The separately replayed partition
-fingerprint matches the native CLI. No fit or bundle exists.
-See `scripts/smoke_web_private_text.py` and the two receipts.
-This is data preparation evidence, not accuracy or usability evidence.
+fingerprint matches the native CLI. On Python 3.12 the fitted word logistic
+model answered 636/996 reserved IMDb records correctly (63.86% vs 50.00%
+for the constant reference). The 72,944-byte ZIP produced the same two
+fresh predictions as the original model. Reload and tamper checks were
+performed separately. This one development dataset does not establish
+general text quality, user acceptance or a leaderboard result. See
+[the installed HTTP receipt](results/web-desk-private-text-fit-http-2026-12-25.json)
+and `scripts/smoke_web_private_text.py` for reproduction.

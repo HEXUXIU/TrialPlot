@@ -59,7 +59,6 @@ def submit_private_run(path, revision, private_revision, audit_revision, plan_re
     with closing(_open(path,write=True)) as db,db:
         db.execute("BEGIN IMMEDIATE")
         rev,card,raw=_current(db,revision,private_revision)
-        if card["kind"]=="text-classification":raise ValueError("text trial training is not connected yet")
         saved=_row(db,rev,card)
         _,idea=_current_idea(db,revision)
         if (not saved or not saved["plan"] or saved["audit_revision"]!=audit_revision
@@ -116,6 +115,13 @@ def submit_private_run(path, revision, private_revision, audit_revision, plan_re
                             ignored_columns=[k for k in card["columns"] if roles[k]=="ignore"],
                             expected_csv_sha256=n["csv_snapshot_sha256"],expected_split_sha256=n["csv_split_sha256"],
                             expected_schema_sha256=n["csv_schema_sha256"])
+                    elif card["kind"]=="text-classification":
+                        from .private_checks import _text_plan
+                        from .text_run import run_text
+                        native,total=_text_plan(card,raw,n,plan["choices"])
+                        if native!=plan["native"] or total!=budget:raise ValueError("text proposal changed")
+                        draft.write_bytes(_encode(native))
+                        run_text(csv,draft,inner,plan["choices"]["training_per_category"])
                     elif card["kind"]=="numeric-prediction":
                         from .numeric_run import run_numeric
                         run_numeric(csv,draft,budget,inner)

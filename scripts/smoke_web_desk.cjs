@@ -260,7 +260,7 @@ async function main(){
    await page.locator("#private-text-cross").check();
    await page.getByRole("button",{name:"留存这份文字试验方案"}).click();
    await page.getByRole("heading",{name:"这次文字试验方案已经留存。"}).waitFor();
-   assert.equal(await page.getByRole("button",{name:"确认自己的方案，开始本地训练"}).count(),0);
+   assert.equal(await page.getByRole("button",{name:"确认自己的方案，开始本地训练"}).count(),1);
    await page.reload();await page.getByRole("heading",{name:"这次文字试验方案已经留存。"}).waitFor();
    if(screenshots)await page.screenshot({path:path.join(screenshots,"desktop-private-text-audit.png"),fullPage:true,animations:"disabled"});
    await page.setViewportSize({width:360,height:800});
@@ -271,6 +271,18 @@ async function main(){
    const buttons=await page.getByRole("button").evaluateAll(es=>es.map(e=>e.getBoundingClientRect().height));
    assert(buttons.every(h=>h>=44));
    if(screenshots)await page.screenshot({path:path.join(screenshots,"mobile-confirmed.png"),fullPage:true,animations:"disabled"});
+   await page.getByRole("button",{name:"确认自己的方案，开始本地训练"}).click();
+   await page.getByRole("heading",{name:"第一次试验有了结果。"}).waitFor({timeout:60000});
+   await page.reload();await page.getByRole("heading",{name:"第一次试验有了结果。"}).waitFor();
+   assert(!((await page.locator("#workspace").textContent()).includes("PRIVATE_TEXT")));
+   const downloadingText=page.waitForEvent("download");
+   await page.getByRole("button",{name:"下载我的模型（ZIP）"}).click();
+   const textFile=await downloadingText;
+   const textArchive=JSON.parse(execFileSync(python,["-I","-c",
+     "import json,sys,zipfile,hashlib;z=zipfile.ZipFile(sys.argv[1]);assert z.testzip() is None;print(json.dumps({'names':sorted(z.namelist()),'sha':hashlib.sha256(z.read('text-model.joblib')).hexdigest(),'template':z.read('input-template.csv').decode()}))",await textFile.path()],{encoding:"utf8"}));
+   assert.deepEqual(textArchive.names,["README.md","input-template.csv","text-manifest.json","text-model.joblib"]);
+   assert.equal(textArchive.template,"文字\n");
+   if(screenshots)await page.screenshot({path:path.join(screenshots,"mobile-private-text-result.png"),fullPage:true,animations:"disabled"});
    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
    assert(fs.existsSync(path.join(root,"desk.sqlite")));
    const remaining=fs.readdirSync(root).sort();assert.deepEqual(remaining,["desk.sqlite","desk.sqlite.trialplot"]);
@@ -278,17 +290,19 @@ async function main(){
      const walk=(p)=>fs.readdirSync(p,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(p,e.name)):[path.join(p,e.name)]);
      const prepared=walk(path.join(root,"desk.sqlite.trialplot"));
      const models=prepared.filter(p=>p.endsWith(".joblib"));
-     assert.equal(models.length,2);
+     assert.equal(models.length,3);
      const privateModels=models.filter(p=>p.includes("private-trial-"));
-     assert.equal(privateModels.length,1);
-     assert.equal(execFileSync(python,["-I","-c","import hashlib,sys;print(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest())",privateModels[0]],{encoding:"utf8"}).trim(),privateArchive.sha);
+     assert.equal(privateModels.length,2);
+     const privateTable=privateModels.find(p=>path.basename(p)==="model.joblib"),privateText=privateModels.find(p=>path.basename(p)==="text-model.joblib");
+     assert.equal(require('node:crypto').createHash('sha256').update(fs.readFileSync(privateText)).digest('hex'),textArchive.sha);
+     assert.equal(execFileSync(python,["-I","-c","import hashlib,sys;print(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest())",privateTable],{encoding:"utf8"}).trim(),privateArchive.sha);
      assert(prepared.some(p=>p.includes("private-trial-")&&p.endsWith("audit.json")));
      assert(prepared.some(p=>p.endsWith("desk-trial-receipt.json")));
      assert(prepared.some(p=>p.endsWith(".execution.json")));
    }
    console.log(JSON.stringify({browser:browser.version(),desktop:{width:1280,height:900},mobile:dimensions,keyboard_first_focus:"goal-input",
      steps:["first idea","category","table","review","pause","reload","resume","stale other tab refused","reopen","resume","confirmed environment","source picker","source inputs","source answer declined","reload declined","reset review","three approvals","reload source ready"],
-     reduced_motion:true,minimum_button_height:Math.min(...buttons),page_errors:errors.length,external_requests:external.length,only_local_state:remaining,training_started:!!sourceFile,actual_source_prepared:!!sourceFile,actual_plan_saved:!!sourceFile,actual_model_downloaded:!!sourceFile,own_csv_roles_saved:true,own_csv_stale_refused:true,own_csv_checked_and_planned:true,own_csv_trained:true,own_csv_model_downloaded:true,discussion_ui_fixture_only:true,discussion_text_inert:true,discussion_owner_reply_saved:true,discussion_stale_reply_refused:true,earlier_owner_note_restored:true,private_text_audited_and_planned_without_training:true},null,2));
+     reduced_motion:true,minimum_button_height:Math.min(...buttons),page_errors:errors.length,external_requests:external.length,only_local_state:remaining,training_started:!!sourceFile,actual_source_prepared:!!sourceFile,actual_plan_saved:!!sourceFile,actual_model_downloaded:!!sourceFile,own_csv_roles_saved:true,own_csv_stale_refused:true,own_csv_checked_and_planned:true,own_csv_trained:true,own_csv_model_downloaded:true,discussion_ui_fixture_only:true,discussion_text_inert:true,discussion_owner_reply_saved:true,discussion_stale_reply_refused:true,earlier_owner_note_restored:true,private_text_audited_and_planned_without_auto_training:true,private_text_trained_and_downloaded:true},null,2));
  }finally{
    if(browser)await browser.close();
    server.kill();await new Promise(r=>{if(server.exitCode!==null)r();else {server.once("exit",r);setTimeout(r,2000)}});

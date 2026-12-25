@@ -1,4 +1,4 @@
-"""Read-only installed desk, real pinned UCI Sentiment Labelled Sentences."""
+"""Installed local desk: explicit native fit, verified ZIP and prediction,, real pinned UCI Sentiment Labelled Sentences."""
 import argparse
 import base64
 import csv
@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import sys
 import tempfile
+import time
 import zipfile
 from smoke_web_plan_routes import LocalDesk, predict
 
@@ -73,19 +74,55 @@ def smoke(python,archive):
                 "--one-per-normalized-group","--exclude-cross-source-repeats"])
             assert direct==native_draft
             assert (plan["plan"]["training"],plan["plan"]["validation"],plan["plan"]["review"])==(480,160,996)
-            desk.request("POST","/api/private-run",dict(revision=state["revision"],private_revision=token,audit_revision=plan["audit_revision"],plan_revision=plan["plan_revision"],plan_sha256=plan["plan_sha256"]),status=409)
+            run_req=dict(revision=state["revision"],private_revision=token,audit_revision=plan["audit_revision"],plan_revision=plan["plan_revision"],plan_sha256=plan["plan_sha256"])
+            export_req={k:v for k,v in run_req.items() if k!="audit_revision"}
+            desk.request("POST","/api/private-run",{**run_req,"plan_sha256":"0"*64},status=409)
+            desk.request("POST","/api/model-download",export_req,status=409)
             desk.request("POST","/api/private-plan",dict(revision=state["revision"],**request,choices=choices),status=409)
             desk.request("POST","/api/private-audit",dict(revision=state["revision"],**options),status=409)
             assert desk.request("GET","/api/desk")["private_source"]["trial"]==plan
             desk.close();desk=LocalDesk(python,root)
             assert desk.request("GET","/api/desk")["private_source"]["trial"]==plan
             assert not list(root.rglob("*.joblib"))
+            desk.request("POST","/api/private-run",run_req)
+            desk.request("POST","/api/private-run",run_req,status=409)
+            for _ in range(240):
+                updated=desk.request("GET","/api/desk")
+                result=updated["private_source"]["trial"]["execution"]
+                if result["state"]!="run_submitted":break
+                time.sleep(.25)
+            assert result["state"]=="run_complete",result
+            result=result["result"];visible=json.dumps(updated,ensure_ascii=False)
+            assert all(v not in visible for v in (first,"PRIVATE_ANSWER_","PRIVATE_NOTE"))
+            model=Path(result["model_folder"]);report=json.loads((model/"report.json").read_bytes())
+            assert report["draft"]==direct
+            assert (report["training_records"],report["validation_records"],report["review_records"])==(480,160,996)
+            body=desk.request("POST","/api/model-download",export_req)
+            assert body==desk.request("POST","/api/model-download",export_req)
+            deliver=root/"delivered";deliver.mkdir()
+            with zipfile.ZipFile(io.BytesIO(body)) as z:
+                names=sorted(z.namelist())
+                assert names==["README.md","input-template.csv","text-manifest.json","text-model.joblib"]
+                assert sha(z.read("text-model.joblib"))==result["model_sha256"]
+                assert z.read("input-template.csv").decode()==cols[0]+"\n"
+                assert "PRIVATE_NOTE" not in z.read("README.md").decode()
+                for name in names:(deliver/name).write_bytes(z.read(name))
+            fresh=deliver/"input-template.csv"
+            fresh.write_text(cols[0]+"\nExcellent experience and a lovely surprise.\nA deeply disappointing experience.\n")
+            def prediction(bundle):return predict(python,deliver,["predict-text","--csv",str(fresh),"--bundle",str(bundle),"--trust-local-model"])
+            assert prediction(deliver)==prediction(model)
+            desk.close();desk=LocalDesk(python,root)
+            assert desk.request("POST","/api/model-download",export_req)==body
+            m=model/result["model_file"];m.write_bytes(m.read_bytes()+b"changed")
+            desk.request("POST","/api/model-download",export_req,status=409)
             return dict(source_archive_sha256=ARCHIVE,csv_sha256=sha(raw),rows=a["rows"],known_answers=a["known_answers"],
                exact_text=a["exact_text"],normalized_text=a["normalized_text"],source_partitions=a["source_partitions"],
                partitions=native_draft["partitions"],partition_sha256=native_draft["partition_sha256"],
                excluded_cross_source=native_draft["excluded_cross_source_records"],excluded_repeated=native_draft["excluded_repeat_records"],
-               training_proposed=plan["plan"]["training"],direct_native_equal=True,no_training=True,
-               stale_and_run_refused=True,restart_equal=True)
+               training_proposed=plan["plan"]["training"],direct_native_draft_equal=True,no_automatic_training=True,
+               held_out=result["metrics"],recipe=report["selected_recipe"],model_bytes=result["model_bytes"],model_sha256=result["model_sha256"],
+               zip_bytes=len(body),zip_members=names,portable_predictions_equal=True,
+               stale_duplicate_and_tampered_download_refused=True,restart_equal=True)
         finally:desk.close()
 if __name__=="__main__":
     parser=argparse.ArgumentParser();parser.add_argument("--python",default=sys.executable);parser.add_argument("archive",type=Path);a=parser.parse_args()

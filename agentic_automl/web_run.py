@@ -55,6 +55,7 @@ def _model_hash(path):
 
 
 FILES={
+    "text-classification":("text-manifest.json","text-model.joblib"),
     "table-classification":("model-manifest.json","model.joblib"),
     "numeric-prediction":("numeric-manifest.json","numeric-model.joblib"),
     "rolling-forecast":("forecast-manifest.json","forecast-model.joblib"),
@@ -106,6 +107,23 @@ def _verified_model(model,kind,counts):
         observed=(used["training_records"],used["validation_records"],used["final_check_records"])
         if scores["size"]!=counts["review"]:raise ValueError("review count differs")
         metrics=dict(accuracy=scores["accuracy"],balanced_accuracy=scores["balanced_accuracy"],
+                     reference_balanced_accuracy=base["balanced_accuracy"])
+    elif kind=="text-classification":
+        from .text_run import KIND
+        draft=counts["native"];audit=draft["audit"];config=manifest.get("config",{})
+        if (manifest.get("kind")!=KIND or report.get("state")!="text_model_exported" or
+                report.get("draft")!=draft or report.get("training_per_category")!=counts["choices"]["training_per_category"] or
+                manifest.get("review_origin")!={"csv_sha256":audit["csv_sha256"],"target_column":audit["target_column"]} or
+                config.get("text_column")!=audit["text_column"] or config.get("text_policy")!=audit["text_policy"]):
+            raise ValueError("text report or manifest differs from confirmed proposal")
+        scores,base=report["review"],report["constant_answer_reference_review"]
+        observed=tuple(report[k] for k in ("training_records","validation_records","review_records"))
+        for score in (scores,base):
+            if (score["records"]!=counts["review"] or type(score["correct"]) is not int or
+                    not 0<=score["correct"]<=score["records"] or not 0<=score["balanced_accuracy"]<=1):
+                raise ValueError("invalid text review counts")
+        metrics=dict(accuracy=scores["correct"]/scores["records"],balanced_accuracy=scores["balanced_accuracy"],
+                     correct=scores["correct"],reference_correct=base["correct"],
                      reference_balanced_accuracy=base["balanced_accuracy"])
     else:
         scores,base=report["review"],report["median_reference_review"]

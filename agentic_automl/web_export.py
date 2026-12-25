@@ -40,6 +40,12 @@ def _guide(kind,manifest,model_name,sha,candidate):
         setup="填写 input-template.csv 的表头下方，每行是一次待预测的新记录；保留列名和顺序，不添加答案列。"
         env=manifest["environment"]
         files["input-template.csv"]=_csv([fields])
+    elif kind=="text-classification":
+        command="agentic-automl predict-text --bundle . --csv input-template.csv --trust-local-model"
+        before="预测器会核对模型指纹与依赖版本。词表和答案名称可能透露训练内容，分享前请核对。"
+        setup="在 input-template.csv 的表头下方，每行填写一段新的文字。无需答案、来源或原始训练表。"
+        files["input-template.csv"]=_csv([[manifest["config"]["text_column"]]])
+        env=manifest["dependencies"]
     elif kind=="numeric-prediction":
         fields=manifest["feature_columns"]
         command="agentic-automl predict-numeric --bundle . --csv input-template.csv --trust-local-model"

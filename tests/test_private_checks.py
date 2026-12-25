@@ -181,7 +181,7 @@ class PrivateChecksTest(unittest.TestCase):
         self.assertNotIn("PRIVATE_Y",str(caught.exception))
         self.assertIsNone(self.desk.read()["private_source"]["trial"])
 
-    def test_text_native_draft_counts_and_execution_blocked(self):
+    def test_text_native_draft_counts_and_only_current_plan_can_execute(self):
         raw=b"body,answer,origin\n"+b"".join(
             f"secret text {origin} {j} {k},PRIVATE_{j},{origin}\n".encode()
             for origin in ("train-origin","review") for j in range(2) for k in range(20)
@@ -204,7 +204,7 @@ class PrivateChecksTest(unittest.TestCase):
         with self.assertRaises(ValueError):self.plan(t,{**choice,"exclude_cross_source_repeats":True})
         with self.assertRaises(ValueError):
             self.desk.act("private-run",dict(revision=self.rev,private_revision=self.source,
-                audit_revision=p["audit_revision"],plan_revision=p["plan_revision"],plan_sha256=p["plan_sha256"]))
+                audit_revision=p["audit_revision"],plan_revision=p["plan_revision"],plan_sha256="0"*64))
         self.assertFalse(self.desk.read()["training_started"])
         self.assertEqual(Desk(self.db).read()["private_source"]["trial"]["plan"],p["plan"])
         self.assertFalse(list(Path(self.tmp.name).rglob("*.joblib")))
@@ -214,3 +214,19 @@ class PrivateChecksTest(unittest.TestCase):
         self.assertIsNone(new["audit"]["source_partitions"])
         p2=self.plan(new,{**choice,"exclude_cross_source_repeats":True,"review_per_category":4})
         self.assertEqual(p2["plan"]["review"],8)
+        req=dict(revision=self.rev,private_revision=self.source,audit_revision=p2["audit_revision"],
+                 plan_revision=p2["plan_revision"],plan_sha256=p2["plan_sha256"])
+        self.desk.act("private-run",req)
+        with self.assertRaises(ValueError):self.desk.act("private-run",req)
+        import time
+        for _ in range(250):
+            trial=Desk(self.db).read()["private_source"]["trial"]
+            if trial["execution"]["state"]!="run_submitted":break
+            time.sleep(.1)
+        self.assertEqual(trial["execution"]["state"],"run_complete")
+        result=trial["execution"]["result"]
+        self.assertEqual(result["review_records"],8)
+        self.assertNotIn("PRIVATE_",json.dumps(result))
+        model=Path(result["model_folder"])/"text-model.joblib"
+        model.write_bytes(model.read_bytes()+b"changed")
+        self.assertEqual(Desk(self.db).read()["private_source"]["trial"]["execution"]["state"],"run_not_verified")

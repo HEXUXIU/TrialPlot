@@ -22,6 +22,15 @@ class ExportGuideTest(unittest.TestCase):
         self.assertIn("自己选择的本地表格",result["README.md"].decode())
         self.assertNotIn("CC BY 4.0",result["README.md"].decode())
 
+    def test_text_guide_contains_only_text_header_not_answers(self):
+        r=_guide("text-classification",{"config":{"text_column":"body","categories":["PRIVATE_CLASS"]},
+                 "dependencies":{"sklearn":"local"}},"text-model.joblib","abc",None)
+        self.assertEqual(r["input-template.csv"],b"body\n")
+        guide=r["README.md"].decode()
+        self.assertIn("predict-text --bundle . --csv input-template.csv --trust-local-model",guide)
+        self.assertNotIn("PRIVATE_CLASS",guide)
+        self.assertIn("词表",guide)
+
     def test_rolling_template_has_only_earlier_labels_and_blank_answers(self):
         c=candidate("seoul-bike-hours","rented_bike_count")
         last=_minute_label("2018-11-30T23:00","local-label")

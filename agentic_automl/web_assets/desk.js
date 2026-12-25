@@ -51,7 +51,7 @@ function privateToken(){return state.private_source?.private_revision||null}
 function sourceName(c){return sourceNames[c.source]||c.name}
 function targetName(c){return targetNames[c.answer_column]||c.answer_column}
 function sourceSelect(){
-  const card=el("section","card");card.append(el("div","eyebrow","一起找资料 · 待选择"),el("h2",null,"有没有合适的资料？"),el("p","small",state.idea?.route==="text-classification"?"可以先核对自己的文字样本。这里还没有接入公开文字来源或自动训练。":"下面是试田已核验的公开来源，并不表示与你的想法匹配。只选你想看看的一份，不会下载。"));
+  const card=el("section","card");card.append(el("div","eyebrow","一起找资料 · 待选择"),el("h2",null,"有没有合适的资料？"),el("p","small",state.idea?.route==="text-classification"?"可以先核对自己的文字样本。这里还没有接入公开文字来源；你确认方案后才会在本机训练。":"下面是试田已核验的公开来源，并不表示与你的想法匹配。只选你想看看的一份，不会下载。"));
   card.append(privatePicker());
   const list=el("div","source-list");
   for(const c of state.source_choices||[]){
@@ -94,7 +94,7 @@ function textAuditCard(p){
     card.append(el("h2",null,"原检查需要重新核对。"),button("重新确认列用途","quiet",()=>{editingPrivate=true;render()}));return card
   }
   if(a&&!editingAudit){
-    card.append(el("h2",null,"文字样本已经检查。"),el("p","small","这些是本机实际记录的数量，还没有划分训练或检查批次，也没有训练。"));
+    card.append(el("h2",null,"文字样本已经检查。"),el("p","small","这些是本机实际记录的数量；检查样本本身不会开始训练。"));
     const rows=[["原始记录",a.rows],["已有答案",a.known_answers],["还没有答案",a.blank_answers],["答案类别",a.classes],["最少一类的记录",a.smallest_category_records],
       ["原样不同文字",a.exact_text.distinct_texts],["统一格式后不同文字",a.normalized_text.distinct_texts],["统一格式后重复组",a.normalized_text.repeated_groups],["统一格式后答案冲突组",a.normalized_text.groups_with_conflicting_known_answers]];
     if(a.source_count!==null)rows.push(["收集来源",a.source_count],["来自多个来源的相同文字组",a.normalized_text.groups_in_multiple_sources]);
@@ -112,8 +112,9 @@ function textAuditCard(p){
       for(const [label,value] of [["这次实际学习",plan.training],["用于比较方案",plan.validation],["留到最后检查",plan.review],["还有可学习的样本",part.training_pool.records-plan.training],["排除跨来源重复记录",plan.native.excluded_cross_source_records],["未选入的其他重复记录",plan.native.excluded_repeat_records]]){
         const r=el("div","answer-row");r.append(el("span","small",label),el("b",null,String(value)+" 条"));review.append(r)
       }
-      card.append(review,el("p","note","这只是已核对的分批和数量，原表格未删除任何记录。网页的文字模型训练尚未接入，不会自动开始。"),
-          button("修改文字试验方案","quiet",()=>{editingPrivatePlan=true;render()}));return card
+      card.append(review,el("p","note","这只是已核对的分批和数量，原表格未删除任何记录。确认后才开始本地训练。"),
+          button("修改文字试验方案","quiet",()=>{editingPrivatePlan=true;render()}),
+          button("确认自己的方案，开始本地训练","primary",()=>act("private-run",{private_revision:p.private_revision,audit_revision:t.audit_revision,plan_revision:t.plan_revision,plan_sha256:t.plan_sha256})));return card
     }
     const form=el("form","plan-form");form.id="private-text-plan-form";card.append(el("h3",null,"这次想用多少文字来学习和检查？"),el("p","small","每个答案类别都使用你明确选择的数量；只比较符合条件的记录。"));
     function field(id,caption,min,value){const label=el("label","label",caption),input=el("input","plan-input");label.htmlFor=id;input.id=id;input.type="number";input.min=String(min);input.max="20000";input.step="1";input.required=true;input.value=value??"";form.append(label,input);return input}
@@ -144,7 +145,7 @@ function textAuditCard(p){
   card.append(form);return card
 }
 function privateAuditCard(p){
-  if(p.kind==="text-classification")return textAuditCard(p);
+  if(p.kind==="text-classification"&&!p.trial?.execution)return textAuditCard(p);
   const t=p.trial, a=t?.audit, plan=t?.plan,forecast=p.kind==="rolling-forecast";
   const card=el("section","card");
   card.append(el("div","eyebrow",t?.execution?.state==="run_complete"?"结果与复核 · 可以带走":t?.execution?.state==="run_submitted"?"试验与训练 · 已确认":a?"试验与训练 · 先商量":"资料与样本 · 实际检查"));
@@ -313,13 +314,15 @@ function resultCard(card,plan,privateSource=false){
     const counts=el("div","answers");
     const pct=n=>(n*100).toFixed(1)+"%";
     const num=n=>n.toLocaleString("zh-CN",{maximumFractionDigits:4});
-    const values=plan.kind==="table-classification"?[["正确判断比例",pct(m.accuracy)],["各类平均正确率",pct(m.balanced_accuracy)],["简单参照 · 各类平均正确率",pct(m.reference_balanced_accuracy)]]:
+    const classification=["table-classification","text-classification"].includes(plan.kind);
+    const values=classification?[["正确判断比例",pct(m.accuracy)],["各类平均正确率",pct(m.balanced_accuracy)],["简单参照 · 各类平均正确率",pct(m.reference_balanced_accuracy)]]:
       [["平均偏差大小",num(m.mae)],["大偏差更敏感的误差",num(m.rmse)],["总猜典型值的平均偏差",num(m.reference_mae)]];
     for(const [lag,v] of Object.entries(m.past_observation_mae||{}))values.push([lag+" 步前观测作预测 · 平均偏差",num(v)]);
     for(const [label,value] of values){
       const row=el("div","answer-row");row.append(el("span","small",label),el("b",null,value));counts.append(row)
     }
-    const beats=plan.kind==="table-classification"?m.balanced_accuracy>m.reference_balanced_accuracy:m.mae<Math.min(m.reference_mae,...Object.values(m.past_observation_mae||{}));
+    if(plan.kind==="text-classification")counts.append(el("p","small","正确 "+m.correct+" / "+r.review_records+" 条；总猜同一类别："+m.reference_correct+" / "+r.review_records+" 条。"));
+    const beats=classification?m.balanced_accuracy>m.reference_balanced_accuracy:m.mae<Math.min(m.reference_mae,...Object.values(m.past_observation_mae||{}));
     card.append(counts,el("p","note",beats?"这次比展示的所有简单参照好，但还需要用新资料检查。":"这次没有优于表现最好的简单参照。它仍是一个值得保留的试验结果，不会自动重训。"),
       el("h3",null,"模型已经保存在本机"),el("p","small","文件指纹和试验报告已核对。只加载你自己生成、信任的模型文件。"),
       el("p","small",r.model_file+" · "+r.model_bytes.toLocaleString("zh-CN")+" 字节"));
