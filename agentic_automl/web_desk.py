@@ -20,6 +20,7 @@ from .web_plan import current_plan,save_plan
 from .web_run import submit_run
 from .web_export import portable_model
 from .private_csv import MAX_PRIVATE_CSV,store_private_csv,save_private_roles
+from .private_checks import save_private_audit,save_private_plan,PrivateAuditError
 
 MAX_BODY=64*1024
 MAX_SOURCE_BODY=1024*1024
@@ -210,6 +211,16 @@ class Desk:
             store_private_csv(self.path,expected_revision=revision,expected_source_revision=data["source_revision"],
                               expected_private_revision=data["private_revision"],raw=raw)
             return self.read()
+        if action=="private-audit":
+            if set(data)!={"revision","private_revision","previous_audit","previous_plan","choices"}:raise ValueError("review the current check")
+            save_private_audit(self.path,revision=revision,private_revision=data["private_revision"],
+                               previous_audit=data["previous_audit"],previous_plan=data["previous_plan"],choices=data["choices"])
+            return self.read()
+        if action=="private-plan":
+            if set(data)!={"revision","private_revision","audit_revision","previous_plan","choices"}:raise ValueError("review the current proposal")
+            save_private_plan(self.path,revision=revision,private_revision=data["private_revision"],
+                              audit_revision=data["audit_revision"],previous_plan=data["previous_plan"],choices=data["choices"])
+            return self.read()
         if action=="private-roles":
             if set(data)!={"revision","private_revision","roles","inputs_confirmed","groups_confirmed"}:
                 raise ValueError("review each column and evaluation choice")
@@ -336,7 +347,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self.api(write=True):
             self.json(403,{"error":"请从本机研究桌重新打开页面。"});return
         if self.path not in ("/api/idea","/api/answer","/api/pause","/api/resume","/api/confirm",
-                             "/api/source-select","/api/source-answer","/api/source-reset","/api/source-prepare","/api/trial-plan","/api/trial-run","/api/model-download","/api/private-import","/api/private-roles"):
+                             "/api/source-select","/api/source-answer","/api/source-reset","/api/source-prepare","/api/trial-plan","/api/trial-run","/api/model-download","/api/private-import","/api/private-roles","/api/private-audit","/api/private-plan"):
             self.json(404,{"error":"这里没有这个操作。"});return
         try:
             length=int(self.headers.get("Content-Length","-1"))
@@ -356,10 +367,12 @@ class Handler(BaseHTTPRequestHandler):
             data=json.loads(raw,object_pairs_hook=unique)
             if self.path=="/api/model-download":self.download(data);return
             self.json(200,self.server.desk.act(self.path.removeprefix("/api/"),data))
+        except PrivateAuditError as exc:
+            self.json(409,{"error":str(exc)})
         except (ValueError,TypeError,KeyError,UnicodeError,RecursionError,OSError,sqlite3.Error):
             if self.path=="/api/source-prepare":
                 self.json(409,{"error":"这次资料准备没有完成。请核对当前选择、原档或网络，再重新查看；不会自动重试或训练。"})
-            elif self.path in ("/api/private-import","/api/private-roles"):
+            elif self.path in ("/api/private-import","/api/private-roles","/api/private-audit","/api/private-plan"):
                 self.json(409,{"error":"未保存这次选择。请核对当前版本、UTF-8 CSV表头和列用途；不会训练或传到外部。"})
             elif self.path=="/api/model-download":
                 self.json(409,{"error":"没有生成下载。请核对当前试验或模型文件，不会重新训练或覆盖原文件。"})

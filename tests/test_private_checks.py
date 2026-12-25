@@ -1,0 +1,115 @@
+import base64
+import csv
+from concurrent.futures import ThreadPoolExecutor
+import io
+from pathlib import Path
+import sqlite3
+import tempfile
+import threading
+import unittest
+
+from agentic_automl.web_desk import Desk
+from agentic_automl.private_checks import PrivateAuditError
+
+
+class PrivateChecksTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup)
+        self.db=Path(self.tmp.name)/"desk.sqlite";self.desk=Desk(self.db)
+
+    def setup_table(self,raw,roles,kind="category"):
+        state=self.desk.read()
+        r=self.desk.act("idea",{"revision":state["revision"],"goal":"我的实验 "+kind})
+        axes=[("answer_kind",kind),("input_kind","time-series" if kind=="forecast" else "table")]
+        if kind=="number":axes.append(("numeric_answers","recorded"))
+        if kind=="forecast":axes.extend([("forecast_horizon","next"),("past_observations","available")])
+        for field,value in axes:
+            r=self.desk.act("answer",{"revision":r["revision"],"field":field,"value":value})
+        self.rev=r["revision"]
+        r=self.desk.act("private-import",{"revision":self.rev,"source_revision":None,"private_revision":None,
+                      "content_base64":base64.b64encode(raw).decode()})
+        r=self.desk.act("private-roles",{"revision":self.rev,"private_revision":r["private_source"]["private_revision"],
+                      "roles":roles,"inputs_confirmed":True,"groups_confirmed":True})
+        self.source=r["private_source"]["private_revision"]
+        return r
+
+    def audit(self,choices=None,**changes):
+        return self.desk.act("private-audit",{"revision":self.rev,"private_revision":self.source,
+               "previous_audit":None,"previous_plan":None,"choices":choices or {},**changes})["private_source"]["trial"]
+
+    def plan(self,audit,choices,**changes):
+        return self.desk.act("private-plan",{"revision":self.rev,"private_revision":self.source,
+               "audit_revision":audit["audit_revision"],"previous_plan":None,"choices":choices,**changes})["private_source"]["trial"]
+
+    def test_category_native_counts_explicit_budget_and_stale_cases(self):
+        raw=b"x,answer,note\n"+b"".join(f"{i},{i%2},PRIVATE_MARKER\n".encode() for i in range(100))
+        self.setup_table(raw,{"x":"number","answer":"answer","note":"ignore"})
+        t=self.audit()
+        a=t["audit"];self.assertEqual((a["training_pool"],a["validation"],a["review"]),(60,20,20))
+        with self.assertRaises(ValueError):self.plan(t,{"budget":True})
+        with self.assertRaises(ValueError):self.plan(t,{"budget":61})
+        p=self.plan(t,{"budget":20})
+        self.assertEqual(p["plan"]["training"],20)
+        with self.assertRaises(ValueError):self.plan(t,{"budget":30})
+        with self.assertRaises(ValueError):self.audit(previous_audit=t["audit_revision"])
+        self.assertEqual(Desk(self.db).read()["private_source"]["trial"],p)
+        self.assertFalse(Desk(self.db).read()["training_started"])
+        self.assertFalse(list(Path(self.tmp.name).rglob("*.joblib")))
+        with sqlite3.connect(self.db) as db:db.execute("UPDATE trialplot_private_check_v1 SET audit=?",(b'{}',))
+        self.assertEqual(self.desk.read()["private_source"]["trial"]["state"],"audit_needs_review")
+        roles=self.desk.read()["private_source"]["roles"]
+        r=self.desk.act("private-roles",{"revision":self.rev,"private_revision":self.source,"roles":roles,
+                   "inputs_confirmed":True,"groups_confirmed":True})
+        self.assertIsNone(r["private_source"]["trial"])
+
+    def test_two_instances_cannot_silently_replace_an_audit_or_plan(self):
+        raw=b"x,answer\n"+b"".join(f"{i},{i%2}\n".encode() for i in range(100))
+        self.setup_table(raw,{"x":"number","answer":"answer"})
+        audit={"revision":self.rev,"private_revision":self.source,"previous_audit":None,"previous_plan":None,"choices":{}}
+        def compete(action,body_options):
+            barrier=threading.Barrier(2)
+            def send(body):
+                barrier.wait(timeout=5)
+                try:return Desk(self.db).act(action,body)["private_source"]["trial"]
+                except ValueError:return None
+            with ThreadPoolExecutor(max_workers=2) as pool:results=list(pool.map(send,body_options))
+            self.assertEqual(sum(r is not None for r in results),1)
+            return next(r for r in results if r is not None)
+        t=compete("private-audit",(audit,audit))
+        assert t is not None
+        base={"revision":self.rev,"private_revision":self.source,"audit_revision":t["audit_revision"],"previous_plan":None}
+        p=compete("private-plan",({**base,"choices":{"budget":20}},{**base,"choices":{"budget":30}}))
+        self.assertEqual(Desk(self.db).read()["private_source"]["trial"],p)
+        self.assertFalse(list(Path(self.tmp.name).rglob("*.joblib")))
+
+    def test_warning_requires_explicit_followup(self):
+        raw=b"x,coded,answer\n"+b"".join(f"{i},{i%2},{i%2}\n".encode() for i in range(100))
+        self.setup_table(raw,{"x":"number","coded":"number","answer":"answer"})
+        t=self.audit();self.assertIn("exact_answer_codes",t["audit"]["warnings"])
+        with self.assertRaises(ValueError):self.plan(t,{"budget":20})
+        p=self.plan(t,{"budget":20,"warnings_reviewed":True})
+        self.assertIsNotNone(p["plan"])
+
+    def test_numeric_grouping_and_bad_record(self):
+        raw=b"x,answer,group\n"+b"".join(f"{i},{i*2},{i//10}\n".encode() for i in range(100))
+        self.setup_table(raw,{"x":"number","answer":"answer","group":"group"},"number")
+        t=self.audit();self.assertEqual(t["audit"]["groups_per_partition"],[6,2,2]);self.assertEqual(t["audit"]["training_pool"],60)
+        self.assertEqual(self.plan(t,{"budget":30})["plan"]["review"],20)
+        self.setup_table(b"x,answer\n1,SECRET_INVALID\n",{"x":"number","answer":"answer"},"number")
+        with self.assertRaises(PrivateAuditError) as exc:self.audit()
+        self.assertNotIn("SECRET_INVALID",str(exc.exception));self.assertIsNone(self.desk.read()["private_source"]["trial"])
+
+    def test_forecast_explicit_step_time_history_and_plan(self):
+        from datetime import datetime,timedelta
+        o=io.StringIO();w=csv.writer(o);w.writerow(["time","value"])
+        for i in range(120):w.writerow([(datetime(2020,1,1)+timedelta(hours=i)).isoformat(timespec="minutes"),i])
+        self.setup_table(o.getvalue().encode(),{"time":"time","value":"answer"},"forecast")
+        choices=dict(time_basis="local-label",step_minutes=60,validation_start="2020-01-04T00:00",
+                     review_start="2020-01-05T00:00",lag_steps=[1,24])
+        t=self.audit(choices);a=t["audit"]
+        self.assertEqual((a["training_pool"],a["validation"],a["review"],a["missing_history"]),(48,24,24,24))
+        with self.assertRaises(ValueError):self.plan(t,{"use_all_eligible_history":1})
+        p=self.plan(t,{"use_all_eligible_history":True});self.assertEqual(p["plan"]["training"],48)
+        with self.assertRaises(ValueError):self.audit({**choices,"step_minutes":30},previous_audit=t["audit_revision"])
+        new=self.audit(choices,previous_audit=t["audit_revision"],previous_plan=p["plan_revision"])
+        self.assertIsNone(new["plan"]);self.assertNotEqual(new["audit_revision"],t["audit_revision"])

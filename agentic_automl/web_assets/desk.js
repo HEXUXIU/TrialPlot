@@ -1,7 +1,7 @@
 "use strict";
 const token=document.querySelector('meta[name="desk-token"]').content;
 const area=document.querySelector("#workspace"), status=document.querySelector("#status"), board=document.querySelector("#board-list");
-let state=null,busy=false,choosingSource=false,sourceLater=false,editingPlan=false,editingPrivate=false;
+let state=null,busy=false,choosingSource=false,sourceLater=false,editingPlan=false,editingPrivate=false,editingAudit=false,editingPrivatePlan=false;
 const labels={answer_kind:"想要的答案",input_kind:"模型能看到的信息",forecast_horizon:"预测范围",past_observations:"之前的观测",audio_scope:"录音任务",numeric_answers:"测量答案"};
 const values={category:"判断属于哪一类",number:"数值",forecast:"未来观测",table:"表格",text:"文字",image:"图片",audio:"录音","time-series":"历史观测",next:"下一次观测",multiple:"未来一整段",available:"能及时取得",unavailable:"拿不到","whole-clip-category":"整段声音的类别",recorded:"已有数值答案",blank:"尚未测量",planned:"已有测量方案",mixed:"部分已测量",supplement:"补充测量","supplement-planned":"已有补测方案",other:"别的想法",unknown:"还没想定"};
 function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
@@ -18,7 +18,7 @@ async function load(){try{state=await request("/api/desk");message("");render()}
 async function act(action,extra={}){
   if(busy||!state)return;
   lock(true);message(action==="source-prepare"?"正在准备这份资料。可以稍后重新查看；不会自动训练。":action==="trial-run"?"正在记录你确认的训练方案。":"");
-  try{state=await request("/api/"+action,{revision:state.revision,...extra});choosingSource=false;sourceLater=false;editingPlan=false;editingPrivate=false;message("");render();const next=area.querySelector("h2,textarea");if(next){if(next.tagName==="H2")next.tabIndex=-1;next.focus({preventScroll:true})}}
+  try{state=await request("/api/"+action,{revision:state.revision,...extra});choosingSource=false;sourceLater=false;editingPlan=false;editingPrivate=false;editingAudit=false;editingPrivatePlan=false;message("");render();const next=area.querySelector("h2,textarea");if(next){if(next.tagName==="H2")next.tabIndex=-1;next.focus({preventScroll:true})}}
   catch(e){message((e.message||"操作未完成")+" 不会自动重试。");lock(false);if(!area.querySelector("#refresh")){const b=button("重新查看研究桌","quiet",load);b.id="refresh";area.append(b)}}
   finally{lock(false)}
 }
@@ -27,11 +27,13 @@ function drawBoard(){
   const names=["想法","资料与样本","试验与训练","结果与复核"];
   const sourceStatus=state?.private_source?(state.private_source.roles?"列用途已确认 · 待检查":"自己的表头 · 待核对"):prepared?"资料已准备":state?.data_preparing?"正在准备资料":source?(source.state==="source_review_ready"?"资料已核对":source.state==="source_does_not_match"?"可以看别的资料":"一起核对资料"):confirmed?"等待样本核对":"等想法清楚";
   const statuses=[st==="empty_desk"?"还没记录":st==="paused"?"已留在这里":confirmed?"已确认":st==="research_open"?"继续探索":"正在讨论",sourceStatus,"尚未开始","尚未开始"];
+  const pt=state?.private_source?.trial, privateChecked=!!pt?.audit;
   const ps=state?.trial_plan?.state;
+  if(privateChecked){statuses[1]="实际记录已检查";statuses[2]=pt.plan?"方案已保存 · 未训练":"待商定试验方案"}
   if(prepared)statuses[2]=ps==="run_complete"?"已训练":ps==="run_submitted"?"已确认 · 等待结果":ps==="run_not_verified"?"结果还未核实":ps==="plan_ready_not_started"?"方案已留存 · 未训练":ps?"方案需要核对":"等待试验方案";
   if(ps==="run_complete")statuses[3]="实测结果与本地模型";
-  document.querySelector("#mobile-stage").textContent=ps==="run_complete"?"04 · "+statuses[3]:prepared?"03 · "+statuses[2]:confirmed?"02 · "+sourceStatus:"01 · "+statuses[0];
-  board.replaceChildren(...names.map((name,i)=>{const li=el("li",i===(ps==="run_complete"?3:prepared?2:confirmed?1:0)?"current":"");li.append(el("span","step-no",String(i+1).padStart(2,"0")));const d=el("div");d.append(el("span","step-name",name),el("span","step-state",statuses[i]));li.append(d);return li}))
+  document.querySelector("#mobile-stage").textContent=ps==="run_complete"?"04 · "+statuses[3]:(prepared||privateChecked)?"03 · "+statuses[2]:confirmed?"02 · "+sourceStatus:"01 · "+statuses[0];
+  board.replaceChildren(...names.map((name,i)=>{const li=el("li",i===(ps==="run_complete"?3:(prepared||privateChecked)?2:confirmed?1:0)?"current":"");li.append(el("span","step-no",String(i+1).padStart(2,"0")));const d=el("div");d.append(el("span","step-name",name),el("span","step-state",statuses[i]));li.append(d);return li}))
 }
 function editor(cancel){
   const card=el("form","card");const label=el("label","label","用你自己的话写下想法");label.htmlFor="goal-input";
@@ -85,14 +87,88 @@ async function importPrivate(file){
   }catch(e){lock(false);message("没有读到完整文件。请检查文件后再试。")}
 }
 const roleLabels={answer:"要预测的答案",number:"数字输入",category:"类别输入",group:"同一来源的分组",time:"观测时间",ignore:"不用这一列"};
+function privateAuditCard(p){
+  const t=p.trial, a=t?.audit, plan=t?.plan,forecast=p.kind==="rolling-forecast";
+  const card=el("section","card");
+  card.append(el("div","eyebrow",a?"试验与训练 · 先商量":"资料与样本 · 实际检查"));
+  if(t?.state==="audit_needs_review"){
+    card.append(el("h2",null,"原检查需要重新核对。"),el("p","note","旧记录不自动覆盖。你可以重新确认列用途，再检查表格。"),button("重新确认列用途","quiet",()=>{editingPrivate=true;render()}));return card
+  }
+  const token={private_revision:p.private_revision,previous_audit:t?.audit_revision||null,previous_plan:t?.plan_revision||null};
+  if(!a||editingAudit){
+    card.append(el("h2",null,"检查实际记录"),el("p","small",forecast?"先商定时间间隔、什么时候开始比较和最后检查，以及预测时知道哪些过去观测。":"先核对数据格式、可用样本和划分。分类会检查重复输入，数值预测会按所选分组分开记录。这里不会拟合任何模型。"));
+    if(!forecast){
+      card.append(button("检查这份表格","primary",()=>act("private-audit",{...token,choices:{}})));return card
+    }
+    const c=a?.choices||{},form=el("form","plan-form");form.id="private-audit-form";
+    function field(id,caption,type,value){const label=el("label","label",caption),input=el("input","plan-input");label.htmlFor=id;input.id=id;input.type=type;input.required=true;input.value=value??"";form.append(label,input);return input}
+    function select(id,caption,options,value){const label=el("label","label",caption),box=el("select","plan-input");label.htmlFor=id;box.id=id;box.required=true;for(const [v,t] of options){const o=el("option",null,t);o.value=v;box.append(o)}box.value=value||"";form.append(label,box);return box}
+    const timeBasis=select("private-time-basis","表里的时间是什么基准？",[["","请选择"],["local-label","当地记录的时间（不含时区）"],["utc","UTC 时间（带 Z）"]],c.time_basis);
+    const step=field("private-step","每两次计划观测相隔多少分钟","number",c.step_minutes);step.min="1";step.max="10080";step.step="1";
+    const validation=field("private-validation-start","从哪个时间开始比较方案","datetime-local",c.validation_start?.replace(/Z$/,""));
+    const review=field("private-review-start","从哪个时间开始最后检查","datetime-local",c.review_start?.replace(/Z$/,""));
+    const history=select("private-history","预测时知道什么？",[["","请选择"],["calendar","只知道日期和时间"],["lags","也能及时知道之前的真实观测"]],a?(c.lag_steps.length?"lags":"calendar"):"");
+    const lags=field("private-lags","之前第几步（英文逗号分开）","text",c.lag_steps?.join(",")||"");lags.placeholder="例如 1,24,168";lags.disabled=history.value!=="lags";lags.required=!lags.disabled;history.addEventListener("change",()=>{lags.disabled=history.value!=="lags";lags.required=!lags.disabled});
+    const actions=el("div","actions");if(editingAudit)actions.append(button("保留原检查","quiet",()=>{editingAudit=false;render()}));
+    const submit=el("button","primary","检查这份时间表");submit.type="submit";actions.append(submit);form.append(actions);
+    form.addEventListener("submit",e=>{e.preventDefault();const lag_steps=history.value==="calendar"?[]:lags.value.split(",").map(s=>Number(s.trim()));
+      if(history.value==="lags"&&(!lags.value.trim()||lag_steps.some(n=>!Number.isSafeInteger(n)||n<1))){message("请填写正整数的历史步数，用逗号分开。");return}
+      const suffix=timeBasis.value==="utc"?"Z":"";
+      act("private-audit",{...token,choices:{time_basis:timeBasis.value,step_minutes:Number(step.value),validation_start:validation.value+suffix,review_start:review.value+suffix,lag_steps}})
+    });card.append(form);return card
+  }
+  card.append(el("h2",null,plan?"自己的试验方案已经留存。":"实际记录检查完成。"),
+              el("p","small","这些是按选定列和划分规则实际检查出的数量，不表示数据一定适合你的想法。没有训练。"));
+  const counts=el("div","answers");
+  const rows=[["原始记录",a.rows],["可用于学习",a.training_pool],["用于比较方案",a.validation],["留到最后检查",a.review]];
+  if(a.classes!==undefined)rows.push(["答案类别",a.classes.toLocaleString("zh-CN")+" 类"]);
+  if(a.duplicates_removed!==undefined)rows.push(["相同输入合并的重复记录",a.duplicates_removed]);
+  if(a.missing_history!==undefined)rows.push(["缺少所需的早期观测",a.missing_history],["时间表未记录的时点",a.unrecorded_slots]);
+  if(a.groups_per_partition)rows.push(["各批分组数",a.groups_per_partition.join(" / ")]);
+  if(plan)rows.unshift(["这次实际学习的记录",plan.training]);
+  for(const [name,value] of rows){const line=el("div","answer-row");line.append(el("span","small",name),el("b",null,typeof value==="number"?value.toLocaleString("zh-CN")+" 条":value));counts.append(line)}
+  card.append(counts);
+  if(forecast){
+    card.append(el("p","small","时间边界："+a.choices.validation_start+" / "+a.choices.review_start+"；间隔 "+a.choices.step_minutes+" 分钟；"+(a.choices.lag_steps.length?"此前步数："+a.choices.lag_steps.join("、"):"仅使用时间信息")+"。"));
+  }
+  const warnings=a.warnings||{},hasWarnings=Object.keys(warnings).length>0;
+  if(hasWarnings){
+    const w=el("div","note");w.append(el("b",null,"有些输入值得再核对。"));
+    if(warnings.constant_training_pool_columns)w.append(el("p","small",warnings.constant_training_pool_columns+" 列在训练池中的值不变。"));
+    const inputNames=p.columns.filter(name=>["number","category"].includes(p.roles[name]));
+    for(const [k,caption] of [["exact_answer_codes","与答案完全对应"],["repeated_answer_lookups","少量重复值指向特定答案"],["row_order_proxies","可能是文件行号"]]){
+      if(warnings[k])w.append(el("p","small",caption+"："+warnings[k].positions.map(i=>inputNames[i-1]||("第 "+i+" 列")).join("、")+"。"))
+    }
+    w.append(el("p","small","这些是训练池的提示，并不能单独证明泄漏。请确认预测时实际有这些信息。"));card.append(w)
+  }
+  if(plan&&!editingPrivatePlan){
+    card.append(el("p","note","已保存明确的训练预算和最后检查范围。还没有开始训练，也不会自动拟合。"));
+    const r=el("div","actions");r.append(button(forecast?"修改试验方案":"修改学习数量","quiet",()=>{editingPrivatePlan=true;render()}));if(forecast)r.append(button("修改时间范围","quiet",()=>{editingAudit=true;render()}));card.append(r);return card
+  }
+  const form=el("form","plan-form");form.id="private-plan-form";
+  let budget,historyConsent,warnConsent;
+  if(forecast){
+    const l=el("label","plan-check");historyConsent=el("input");historyConsent.type="checkbox";historyConsent.required=true;historyConsent.id="private-history-consent";l.append(historyConsent,el("span",null,"同意只用第一个边界前所有符合条件的记录学习，不使用最后检查进行训练。"));form.append(l)
+  }else{
+    const label=el("label","label","这次用多少条已有答案学习？");budget=el("input","plan-input");budget.id="private-budget";label.htmlFor=budget.id;budget.type="number";budget.min=String(a.min_budget);budget.max=String(a.max_budget);budget.step="1";budget.required=true;budget.value=plan?.training??"";form.append(label,budget,el("p","small","可选范围 "+a.min_budget+" 到 "+a.max_budget+" 条；另外两批记录不会拿来学习。"))
+    if(hasWarnings){const l=el("label","plan-check");warnConsent=el("input");warnConsent.type="checkbox";warnConsent.required=true;warnConsent.id="private-warning-consent";l.append(warnConsent,el("span",null,"我已核对上面的提示，确认这些输入在预测时确实可用。"));form.append(l)}
+  }
+  const row=el("div","actions");if(plan)row.append(button("保留原方案","quiet",()=>{editingPrivatePlan=false;render()}));
+  if(forecast)row.append(button("修改时间范围","quiet",()=>{editingAudit=true;render()}));
+  const submit=el("button","primary","留存这个试验方案（不训练）");submit.type="submit";row.append(submit);form.append(row);
+  form.addEventListener("submit",e=>{e.preventDefault();const choices=forecast?{use_all_eligible_history:historyConsent.checked}:{budget:Number(budget.value)};
+    if(warnConsent)choices.warnings_reviewed=warnConsent.checked;
+    act("private-plan",{private_revision:p.private_revision,audit_revision:t.audit_revision,previous_plan:t.plan_revision||null,choices})
+  });card.append(form);return card
+}
 function privateCard(){
   const p=state.private_source,card=el("section","card"),head=el("div","goal-meta");
   head.append(el("span","eyebrow","自己的资料 · 本机"),button("换一份资料","quiet",()=>{choosingSource=true;render()}));
-  card.append(head,el("h2",null,"这张表格里有什么？"),el("p","small","已保存 "+p.columns.length+" 个列名，文件原始字节 "+p.bytes.toLocaleString("zh-CN")+"。还没核对每行，也没有开始训练。"));
+  card.append(head,el("h2",null,"这张表格里有什么？"),el("p","small","已保存 "+p.columns.length+" 个列名，文件原始字节 "+p.bytes.toLocaleString("zh-CN")+(p.trial?.audit?"。当前记录已检查，没有开始训练。":"。还没核对每行，也没有开始训练。")));
   const detail=el("details","source-detail");detail.append(el("summary",null,"查看本地副本的指纹"),el("p","small fingerprint",p.csv_sha256));card.append(detail);
   if(p.roles&&!editingPrivate){
     card.append(el("h3",null,"列的用途已经留存。"));
-    const rows=el("div","answers");for(const name of p.columns){const r=el("div","answer-row");r.append(el("span","small column-label",name),el("b",null,roleLabels[p.roles[name]]));rows.append(r)}card.append(rows,el("p","note","只是明确了你希望如何使用这些列。下一步要检查记录的数量、缺失和分组，当前不会训练。"));
+    const rows=el("div","answers");for(const name of p.columns){const r=el("div","answer-row");r.append(el("span","small column-label",name),el("b",null,roleLabels[p.roles[name]]));rows.append(r)}card.append(rows,el("p","note",p.trial?"修改列用途会让旧的检查和试验方案不再适用。":"只是明确了你希望如何使用这些列。下一步要检查记录的数量、缺失和分组，当前不会训练。"));
     card.append(button("修改列用途","quiet",()=>{editingPrivate=true;render()}));return card
   }
   const form=el("form","plan-form");form.id="private-role-form";
@@ -287,7 +363,11 @@ function render(){
   if(!idea){area.append(editor(false));return}
   const original=el("div","card"),meta=el("div","goal-meta");meta.append(el("span","small","你的原始想法"),button("修改","quiet",()=>{area.replaceChildren(editor(true));area.querySelector("textarea").focus()}));original.append(meta,el("p","goal",idea.goal));area.append(original);
   if(state.private_source){
-    area.append(choosingSource?sourceSelect():privateCard());return
+    if(choosingSource)area.append(sourceSelect());
+    else{
+      if(state.private_source.roles&&!editingPrivate)area.append(privateAuditCard(state.private_source));
+      area.append(privateCard())
+    }return
   }
   if((state.current_source||st==="sample_review_needed")&&(state.source_choices||[]).length){
     if(state.prepared_data?.state==="prepared_and_verified"&&!choosingSource&&!sourceLater)area.append(planCard());

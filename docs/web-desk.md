@@ -345,4 +345,63 @@ explicit role choices, restart, stale tokens, and switching to a public
 source only with the current private token. This is not an evaluation of
 whether the renamed table is useful for a particular idea. Public flows and
 their tests remain unchanged; no model file created on the private preview.
-The two installed Python versions returned identical owner-file receipts and public fallback plan/data summaries, and 40 targeted tests per version passed (including private snapshot, role hash and stale/public race controls). [Actual HTTP evidence](results/web-desk-own-csv-http-2026-12-25.json). The next Chromium CI drives an own-file picker and real role selection, reload and stale second tab, then switches back to the public workflow.
+The two installed Python versions returned identical owner-file receipts and public fallback plan/data summaries, and 40 targeted tests per version passed (including private snapshot, role hash and stale/public race controls). [Actual HTTP evidence](results/web-desk-own-csv-http-2026-12-25.json). The seventh [actual Chromium CI](https://github.com/HEXUXIU/TrialPlot/actions/runs/51758657349) and CPU tests passed. The owner-file picker stored explicit roles, a stale second tab was refused, and reload preserved them; the public source was then separately reviewed, actually trained, and downloaded. Mobile 360px no overflow, keyboard/reduced-motion and no page errors or external requests; the new role screenshots were hash-verified and visually inspected. [Browser evidence](results/web-desk-browser-ci-7-2026-12-25.json).
+
+
+## Check recorded data and agree on the actual trial for one's own file
+
+After explicitly saving every column role, the desk now invokes the established
+native read-only checks against the exact local snapshot. It temporarily writes
+that byte-identical CSV to a private local temporary directory (normally removed
+after inspection; abrupt process termination can leave local temporary files).
+No new data acquisition, model fit, or external request.
+
+- Category prediction uses the existing `check_csv` split and schema fingerprint,
+  including its named categorical/group/ignored columns, duplicate-input rules,
+  and training-pool-only warnings. Actual sample and partition counts are shown.
+  If it notices possible answer encodings, row-order proxies, repeated lookups
+  or constant inputs, it names the affected selected columns where available
+  and requires explicit review before saving a budget. Warnings are not proof of
+  leakage; columns are never silently removed.
+- Numeric prediction calls `check_numeric_target` with the exact chosen numeric
+  inputs, answer, and optional group. It checks types and repeated measurement
+  rules and uses the native grouped split without silently aggregating or dropping
+  repeated records. A failed check returns a bounded reason and numerical row
+  location where available, not raw cell contents.
+- One-step forecast calls `check_forecast_data` with explicitly chosen UTC or
+  local-label basis, minute interval, comparison and final-review boundaries,
+  and calendar-only or known previous-observation steps. No guessed dates or
+  history. Shows eligible counts, unrecorded slots, and rows missing required
+  history; these are not automatically imputed. Requires at least 8/4/4 eligible
+  records. Earlier review outcomes may be inputs for later rolling predictions
+  only when they are actually known.
+
+Persist the complete native check envelope, bound to the current idea revision,
+private source token, exact CSV SHA and explicit roles SHA. The page displays
+aggregated counts/positions, not row contents or raw answer labels. Both audit
+and plan revisions have independent fingerprints; a new check/plan compares
+the exact previous check and plan under the desk transaction. Expensive native
+checks happen outside the write lock, then the current source and prior
+revisions are checked again before accepting the result. Two tabs cannot
+silently replace a newer decision. Editing roles or selecting another source
+makes the prior check and plan inactive. Modified saved check bytes fail closed;
+the original record is not silently overwritten, and the person can re-review
+roles to create a new check. These are trusted local records, not cryptographic
+authentication against someone with unrestricted local write access.
+
+The second explicit step saves a chosen answer budget (for a table) only inside
+the native count range, or agreement to use all eligible earlier training
+history (for one-step forecast). It keeps the reserved validation/final counts
+and binds the exact check and private source revision, not a command string or
+arbitrary file path. No training is authorized yet. A distinct start action and
+actual own-file model export must still be connected.
+
+**Actual evidence:** three files derived from the same real public snapshots
+with arbitrary renamed columns and an ignored note column; native checks in
+the installed loopback desk and a separate direct invocation on identical
+owner-file bytes produced the same split fingerprints. Raisin 540/180/180
+with budget80, Energy512/128/128 with budget80, Seoul5664/1464/1464 with history
+1/24/168 and August/October boundaries. The two Python environments agreed
+on all recorded non-version fields. Restart and stale plan/source refusal
+proved; no model artifact created. New actual Chromium audit/plan flow pending.
+These checks do not establish accuracy, generalization, or a SOTA claim. Five private-check, five private-source and eight web-desk targeted tests passed per Python. [Actual local HTTP evidence](results/web-desk-own-csv-check-http-2026-12-25.json).

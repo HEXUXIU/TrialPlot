@@ -60,7 +60,7 @@ async function main(){
    await page.getByRole("button",{name:"确认想法"}).click();
    await wait("有没有合适的资料？");
    if(screenshots)await page.screenshot({path:path.join(screenshots,"desktop-source-picker.png"),animations:"disabled"});
-   await page.getByLabel("选择自己的 CSV 文件").setInputFiles({name:"example.csv",mimeType:"text/csv",buffer:Buffer.from("长度,宽度,答案,来源\n1,2,TEST_PRIVATE_ROW,1\n")});
+   await page.getByLabel("选择自己的 CSV 文件").setInputFiles({name:"example.csv",mimeType:"text/csv",buffer:Buffer.from("长度,宽度,答案,来源\n"+Array.from({length:100},(_,i)=>[i,i+1,"TEST_PRIVATE_ROW_"+(i%2),Math.floor(i/10)].join(",")).join("\n")+"\n")});
    await page.getByRole("button",{name:"将这份表格留在本机"}).click();
    await wait("这张表格里有什么？");
    assert(!((await page.locator("#workspace").textContent()).includes("TEST_PRIVATE_ROW")));
@@ -83,6 +83,20 @@ async function main(){
    await privateStale.getByRole("button",{name:"重新查看研究桌"}).waitFor();
    await privateStale.close();
    await page.reload();await page.getByRole("heading",{name:"列的用途已经留存。"}).waitFor();
+   await page.getByRole("button",{name:"检查这份表格"}).click();
+   await page.getByRole("heading",{name:"实际记录检查完成。"}).waitFor();
+   await page.getByText("60 条",{exact:true}).waitFor();
+   await page.getByLabel("这次用多少条已有答案学习？").fill("20");
+   await page.getByRole("button",{name:"留存这个试验方案（不训练）"}).click();
+   await page.getByRole("heading",{name:"自己的试验方案已经留存。"}).waitFor();
+   await page.reload();await page.getByRole("heading",{name:"自己的试验方案已经留存。"}).waitFor();
+   assert(!((await page.locator("#workspace").textContent()).includes("TEST_PRIVATE_ROW")));
+   if(screenshots)await page.screenshot({path:path.join(screenshots,"desktop-private-plan.png"),fullPage:true,animations:"disabled"});
+   await page.setViewportSize({width:360,height:800});
+   const plannedMobile=await page.evaluate(()=>({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
+   assert.equal(plannedMobile.client,plannedMobile.scroll);
+   if(screenshots)await page.screenshot({path:path.join(screenshots,"mobile-private-plan.png"),fullPage:true,animations:"disabled"});
+   await page.setViewportSize({width:1280,height:900});
    await page.getByRole("button",{name:"换一份资料"}).click();
    await page.getByRole("button",{name:/葡萄干形状与品种/}).click();
    await wait("葡萄干形状与品种");
@@ -178,7 +192,7 @@ async function main(){
    }
    console.log(JSON.stringify({browser:browser.version(),desktop:{width:1280,height:900},mobile:dimensions,keyboard_first_focus:"goal-input",
      steps:["first idea","category","table","review","pause","reload","resume","stale other tab refused","reopen","resume","confirmed environment","source picker","source inputs","source answer declined","reload declined","reset review","three approvals","reload source ready"],
-     reduced_motion:true,minimum_button_height:Math.min(...buttons),page_errors:errors.length,external_requests:external.length,only_local_state:remaining,training_started:!!sourceFile,actual_source_prepared:!!sourceFile,actual_plan_saved:!!sourceFile,actual_model_downloaded:!!sourceFile,own_csv_roles_saved:true,own_csv_stale_refused:true},null,2));
+     reduced_motion:true,minimum_button_height:Math.min(...buttons),page_errors:errors.length,external_requests:external.length,only_local_state:remaining,training_started:!!sourceFile,actual_source_prepared:!!sourceFile,actual_plan_saved:!!sourceFile,actual_model_downloaded:!!sourceFile,own_csv_roles_saved:true,own_csv_stale_refused:true,own_csv_checked_and_planned:true},null,2));
  }finally{
    if(browser)await browser.close();
    server.kill();await new Promise(r=>{if(server.exitCode!==null)r();else {server.once("exit",r);setTimeout(r,2000)}});

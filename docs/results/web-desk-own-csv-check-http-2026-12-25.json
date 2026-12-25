@@ -1,0 +1,463 @@
+{
+  "wheel_sha256": "324928818839add637ebc9de0e015c9cb5bea9d2b1193e4a9979541c3a892eb5",
+  "actual_owner_table_checks_and_plans": [
+    {
+      "python": "3.12.16",
+      "cases": [
+        {
+          "source": "raisin",
+          "rows_in_fixture": 900,
+          "columns": [
+            "我的字段 1",
+            "我的字段 2",
+            "我的字段 3",
+            "我的字段 4",
+            "我的字段 5",
+            "我的字段 6",
+            "我的字段 7",
+            "我的字段 8",
+            "本机备注"
+          ],
+          "roles": {
+            "我的字段 1": "number",
+            "我的字段 2": "number",
+            "我的字段 3": "number",
+            "我的字段 4": "number",
+            "我的字段 5": "number",
+            "我的字段 6": "number",
+            "我的字段 7": "number",
+            "我的字段 8": "answer",
+            "本机备注": "ignore"
+          },
+          "csv_sha256": "255a4da3d1fd30a4956ab0dfa0ba10d2678db9d2bbf0b1f93d2aeb1e2ab7e48c",
+          "bytes": 105169,
+          "exact_private_snapshot": true,
+          "role_explicit": true,
+          "restored_on_restart": true,
+          "stale_private_refused": true,
+          "row_values_not_returned": true,
+          "training_started": false,
+          "actual_native_check": {
+            "counts": {
+              "training_pool": 540,
+              "validation": 180,
+              "review": 180
+            },
+            "training_budget": 80,
+            "split_sha256": "a7788592aeab368fce6e0e56ba592cd3cc5721ab3101bb7d85ed994aeec860a7",
+            "native_split_equal": true
+          }
+        },
+        {
+          "source": "building-energy",
+          "rows_in_fixture": 768,
+          "columns": [
+            "我的字段 1",
+            "我的字段 2",
+            "我的字段 3",
+            "我的字段 4",
+            "我的字段 5",
+            "我的字段 6",
+            "我的字段 7",
+            "我的字段 8",
+            "我的字段 9",
+            "我的字段 10",
+            "本机备注"
+          ],
+          "roles": {
+            "我的字段 1": "number",
+            "我的字段 2": "number",
+            "我的字段 3": "number",
+            "我的字段 4": "number",
+            "我的字段 5": "number",
+            "我的字段 6": "number",
+            "我的字段 7": "number",
+            "我的字段 8": "number",
+            "我的字段 9": "answer",
+            "我的字段 10": "group",
+            "本机备注": "ignore"
+          },
+          "csv_sha256": "35d849fefa28ff67bdad9e3229441ca492ec43d63ec35b3efa9f4cacee8dcdcc",
+          "bytes": 73876,
+          "exact_private_snapshot": true,
+          "role_explicit": true,
+          "restored_on_restart": true,
+          "stale_private_refused": true,
+          "row_values_not_returned": true,
+          "training_started": false,
+          "actual_native_check": {
+            "counts": {
+              "training_pool": 512,
+              "validation": 128,
+              "review": 128
+            },
+            "training_budget": 80,
+            "split_sha256": "e6109d51542b993ae1545a2cfe2641e5190167f690e3c673b1f38bc6f99094a7",
+            "native_split_equal": true
+          }
+        },
+        {
+          "source": "seoul-bike-hours",
+          "rows_in_fixture": 8760,
+          "columns": [
+            "我的字段 1",
+            "我的字段 2",
+            "本机备注"
+          ],
+          "roles": {
+            "我的字段 1": "time",
+            "我的字段 2": "answer",
+            "本机备注": "ignore"
+          },
+          "csv_sha256": "330692b9b73bd653ab6fb8715d922b6779cd7cb71161ac207a57cf06b5e29699",
+          "bytes": 544042,
+          "exact_private_snapshot": true,
+          "role_explicit": true,
+          "restored_on_restart": true,
+          "stale_private_refused": true,
+          "row_values_not_returned": true,
+          "training_started": false,
+          "actual_native_check": {
+            "counts": {
+              "training_pool": 5664,
+              "validation": 1464,
+              "review": 1464
+            },
+            "training_budget": 5664,
+            "split_sha256": "943ea155dc8c74616cdd53578b88f77110f3f534edcdd0587e0d5390596926ab",
+            "native_split_equal": true
+          }
+        }
+      ]
+    },
+    {
+      "python": "3.10.22",
+      "cases": [
+        {
+          "source": "raisin",
+          "rows_in_fixture": 900,
+          "columns": [
+            "我的字段 1",
+            "我的字段 2",
+            "我的字段 3",
+            "我的字段 4",
+            "我的字段 5",
+            "我的字段 6",
+            "我的字段 7",
+            "我的字段 8",
+            "本机备注"
+          ],
+          "roles": {
+            "我的字段 1": "number",
+            "我的字段 2": "number",
+            "我的字段 3": "number",
+            "我的字段 4": "number",
+            "我的字段 5": "number",
+            "我的字段 6": "number",
+            "我的字段 7": "number",
+            "我的字段 8": "answer",
+            "本机备注": "ignore"
+          },
+          "csv_sha256": "255a4da3d1fd30a4956ab0dfa0ba10d2678db9d2bbf0b1f93d2aeb1e2ab7e48c",
+          "bytes": 105169,
+          "exact_private_snapshot": true,
+          "role_explicit": true,
+          "restored_on_restart": true,
+          "stale_private_refused": true,
+          "row_values_not_returned": true,
+          "training_started": false,
+          "actual_native_check": {
+            "counts": {
+              "training_pool": 540,
+              "validation": 180,
+              "review": 180
+            },
+            "training_budget": 80,
+            "split_sha256": "a7788592aeab368fce6e0e56ba592cd3cc5721ab3101bb7d85ed994aeec860a7",
+            "native_split_equal": true
+          }
+        },
+        {
+          "source": "building-energy",
+          "rows_in_fixture": 768,
+          "columns": [
+            "我的字段 1",
+            "我的字段 2",
+            "我的字段 3",
+            "我的字段 4",
+            "我的字段 5",
+            "我的字段 6",
+            "我的字段 7",
+            "我的字段 8",
+            "我的字段 9",
+            "我的字段 10",
+            "本机备注"
+          ],
+          "roles": {
+            "我的字段 1": "number",
+            "我的字段 2": "number",
+            "我的字段 3": "number",
+            "我的字段 4": "number",
+            "我的字段 5": "number",
+            "我的字段 6": "number",
+            "我的字段 7": "number",
+            "我的字段 8": "number",
+            "我的字段 9": "answer",
+            "我的字段 10": "group",
+            "本机备注": "ignore"
+          },
+          "csv_sha256": "35d849fefa28ff67bdad9e3229441ca492ec43d63ec35b3efa9f4cacee8dcdcc",
+          "bytes": 73876,
+          "exact_private_snapshot": true,
+          "role_explicit": true,
+          "restored_on_restart": true,
+          "stale_private_refused": true,
+          "row_values_not_returned": true,
+          "training_started": false,
+          "actual_native_check": {
+            "counts": {
+              "training_pool": 512,
+              "validation": 128,
+              "review": 128
+            },
+            "training_budget": 80,
+            "split_sha256": "e6109d51542b993ae1545a2cfe2641e5190167f690e3c673b1f38bc6f99094a7",
+            "native_split_equal": true
+          }
+        },
+        {
+          "source": "seoul-bike-hours",
+          "rows_in_fixture": 8760,
+          "columns": [
+            "我的字段 1",
+            "我的字段 2",
+            "本机备注"
+          ],
+          "roles": {
+            "我的字段 1": "time",
+            "我的字段 2": "answer",
+            "本机备注": "ignore"
+          },
+          "csv_sha256": "330692b9b73bd653ab6fb8715d922b6779cd7cb71161ac207a57cf06b5e29699",
+          "bytes": 544042,
+          "exact_private_snapshot": true,
+          "role_explicit": true,
+          "restored_on_restart": true,
+          "stale_private_refused": true,
+          "row_values_not_returned": true,
+          "training_started": false,
+          "actual_native_check": {
+            "counts": {
+              "training_pool": 5664,
+              "validation": 1464,
+              "review": 1464
+            },
+            "training_budget": 5664,
+            "split_sha256": "943ea155dc8c74616cdd53578b88f77110f3f534edcdd0587e0d5390596926ab",
+            "native_split_equal": true
+          }
+        }
+      ]
+    }
+  ],
+  "same_non_version_receipts": true,
+  "targeted_tests_per_python": {
+    "private_checks": 5,
+    "private_csv": 5,
+    "web_desk": 8
+  },
+  "audit_warning_review_explicit": true,
+  "same_audit_and_plan_concurrent_stale_refused": true,
+  "modified_check_fails_closed": true,
+  "browser_new_audit_pending": true,
+  "limits": "Three real public-source-derived owner copies, separate direct native split reproduction, no fitting. Row counts/split fingerprints are not accuracy. No external requests for actual private data. Temporary native check inputs removed on normal completion.",
+  "public_flow_regression_equal": true,
+  "public_flow_regression": [
+    {
+      "assets": {
+        "desk.css": "141804ea3f04e8243e59ab24d96bd66261c711a69a2b83f89ba654b737bed0fe",
+        "desk.js": "a02f8555bb7745a1b9f3343c915b607c19654d07073fd4cbcae62af2060b164b"
+      },
+      "only_state_file": false,
+      "prepared_data": {
+        "answer_column": "Class",
+        "csv_sha256": "47d7b6ae8b3b89d2349f3794a446e0196b3f9f140917920280273ded3f44dc83",
+        "rows": 900,
+        "source": "raisin",
+        "state": "prepared_and_verified"
+      },
+      "python": "3.12.16",
+      "source_review_state": "source_review_ready",
+      "source_rows": 900,
+      "source_states": [
+        [
+          "source_discussion_open",
+          "inputs"
+        ],
+        [
+          "source_discussion_open",
+          "answer"
+        ],
+        [
+          "source_does_not_match",
+          null
+        ],
+        [
+          "source_discussion_open",
+          "inputs"
+        ],
+        [
+          "source_discussion_open",
+          "answer"
+        ],
+        [
+          "source_discussion_open",
+          "evaluation"
+        ],
+        [
+          "source_review_ready",
+          null
+        ],
+        [
+          "source_review_ready",
+          null
+        ],
+        [
+          "source_review_ready",
+          null
+        ],
+        [
+          "source_review_ready",
+          null
+        ],
+        [
+          "source_review_ready",
+          null
+        ]
+      ],
+      "stale_refused": true,
+      "states": [
+        "empty_desk",
+        "discussion_open",
+        "discussion_open",
+        "idea_review_needed",
+        "paused",
+        "idea_review_needed",
+        "sample_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed"
+      ],
+      "training_started": false,
+      "trial_plan": {
+        "kind": "table-classification",
+        "review": 180,
+        "state": "plan_ready_not_started",
+        "training": 80,
+        "training_pool": 540,
+        "validation": 180
+      }
+    },
+    {
+      "assets": {
+        "desk.css": "141804ea3f04e8243e59ab24d96bd66261c711a69a2b83f89ba654b737bed0fe",
+        "desk.js": "a02f8555bb7745a1b9f3343c915b607c19654d07073fd4cbcae62af2060b164b"
+      },
+      "only_state_file": false,
+      "prepared_data": {
+        "answer_column": "Class",
+        "csv_sha256": "47d7b6ae8b3b89d2349f3794a446e0196b3f9f140917920280273ded3f44dc83",
+        "rows": 900,
+        "source": "raisin",
+        "state": "prepared_and_verified"
+      },
+      "python": "3.10.22",
+      "source_review_state": "source_review_ready",
+      "source_rows": 900,
+      "source_states": [
+        [
+          "source_discussion_open",
+          "inputs"
+        ],
+        [
+          "source_discussion_open",
+          "answer"
+        ],
+        [
+          "source_does_not_match",
+          null
+        ],
+        [
+          "source_discussion_open",
+          "inputs"
+        ],
+        [
+          "source_discussion_open",
+          "answer"
+        ],
+        [
+          "source_discussion_open",
+          "evaluation"
+        ],
+        [
+          "source_review_ready",
+          null
+        ],
+        [
+          "source_review_ready",
+          null
+        ],
+        [
+          "source_review_ready",
+          null
+        ],
+        [
+          "source_review_ready",
+          null
+        ],
+        [
+          "source_review_ready",
+          null
+        ]
+      ],
+      "stale_refused": true,
+      "states": [
+        "empty_desk",
+        "discussion_open",
+        "discussion_open",
+        "idea_review_needed",
+        "paused",
+        "idea_review_needed",
+        "sample_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed",
+        "idea_review_needed"
+      ],
+      "training_started": false,
+      "trial_plan": {
+        "kind": "table-classification",
+        "review": 180,
+        "state": "plan_ready_not_started",
+        "training": 80,
+        "training_pool": 540,
+        "validation": 180
+      }
+    }
+  ]
+}

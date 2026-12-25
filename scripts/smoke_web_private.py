@@ -41,7 +41,7 @@ def fixture(source,case):
     return out.getvalue().encode("utf-8-sig"),newcols,roles,len(records)
 
 
-def smoke(python,sources):
+def smoke(python,sources,audit=False):
     receipts=[]
     for case,source in zip(CASES,sources):
         name,target,goal,answer,inp,opts,_,pin=case
@@ -78,6 +78,43 @@ def smoke(python,sources):
                 desk.request("POST","/api/private-roles",req,status=409)
                 # No public preparation, draft, training or model output.
                 assert state["prepared_data"] is None and state["trial_plan"] is None
+                checked=None
+                if audit:
+                    choices={} if answer!="forecast" else dict(time_basis="local-label",step_minutes=60,
+                         validation_start="2018-08-01T00:00",review_start="2018-10-01T00:00",lag_steps=[1,24,168])
+                    act("private-audit",private_revision=second["private_revision"],previous_audit=None,previous_plan=None,choices=choices)
+                    check=state["private_source"]["trial"];a=check["audit"]
+                    expect=(540,180,180) if answer=="category" else (512,128,128) if answer=="number" else (5664,1464,1464)
+                    assert tuple(a[k] for k in ("training_pool","validation","review"))==expect
+                    # Native checks replay independently from a separate owner-copy
+                    # file, not from the desk's temporary audit path.
+                    with tempfile.TemporaryDirectory(prefix="trialplot-direct-check-") as td2:
+                        fp=Path(td2)/"other-copy.csv";fp.write_bytes(raw)
+                        y=next(k for k,v in roles.items() if v=="answer")
+                        group=next((k for k,v in roles.items() if v=="group"),None)
+                        features=[k for k in cols if roles[k] in ("number","category")]
+                        if answer=="category":
+                            from agentic_automl.core import check_csv
+                            direct=check_csv(fp,y,group_column=group,ignored_columns=[k for k,v in roles.items() if v=="ignore"],pin_snapshot=True)
+                            pinned=direct["csv_split_sha256"]
+                        elif answer=="number":
+                            from agentic_automl.numeric_trial import check_numeric_target
+                            direct=check_numeric_target(fp,y,features,group=group);pinned=direct["split_sha256"]
+                        else:
+                            from agentic_automl.forecast_check import check_forecast_data
+                            direct=check_forecast_data(fp,next(k for k,v in roles.items() if v=="time"),y,**choices)
+                            pinned=direct["eligible_partition_sha256"]
+                    assert a["split_sha256"]==pinned
+                    selection={"use_all_eligible_history":True} if answer=="forecast" else {"budget":80}
+                    if a.get("warnings"):selection["warnings_reviewed"]=True
+                    req_plan=dict(revision=rev,private_revision=second["private_revision"],audit_revision=check["audit_revision"],
+                                  previous_plan=None,choices=selection)
+                    act("private-plan",**{k:v for k,v in req_plan.items() if k!="revision"})
+                    second=state["private_source"];plan=second["trial"]["plan"]
+                    assert plan["training"]==(expect[0] if answer=="forecast" else 80)
+                    desk.request("POST","/api/private-plan",req_plan,status=409)
+                    checked=dict(counts=dict(zip(("training_pool","validation","review"),expect)),training_budget=plan["training"],
+                                 split_sha256=pinned,native_split_equal=True)
                 assert not list(root.rglob("*.joblib"))
             finally:desk.close()
             desk=LocalDesk(python,root)
@@ -92,12 +129,12 @@ def smoke(python,sources):
                     assert db.execute("SELECT snapshot,active FROM trialplot_private_csv_v1").fetchone()==(raw,0)
                 receipts.append(dict(source=name,rows_in_fixture=n,columns=cols,roles=roles,csv_sha256=first["csv_sha256"],
                     bytes=len(raw),exact_private_snapshot=True,role_explicit=True,restored_on_restart=True,
-                    stale_private_refused=True,row_values_not_returned=True,training_started=False))
+                    stale_private_refused=True,row_values_not_returned=True,training_started=False,actual_native_check=checked))
             finally:desk.close()
     return dict(python=subprocess.check_output([python,"-I","-c","import sys;print(sys.version.split()[0])"],text=True).strip(),cases=receipts)
 
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     for v in ("raisin","energy","seoul"):p.add_argument(v,type=Path)
-    p.add_argument("--python",default=sys.executable)
-    a=p.parse_args();print(json.dumps(smoke(a.python,(a.raisin,a.energy,a.seoul)),indent=2,ensure_ascii=False))
+    p.add_argument("--python",default=sys.executable);p.add_argument("--audit",action="store_true")
+    a=p.parse_args();print(json.dumps(smoke(a.python,(a.raisin,a.energy,a.seoul),a.audit),indent=2,ensure_ascii=False))

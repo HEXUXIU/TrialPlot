@@ -98,7 +98,13 @@ def _snapshot(db,revision,idea):
 
 
 def read_private_card(db,revision,idea):
-    return _snapshot(db,revision,idea)[0]
+    card,_=_snapshot(db,revision,idea)
+    if card is not None:
+        from .private_checks import read_private_trial
+        try:card["trial"]=read_private_trial(db,revision,card)
+        except (ValueError,TypeError,KeyError):
+            card["trial"]={"state":"audit_needs_review"}
+    return card
 
 
 def deactivate_private(db):
