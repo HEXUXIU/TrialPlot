@@ -273,7 +273,8 @@ async function main(){
    assert.deepEqual(await split.locator("dd").allTextContents(),["16 条","8 条","40 条"]);
    const details=page.locator("#text-check-details");
    assert.equal(await details.evaluate(e=>e.open),false);
-   const confirmText=page.getByRole("button",{name:"确认自己的方案，开始本地训练"});
+   assert.equal(await page.locator("#workspace").locator(":scope > :first-child #text-split").count(),1);
+   assert.equal(await page.getByText("你的原始想法",{exact:true}).count(),1);
    const layout=await page.evaluate(()=>{const section=document.querySelector("#text-split").parentElement;
      const y=e=>Math.round(e.getBoundingClientRect().top+window.scrollY);
      return {summary_top:y(section),confirm_bottom:y(section.querySelector("button.primary"))+Math.ceil(section.querySelector("button.primary").getBoundingClientRect().height),

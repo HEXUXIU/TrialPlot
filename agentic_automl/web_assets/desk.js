@@ -498,6 +498,9 @@ function render(){
       if(state.private_source.roles&&!editingPrivate)area.append(privateAuditCard(state.private_source));
       const p=state.private_source;
       const textPlanReady=p.kind==="text-classification"&&p.trial?.plan?.native?.partitions&&!editingAudit&&!editingPrivatePlan;
+      // Put the confirmed decision first. Keep the owner's original words and edit
+      // control intact, directly below it, rather than making them scroll past it.
+      if(textPlanReady&&!p.trial?.execution&&!editingPrivate)area.append(original);
       if((p.trial?.execution?.state==="run_complete"||textPlanReady)&&!editingPrivate){
         const fold=el("details","card source-fold");
         fold.append(el("summary",null,"查看自己的资料与列用途"),privateCard());area.append(fold)
