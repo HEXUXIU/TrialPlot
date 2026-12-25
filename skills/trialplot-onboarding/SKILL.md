@@ -29,7 +29,7 @@ Explain technical terms when asked, not as a prerequisite to trying.
 ## Set up
 
 Prefer the person's existing checkout or extracted release. Check the
-installed environment with `python -m agentic_automl.doctor`. TrialPlot
+installed environment with `python -m agentic_automl doctor --language zh` (or the person’s language). It checks actual local capabilities without training or installation; a missing optional image or discussion component does not prevent other trials. For older releases use `python -m agentic_automl.doctor`. TrialPlot
 requires Python 3.10+. If there is no local copy and Git is available,
 clone the public repository and choose the branch the person requested,
 rather than silently switching their project to a development branch.

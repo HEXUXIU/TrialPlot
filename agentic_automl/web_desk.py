@@ -58,6 +58,7 @@ class Desk:
         self.path=Path(path).absolute()
         self.work=self.path.parent/(self.path.name+".trialplot")
         self.prepare_lock=threading.Lock()
+        self.readiness_lock=threading.Lock()
         self.image_review_ticket=None
         self.image_plan_ticket=None
         self.image_finished=None
@@ -491,6 +492,19 @@ class Handler(BaseHTTPRequestHandler):
             if name=="index.html":
                 raw=raw.replace(b"__DESK_TOKEN__",self.server.token.encode())
             self.reply(200,raw,mime);return
+        if self.path=="/api/readiness" and self.api():
+            desk=self.server.desk
+            if not desk.readiness_lock.acquire(blocking=False):
+                self.json(409,{"error":"正在检查本机环境，稍后再试即可。"});return
+            try:
+                from .readiness import report
+                provider=desk.discussion
+                result=report(language="zh",backend=provider[0] if provider else None,model=provider[1] if provider else None)
+                self.json(200,result)
+            except (ValueError,TypeError,OSError):
+                self.json(409,{"error":"环境检查没有完成。不会训练或安装任何东西。"})
+            finally:desk.readiness_lock.release()
+            return
         if self.path=="/api/desk" and self.api():
             try:
                 self.json(200,self.server.desk.read())

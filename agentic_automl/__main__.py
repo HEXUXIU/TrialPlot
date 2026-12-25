@@ -38,6 +38,11 @@ def _read_plan(path):
 def main():
     p = argparse.ArgumentParser(prog="agentic-automl")
     sub = p.add_subparsers(dest="command", required=True)
+    doctor=sub.add_parser("doctor",help="check local setup without training, installing or using the network")
+    doctor.add_argument("--language",choices=("en","zh"),default="en")
+    doctor.add_argument("--require-images",action="store_true")
+    doctor.add_argument("--discussion-backend",type=Path)
+    doctor.add_argument("--discussion-model",type=Path)
     web=sub.add_parser("desk",help="open the local browser research desk")
     web.add_argument("--state-file",type=Path,required=True)
     web.add_argument("--port",type=int,default=0,help="fixed loopback only, default available port")
@@ -635,6 +640,11 @@ def main():
     bundle_check.add_argument("--bundle", type=Path, required=True, help="directory containing the exported model")
     bundle_check.add_argument("--csv", type=Path, help="also check a prediction table against the recorded input schema")
     a = p.parse_args()
+    if a.command=="doctor":
+        from .readiness import report
+        checked=report(language=a.language,require_images=a.require_images,backend=a.discussion_backend,model=a.discussion_model)
+        print(json.dumps(checked,indent=2,ensure_ascii=a.language!="zh"))
+        raise SystemExit(0 if checked["state"]=="ready_for_local_checks" else 2)
     if a.command=="desk":
         from .web_desk import launch
         if not 0<=a.port<=65535:

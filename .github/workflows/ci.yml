@@ -20,6 +20,7 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m pip install '.[images]'
+      - run: python scripts/smoke_readiness.py
       - run: python scripts/smoke_installed.py
       - run: python scripts/smoke_installed.py --text-only
       - run: python scripts/smoke_web_image_audit.py

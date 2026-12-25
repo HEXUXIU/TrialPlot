@@ -41,6 +41,33 @@ function drawBoard(){
   document.querySelector("#mobile-stage").textContent=String(index+1).padStart(2,"0")+" · "+statuses[index];
   board.replaceChildren(...names.map((name,i)=>{const li=el("li",i===index?"current":"");li.append(el("span","step-no",String(i+1).padStart(2,"0")));const d=el("div");d.append(el("span","step-name",name),el("span","step-state",statuses[i]));li.append(d);return li}))
 }
+function readinessCard(){
+  const card=el("section","card"),fold=el("details","source-detail"),out=el("div","note");out.hidden=true;out.setAttribute("aria-live","polite");
+  fold.append(el("summary",null,"先看看这台电脑是否准备好了（可选）"),el("p","small","不用急着配置。这个检查不训练、不安装软件、不接触个人文件或网络，也不需要账号。"));
+  const check=button("检查本机环境","primary",async()=>{
+    if(busy)return;lock(true);out.hidden=true;message("");
+    try{
+      const r=await request("/api/readiness");
+      out.replaceChildren(el("h3",null,r.state==="ready_for_local_checks"?"基本环境已准备好。":"有些功能还需要准备。"),
+        el("p","small","你仍然可以先记录自己的想法。环境检查不代表模型已经训练，也不保证未来准确。"));
+      for(const w of r.workflows){
+        const line=el("div","answer-row");line.append(el("span","small",w.label),el("b",null,w.status==="checked"?"检查通过":w.id==="image"?"图片功能未准备好":"需要配置"));out.append(line);
+        if(w.status!=="checked")out.append(el("p","small",w.next_step))
+      }
+      if(r.python_next_step)out.append(el("p","small",r.python_next_step));
+      out.append(el("p","small",r.discussion.next_step));
+      const technical=el("details","source-detail");
+      technical.append(el("summary",null,"查看详细环境与配置提示"),el("p","small","Python "+r.python+" · TrialPlot "+(r.trialplot_version||"未发现已安装版本")));
+      for(const d of [...r.required_dependencies,...(r.optional_image_dependency?[r.optional_image_dependency]:[])]){
+        const row=el("div","answer-row");row.append(el("span","small",d.component),el("b",null,d.version||"未安装"));technical.append(row);
+        if(d.status!=="available"){const reasons={missing:"未安装",version_not_supported:"版本不在已支持范围",version_mismatch:"实际加载的版本与安装记录不一致",cannot_import:"无法正常加载"};technical.append(el("p","small",(reasons[d.status]||"需要核对")+(d.supported_range?" · 支持："+d.supported_range:"")+"。"+d.next_step))}
+      }
+      technical.append(el("p","small",r.limit),el("p","small","命令行也可运行：agentic-automl doctor --language zh"));
+      out.append(technical);out.hidden=false
+    }catch(e){message(e.message)}finally{lock(false)}
+  });
+  fold.append(check,out);card.append(fold);return card
+}
 function editor(cancel){
   const card=el("form","card");const label=el("label","label","用你自己的话写下想法");label.htmlFor="goal-input";
   const input=el("textarea");input.id="goal-input";input.required=true;input.maxLength=4096;input.placeholder="比如：我想知道，哪种纸片更适合染色……";input.value=state.idea?.goal||"";
@@ -734,7 +761,7 @@ function render(){
   const idea=state.idea,st=state.state;
   document.querySelector("#desk-heading").textContent=idea?"慢慢把想法变成试验。":"今天，想研究些什么？";
   document.querySelector("#intro").textContent=idea?"你决定方向，我帮你把每个决定留在这里。":"从一个还不成形的想法开始，也很好。";
-  if(!idea){area.append(editor(false));return}
+  if(!idea){area.append(editor(false),readinessCard());return}
   const original=el("div","card"),meta=el("div","goal-meta");meta.append(el("span","small","你的原始想法"),button("修改","quiet",()=>{area.replaceChildren(editor(true));area.querySelector("textarea").focus()}));original.append(meta,el("p","goal",idea.goal));const previousNotes=earlierOwnerNotes();if(previousNotes)original.append(previousNotes);area.append(original);
   if(st==="sample_review_needed"&&idea.route==="image-classification"){area.append(imageReview());return}
   if(state.private_source){
@@ -775,7 +802,7 @@ function render(){
     const table=el("div","answers");Object.entries(idea.proposed).filter(([,v])=>v!=="unknown").forEach(([k,v])=>{const row=el("div","answer-row");row.append(el("span","small",labels[k]||k),el("b",null,values[v]||v));table.append(row)});
     card.append(table,el("p","small",idea.scope_note||"这是当前拟定的方向，不代表一定能实现。"));
     if(st==="sample_review_needed")card.append(el("p","note","本机环境已核对。下一步需要适合你想法的资料；这个方向暂时没有在本地公开来源目录中接入。"));
-    else if(st==="environment_needs_attention")card.append(el("p","note",state.message));
+    else if(st==="environment_needs_attention")card.append(el("p","note",state.message),readinessCard());
     else actions.append(button("确认想法","primary",()=>act("confirm")));
     actions.append(button("先留在这里","quiet",()=>act("pause")));
   }

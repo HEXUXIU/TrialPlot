@@ -54,9 +54,12 @@ git clone --branch sota-week https://github.com/HEXUXIU/TrialPlot.git
 cd TrialPlot
 python3 -m venv .venv
 .venv/bin/python -m pip install .
+.venv/bin/python -m agentic_automl doctor --language zh
 .venv/bin/python -m agentic_automl --help
 .venv/bin/python -m agentic_automl run --goal "Recognize handwritten digits" --budget 200 --batch-size 50 --output runs/digits
 ```
+
+The doctor runs tiny in-memory calculations and native input checks, not a model fit. It reports exact installed component versions, optional image support, and whether an explicitly supplied local discussion executable/GGUF header is present (not whether the model can run). No account, network, installation, or personal samples are used. Add `--require-images` when image support is necessary. The local desk also offers this check before recording an idea.
 
 For PowerShell and assistant-guided setup, see the [onboarding skill](skills/trialplot-onboarding/SKILL.md). In later examples, either activate your virtual environment or replace `agentic-automl` with `.venv/bin/python -m agentic_automl`.
 

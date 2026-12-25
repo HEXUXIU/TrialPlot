@@ -37,6 +37,22 @@ async function main(){
    if(screenshots)await page.screenshot({path:path.join(screenshots,"desktop-empty.png"),animations:"disabled"});
    await page.keyboard.press("Tab");
    assert.equal(await page.evaluate(()=>document.activeElement.id),"goal-input");
+   const readinessRequests=[];page.on("request",r=>{if(r.url().endsWith("/api/readiness"))readinessRequests.push(r.method())});
+   assert.deepEqual(readinessRequests,[]);
+   await page.getByText("先看看这台电脑是否准备好了（可选）",{exact:true}).click();
+   assert.deepEqual(readinessRequests,[]);
+   await page.getByRole("button",{name:"检查本机环境"}).click();
+   await wait("基本环境已准备好。");
+   assert.deepEqual(readinessRequests,["GET"]);
+   for(const title of ["本机研究桌","表格分类","数值预测","文字分类","下一次观测预测","图片分类（可选）"]){
+     const row=page.locator(".answer-row").filter({has:page.getByText(title,{exact:true})});
+     assert.equal(await row.locator("b").textContent(),"检查通过");
+   }
+   await page.getByText("查看详细环境与配置提示",{exact:true}).click();
+   await page.getByText("scikit-learn",{exact:true}).waitFor();
+   assert(!fs.existsSync(path.join(root,"desk.sqlite")));
+   if(screenshots)await page.screenshot({path:path.join(screenshots,"desktop-readiness.png"),fullPage:true,animations:"disabled"});
+   await page.getByText("先看看这台电脑是否准备好了（可选）",{exact:true}).click();
    const goal="我想知道测得的葡萄干形状能不能分辨品种。";
    await page.getByLabel("用你自己的话写下想法").fill(goal);
    await page.getByRole("button",{name:"把想法留在这里"}).click();
@@ -562,7 +578,7 @@ print(json.dumps(photos))`],{encoding:"utf8"}));
      assert(prepared.some(p=>p.endsWith("desk-trial-receipt.json")));
      assert(prepared.some(p=>p.endsWith(".execution.json")));
    }
-   console.log(JSON.stringify({browser:browser.version(),desktop:{width:1280,height:900},mobile:dimensions,keyboard_first_focus:"goal-input",
+   console.log(JSON.stringify({browser:browser.version(),desktop:{width:1280,height:900},mobile:dimensions,keyboard_first_focus:"goal-input",onboarding_readiness_explicit_get_only:true,onboarding_no_database_or_training:true,
      steps:["first idea","category","table","review","pause","reload","resume","stale other tab refused","reopen","resume","confirmed environment","source picker","source inputs","source answer declined","reload declined","reset review","three approvals","reload source ready"],
      reduced_motion:true,minimum_button_height:Math.min(...buttons),page_errors:errors.length,external_requests:external.length,only_local_state:remaining,training_started:!!sourceFile,actual_source_prepared:!!sourceFile,actual_plan_saved:!!sourceFile,actual_model_downloaded:!!sourceFile,own_csv_roles_saved:true,own_csv_stale_refused:true,own_csv_checked_and_planned:true,own_csv_trained:true,own_csv_model_downloaded:true,table_prediction_units_required:true,table_prediction_native_equal_no_retrain:true,table_prediction_refresh_clears:true,numeric_prediction_native_equal:true,forecast_native_rolling_actuals:true,forecast_offgrid_and_missing_actuals_refused:true,forecast_delayed_real_preview_hidden:true,forecast_error_hides_old_result:true,forecast_preview_keyboard_focus:true,discussion_ui_fixture_only:true,discussion_text_inert:true,discussion_owner_reply_saved:true,discussion_stale_reply_refused:true,earlier_owner_note_restored:true,private_text_audited_and_planned_without_auto_training:true,private_text_trained_and_downloaded:true,text_prediction_native_match_and_no_retrain:true,text_prediction_cleared_on_refresh:true,text_decision_geometry:layout,text_evidence_free_of_writes:true,image_preflight_one_explicit_request:true,image_report_cleared_on_refresh:true,image_plan_required_explicit_conflict_exclusion:true,image_plan_per_class_counts:true,image_fit_one_explicit_request:true,image_verified_zip:true,image_prediction_explicit_and_no_retrain:true,image_prediction_reused_image_refused:true},null,2));
  }finally{

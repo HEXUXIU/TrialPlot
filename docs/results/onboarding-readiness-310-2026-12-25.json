@@ -1,0 +1,89 @@
+{
+  "actual_no_site_packages_refused": true,
+  "fictional_provider_header_only_no_execution": true,
+  "http_native_equivalent_no_idea_or_database_created": true,
+  "image": {
+    "component": "Pillow",
+    "status": "available",
+    "supported_range": ">=10.0,<14.0",
+    "version": "12.3.0"
+  },
+  "injected_missing_optional_does_not_block_others": true,
+  "injected_unsupported_version_refused": true,
+  "invalid_provider_refused": true,
+  "native_checks": [
+    {
+      "id": "desk",
+      "label": "本机研究桌",
+      "next_step": "可以开始核对样本（还没有训练）。",
+      "status": "checked"
+    },
+    {
+      "id": "table",
+      "label": "表格分类",
+      "next_step": "可以开始核对样本（还没有训练）。",
+      "status": "checked"
+    },
+    {
+      "id": "numeric",
+      "label": "数值预测",
+      "next_step": "可以开始核对样本（还没有训练）。",
+      "status": "checked"
+    },
+    {
+      "id": "text",
+      "label": "文字分类",
+      "next_step": "可以开始核对样本（还没有训练）。",
+      "status": "checked"
+    },
+    {
+      "id": "forecast",
+      "label": "下一次观测预测",
+      "next_step": "可以开始核对样本（还没有训练）。",
+      "status": "checked"
+    },
+    {
+      "id": "image",
+      "label": "图片分类（可选）",
+      "next_step": "可以开始核对样本（还没有训练）。",
+      "status": "checked"
+    }
+  ],
+  "network_blocked_for_cli": true,
+  "no_training_or_install": true,
+  "python": "3.10.22",
+  "required_dependencies": [
+    {
+      "component": "numpy",
+      "status": "available",
+      "supported_range": ">=1.24,<3.0",
+      "version": "2.2.6"
+    },
+    {
+      "component": "scipy",
+      "status": "available",
+      "supported_range": null,
+      "version": "1.15.3"
+    },
+    {
+      "component": "scikit-learn",
+      "status": "available",
+      "supported_range": ">=1.5,<2.0",
+      "version": "1.7.2"
+    },
+    {
+      "component": "joblib",
+      "status": "available",
+      "supported_range": ">=1.3,<2.0",
+      "version": "1.6.0"
+    },
+    {
+      "component": "threadpoolctl",
+      "status": "available",
+      "supported_range": ">=3.0,<4.0",
+      "version": "3.8.0"
+    }
+  ],
+  "required_images_missing_fails": true,
+  "trialplot_version": "0.4.0"
+}
