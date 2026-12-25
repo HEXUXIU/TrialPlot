@@ -33,14 +33,51 @@ class AuditBounds(unittest.TestCase):
         Image.new("RGB",(3,2),(10,30,50)).save(f,"PNG")
         content=base64.b64encode(f.getvalue()).decode()
         seen=[]
-        native=web_image.check_image_data
+        native=web_image.prepare_image_audit
         def check(sheet, root, *args):
             seen.append(root)
             return native(sheet, root, *args)
-        with patch.object(web_image,"check_image_data",side_effect=check):
+        with patch.object(web_image,"prepare_image_audit",side_effect=check):
             result=web_image.audit([[content],[content]])
             bad=base64.b64encode(f.getvalue()[:9]).decode()
             with self.assertRaises(ValueError):web_image.audit([[content],[bad]])
         self.assertEqual(result["exact_decoded_rgb"]["groups_with_conflicting_known_answers"],1)
         self.assertTrue(all(not path.exists() for path in seen))
         self.assertFalse(result["training_started"])
+
+    @unittest.skipUnless(Image and os.open in os.supports_dir_fd,"native image extras required")
+    def test_draft_keeps_conflict_groups_out_and_deduplicates_only_with_permission(self):
+        def png(level):
+            f=io.BytesIO()
+            Image.new("L",(1,1),level).save(f,"PNG")
+            return base64.b64encode(f.getvalue()).decode()
+        groups=[[png(i) for i in range(16)],[png(i+16) for i in range(16)]]
+        groups[0].append(groups[0][1])  # consistent duplicate
+        groups[1].append(groups[0][0])  # contradictory duplicate
+        receipt=web_image.audit(groups)["audit_sha256"]
+        plan={"audit_sha256":receipt,"validation_per_category":2,"review_per_category":2,"image_view":"original-gray",
+              "fit_square":None,"one_per_pixel_group":False,"exclude_conflicts":False}
+        with self.assertRaisesRegex(ValueError,"conflicting pictures"):
+            web_image.audit(groups,plan)
+        plan["exclude_conflicts"]=True
+        with self.assertRaisesRegex(ValueError,"repeated pixels"):
+            web_image.audit(groups,plan)
+        plan["one_per_pixel_group"]=True
+        r=web_image.audit(groups,plan)
+        self.assertEqual((r["excluded_conflicting_records"],r["excluded_repeat_records"],r["retained_records"]),(2,1,31))
+        self.assertEqual(r,web_image.audit(groups,plan))
+        self.assertFalse(r["training_started"])
+        with self.assertRaisesRegex(ValueError,"differ"):
+            web_image.audit([groups[1],groups[0]],plan)
+
+    @unittest.skipUnless(Image and os.open in os.supports_dir_fd,"native image extras required")
+    def test_exclusion_cannot_remove_entire_category(self):
+        f=io.BytesIO()
+        Image.new("L",(1,1),17).save(f,"PNG")
+        b=base64.b64encode(f.getvalue()).decode()
+        groups=[[b],[b]]
+        receipt=web_image.audit(groups)["audit_sha256"]
+        plan={"audit_sha256":receipt,"validation_per_category":2,"review_per_category":2,"image_view":"original-gray",
+              "fit_square":None,"one_per_pixel_group":True,"exclude_conflicts":True}
+        with self.assertRaisesRegex(ValueError,"entire category"):
+            web_image.audit(groups,plan)

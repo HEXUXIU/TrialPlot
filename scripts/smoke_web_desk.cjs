@@ -320,6 +320,43 @@ async function main(){
    await page.getByText(/其中 1 组被放进了不同类别/).waitFor();
    assert.equal(imageWrites.length,1);assert(!imageWrites[0].includes("PRIVATE_SAMPLE"));
    if(screenshots)await page.screenshot({path:path.join(screenshots,"mobile-private-image-audit.png"),fullPage:true,animations:"disabled"});
+   const photoGroups=JSON.parse(execFileSync(python,["-I","-c",
+     `import base64,io,json
+from PIL import Image
+from sklearn.datasets import load_digits
+d=load_digits()
+g=[]
+first=None
+for label in (0,1):
+    part=[]
+    for i in (d.target==label).nonzero()[0][:20]:
+        im=Image.fromarray((d.images[i]*(255/16)).round().astype("uint8"))
+        if first is None:first=im
+        f=io.BytesIO()
+        im.save(f,format="PNG")
+        part.append(base64.b64encode(f.getvalue()).decode())
+    g.append(part)
+f=io.BytesIO()
+first.save(f,format="PNG",compress_level=0)
+g[1].append(base64.b64encode(f.getvalue()).decode())
+print(json.dumps(g))`],{encoding:"utf8"}));
+   for (let i=0;i<2;i++)await page.getByLabel("第 "+(i+1)+" 类图片").setInputFiles(photoGroups[i].map((v,k)=>({name:"PRIVATE_"+k+".png",mimeType:"image/png",buffer:Buffer.from(v,"base64")})));
+   assert.equal(imageWrites.length,1);
+   assert.equal(await page.getByRole("button",{name:"只拟定试验方案"}).isVisible(),false);
+   await page.getByRole("button",{name:"只核对这些图片"}).click();
+   await page.getByText("读到了 41 张，分属 2 类。",{exact:true}).waitFor();
+   const planWrites=[];page.on("request",r=>{if(r.url().endsWith("/api/private-image-plan"))planWrites.push(r.postData())});
+   await page.getByLabel("模型看什么？").selectOption("original-gray");
+   await page.getByLabel("图片尺寸怎么处理？").selectOption("original");
+   assert.deepEqual(planWrites,[]);
+   await page.getByRole("button",{name:"只拟定试验方案"}).click();
+   await page.getByText(/未生成方案。请核对/).waitFor();
+   await page.getByLabel("类别互相矛盾的重复图片，整组都不参与试验；不删除原文件").check();
+   await page.getByRole("button",{name:"只拟定试验方案"}).click();
+   await page.getByText("第 1 类：训练池 15 张 · 选模型 2 张 · 最后复核 2 张",{exact:true}).waitFor();
+   await page.getByText("第 2 类：训练池 16 张 · 选模型 2 张 · 最后复核 2 张",{exact:true}).waitFor();
+   assert.equal(planWrites.length,2);assert(!planWrites[1].includes("PRIVATE_"));
+   if(screenshots)await page.screenshot({path:path.join(screenshots,"mobile-private-image-plan.png"),fullPage:true,animations:"disabled"});
    await page.reload();await wait("我们先核对这个想法");
    assert.equal(await page.getByText("读到了 2 张，分属 2 类。",{exact:true}).count(),0);
    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
@@ -341,7 +378,7 @@ async function main(){
    }
    console.log(JSON.stringify({browser:browser.version(),desktop:{width:1280,height:900},mobile:dimensions,keyboard_first_focus:"goal-input",
      steps:["first idea","category","table","review","pause","reload","resume","stale other tab refused","reopen","resume","confirmed environment","source picker","source inputs","source answer declined","reload declined","reset review","three approvals","reload source ready"],
-     reduced_motion:true,minimum_button_height:Math.min(...buttons),page_errors:errors.length,external_requests:external.length,only_local_state:remaining,training_started:!!sourceFile,actual_source_prepared:!!sourceFile,actual_plan_saved:!!sourceFile,actual_model_downloaded:!!sourceFile,own_csv_roles_saved:true,own_csv_stale_refused:true,own_csv_checked_and_planned:true,own_csv_trained:true,own_csv_model_downloaded:true,discussion_ui_fixture_only:true,discussion_text_inert:true,discussion_owner_reply_saved:true,discussion_stale_reply_refused:true,earlier_owner_note_restored:true,private_text_audited_and_planned_without_auto_training:true,private_text_trained_and_downloaded:true,text_decision_geometry:layout,text_evidence_free_of_writes:true,image_preflight_one_explicit_request:true,image_report_cleared_on_refresh:true},null,2));
+     reduced_motion:true,minimum_button_height:Math.min(...buttons),page_errors:errors.length,external_requests:external.length,only_local_state:remaining,training_started:!!sourceFile,actual_source_prepared:!!sourceFile,actual_plan_saved:!!sourceFile,actual_model_downloaded:!!sourceFile,own_csv_roles_saved:true,own_csv_stale_refused:true,own_csv_checked_and_planned:true,own_csv_trained:true,own_csv_model_downloaded:true,discussion_ui_fixture_only:true,discussion_text_inert:true,discussion_owner_reply_saved:true,discussion_stale_reply_refused:true,earlier_owner_note_restored:true,private_text_audited_and_planned_without_auto_training:true,private_text_trained_and_downloaded:true,text_decision_geometry:layout,text_evidence_free_of_writes:true,image_preflight_one_explicit_request:true,image_report_cleared_on_refresh:true,image_plan_required_explicit_conflict_exclusion:true,image_plan_per_class_counts:true},null,2));
  }finally{
    if(browser)await browser.close();
    server.kill();await new Promise(r=>{if(server.exitCode!==null)r();else {server.once("exit",r);setTimeout(r,2000)}});

@@ -1,0 +1,92 @@
+{
+  "changed_order_refused": true,
+  "conflict_refused_without_explicit_exclusion": true,
+  "insufficient_training_refused": true,
+  "native_cli_equals_http_all_returned_fields": true,
+  "native_cli_partition_match": true,
+  "plan": {
+    "audit_sha256": "f0324ff6310c96a73a9a96f874aff940ccd59caed1c2d0011eb972562d16559e",
+    "categories": [
+      {
+        "category": 1,
+        "review": 2,
+        "training_pool": 15,
+        "validation": 2
+      },
+      {
+        "category": 2,
+        "review": 2,
+        "training_pool": 16,
+        "validation": 2
+      }
+    ],
+    "channels": 1,
+    "excluded_conflicting_records": 2,
+    "excluded_repeat_records": 0,
+    "fit_square": null,
+    "height": 8,
+    "partition_sha256": "005504f96f2468ec3eca7bd9cf3d65983456383745a5483f9afa90485b6f091b",
+    "partitions": {
+      "review": {
+        "answer_categories": 2,
+        "records": 4,
+        "smallest_category_records": 2
+      },
+      "training_pool": {
+        "answer_categories": 2,
+        "records": 31,
+        "smallest_category_records": 15
+      },
+      "validation": {
+        "answer_categories": 2,
+        "records": 4,
+        "smallest_category_records": 2
+      }
+    },
+    "plan_sha256": "01b0564b289585d11694cc20a2495971197642f964227b0146380e00bdf9ae29",
+    "retained_records": 39,
+    "training_started": false,
+    "width": 8
+  },
+  "replay_identical": true,
+  "reread_idea_unchanged": true,
+  "results": {
+    "answer_categories": 2,
+    "audit_sha256": "f0324ff6310c96a73a9a96f874aff940ccd59caed1c2d0011eb972562d16559e",
+    "distinct_dimensions": 1,
+    "exact_decoded_rgb": {
+      "distinct": 40,
+      "groups_in_multiple_sources": 0,
+      "groups_overlapping_reserved_source": null,
+      "groups_with_conflicting_known_answers": 1,
+      "records_in_overlapping_groups": null,
+      "records_in_repeated_groups": 2,
+      "repeated_groups": 1
+    },
+    "exact_file": {
+      "distinct": 41,
+      "groups_in_multiple_sources": 0,
+      "groups_overlapping_reserved_source": null,
+      "groups_with_conflicting_known_answers": 0,
+      "records_in_overlapping_groups": null,
+      "records_in_repeated_groups": 0,
+      "repeated_groups": 0
+    },
+    "height_range": [
+      8,
+      8
+    ],
+    "image_modes": {
+      "L": 41
+    },
+    "records": 41,
+    "smallest_category_records": 20,
+    "source_count": null,
+    "training_started": false,
+    "width_range": [
+      8,
+      8
+    ]
+  },
+  "source": "sklearn.datasets.load_digits; first 20 examples each of digits 0 and 1; quantized to grayscale PNG; one added cross-label re-encoding"
+}

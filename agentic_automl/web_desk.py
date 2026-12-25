@@ -55,6 +55,7 @@ class Desk:
         self.path=Path(path).absolute()
         self.work=self.path.parent/(self.path.name+".trialplot")
         self.prepare_lock=threading.Lock()
+        self.image_review_ticket=None
         self.image_review_revision=None  # Session-only consent; never stores pictures or the report.
 
     def bundle_path(self,revision,source_revision):
@@ -216,14 +217,25 @@ class Desk:
             return self.read()
         if idea is None:
             raise ValueError("先把你的想法留在研究桌上。")
-        if action=="private-image-check":
-            if set(data)!={"groups","revision"} or self.image_review_revision!=revision or current["state"]!="idea_review_needed" or idea["route"]!="image-classification":
+        if action in ("private-image-check","private-image-plan"):
+            is_plan=action=="private-image-plan"
+            if (set(data)!=( {"groups","revision","plan"} if is_plan else {"groups","revision"})
+                    or self.image_review_revision!=revision or current["state"]!="idea_review_needed" or idea["route"]!="image-classification"):
                 raise ValueError("confirm an image classification idea first")
             from .web_image import audit
-            report = audit(data["groups"])
+            plan=data["plan"] if is_plan else None
+            ticket=self.image_review_ticket
+            if is_plan and (not isinstance(plan,dict) or ticket!=(revision,plan.get("audit_sha256"))):
+                raise ValueError("review the current image snapshot first")
+            report = audit(data["groups"], plan) if is_plan else audit(data["groups"])
             after = self.read()
             if (after["revision"],after["state"])!=(revision,current["state"]):
                 raise ValueError("idea changed during review")
+            if is_plan:
+                if ticket!=self.image_review_ticket:
+                    raise ValueError("image audit changed during drafting")
+                return {"revision":revision,"image_plan":report}
+            self.image_review_ticket=(revision,report["audit_sha256"])
             return {"revision":revision,"image_audit":report}
         if action=="confirm" and set(data)=={"revision"}:
             if current["state"]!="idea_review_needed":
@@ -231,6 +243,7 @@ class Desk:
             reviewed=self.decorate(open_desk(self.path,revision,language="zh"))
             if reviewed["state"]=="sample_review_needed" and idea["route"]=="image-classification":
                 self.image_review_revision=revision
+                self.image_review_ticket=None
             return reviewed
         if action=="discuss" and set(data)=={"revision"}:
             if self.discussion is None or current["state"] not in ("discussion_open","idea_review_needed","research_open"):
@@ -401,12 +414,12 @@ class Handler(BaseHTTPRequestHandler):
         if not self.api(write=True):
             self.json(403,{"error":"请从本机研究桌重新打开页面。"});return
         if self.path not in ("/api/idea","/api/answer","/api/pause","/api/resume","/api/confirm",
-                             "/api/source-select","/api/source-answer","/api/source-reset","/api/source-prepare","/api/trial-plan","/api/trial-run","/api/model-download","/api/private-import","/api/private-roles","/api/private-audit","/api/private-plan","/api/private-run","/api/private-image-check","/api/discuss","/api/discuss-reply"):
+                             "/api/source-select","/api/source-answer","/api/source-reset","/api/source-prepare","/api/trial-plan","/api/trial-run","/api/model-download","/api/private-import","/api/private-roles","/api/private-audit","/api/private-plan","/api/private-run","/api/private-image-check","/api/private-image-plan","/api/discuss","/api/discuss-reply"):
             self.json(404,{"error":"这里没有这个操作。"});return
         try:
             length=int(self.headers.get("Content-Length","-1"))
             limit=MAX_PRIVATE_BODY if self.path=="/api/private-import" else MAX_SOURCE_BODY if self.path=="/api/source-prepare" else MAX_BODY
-            if self.path=="/api/private-image-check":
+            if self.path in ("/api/private-image-check","/api/private-image-plan"):
                 from .web_image import BODY_LIMIT
                 limit=BODY_LIMIT
             if not 1<=length<=limit or self.headers.get("Transfer-Encoding") or self.headers.get_content_type()!="application/json":
@@ -431,6 +444,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.json(409,{"error":"这次资料准备没有完成。请核对当前选择、原档或网络，再重新查看；不会自动重试或训练。"})
             elif self.path in ("/api/private-import","/api/private-roles","/api/private-audit","/api/private-plan"):
                 self.json(409,{"error":"未保存这次选择。请核对当前版本、UTF-8 CSV表头和列用途；不会训练或传到外部。"})
+            elif self.path=="/api/private-image-plan":
+                self.json(409,{"error":"未生成方案。请核对是否还是同一批图片、重复和冲突的处理方式、每类可用图片数、输入尺寸及颜色。训练至少需要每类 8 张，另留验证和复核各至少 2 张。没有训练。"})
             elif self.path=="/api/private-image-check":
                 self.json(409,{"error":"未完成核对。请确认当前想法未改变、已安装 images 支持、图片是单帧不透明 PNG/JPEG 且未超过限制。也可能有另一份图片正在核对；没有开始训练。"})
             elif self.path=="/api/discuss-reply":

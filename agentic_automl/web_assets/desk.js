@@ -71,6 +71,7 @@ async function fileBase64(file){
 }
 function imageReview(){
   const card=el("section","card"),fields=el("div","choices"),out=el("div","note"),inputs=[];
+  const draftArea=el("section","source-detail");draftArea.hidden=true;
   card.append(el("h2",null,"先看看图片和已有答案"),el("p","small","同一类的图片放在一组。不用填写类别名或文件夹路径；按下核对才会把照片交给本机程序，不发送到外部。"),fields);
   function add(){
     const label=el("label","label","第 "+(inputs.length+1)+" 类图片"),input=el("input","file-input");
@@ -78,23 +79,53 @@ function imageReview(){
     inputs.push(input);label.append(input);fields.append(label)
   }
   add();add();
-  const more=button("再加一类","quiet",()=>{if(inputs.length<8){add();out.hidden=true}more.hidden=inputs.length>=8});
+  const more=button("再加一类","quiet",()=>{if(inputs.length<8){add();out.hidden=true;draftArea.hidden=true}more.hidden=inputs.length>=8});
   const check=button("只核对这些图片","primary",async()=>{
     if(busy)return;
     const groups=inputs.map(i=>Array.from(i.files)),all=groups.flat();
     if(groups.some(g=>!g.length)||all.length>64||all.some(f=>f.size>2*1024**2)||all.reduce((n,f)=>n+f.size,0)>6*1024**2){message("每类至少选一张；最多 64 张，每张不超过 2 MiB，总共不超过 6 MiB。");return}
-    lock(true);inputs.forEach(i=>i.disabled=true);out.hidden=true;message("");
+    lock(true);inputs.forEach(i=>i.disabled=true);out.hidden=true;draftArea.hidden=true;message("");
     try{
       const encoded=[];for(const g of groups){const part=[];for(const f of g)part.push(await fileBase64(f));encoded.push(part)}
       const body=await request("/api/private-image-check",{revision:state.revision,groups:encoded}),r=body.image_audit;
       out.replaceChildren(el("b",null,"读到了 "+r.records+" 张，分属 "+r.answer_categories+" 类。"),
         el("p",null,"有 "+r.exact_decoded_rgb.repeated_groups+" 组图片像素完全一样，其中 "+r.exact_decoded_rgb.groups_with_conflicting_known_answers+" 组被放进了不同类别。"),
-        el("p","small","最小一类有 "+r.smallest_category_records+" 张。这个核对找不出相似照片，也不能判断换个来源后是否还准。没有训练模型。"));out.hidden=false
+        el("p","small","最小一类有 "+r.smallest_category_records+" 张。这个核对找不出相似照片，也不能判断换个来源后是否还准。没有训练模型。"));out.hidden=false;
+      const currentReceipt=r.audit_sha256;
+      const setup=el("div","choices"),result=el("div","note");result.hidden=true;
+      function option(name,choices){
+        const label=el("label","label",name),select=el("select","file-input");
+        for(const [value,caption] of choices){const o=el("option",null,caption);o.value=value;select.append(o)}
+        label.append(select);setup.append(label);return select
+      }
+      const view=option("模型看什么？",[["","请选择"],["original-rgb","保留彩色（灰度图也可以）"],...(r.image_modes.L===r.records?[["original-gray","只看灰度"]]:[])]);
+      const size=option("图片尺寸怎么处理？",[["","请选择"],["original","原始尺寸（同尺寸、最多 4096 像素）"],["28","缩小到 28×28，留边、不裁切"],["32","缩小到 32×32，留边、不裁切"],["64","缩小到 64×64，留边、不裁切"]]);
+      function count(name){
+        const label=el("label","label",name),input=el("input","file-input");input.type="number";input.min="2";input.max="64";input.step="1";input.value="2";label.append(input);setup.append(label);return input
+      }
+      const validation=count("每类保留多少张用来选择模型？"),review=count("每类保留多少张作最后复核？");
+      function checkbox(copy){const label=el("label","checkline"),input=el("input");input.type="checkbox";label.append(input,document.createTextNode(copy));setup.append(label);return input}
+      const repeat=checkbox("同一类里完全相同的图片，只留一张");
+      const conflict=checkbox("类别互相矛盾的重复图片，整组都不参与试验；不删除原文件");
+      const draftButton=button("只拟定试验方案","primary",async()=>{
+        if(busy)return;
+        if(!view.value||!size.value||!validation.checkValidity()||!review.checkValidity()||!validation.value||!review.value){message("请选择图片看法、尺寸和每类留出的数量。");return}
+        lock(true);inputs.forEach(i=>i.disabled=true);setup.querySelectorAll("input,select").forEach(i=>i.disabled=true);result.hidden=true;message("");
+        try{
+          const fresh=[];for(const inp of inputs){const part=[];for(const f of inp.files)part.push(await fileBase64(f));fresh.push(part)}
+          const body=await request("/api/private-image-plan",{revision:state.revision,groups:fresh,plan:{audit_sha256:currentReceipt,image_view:view.value,fit_square:size.value==="original"?null:Number(size.value),validation_per_category:Number(validation.value),review_per_category:Number(review.value),one_per_pixel_group:repeat.checked,exclude_conflicts:conflict.checked}}),p=body.image_plan;
+          result.replaceChildren(el("b",null,"方案已经核对；没有训练。"),el("p",null,"冲突图片不参与："+p.excluded_conflicting_records+" 张；同类重复少用："+p.excluded_repeat_records+" 张。"),el("p","small","最终输入："+p.width+"×"+p.height+"，"+p.channels+" 个颜色通道。"));
+          for(const g of p.categories)result.append(el("p",null,"第 "+g.category+" 类：训练池 "+g.training_pool+" 张 · 选模型 "+g.validation+" 张 · 最后复核 "+g.review+" 张"));
+          result.append(el("p","small","最后复核不用来选择模型。这里随机拆分，不能证明不同来源的照片也准；还不能在研究桌训练或导出图片模型。"));result.hidden=false
+        }catch(e){message(e.message)}finally{lock(false);inputs.forEach(i=>i.disabled=false);setup.querySelectorAll("input,select").forEach(i=>i.disabled=false)}
+      });
+      setup.addEventListener("change",()=>result.hidden=true);
+      draftArea.replaceChildren(el("h3",null,"想试验的话，先商量怎么分图片"),el("p","small","按同一批图片重新核对，只生成方案，不保存照片或模型。至少每类要留下 8 张不同图片用于训练。"),setup,draftButton,result);draftArea.hidden=false
     }catch(e){message(e.message)}finally{lock(false);inputs.forEach(i=>i.disabled=false)}
   });
   out.hidden=true;out.setAttribute("aria-live","polite");
-  for(const type of ["change","input"])fields.addEventListener(type,()=>{out.hidden=true});
-  const actions=el("div","actions");actions.append(more,check);card.append(actions,out,el("p","small","最多 8 类、64 张，单张 2 MiB，合计 6 MiB。仅限单帧不透明的 PNG 或 JPEG。文件临时读取后删除，刷新页面不会保留核对结果。"));return card
+  for(const type of ["change","input"])fields.addEventListener(type,()=>{out.hidden=true;draftArea.hidden=true});
+  const actions=el("div","actions");actions.append(more,check);card.append(actions,out,draftArea,el("p","small","最多 8 类、64 张，单张 2 MiB，合计 6 MiB。仅限单帧不透明的 PNG 或 JPEG。文件临时读取后删除，刷新页面不会保留核对结果。"));return card
 }
 function privatePicker(){
   const pane=el("div","private-picker");

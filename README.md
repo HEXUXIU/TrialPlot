@@ -181,3 +181,12 @@ only the selected bytes to the local desk, not file names or class names. Stagin
 files are removed after the check; the aggregate report disappears on refresh.
 This is not a training run or a test of near-duplicate/source independence.
 Install the optional image support (`pip install '.[images]'` in a source checkout).
+
+After checking the image snapshot, the owner can also draft a trial with explicit
+image size/color representation, per-class validation and final-review counts
+and decisions about exact repeats. The native planner refuses conflicting labels
+unless the owner explicitly excludes the entire conflicting pixel group; original
+photos remain untouched. The snapshot receipt binds the selected bytes and their
+class/order. A changed selection must be audited again. The desk reports per-class
+training-pool, validation and final-review counts, but still does not fit/export
+an image model or persist an image snapshot. No guarantee of source independence.
